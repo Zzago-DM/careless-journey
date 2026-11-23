@@ -32,6 +32,7 @@ const PL_SCUDO = 15;
 const PL_CATEGORIE = {
   "Colosso": { mov: 10, nota: "Si muove al massimo di 10 quadretti per turno." },
   "Canidi": { mov: 8, nota: "Si muovono di 8 quadretti; sotto il 50% dei PV diventano più veloci." },
+  "Salamandre": { mov: 8, nota: "Si muovono di 8 quadretti; da infuriate 2 in più." },
   /* i Rapaci hanno le parti più fragili: 5% in meno ovunque (lo stordimento resta uguale) */
   "Rapaci": { mov: 6, nota: "6 punti azione; da infuriati diventano molto più veloci.", perc: { testa: { mir: 20, lac: 15 }, altro: { mir: 15, lac: 10 } } }
 };
@@ -131,6 +132,31 @@ const PL_COMB = {
       "Ala": "Non può più volare: gli Slayer lo schivano più facilmente (CD per Schivare −2).",
       "Zampa": "Perde l'Artigliata.",
       "Coda": "Non può più virare in volo: la planata va solo in linea retta."
+    }
+  },
+  "Charrogg": {
+    cat: "Salamandre", pa: 6, mov: 8,
+    stati: "Token ardenti.",
+    fren: false,
+    perc: { "Sacca magmatica": { mir: 10, lac: 5 } },
+    note: [
+      "Da infuriato si muove di 2 quadretti in più (10).",
+      "Da aethercaricato: da sopra ogni zampa esce un getto di fiamme. Chi passa vicino deve schivare ogni volta. I getti restano finché resta carico o finché non si rompe la sacca da cui escono.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha attacchi finali: non resta mai scoperto."
+    ],
+    attacchi: [
+      { n: "Morso", c: 1, d: "1D6", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D6", q: "sempre" },
+      { n: "Colpo di coda", c: 1, d: "1D8", q: "sempre", note: "Sul posto: colpisce chi gli sta intorno." },
+      { n: "Getti di fiamme", c: "—", d: "1D6", q: "aether", note: "Non costano punti azione: sono sempre attivi. Un tiro per schivare ogni volta che uno Slayer passa vicino a un getto." }
+    ],
+    rottura: {
+      "Testa": "−2 FOR nei colpi diretti.",
+      "Sacca magmatica": "Il getto di fiamme di quella zampa si spegne.",
+      "Zampa": "Si muove di 2 quadretti in meno.",
+      "Coda": "Perde il Colpo di coda."
     }
   }
 };
