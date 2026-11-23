@@ -12,6 +12,7 @@ function plcCb(s){
   if(!s.cb.lv) s.cb.lv = 1;
   if(!s.cb.log) s.cb.log = [];
   if(!s.cb.ev) s.cb.ev = [];
+  if(!s.cb.dado) s.cb.dado = {};
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -179,11 +180,14 @@ function plcBlocco(s, cb, a){
   return "";
 }
 /* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
-function plcDadi(a, lv){
+function plcDadi(a, lv, facce){
   var m = /(\d+)\s*D\s*(\d+)/i.exec(a.d || "");
   if(!m) return null;
-  return { n: parseInt(m[1], 10) + (lv - 1), f: parseInt(m[2], 10), extra: (a.d || "").replace(m[0], "").trim() };
+  return { n: parseInt(m[1], 10) + (lv - 1), f: facce || parseInt(m[2], 10), base: parseInt(m[2], 10), extra: (a.d || "").replace(m[0], "").trim() };
 }
+/* dado scelto a mano dal Master per un attacco (cb.dado[k] = facce) */
+var PLC_FACCE = [4, 6, 8, 10, 12, 20];
+function plcSetDado(id, k, f){ var cb = plcCb(plState[id]); f = parseInt(f, 10); if(f) cb.dado[k] = f; else delete cb.dado[k]; plRender(); }
 /* modificatori dell'attacco: bonus FOR (infuriato o aethercaricato), metà danno o malus per le parti rotte */
 function plcModAtk(s, cb, a, v){
   var r = { fl: 0, meta: false, note: [] };
@@ -196,8 +200,8 @@ function plcModAtk(s, cb, a, v){
   }
   return r;
 }
-function plcFormula(s, cb, a, v){
-  var d = plcDadi(a, cb.lv); if(!d) return "—";
+function plcFormula(s, cb, a, v, k){
+  var d = plcDadi(a, cb.lv, cb.dado[k]); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
   var nc = plcColpi(cb, a);
   return (nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
@@ -206,14 +210,16 @@ function plcFormula(s, cb, a, v){
 function plcAttacchiHTML(id, s, cb, sc, v){
   if(!sc || !sc.attacchi) return "";
   var rows = sc.attacchi.map(function(a, k){
-    var no = plcBlocco(s, cb, a), d = plcDadi(a, cb.lv);
+    var no = plcBlocco(s, cb, a), d = plcDadi(a, cb.lv, cb.dado[k]);
+    var sel = d ? "<select class='plc-dsel" + (cb.dado[k] ? " on" : "") + "' title='Cambia dado' aria-label='Dado di " + plEsc(a.n) + "' onchange=\"plcSetDado('" + id + "'," + k + ",this.value)\"><option value=''>D" + d.base + "</option>"
+      + PLC_FACCE.filter(function(f){ return f !== d.base; }).map(function(f){ return "<option value='" + f + "'" + (cb.dado[k] === f ? " selected" : "") + ">D" + f + "</option>"; }).join("") + "</select>" : "";
     var costo = (typeof a.c === "number") ? a.c : "—";
     return "<div class='plc-atk" + (no ? " off" : "") + (a.fin ? " fin" : "") + "'>"
       + "<span class='plc-ac'>" + costo + "</span>"
       + "<div class='plc-ai'><div class='plc-an'>" + plEsc(a.n) + (a.fin ? " <em>attacco finale</em>" : "") + "</div>"
       + (no ? "<div class='plc-aq'>" + plEsc(no) + "</div>" : "")
       + (a.note ? "<div class='plc-anote'>" + plEsc(a.note) + "</div>" : "") + "</div>"
-      + "<span class='plc-ad'>" + plEsc(plcFormula(s, cb, a, v)) + "</span>"
+      + "<span class='plc-ad'>" + plEsc(plcFormula(s, cb, a, v, k)) + "</span>" + sel
       + (d && !no ? "<button class='plc-roll' title='Tira i dadi' aria-label='Tira i dadi di " + plEsc(a.n) + "' onclick=\"plcTira('" + id + "'," + k + ")\">🎲</button>" : "<span class='plc-roll-x'></span>")
       + "</div>";
   }).join("");
@@ -280,7 +286,7 @@ function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math
 function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.length = 8; }
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), sc = plcScheda(s); if(!sc || !sc.attacchi[k]) return;
-  var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv); if(!d) return;
+  var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k]); if(!d) return;
   var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){

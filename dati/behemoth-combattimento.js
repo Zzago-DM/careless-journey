@@ -313,8 +313,20 @@ const PL_COMB = {
 };
 
 /* Varianti: stessa logica del Behemoth base, cambia l'elemento (e qualche dettaglio) */
-function plVariante(base, diff){ var o = JSON.parse(JSON.stringify(PL_COMB[base])); for(var k in diff) o[k] = diff[k]; return o; }
+/* sost = parole da cambiare in tutta la scheda (nomi di parti e attacchi, elemento) */
+function plVariante(base, diff, sost){
+  var j = JSON.stringify(PL_COMB[base]);
+  if(sost) for(var a in sost) j = j.split(a).join(sost[a]);
+  var o = JSON.parse(j); for(var k in diff) o[k] = diff[k]; return o;
+}
 PL_COMB["Quillshot Fiammeggiante"] = plVariante("Quillshot", { stati: "Token ardenti." });
 PL_COMB["Nayzaga Statico"] = plVariante("Nayzaga", {});
 PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." });
 PL_COMB["Nayzaga Foscomanto"].note = ["Carica perpetua: sparisce in un portale e carica passando da un portale all'altro. A volte al suo posto carica un clone oscuro."].concat(PL_COMB["Nayzaga"].note);
+PL_COMB["Drask Tuonante"] = plVariante("Drask", {});
+PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." }, { "Teletrasporto fulmineo": "Teletrasporto oscuro", "Un fulmine lo colpisce senza fargli danno": "Un lampo oscuro lo avvolge senza fargli danno", "si fa colpire da un fulmine": "si avvolge in un lampo oscuro", "Fulmini dalla bocca": "Raggi oscuri dalla bocca", "4 fulmini dritti": "4 raggi oscuri dritti" });
+PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
+PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore", "Il getto di spore": "Il getto di spore" });
+PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
+PL_COMB["Pangar Gelovelo"] = plVariante("Pangar", {});
+PL_COMB["Boreus Alboreo"] = plVariante("Boreus", { stati: "Token radianti. Stordito solo con la Carica, da infuriato e aethercaricato." }, { "Carica glaciale": "Carica radiante", "minion glaciali": "minion radianti", "pilastro di ghiaccio": "pilastro di luce" });
