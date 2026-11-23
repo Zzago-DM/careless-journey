@@ -347,44 +347,88 @@ function plcDadiHTML(id, s, cb, sc, v){
     + "</div>";
 }
 
+/* posizione di una parte sulla "sagoma" del Behemoth, vista dall'alto:
+   righe 1 corna · 2 testa · 3 arti anteriori · 4 ali e dorso · 5 arti posteriori · 6 coda · 7 punta della coda;
+   colonne 1 sinistra · 2 centro · 3 destra */
+function plcPos(label, k, q){
+  var l = label.toLowerCase(), lato = (k % 2 === 0) ? 1 : 3;
+  if(/^(corna|corno|antenna)/.test(l)) return { r: 1, c: 2 };
+  if(/^testa/.test(l)) return { r: 2, c: 2 };
+  if(/^zanna/.test(l)) return { r: 2, c: lato };
+  if(/massiccio/.test(l)) return { r: 3, c: 1 };
+  if(/liana/.test(l)) return { r: 3, c: 3 };
+  if(/^(chela|falce|braccio|guanti)/.test(l) || /anteriore/.test(l)) return { r: 3, c: lato };
+  if(/^ala/.test(l)) return { r: 4, c: lato };
+  if(/posteriore/.test(l)) return { r: 5, c: lato };
+  if(/^sacca/.test(l)) return { r: k < 2 ? 3 : 5, c: lato };
+  if(/^(zampa|arto|tentacolo)/.test(l)){
+    if(q === 2) return { r: 5, c: lato };
+    if(q === 6) return { r: 3 + Math.floor(k / 2), c: lato };
+    if(/^tentacolo/.test(l)) return { r: k < 2 ? 5 : 6, c: lato };
+    return { r: k < 2 ? 3 : 5, c: lato };
+  }
+  if(/^fungo/.test(l)) return { r: 4, c: q === 3 ? k + 1 : 2 };
+  if(/^gemma/.test(l)) return { r: 7, c: 2 };
+  if(/^coda/.test(l)) return { r: 6, c: 2 };
+  return { r: 4, c: 2 };
+}
+
+/* nome breve di una parte doppia: anteriore / posteriore, sinistra / destra */
+function plcNomeLato(label, pos, q, k){
+  if(pos.c === 2) return " " + (k + 1);
+  var l = label.toLowerCase(), lato = pos.c === 1 ? "sx" : "dx", fila = "";
+  if(/^(zampa|sacca|arto)/.test(l) && !/anteriore|posteriore/.test(l) && q >= 4)
+    fila = q === 6 ? [" ant.", " centr.", " post."][Math.floor(k / 2)] : (pos.r <= 3 ? " ant." : " post.");
+  if(/^tentacolo/.test(l)) fila = pos.r <= 5 ? " alto" : " basso";
+  return fila + " " + lato;
+}
+
 function plcPartiHTML(id, s, cb, sc){
   var dm = PL_DROPS[plcBeh(s).nome];
   if(!dm || !dm.p.length) return "";
-  var C = PL_COLORI, out = "";
+  var C = PL_COLORI, celle = {}, elenco = "";
   dm.p.forEach(function(part, i){
     var q = part.rg ? 1 : part.q, c = s.brokenParts[i] || 0, mx = part.rg ? 999 : part.q;
-    /* intestazione del gruppo: parte, loot, quante rotte */
+    /* elenco sotto la sagoma: loot, parti rotte, effetto di rottura */
     var ctrl = "<div class='pl-dcstep plc-gstep'><button onclick=\"plPartStep('" + id + "'," + i + ",-1)\"" + (c <= 0 ? " disabled" : "") + ">−</button><span>" + c + " <i>" + (part.rg ? "♻" : "/" + part.q) + "</i></span><button onclick=\"plPartStep('" + id + "'," + i + ",1)\"" + (c >= mx ? " disabled" : "") + ">+</button></div>";
     var fl = (part.cd ? " <span class='pl-dcfl c' title='condizionale'>⚡</span>" : "") + (part.rg ? " <span class='pl-dcfl r' title='si rigenera'>♻</span>" : "");
-    var rott = (sc && sc.rottura && sc.rottura[part.l]) ? "<div class='plc-rott'>Se si rompe: " + plEsc(sc.rottura[part.l]) + "</div>" : "";
+    var rott = (sc.rottura && sc.rottura[part.l]) ? "<div class='plc-rott'>Se si rompe: " + plEsc(sc.rottura[part.l]) + "</div>" : "";
+    elenco += "<div class='plc-grp" + (c ? " ha-rotte" : "") + "'><div class='plc-gh'><div class='plc-gt'><b>" + plEsc(part.l) + (part.q > 1 ? " ×" + part.q : "") + "</b>" + fl
+      + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>" + rott + "</div>";
+    /* riquadri sulla sagoma, uno per ogni parte */
     var testa = plcIsTesta(part.l);
-    var istanze = "";
     for(var k = 0; k < q; k++){
       var key = i + "-" + k, p = cb.pp[key] || { mir:0, lac:0, sc:0, rotta:false };
-      var nome = q > 1 ? "#" + (k + 1) : "";
-      var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mirato")
-                + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lacerante");
+      var pos = plcPos(part.l, k, q);
+      var nome = part.l + (q > 1 ? plcNomeLato(part.l, pos, q, k) : "");
+      var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mir.")
+                + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lac.");
       if(cb.aether && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
-      if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stordente");
+      if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stord.");
       var idIn = "plc-in-" + id + "-" + i + "-" + k;
-      var btn = function(tipo, nomeT){ return "<button class='plc-hit " + tipo + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
-      var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(part.l + " " + nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
-        + (p.rotta ? "" : btn("mir", "Mirato") + btn("lac", "Lacerante"))
-        + (testa ? btn("sto", "Stordente") : "")
+      var btn = function(tipo, nomeT, tit){ return "<button class='plc-hit " + tipo + "' title='" + tit + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
+      var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
+        + (p.rotta ? "" : btn("mir", "M", "Mirato") + btn("lac", "L", "Lacerante"))
+        + (testa ? btn("sto", "S", "Stordente") : "")
         + "<button class='plc-fix' title='Riporta la parte integra' onclick=\"plcRipara('" + id + "'," + i + "," + k + ")\">↺</button></div>";
-      var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · prossima soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
-      istanze += "<div class='plc-part" + (p.rotta ? " rotta" : "") + "'>" + (nome || p.rotta ? "<div class='plc-pn'>" + nome + (p.rotta ? " <span class='plc-rb'>ROTTA</span>" : "") + "</div>" : "")
-        + barre + stord + comandi + "</div>";
+      var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
+      var cella = pos.r + "-" + pos.c;
+      (celle[cella] = celle[cella] || []).push("<div class='plc-part" + (p.rotta ? " rotta" : "") + (testa ? " testa" : "") + "'><div class='plc-pn'>" + plEsc(nome) + (p.rotta ? " <span class='plc-rb'>ROTTA</span>" : "") + "</div>"
+        + barre + stord + comandi + "</div>");
     }
-    out += "<div class='plc-grp" + (c ? " ha-rotte" : "") + "'><div class='plc-gh'><div class='plc-gt'><b>" + plEsc(part.l) + (q > 1 ? " ×" + q : "") + "</b>" + fl
-      + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>"
-      + rott + "<div class='plc-ist" + (q > 1 ? " multi" : "") + "'>" + istanze + "</div></div>";
   });
-  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato</span><span style='color:" + C.lac + "'>■ Lacerante</span><span style='color:" + C.sto + "'>■ Stordente (solo testa)</span>"
-    + ((sc && sc.scudo) ? "<span style='color:" + C.scudo + "'>■ Scudo</span>" : "") + "</div>";
-  return "<div class='plc-sez plc-partisez'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti, PV e loot <button class='pl-dcreset' onclick=\"plPartsReset('" + id + "')\">Azzera parti</button></span>" + leg
-    + "<div class='plc-help'>Scrivi i danni e scegli il tipo di colpo (Invio = mirato). I danni vanno anche sui PV attuali; quando una barra si svuota la parte si rompe e il loot si segna da solo. Con − e + correggi a mano le parti rotte.</div>"
-    + "<div class='plc-gruppi'>" + out + "</div></div>";
+  var mappa = "";
+  for(var r = 1; r <= 7; r++){
+    var riga = "", piena = false;
+    for(var c2 = 1; c2 <= 3; c2++){ var x = celle[r + "-" + c2]; if(x) piena = true; riga += "<div class='plc-cella c" + c2 + "'>" + (x ? x.join("") : "") + "</div>"; }
+    if(piena) mappa += "<div class='plc-riga r" + r + "'>" + riga + "</div>";
+  }
+  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato (M)</span><span style='color:" + C.lac + "'>■ Lacerante (L)</span><span style='color:" + C.sto + "'>■ Stordente (S, solo testa)</span>"
+    + (sc.scudo ? "<span style='color:" + C.scudo + "'>■ Scudo</span>" : "") + "</div>";
+  return "<div class='plc-sez plc-partisez'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti del Behemoth <button class='pl-dcreset' onclick=\"plPartsReset('" + id + "')\">Azzera parti</button></span>" + leg
+    + "<div class='plc-help'>Le parti sono disposte come sul corpo, visto dall'alto: testa in cima, coda in fondo. Scrivi i danni e premi M, L o S (Invio = mirato).</div>"
+    + "<div class='plc-sagoma'>" + mappa + "</div>"
+    + "<div class='pl-dcsub'>Loot delle parti</div><div class='plc-gruppi'>" + elenco + "</div></div>";
 }
 
 /* colonna sinistra: stati, livello e dadi, attacchi, evocazioni */

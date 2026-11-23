@@ -142,3 +142,24 @@
 .pl-card select.plc-dsel.on{border-color:#ffd27a;color:#ffd27a}
 .plc-atk.base{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
 @media(min-width:1300px){.plc-wide .plc-atks{display:flex}}
+/* sagoma del Behemoth: parti disposte come sul corpo */
+.plc-sagoma{position:relative;display:flex;flex-direction:column;gap:.45rem;margin:.4rem 0 .8rem;padding:.6rem .4rem}
+.plc-sagoma::before{content:"";position:absolute;left:33%;right:33%;top:.3rem;bottom:.3rem;border-radius:40% 40% 30% 30%/18% 18% 12% 12%;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.05),transparent 70%);border:1px dashed rgba(255,255,255,.1);pointer-events:none}
+.plc-riga{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem;align-items:start;position:relative}
+.plc-cella{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.plc-sagoma .plc-part{padding:.4rem .45rem;background:rgba(10,4,4,.75)}
+.plc-sagoma .plc-part.testa{border-color:rgba(91,120,255,.35)}
+.plc-sagoma .plc-pn{font-size:.74rem;margin-bottom:.15rem}
+.plc-sagoma .plc-bar{grid-template-columns:2.6rem 1fr 3rem;gap:.3rem}
+.plc-sagoma .plc-bl{font-size:.6rem}
+.plc-sagoma .plc-bn{font-size:.72rem}
+.plc-sagoma .plc-cmd{flex-wrap:nowrap;gap:.2rem}
+.plc-sagoma .plc-cmd input{width:3rem;min-width:0;padding:.25rem .3rem;font-size:.75rem}
+.plc-sagoma .plc-hit{padding:.25rem .45rem;font-size:.72rem;font-weight:700}
+.plc-sagoma .plc-fix{padding:.25rem .4rem}
+.plc-gruppi .plc-grp{padding:.4rem .55rem}
+@media(max-width:700px){
+  .plc-sagoma::before{display:none}
+  .plc-riga{grid-template-columns:1fr}
+  .plc-cella:empty{display:none}
+}
