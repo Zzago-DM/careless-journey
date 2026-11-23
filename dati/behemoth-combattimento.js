@@ -31,7 +31,9 @@ const PL_SCUDO = 15;
 
 const PL_CATEGORIE = {
   "Colosso": { mov: 10, nota: "Si muove al massimo di 10 quadretti per turno." },
-  "Canidi": { mov: 8, nota: "Si muovono di 8 quadretti; sotto il 50% dei PV diventano più veloci." }
+  "Canidi": { mov: 8, nota: "Si muovono di 8 quadretti; sotto il 50% dei PV diventano più veloci." },
+  /* i Rapaci hanno le parti più fragili: 5% in meno ovunque (lo stordimento resta uguale) */
+  "Rapaci": { mov: 6, nota: "6 punti azione; da infuriati diventano molto più veloci.", perc: { testa: { mir: 20, lac: 15 }, altro: { mir: 15, lac: 10 } } }
 };
 
 const PL_COMB = {
@@ -104,6 +106,31 @@ const PL_COMB = {
       "Testa": "Più facile da stordire e perde la Testata.",
       "Zampa posteriore": "−3 FOR: le zampate fanno meno danni.",
       "Coda": "Perde la Spazzata laterale."
+    }
+  },
+  "Skraev": {
+    cat: "Rapaci", pa: 6, mov: 6,
+    stati: "Token glaciali (Ghiacciato / Ibernato).",
+    fren: false,
+    note: [
+      "Da infuriato è molto più veloce: movimento 10.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha attacchi finali: non resta mai scoperto."
+    ],
+    attacchi: [
+      { n: "Artigliata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Beccata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Spazzata d'ala", c: 1, d: "1D6", q: "sempre" },
+      { n: "Carica (planata)", c: 1, d: "1D8", q: "sempre" },
+      { n: "Getto d'ala", c: 1, d: "1D6", q: "sempre", note: "A distanza: lancia una piuma-lama che attraversa un lungo tratto della mappa in linea retta." },
+      { n: "Tornado di ghiaccio", c: 4, d: "2D10", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
+      { n: "Globo di ghiaccio", c: 2, d: "", q: "entrambi", note: "Crea un globo di ghiaccio con 20 PV. Raggio 10 quadretti: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare. Sparisce quando i PV arrivano a 0." }
+    ],
+    rottura: {
+      "Testa": "−2 a colpire con la Beccata.",
+      "Ala": "Non può più volare: gli Slayer lo schivano più facilmente (CD per Schivare −2).",
+      "Zampa": "Perde l'Artigliata.",
+      "Coda": "Non può più virare in volo: la planata va solo in linea retta."
     }
   }
 };

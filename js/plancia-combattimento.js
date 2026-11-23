@@ -20,7 +20,8 @@ function plcIsTesta(label){ return /^testa/i.test(label); }
 function plcPerc(s, label){
   var sc = plcScheda(s);
   if(sc && sc.perc && sc.perc[label]) return sc.perc[label];
-  return plcIsTesta(label) ? PL_PERC_DEF.testa : PL_PERC_DEF.altro;
+  var cat = (sc && sc.cat && typeof PL_CATEGORIE !== "undefined" && PL_CATEGORIE[sc.cat] && PL_CATEGORIE[sc.cat].perc) || PL_PERC_DEF;
+  return plcIsTesta(label) ? cat.testa : cat.altro;
 }
 function plcMaxParte(s, label, tipo){ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
 
