@@ -253,6 +253,7 @@ const PL_COMB = {
     fren: false,
     note: [
       "Ha gli aculei sulla schiena: li spara in alto e si piantano a terra come torrette.",
+      "Da infuriato è più veloce: 2 quadretti in più.",
       "Da aethercaricato la carica dà la scossa a chi ha intorno lungo il percorso, e crea la Torretta madre.",
       "Torretta madre: ogni round prende 1 carica; dopo 3 round il Nayzaga esplode con un'ondata di fulmini intorno a sé. Se la torretta viene distrutta, l'aethercarica si interrompe e il Nayzaga resta a terra per 1 round.",
       "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
