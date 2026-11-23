@@ -397,6 +397,32 @@ PL_COMB["Kharabak"] = {
   rotP: { "Testa": -2 }
 };
 
+PL_COMB["Koshai"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token terrestri. Trattiene con i viticci.",
+  note: [
+    "Usa i viticci per intrappolare gli Slayer e per arrampicarsi.",
+    "Le corna compaiono (e si possono rompere) solo quando è aethercaricato.",
+    "Da infuriato è più veloce: 2 quadretti in più.",
+    "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+    "Non ha attacchi finali."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce e ricompare in un altro punto del campo." },
+    { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa anche per arrampicarsi." },
+    { n: "Ricrescita", c: 3, d: "", q: "aether", note: "Metà turno: si fa ricrescere un arto rotto (premi ↺ sulla parte). Il loot già preso resta.", rot: { "Corna": "perde" } }
+  ],
+  evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, q: "sempre", note: "tiene fermo uno Slayer finché non si libera (FOR CD 13) o il viticcio non viene distrutto." }],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno.",
+    "Corna": "Perde la Ricrescita."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -421,3 +447,5 @@ PL_COMB["Boreus Alboreo"].speciali = PL_COMB["Boreus Alboreo"].speciali.map(func
     note: "Salta altissimo e atterra (1° colpo), poi torna indietro nel tempo e \"risalta\" al contrario fino al punto da cui era partito (2° colpo). Ogni colpo si schiva a parte. Se non colpisce nessuno, resta scoperto per 1 round." };
 });
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
+PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti. Trattiene con i viticci." });
+PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri. Trattiene con i viticci." });
