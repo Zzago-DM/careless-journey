@@ -64,3 +64,29 @@
   .plc-lato{left:.3rem;width:2.4rem}
   .plc-parts{grid-template-columns:1fr}
 }
+
+/* livello, valori e dadi */
+.plc-dadi{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:.6rem .7rem}
+.plc-lvrow{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem}
+.plc-lvrow>span{font-family:'Cinzel',serif;font-size:.75rem;color:#e8d8d8;margin-right:.2rem}
+.plc-lvrow small{flex-basis:100%;font-size:.72rem;color:rgba(232,216,216,.55)}
+.plc-lv{width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-family:'Cinzel',serif;font-weight:700;font-size:.85rem;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);color:rgba(232,216,216,.7)}
+.plc-lv.on{background:var(--master,#c83838);border-color:var(--master,#c83838);color:#fff;box-shadow:0 0 10px rgba(200,56,56,.5)}
+.plc-val{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.8rem;color:rgba(232,216,216,.75);margin-bottom:.35rem}
+.plc-val b{color:#fff;font-family:'Cinzel',serif}
+.plc-rotte{font-size:.76rem;color:#ff9a88;margin-bottom:.35rem}
+.plc-lgbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
+.plc-lgbar small{font-size:.72rem;color:rgba(232,216,216,.55)}
+.plc-d20,.plc-lgclr{border-radius:3px;padding:.3rem .6rem;font-family:'Cinzel',serif;font-size:.72rem;cursor:pointer;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#e8d8d8}
+.plc-lgclr{margin-left:auto;font-size:.65rem;opacity:.7}
+.plc-log{margin-top:.45rem;display:flex;flex-direction:column;gap:.25rem}
+.plc-lg{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t n" "d n";gap:0 .6rem;padding:.35rem .5rem;border-radius:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);opacity:.65}
+.plc-lg.new{opacity:1;border-color:rgba(255,210,120,.45);background:rgba(255,210,120,.07);animation:plcPop .35s ease-out}
+.plc-lgt{grid-area:t;font-family:'Cinzel',serif;font-size:.8rem;color:#f0e4e4}
+.plc-lgt i{font-style:normal;color:rgba(232,216,216,.55);font-size:.7rem}
+.plc-lgd{grid-area:d;font-size:.72rem;color:rgba(232,216,216,.6)}
+.plc-lgn{grid-area:n;align-self:center;font-family:'Cinzel',serif;font-size:1.35rem;color:#ffd27a}
+@keyframes plcPop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.plc-roll{flex:0 0 2rem;height:2rem;border-radius:4px;cursor:pointer;background:rgba(255,210,120,.08);border:1px solid rgba(255,210,120,.4);font-size:1rem;line-height:1}
+.plc-roll:hover{background:rgba(255,210,120,.2)}
+.plc-roll-x{flex:0 0 2rem}

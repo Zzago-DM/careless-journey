@@ -13,6 +13,11 @@
      attacchi = [{ n: nome, c: costo in punti azione, d: dadi, q: quando ("sempre", "furia", "aether", "entrambi"),
                    fin: true se è l'attacco finale (se fallisce, il Behemoth resta scoperto), note }]
      scudo    = true (scudo su tutte le parti) oppure ["Testa","Coda"] (solo quelle parti)
+     mod      = effetti delle rotture sulle statistiche, contati dalla Plancia:
+                { "Parte": { FOR: -2, DES: -2, mov: -2 oppure "meta" } }
+     movFuria = quadretti in più da infuriato
+     negli attacchi, rot = { "Parte": "perde" | "meta" | numero } → se la parte è rotta l'attacco
+                non si può usare, fa metà danno, oppure ha quel malus ai danni
      rottura  = { "Nome parte": "effetto quando si rompe" } */
 
 /* Colori dei tre tipi di attacco: diversi da quelli degli elementi (Folgorante, Ardente, Glaciale) */
@@ -49,12 +54,13 @@ const PL_COMB = {
     attacchi: [
       { n: "Incornata", c: 1, d: "1D8", q: "sempre" },
       { n: "Zampata", c: 1, d: "1D8", q: "sempre", note: "Con le zampe posteriori." },
-      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre", note: "Colpo di coda." },
+      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre", note: "Colpo di coda.", rot: { "Coda": "meta" } },
       { n: "Carica", c: 1, d: "1D12", q: "sempre", note: "Da infuriato e aethercaricato può Stordire." },
       { n: "Richiamo", c: 1, d: "", q: "sempre", note: "Evoca piccoli minion glaciali con pochissimi PV." },
       { n: "Carica glaciale", c: 2, d: "2D8", q: "aether" },
       { n: "Schianto dal pilastro", c: 4, d: "4D10", q: "entrambi", fin: true, note: "Si lancia in alto da un pilastro di ghiaccio e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
     ],
+    mod: { "Testa": { FOR: -2 }, "Zampa posteriore": { mov: "meta" } },
     rottura: {
       "Testa": "−2 FOR.",
       "Zampa posteriore": "Velocità dimezzata per 2 round (può ancora pestare).",
@@ -73,10 +79,11 @@ const PL_COMB = {
     attacchi: [
       { n: "Zampata", c: 1, d: "1D4", q: "sempre" },
       { n: "Morso", c: 1, d: "1D6", q: "sempre" },
-      { n: "Spazzata laterale", c: 1, d: "1D4", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D4", q: "sempre", rot: { "Coda": "perde" } },
       { n: "Carica", c: 1, d: "1D6", q: "sempre" },
       { n: "Carica glaciale", c: 1, d: "1D10", q: "entrambi", note: "Una carica più forte." }
     ],
+    mod: { "Zampa": { DES: -2 } },
     rottura: {
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la Carica arriva a metà distanza.",
@@ -93,16 +100,16 @@ const PL_COMB = {
       "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round."
     ],
     attacchi: [
-      { n: "Testata", c: 1, d: "1D8", q: "sempre" },
-      { n: "Zampata", c: 1, d: "1D8", q: "sempre" },
-      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre" },
+      { n: "Testata", c: 1, d: "1D8", q: "sempre", rot: { "Testa": "perde" } },
+      { n: "Zampata", c: 1, d: "1D8", q: "sempre", rot: { "Zampa posteriore": -3 } },
+      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre", rot: { "Coda": "perde" } },
       { n: "Carica", c: 1, d: "1D12", q: "sempre" },
       { n: "Caricata rotolata", c: 2, d: "2D8", q: "aether", note: "Al posto della carica si arrotola e rotola addosso a uno Slayer." },
       { n: "Caricata rotolata furiosa", c: 4, d: "4D10", q: "entrambi", fin: true, note: "Si arrotola a riccio e rotola per la mappa per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." }
     ],
     rottura: {
       "Testa": "Più facile da stordire e perde la Testata.",
-      "Zampa posteriore": "−3 FOR: le zampate fanno meno danni.",
+      "Zampa posteriore": "Le zampate fanno 3 danni in meno.",
       "Coda": "Perde la Spazzata laterale."
     }
   },
@@ -116,7 +123,7 @@ const PL_COMB = {
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     attacchi: [
-      { n: "Artigliata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Artigliata", c: 1, d: "1D6", q: "sempre", rot: { "Zampa": "perde" } },
       { n: "Beccata", c: 1, d: "1D6", q: "sempre" },
       { n: "Spazzata d'ala", c: 1, d: "1D6", q: "sempre" },
       { n: "Carica (planata)", c: 1, d: "1D8", q: "sempre" },
@@ -137,7 +144,7 @@ const PL_COMB = {
     fren: false,
     perc: { "Sacca magmatica": { mir: 5, lac: 1 } },
     note: [
-      "Da infuriato si muove di 2 quadretti in più (10).",
+      "Da infuriato si muove di 2 quadretti in più.",
       "Da aethercaricato: da sopra ogni zampa esce un getto di fiamme. Chi passa vicino deve schivare ogni volta. I getti restano finché resta carico o finché non si rompe la sacca da cui escono.",
       "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
       "Non ha attacchi finali: non resta mai scoperto."
@@ -146,9 +153,11 @@ const PL_COMB = {
       { n: "Morso", c: 1, d: "1D6", q: "sempre" },
       { n: "Zampata", c: 1, d: "1D6", q: "sempre" },
       { n: "Spazzata laterale", c: 1, d: "1D6", q: "sempre" },
-      { n: "Colpo di coda", c: 1, d: "1D8", q: "sempre", note: "Sul posto: colpisce chi gli sta intorno." },
+      { n: "Colpo di coda", c: 1, d: "1D8", q: "sempre", note: "Sul posto: colpisce chi gli sta intorno.", rot: { "Coda": "perde" } },
       { n: "Getti di fiamme", c: "—", d: "1D6", q: "aether", note: "Non costano punti azione: sono sempre attivi. Un tiro per schivare ogni volta che uno Slayer passa vicino a un getto." }
     ],
+    movFuria: 2,
+    mod: { "Testa": { FOR: -2 }, "Zampa": { mov: -2 } },
     rottura: {
       "Testa": "−2 FOR nei colpi diretti.",
       "Sacca magmatica": "Il getto di fiamme di quella zampa si spegne.",
@@ -168,16 +177,42 @@ const PL_COMB = {
     attacchi: [
       { n: "Morso", c: 1, d: "1D6", q: "sempre" },
       { n: "Zampata", c: 1, d: "1D4", q: "sempre" },
-      { n: "Spazzata laterale", c: 1, d: "1D4", q: "sempre" },
-      { n: "Carica", c: 1, d: "1D6", q: "sempre", note: "Da infuriato usa la Carica furiosa." },
-      { n: "Carica furiosa", c: 1, d: "1D10", q: "furia", note: "La carica da infuriato: fa più danno." },
+      { n: "Spazzata laterale", c: 1, d: "1D4", q: "sempre", rot: { "Coda": "perde" } },
+      { n: "Carica", c: 1, d: "1D6", q: "sempre", note: "Da infuriato usa la Carica furiosa.", rot: { "Corno": "meta" } },
+      { n: "Carica furiosa", c: 1, d: "1D10", q: "furia", note: "La carica da infuriato: fa più danno.", rot: { "Corno": "meta" } },
       { n: "Palle di fuoco a parabola", c: 2, d: "1D8", q: "entrambi", note: "A distanza: le spara verso l'alto e ricadono a terra sul bersaglio, come un mortaio." },
       { n: "Raffica di palle di fuoco", c: 6, d: "1D6 a palla", q: "entrambi", note: "Tutto il turno: 4 o 5 palle di fuoco una dopo l'altra, a cono davanti a sé. Ogni palla si schiva a parte." }
     ],
+    mod: { "Zampa": { DES: -2 } },
     rottura: {
       "Corno": "La Carica fa metà danno.",
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la Carica arriva a metà distanza.",
+      "Coda": "Perde la Spazzata laterale."
+    }
+  },
+  "Hellion": {
+    cat: "Colosso", pa: 4, mov: 10,
+    stati: "Token ardenti.",
+    fren: false,
+    note: [
+      "Da infuriato rilascia lava a terra intorno a sé: chi ci sta sopra prende 1 token ardente all'inizio del proprio turno.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha scudo."
+    ],
+    attacchi: [
+      { n: "Testata", c: 1, d: "1D8", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D8", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre", rot: { "Coda": "perde" } },
+      { n: "Carica", c: 1, d: "1D12", q: "sempre", rot: { "Testa": -3 } },
+      { n: "Caricata rotolata", c: 2, d: "2D8", q: "aether", note: "Come il Pangar: invece della carica si arrotola e rotola addosso a uno Slayer." },
+      { n: "Lava", c: "—", d: "", q: "furia", note: "Sempre attiva da infuriato: chi sta sulla lava prende 1 token ardente a inizio turno." },
+      { n: "Scavo e schianto", c: 2, d: "3D10", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
+    ],
+    mod: { "Zampa posteriore": { DES: -1, mov: -2 } },
+    rottura: {
+      "Testa": "La Carica fa 3 danni in meno ed è più facile da stordire.",
+      "Zampa posteriore": "−1 DES e 2 quadretti di movimento in meno.",
       "Coda": "Perde la Spazzata laterale."
     }
   }

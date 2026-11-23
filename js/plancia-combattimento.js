@@ -9,6 +9,8 @@ function plcCb(s){
   if(!s.cb) s.cb = { furia:false, aether:false, pp:{}, st:{ d:0, n:0 } };
   if(!s.cb.pp) s.cb.pp = {};
   if(!s.cb.st) s.cb.st = { d:0, n:0 };
+  if(!s.cb.lv) s.cb.lv = 1;
+  if(!s.cb.log) s.cb.log = [];
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -120,8 +122,8 @@ function plcBarra(val, max, col, etichetta){
     + "<span class='plc-bn'>" + resto + "<i>/" + max + "</i></span></div>";
 }
 
-function plcStatiHTML(id, s, cb, sc){
-  var bonus = plcBeh(s).bonus.FOR, bs = (bonus >= 0 ? "+" : "") + bonus;
+function plcStatiHTML(id, s, cb, sc, v){
+  var bs = plcSegno(v.bFOR);
   var righe = [];
   if(cb.furia || cb.aether) righe.push("Ogni attacco fa i suoi dadi <b>" + bs + "</b> (bonus FOR).");
   if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round (4 se è sceso al 50% dei PV).");
@@ -137,24 +139,133 @@ function plcStatiHTML(id, s, cb, sc){
   return "<div class='plc-stati'>" + avviso + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
 }
 
-function plcAttacchiHTML(s, cb, sc){
+/* ---------- livello, rotture e valori in combattimento ---------- */
+var PLC_LV_MAX = 6;
+function plcLivello(id, n){ var cb = plcCb(plState[id]); cb.lv = Math.max(1, Math.min(PLC_LV_MAX, n)); if(typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
+function plcBonus(v){ return Math.floor((v - 10) / 2); }
+function plcSegno(n){ return (n >= 0 ? "+" : "−") + Math.abs(n); }
+
+/* true se almeno una parte con quel nome è rotta */
+function plcRotta(s, label){
+  var dm = PL_DROPS[plcBeh(s).nome]; if(!dm) return false;
+  return dm.p.some(function(p, i){ return p.l === label && (s.brokenParts[i] || 0) > 0; });
+}
+/* statistiche del Behemoth con le rotture (sc.mod = { "Parte": { FOR:-2, DES:-2, mov:-2 | "meta" } }) */
+function plcValori(s){
+  var b = plcBeh(s), sc = plcScheda(s);
+  var v = { FOR: b.stats.FOR, DES: b.stats.DES, mov: sc ? sc.mov : null, rotte: [] };
+  var dm = PL_DROPS[b.nome];
+  if(dm) dm.p.forEach(function(p, i){ var c = s.brokenParts[i] || 0; if(c) v.rotte.push(p.l + (p.q > 1 || p.rg ? " ×" + c : "")); });
+  if(sc && sc.mod) Object.keys(sc.mod).forEach(function(parte){
+    if(!plcRotta(s, parte)) return;
+    var m = sc.mod[parte];
+    if(m.FOR) v.FOR += m.FOR;
+    if(m.DES) v.DES += m.DES;
+    if(m.mov != null && v.mov != null) v.mov = m.mov === "meta" ? Math.ceil(v.mov / 2) : Math.max(0, v.mov + m.mov);
+  });
+  var cb = plcCb(s);
+  if(v.mov != null && cb.furia && sc && sc.movFuria) v.mov += sc.movFuria;
+  v.bFOR = plcBonus(v.FOR); v.bDES = plcBonus(v.DES);
+  return v;
+}
+
+/* l'attacco si può usare? ("" se sì, altrimenti il motivo) */
+function plcBlocco(s, cb, a){
+  if(a.q === "furia" && !cb.furia) return "Da infuriato";
+  if(a.q === "aether" && !cb.aether) return "Da aethercaricato";
+  if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
+  if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
+  return "";
+}
+/* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
+function plcDadi(a, lv){
+  var m = /(\d+)\s*D\s*(\d+)/i.exec(a.d || "");
+  if(!m) return null;
+  return { n: parseInt(m[1], 10) + (lv - 1), f: parseInt(m[2], 10), extra: (a.d || "").replace(m[0], "").trim() };
+}
+/* modificatori dell'attacco: bonus FOR (infuriato o aethercaricato), metà danno o malus per le parti rotte */
+function plcModAtk(s, cb, a, v){
+  var r = { fl: 0, meta: false, note: [] };
+  if(cb.furia || cb.aether){ r.fl += v.bFOR; r.note.push(plcSegno(v.bFOR) + " FOR"); }
+  if(a.rot) for(var parte in a.rot){
+    if(!plcRotta(s, parte)) continue;
+    var e = a.rot[parte];
+    if(e === "meta"){ r.meta = true; r.note.push("metà danno (" + parte + " rotta)"); }
+    else if(typeof e === "number"){ r.fl += e; r.note.push(plcSegno(e) + " (" + parte + " rotta)"); }
+  }
+  return r;
+}
+function plcFormula(s, cb, a, v){
+  var d = plcDadi(a, cb.lv); if(!d) return "—";
+  var m = plcModAtk(s, cb, a, v);
+  return d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+}
+
+function plcAttacchiHTML(id, s, cb, sc, v){
   if(!sc || !sc.attacchi) return "";
-  var bonus = plcBeh(s).bonus.FOR, bs = (bonus >= 0 ? " + " : " − ") + Math.abs(bonus);
-  var piu = cb.furia || cb.aether;
-  var Q = { sempre:"", furia:"Da infuriato", aether:"Da aethercaricato", entrambi:"Infuriato e aethercaricato" };
-  var rows = sc.attacchi.map(function(a){
-    var ok = a.q === "sempre" || (a.q === "furia" && cb.furia) || (a.q === "aether" && cb.aether) || (a.q === "entrambi" && cb.furia && cb.aether);
-    var dadi = a.d ? (a.d + (piu ? bs : "")) : "—";
-    return "<div class='plc-atk" + (ok ? "" : " off") + (a.fin ? " fin" : "") + "'>"
-      + "<span class='plc-ac'>" + a.c + "</span>"
+  var rows = sc.attacchi.map(function(a, k){
+    var no = plcBlocco(s, cb, a), d = plcDadi(a, cb.lv);
+    var costo = (typeof a.c === "number") ? a.c : "—";
+    return "<div class='plc-atk" + (no ? " off" : "") + (a.fin ? " fin" : "") + "'>"
+      + "<span class='plc-ac'>" + costo + "</span>"
       + "<div class='plc-ai'><div class='plc-an'>" + plEsc(a.n) + (a.fin ? " <em>attacco finale</em>" : "") + "</div>"
-      + (Q[a.q] ? "<div class='plc-aq'>" + Q[a.q] + "</div>" : "")
+      + (no ? "<div class='plc-aq'>" + plEsc(no) + "</div>" : "")
       + (a.note ? "<div class='plc-anote'>" + plEsc(a.note) + "</div>" : "") + "</div>"
-      + "<span class='plc-ad'>" + dadi + "</span></div>";
+      + "<span class='plc-ad'>" + plEsc(plcFormula(s, cb, a, v)) + "</span>"
+      + (d && !no ? "<button class='plc-roll' title='Tira i dadi' aria-label='Tira i dadi di " + plEsc(a.n) + "' onclick=\"plcTira('" + id + "'," + k + ")\">🎲</button>" : "<span class='plc-roll-x'></span>")
+      + "</div>";
   }).join("");
-  return "<div class='plc-sez'><span class='pl-lbl'>Attacchi · " + sc.pa + " punti azione · movimento " + sc.mov + " quadretti</span>"
+  var tot = sc.attacchi.length;
+  return "<div class='plc-sez'><span class='pl-lbl'>Attacchi · " + sc.pa + " punti azione</span>"
     + (sc.stati ? "<div class='plc-sinfo'>" + plEsc(sc.stati) + (sc.fren ? " Causa Frenesia." : "") + "</div>" : "")
     + "<div class='plc-atks'>" + rows + "</div></div>";
+}
+
+/* ---------- zona dei dadi ---------- */
+function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
+function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.length = 8; }
+function plcTira(id, k){
+  var s = plState[id], cb = plcCb(s), sc = plcScheda(s); if(!sc || !sc.attacchi[k]) return;
+  var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv); if(!d) return;
+  var m = plcModAtk(s, cb, a, v), dadi = plcLancia(d.n, d.f);
+  var somma = dadi.reduce(function(x, y){ return x + y; }, 0), tot = somma;
+  if(m.meta) tot = Math.ceil(tot / 2);
+  tot = Math.max(0, tot + m.fl);
+  plcLog(cb, { t: a.n, f: d.n + "D" + d.f, dadi: dadi, note: m.note, tot: tot, extra: d.extra });
+  if(typeof sfxPlay === "function") sfxPlay("click");
+  plRender();
+}
+function plcTiraD20(id){
+  var cb = plcCb(plState[id]), r = plcLancia(1, 20);
+  plcLog(cb, { t: "Tiro libero", f: "1D20", dadi: r, note: [], tot: r[0] });
+  if(typeof sfxPlay === "function") sfxPlay("click");
+  plRender();
+}
+function plcLogClear(id){ plcCb(plState[id]).log = []; plRender(); }
+
+function plcDadiHTML(id, s, cb, sc, v){
+  var liv = "";
+  for(var n = 1; n <= PLC_LV_MAX; n++) liv += "<button class='plc-lv" + (cb.lv === n ? " on" : "") + "' onclick=\"plcLivello('" + id + "'," + n + ")\" aria-pressed='" + (cb.lv === n) + "'>" + n + "</button>";
+  var rows = cb.log.map(function(l, i){
+    return "<div class='plc-lg" + (i === 0 ? " new" : "") + "'><span class='plc-lgt'>" + plEsc(l.t) + " <i>" + l.f + (l.extra ? " " + plEsc(l.extra) : "") + "</i></span>"
+      + "<span class='plc-lgd'>[" + l.dadi.join(", ") + "]" + (l.note.length ? " " + plEsc(l.note.join(", ")) : "") + "</span>"
+      + "<b class='plc-lgn'>" + l.tot + "</b></div>";
+  }).join("");
+  var val = "<div class='plc-val'>"
+    + "<span>FOR <b>" + v.FOR + "</b> (" + plcSegno(v.bFOR) + ")</span>"
+    + "<span>DES <b>" + v.DES + "</b> (" + plcSegno(v.bDES) + ")</span>"
+    + "<span>Per colpirlo <b>CD " + (5 + v.bDES) + "</b></span>"
+    + "<span>Respingere <b>CD " + (13 + v.bFOR) + "</b></span>"
+    + (v.mov != null ? "<span>Movimento <b>" + v.mov + "</b></span>" : "")
+    + "</div>"
+    + (v.rotte.length ? "<div class='plc-rotte'>Parti rotte: " + plEsc(v.rotte.join(", ")) + "</div>" : "");
+  return "<div class='plc-sez plc-dadi'><span class='pl-lbl'>Livello e dadi</span>"
+    + "<div class='plc-lvrow'><span>Livello</span>" + liv + "<small>ogni livello aggiunge un dado a ogni attacco</small></div>"
+    + val
+    + "<div class='plc-lgbar'><button class='plc-d20' onclick=\"plcTiraD20('" + id + "')\">🎲 1D20</button>"
+    + (cb.log.length ? "<button class='plc-lgclr' onclick=\"plcLogClear('" + id + "')\">pulisci</button>" : "<small>Premi 🎲 accanto a un attacco: conta da solo livello, stati e parti rotte.</small>") + "</div>"
+    + (rows ? "<div class='plc-log'>" + rows + "</div>" : "")
+    + "</div>";
 }
 
 function plcPartiHTML(id, s, cb, sc){
@@ -196,9 +307,9 @@ function plcPartiHTML(id, s, cb, sc){
 /* tutto il blocco combattimento della scheda */
 function plcHTML(id){
   var s = plState[id]; if(!s) return "";
-  var cb = plcCb(s), sc = plcScheda(s);
+  var cb = plcCb(s), sc = plcScheda(s), v = plcValori(s);
   var cat = sc && sc.cat ? "<span class='plc-cat'>" + plEsc(sc.cat) + "</span>" : "";
-  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc) + plcAttacchiHTML(s, cb, sc) + plcPartiHTML(id, s, cb, sc) + "</div>";
+  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcPartiHTML(id, s, cb, sc) + "</div>";
 }
 
 /* pulsanti laterali della scheda */
