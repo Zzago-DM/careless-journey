@@ -22,7 +22,7 @@ function plcTaglia(s){ return (typeof PL_TAGLIE !== "undefined" && PL_TAGLIE[PL_
 function plcAttacchi(s){
   var sc = plcScheda(s), out = [];
   if(plcTaglia(s)){
-    out.push({ n: "Leggero", c: 1, d: "L", q: "sempre", note: sc.leggeri ? "Es.: " + sc.leggeri + "." : "", rot: sc.rotL, base: true });
+    out.push({ n: "Leggero", c: 1, d: "L", q: "sempre", note: sc.leggeri ? "Es.: " + sc.leggeri + "." : "", rot: sc.rotL, colpi: sc.colpiL, base: true });
     out.push({ n: "Pesante", c: 2, d: "P", q: "sempre", note: sc.pesanti ? "Es.: " + sc.pesanti + "." : "", rot: sc.rotP, base: true });
   }
   return out.concat(sc.speciali || []);

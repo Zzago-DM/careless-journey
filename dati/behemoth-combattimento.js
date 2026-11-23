@@ -13,6 +13,7 @@
      stati    = cosa infligge agli Slayer
      note     = righe di comportamento
      leggeri, pesanti = esempi di come raccontarli (solo descrizione: "morso, zampata…")
+     colpiL   = colpi del Leggero (es. 2 per le due chele del Kharabak)
      rotL, rotP = effetto delle parti rotte su Leggero / Pesante: { "Parte": "perde" | "meta" | numero }
      speciali = [{ n, c: punti azione, d: dadi, q: "sempre" | "furia" | "aether" | "entrambi", fin: attacco finale,
                    colpi, colpiFuria, rot, note }]
@@ -370,6 +371,32 @@ PL_COMB["Fenroar"] = {
   }
 };
 
+PL_COMB["Kharabak"] = {
+  pa: 8, mov: 8,
+  stati: "Token terrestri. Sanguinamento dagli spuntoni.",
+  leggeri: "artigliata con le due chele (massimo 4 di fila)", pesanti: "spazzata laterale con l'addome, carica breve",
+  colpiL: 2,
+  note: [
+    "È il Behemoth più rapido: 8 punti azione, fa molti attacchi uno dopo l'altro.",
+    "Artigliata: una schivata sola per tutte e due le chele; se fallisce prende entrambi i colpi.",
+    "Da aethercaricato gli crescono spuntoni sulle zampe anteriori: i leggeri fanno un dado pesante in più. Dopo il lancio degli spuntoni ci mettono 2 round a ricrescere.",
+    "Chi viene colpito da spuntoni o artigliate potenziate: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
+    "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round; Frenesia (proposta: 10 punti azione)."
+  ],
+  rotL: { "Zampa anteriore": "perde" },
+  speciali: [
+    { n: "Carica completa", c: 4, d: "2P", q: "sempre", note: "Si sposta così veloce da sembrare teletrasportarsi, si prepara e carica." },
+    { n: "Lancio degli spuntoni", c: 2, d: "P", q: "aether", note: "Spezza gli spuntoni e li lancia davanti a sé. Poi 2 round per ricrescere.", rot: { "Zampa anteriore": "perde" } },
+    { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, resta scoperto per 1 round." }
+  ],
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Zampa anteriore": "Perde l'artigliata e il lancio degli spuntoni.",
+    "Coda": "Perde la spazzata con l'addome (resta la carica)."
+  },
+  rotP: { "Testa": -2 }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -393,3 +420,4 @@ PL_COMB["Boreus Alboreo"].speciali = PL_COMB["Boreus Alboreo"].speciali.map(func
   return { n: "Salto a ritroso", c: 4, d: "3P", colpi: 2, q: "entrambi", fin: true,
     note: "Salta altissimo e atterra (1° colpo), poi torna indietro nel tempo e \"risalta\" al contrario fino al punto da cui era partito (2° colpo). Ogni colpo si schiva a parte. Se non colpisce nessuno, resta scoperto per 1 round." };
 });
+PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
