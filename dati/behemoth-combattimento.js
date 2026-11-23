@@ -330,3 +330,9 @@ PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestr
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
 PL_COMB["Pangar Gelovelo"] = plVariante("Pangar", {});
 PL_COMB["Boreus Alboreo"] = plVariante("Boreus", { stati: "Token radianti. Stordito solo con la Carica, da infuriato e aethercaricato." }, { "Carica glaciale": "Carica radiante", "minion glaciali": "minion radianti", "pilastro di ghiaccio": "pilastro di luce" });
+/* il Boreus Alboreo non usa il pilastro: salta, atterra e poi torna indietro nel tempo fino al punto di partenza */
+PL_COMB["Boreus Alboreo"].attacchi = PL_COMB["Boreus Alboreo"].attacchi.map(function(x){
+  if(x.n !== "Schianto dal pilastro") return x;
+  return { n: "Salto a ritroso", c: 4, d: "4D10", colpi: 2, q: "entrambi", fin: true,
+    note: "Salta altissimo e atterra (1° colpo), poi torna indietro nel tempo e \"risalta\" al contrario fino al punto da cui era partito (2° colpo). Ogni colpo si schiva a parte. Se non colpisce nessuno, resta scoperto per 1 round." };
+});
