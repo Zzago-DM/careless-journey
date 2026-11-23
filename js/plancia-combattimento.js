@@ -198,7 +198,7 @@ function plcModAtk(s, cb, a, v){
 function plcFormula(s, cb, a, v){
   var d = plcDadi(a, cb.lv); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
-  return d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+  return (a.colpi > 1 ? a.colpi + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
@@ -227,11 +227,14 @@ function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.le
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), sc = plcScheda(s); if(!sc || !sc.attacchi[k]) return;
   var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv); if(!d) return;
-  var m = plcModAtk(s, cb, a, v), dadi = plcLancia(d.n, d.f);
-  var somma = dadi.reduce(function(x, y){ return x + y; }, 0), tot = somma;
-  if(m.meta) tot = Math.ceil(tot / 2);
-  tot = Math.max(0, tot + m.fl);
-  plcLog(cb, { t: a.n, f: d.n + "D" + d.f, dadi: dadi, note: m.note, tot: tot, extra: d.extra });
+  var m = plcModAtk(s, cb, a, v), colpi = a.colpi > 1 ? a.colpi : 1, tutti = [], tots = [];
+  /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
+  for(var c = 0; c < colpi; c++){
+    var dadi = plcLancia(d.n, d.f), tot = dadi.reduce(function(x, y){ return x + y; }, 0);
+    if(m.meta) tot = Math.ceil(tot / 2);
+    tots.push(Math.max(0, tot + m.fl)); tutti.push("[" + dadi.join(", ") + "]");
+  }
+  plcLog(cb, { t: a.n, f: (colpi > 1 ? colpi + " × " : "") + d.n + "D" + d.f, dadi: tutti, note: m.note, tot: tots.join(" · "), extra: d.extra });
   if(typeof sfxPlay === "function") sfxPlay("click");
   plRender();
 }
@@ -248,7 +251,7 @@ function plcDadiHTML(id, s, cb, sc, v){
   for(var n = 1; n <= PLC_LV_MAX; n++) liv += "<button class='plc-lv" + (cb.lv === n ? " on" : "") + "' onclick=\"plcLivello('" + id + "'," + n + ")\" aria-pressed='" + (cb.lv === n) + "'>" + n + "</button>";
   var rows = cb.log.map(function(l, i){
     return "<div class='plc-lg" + (i === 0 ? " new" : "") + "'><span class='plc-lgt'>" + plEsc(l.t) + " <i>" + l.f + (l.extra ? " " + plEsc(l.extra) : "") + "</i></span>"
-      + "<span class='plc-lgd'>[" + l.dadi.join(", ") + "]" + (l.note.length ? " " + plEsc(l.note.join(", ")) : "") + "</span>"
+      + "<span class='plc-lgd'>" + (typeof l.dadi[0] === "string" ? l.dadi.join(" ") : "[" + l.dadi.join(", ") + "]") + (l.note.length ? " " + plEsc(l.note.join(", ")) : "") + "</span>"
       + "<b class='plc-lgn'>" + l.tot + "</b></div>";
   }).join("");
   var val = "<div class='plc-val'>"

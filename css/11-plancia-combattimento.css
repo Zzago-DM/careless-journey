@@ -90,3 +90,4 @@
 .plc-roll{flex:0 0 2rem;height:2rem;border-radius:4px;cursor:pointer;background:rgba(255,210,120,.08);border:1px solid rgba(255,210,120,.4);font-size:1rem;line-height:1}
 .plc-roll:hover{background:rgba(255,210,120,.2)}
 .plc-roll-x{flex:0 0 2rem}
+.plc-lgn{text-align:right;max-width:9rem}

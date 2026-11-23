@@ -16,6 +16,7 @@
      mod      = effetti delle rotture sulle statistiche, contati dalla Plancia:
                 { "Parte": { FOR: -2, DES: -2, mov: -2 oppure "meta" } }
      movFuria = quadretti in più da infuriato
+     negli attacchi, colpi = numero di colpi (ognuno si tira e si schiva a parte)
      negli attacchi, rot = { "Parte": "perde" | "meta" | numero } → se la parte è rotta l'attacco
                 non si può usare, fa metà danno, oppure ha quel malus ai danni
      rottura  = { "Nome parte": "effetto quando si rompe" } */
@@ -214,6 +215,32 @@ const PL_COMB = {
       "Testa": "La Carica fa 3 danni in meno ed è più facile da stordire.",
       "Zampa posteriore": "−1 DES e 2 quadretti di movimento in meno.",
       "Coda": "Perde la Spazzata laterale."
+    }
+  },
+  "Drask": {
+    cat: "Salamandre", pa: 6, mov: 8, movFuria: 2,
+    stati: "Token folgoranti.",
+    fren: false,
+    note: [
+      "Da infuriato non carica più di corsa: si fa colpire da un fulmine e si teletrasporta vicino agli Slayer.",
+      "Da aethercaricato può teletrasportarsi più volte nello stesso turno e sparare fulmini dalla bocca.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha attacchi finali: non resta mai scoperto."
+    ],
+    attacchi: [
+      { n: "Morso", c: 1, d: "1D6", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Colpo di coda", c: 1, d: "1D6", q: "sempre" },
+      { n: "Giro di coda", c: 2, d: "1D6", colpi: 2, q: "sempre", note: "Gira su se stesso: colpo di coda a 360°, due volte. Ogni colpo si schiva a parte.", rot: { "Coda": "perde" } },
+      { n: "Carica", c: 1, d: "1D8", q: "sempre", note: "Da infuriato usa il Teletrasporto fulmineo al suo posto." },
+      { n: "Teletrasporto fulmineo", c: 1, d: "1D4", q: "furia", note: "Un fulmine lo colpisce senza fargli danno e lui ricompare vicino agli Slayer. Il fulmine fa poco danno a chi è lì. Da aethercaricato può farlo più volte nel turno." },
+      { n: "Fulmini dalla bocca", c: 3, d: "1D6", colpi: 4, q: "aether", note: "Metà turno: 4 fulmini dritti verso gli Slayer. Ognuno si schiva a parte.", rot: { "Testa": "perde" } }
+    ],
+    mod: { "Zampa": { DES: -1 } },
+    rottura: {
+      "Testa": "Perde i Fulmini dalla bocca.",
+      "Zampa": "−1 DES.",
+      "Coda": "Perde il Giro di coda."
     }
   }
 };
