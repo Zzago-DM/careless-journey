@@ -16,7 +16,17 @@ function plcCb(s){
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
-function plcScheda(s){ return (typeof PL_COMB !== "undefined" && PL_COMB[plcBeh(s).nome]) || null; }
+function plcScheda(s){ return (typeof PL_COMB !== "undefined" && PL_COMB[plcBeh(s).nome]) || {}; }
+function plcTaglia(s){ return (typeof PL_TAGLIE !== "undefined" && PL_TAGLIE[PL_TAGLIA[plcBeh(s).nome]]) || null; }
+/* attacchi del Behemoth: Leggero e Pesante (dalla taglia) + i suoi speciali */
+function plcAttacchi(s){
+  var sc = plcScheda(s), out = [];
+  if(plcTaglia(s)){
+    out.push({ n: "Leggero", c: 1, d: "L", q: "sempre", note: sc.leggeri ? "Es.: " + sc.leggeri + "." : "", rot: sc.rotL, base: true });
+    out.push({ n: "Pesante", c: 2, d: "P", q: "sempre", note: sc.pesanti ? "Es.: " + sc.pesanti + "." : "", rot: sc.rotP, base: true });
+  }
+  return out.concat(sc.speciali || []);
+}
 function plcPvMax(s){ return plcBeh(s).pv[s.mult]; }
 function plcIsTesta(label){ return /^testa/i.test(label); }
 
@@ -133,7 +143,7 @@ function plcStatiHTML(id, s, cb, sc, v){
     righe.push("<b>Aethercaricato:</b> dura 3 round (4 se è sceso al 50% dei PV). Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
     if(sc && sc.scudo) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
   }
-  if(cb.furia && cb.aether && sc && sc.attacchi.some(function(a){ return a.q === "entrambi"; }))
+  if(cb.furia && cb.aether && plcAttacchi(s).some(function(a){ return a.q === "entrambi"; }))
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
   var pv = plcPvCur(s), meta = plcPvMax(s) / 2;
   var avviso = (pv <= meta && !(cb.furia && cb.aether)) ? "<div class='plc-avv'>Sotto il 50% dei PV: entra in furia e carica insieme, per 4 round.</div>" : "";
@@ -155,7 +165,7 @@ function plcRotta(s, label){
 /* statistiche del Behemoth con le rotture (sc.mod = { "Parte": { FOR:-2, DES:-2, mov:-2 | "meta" } }) */
 function plcValori(s){
   var b = plcBeh(s), sc = plcScheda(s);
-  var v = { FOR: b.stats.FOR, DES: b.stats.DES, mov: sc ? sc.mov : null, rotte: [] };
+  var v = { FOR: b.stats.FOR, DES: b.stats.DES, mov: sc.mov != null ? sc.mov : null, rotte: [] };
   var dm = PL_DROPS[b.nome];
   if(dm) dm.p.forEach(function(p, i){ var c = s.brokenParts[i] || 0; if(c) v.rotte.push(p.l + (p.q > 1 || p.rg ? " ×" + c : "")); });
   if(sc && sc.mod) Object.keys(sc.mod).forEach(function(parte){
@@ -180,10 +190,11 @@ function plcBlocco(s, cb, a){
   return "";
 }
 /* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
-function plcDadi(a, lv, facce){
-  var m = /(\d+)\s*D\s*(\d+)/i.exec(a.d || "");
-  if(!m) return null;
-  return { n: parseInt(m[1], 10) + (lv - 1), f: facce || parseInt(m[2], 10), base: parseInt(m[2], 10), extra: (a.d || "").replace(m[0], "").trim() };
+function plcDadi(a, lv, facce, tg){
+  var d = a.d || "", m = /^(\d*)\s*([LP])$/.exec(d.trim()), n, f, extra = "";
+  if(m){ if(!tg) return null; n = parseInt(m[1] || "1", 10); f = tg[m[2]]; }
+  else { m = /(\d+)\s*D\s*(\d+)/i.exec(d); if(!m) return null; n = parseInt(m[1], 10); f = parseInt(m[2], 10); extra = d.replace(m[0], "").trim(); }
+  return { n: n + (lv - 1), f: facce || f, base: f, extra: extra };
 }
 /* dado scelto a mano dal Master per un attacco (cb.dado[k] = facce) */
 var PLC_FACCE = [4, 6, 8, 10, 12, 20];
@@ -201,20 +212,21 @@ function plcModAtk(s, cb, a, v){
   return r;
 }
 function plcFormula(s, cb, a, v, k){
-  var d = plcDadi(a, cb.lv, cb.dado[k]); if(!d) return "—";
+  var d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
   var nc = plcColpi(cb, a);
   return (nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
-  if(!sc || !sc.attacchi) return "";
-  var rows = sc.attacchi.map(function(a, k){
-    var no = plcBlocco(s, cb, a), d = plcDadi(a, cb.lv, cb.dado[k]);
+  var lista = plcAttacchi(s), tg = plcTaglia(s);
+  if(!lista.length) return "";
+  var rows = lista.map(function(a, k){
+    var no = plcBlocco(s, cb, a), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s));
     var sel = d ? "<select class='plc-dsel" + (cb.dado[k] ? " on" : "") + "' title='Cambia dado' aria-label='Dado di " + plEsc(a.n) + "' onchange=\"plcSetDado('" + id + "'," + k + ",this.value)\"><option value=''>D" + d.base + "</option>"
       + PLC_FACCE.filter(function(f){ return f !== d.base; }).map(function(f){ return "<option value='" + f + "'" + (cb.dado[k] === f ? " selected" : "") + ">D" + f + "</option>"; }).join("") + "</select>" : "";
     var costo = (typeof a.c === "number") ? a.c : "—";
-    return "<div class='plc-atk" + (no ? " off" : "") + (a.fin ? " fin" : "") + "'>"
+    return "<div class='plc-atk" + (no ? " off" : "") + (a.fin ? " fin" : "") + (a.base ? " base" : "") + "'>"
       + "<span class='plc-ac'>" + costo + "</span>"
       + "<div class='plc-ai'><div class='plc-an'>" + plEsc(a.n) + (a.fin ? " <em>attacco finale</em>" : "") + "</div>"
       + (no ? "<div class='plc-aq'>" + plEsc(no) + "</div>" : "")
@@ -223,9 +235,13 @@ function plcAttacchiHTML(id, s, cb, sc, v){
       + (d && !no ? "<button class='plc-roll' title='Tira i dadi' aria-label='Tira i dadi di " + plEsc(a.n) + "' onclick=\"plcTira('" + id + "'," + k + ")\">🎲</button>" : "<span class='plc-roll-x'></span>")
       + "</div>";
   }).join("");
-  var tot = sc.attacchi.length;
-  return "<div class='plc-sez'><span class='pl-lbl'>Attacchi · " + sc.pa + " punti azione</span>"
-    + (sc.stati ? "<div class='plc-sinfo'>" + plEsc(sc.stati) + (sc.fren ? " Causa Frenesia." : "") + "</div>" : "")
+  var nome = plcBeh(s).nome, extra = [];
+  if(typeof PL_FRENESIA !== "undefined" && PL_FRENESIA.indexOf(nome) >= 0) extra.push("Può dare Frenesia.");
+  if(typeof PL_SANGUE !== "undefined" && PL_SANGUE.indexOf(nome) >= 0) extra.push("Può dare Sanguinamento.");
+  var info = (sc.stati || "") + (extra.length ? " " + extra.join(" ") : "");
+  return "<div class='plc-sez'><span class='pl-lbl'>Attacchi" + (sc.pa ? " · " + sc.pa + " punti azione" : "") + (tg ? " · taglia " + tg.nome.toLowerCase() + " (leggero D" + tg.L + ", pesante D" + tg.P + ")" : "") + "</span>"
+    + (info.trim() ? "<div class='plc-sinfo'>" + plEsc(info.trim()) + "</div>" : "")
+    + (!sc.speciali ? "<div class='plc-sinfo'>Speciali non ancora scritti.</div>" : "")
     + "<div class='plc-atks'>" + rows + "</div></div>";
 }
 
@@ -285,8 +301,8 @@ function plcEvHTML(id, s, cb, sc){
 function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
 function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.length = 8; }
 function plcTira(id, k){
-  var s = plState[id], cb = plcCb(s), sc = plcScheda(s); if(!sc || !sc.attacchi[k]) return;
-  var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k]); if(!d) return;
+  var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
+  var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
   var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){
@@ -375,7 +391,8 @@ function plcPartiHTML(id, s, cb, sc){
 function plcSinistra(id){
   var s = plState[id]; if(!s) return "";
   var cb = plcCb(s), sc = plcScheda(s), v = plcValori(s);
-  var cat = sc && sc.cat ? "<span class='plc-cat'>" + plEsc(sc.cat) + "</span>" : "";
+  var tg = plcTaglia(s);
+  var cat = (sc.cat ? "<span class='plc-cat'>" + plEsc(sc.cat) + "</span> " : "") + (tg ? "<span class='plc-cat'>Taglia " + plEsc(tg.nome.toLowerCase()) + "</span>" : "");
   return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcEvHTML(id, s, cb, sc) + "</div>";
 }
 /* colonna destra: parti con PV e loot */
