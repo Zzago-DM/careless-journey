@@ -449,3 +449,10 @@ PL_COMB["Boreus Alboreo"].speciali = PL_COMB["Boreus Alboreo"].speciali.map(func
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
 PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti. Trattiene con i viticci." });
 PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri. Trattiene con i viticci." });
+PL_COMB["Koshai Alboreo"].speciali.push(
+  { n: "Palle di luce", c: 2, d: "P", q: "sempre", note: "Spara una palla di luce a distanza." },
+  { n: "Alterare il tempo", c: 3, d: "", q: "sempre", note: "Proposta: metà turno, rallenta il tempo intorno a sé. Per 1 round gli Slayer entro 5 quadretti hanno metà movimento e niente azione bonus." }
+);
+PL_COMB["Koshai Foscomanto"].speciali.push(
+  { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." }
+);
