@@ -12,6 +12,7 @@
      perc     = percentuali dei PV delle parti, se diverse da quelle generali: { "Testa": {mir:25, lac:20} }
      attacchi = [{ n: nome, c: costo in punti azione, d: dadi, q: quando ("sempre", "furia", "aether", "entrambi"),
                    fin: true se è l'attacco finale (se fallisce, il Behemoth resta scoperto), note }]
+     scudo    = true (scudo su tutte le parti) oppure ["Testa","Coda"] (solo quelle parti)
      rottura  = { "Nome parte": "effetto quando si rompe" } */
 
 /* Colori dei tre tipi di attacco: diversi da quelli degli elementi (Folgorante, Ardente, Glaciale) */
@@ -79,6 +80,29 @@ const PL_COMB = {
     rottura: {
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la Carica arriva a metà distanza.",
+      "Coda": "Perde la Spazzata laterale."
+    }
+  },
+  "Pangar": {
+    cat: "Colosso", pa: 4, mov: 10,
+    stati: "Token glaciali (Ghiacciato / Ibernato).",
+    fren: false,
+    scudo: ["Testa", "Coda"],
+    note: [
+      "Da aethercaricato: scudo da 15 PV solo su testa e coda, non sulle zampe.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round."
+    ],
+    attacchi: [
+      { n: "Testata", c: 1, d: "1D8", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D8", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D8", q: "sempre" },
+      { n: "Carica", c: 1, d: "1D12", q: "sempre" },
+      { n: "Caricata rotolata", c: 2, d: "2D8", q: "aether", note: "Al posto della carica si arrotola e rotola addosso a uno Slayer." },
+      { n: "Caricata rotolata furiosa", c: 4, d: "4D10", q: "entrambi", fin: true, note: "Si arrotola a riccio e rotola per la mappa per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." }
+    ],
+    rottura: {
+      "Testa": "Più facile da stordire e perde la Testata.",
+      "Zampa posteriore": "−3 FOR: le zampate fanno meno danni.",
       "Coda": "Perde la Spazzata laterale."
     }
   }

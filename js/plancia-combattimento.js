@@ -59,9 +59,11 @@ function plcAether(id){
 function plcPP(cb, key){ if(!cb.pp[key]) cb.pp[key] = { mir:0, lac:0, sc:0, rotta:false }; return cb.pp[key]; }
 
 /* applica il danno allo scudo, se c'è; restituisce il danno che passa alla parte */
-function plcScudo(s, cb, p, n){
+/* scudo: true = tutte le parti; un elenco = solo quelle parti (es. ["Testa","Coda"]) */
+function plcHaScudo(sc, label){ return !!(sc && sc.scudo && (sc.scudo === true || sc.scudo.indexOf(label) >= 0)); }
+function plcScudo(s, cb, p, n, label){
   var sc = plcScheda(s);
-  if(!cb.aether || !sc || !sc.scudo) return n;
+  if(!cb.aether || !plcHaScudo(sc, label)) return n;
   var resto = PL_SCUDO - (p.sc || 0);
   if(resto <= 0) return n;
   var preso = Math.min(resto, n);
@@ -76,7 +78,7 @@ function plcColpo(id, i, k, tipo){
   var n = inp ? parseInt(inp.value, 10) : NaN;
   if(isNaN(n) || n <= 0){ if(inp) inp.focus(); return; }
   var label = dm.p[i].l, key = i + "-" + k, p = plcPP(cb, key);
-  var passa = plcScudo(s, cb, p, n);
+  var passa = plcScudo(s, cb, p, n, label);
 
   if(tipo === "sto"){
     /* stordente: va alla soglia di stordimento della testa */
@@ -124,7 +126,7 @@ function plcStatiHTML(id, s, cb, sc){
   if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round (4 se è sceso al 50% dei PV).");
   if(cb.aether){
     righe.push("<b>Aethercaricato:</b> dura 3 round (4 se è sceso al 50% dei PV). Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
-    if(sc && sc.scudo) righe.push("Ogni parte ha uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
+    if(sc && sc.scudo) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
   }
   if(cb.furia && cb.aether && sc && sc.attacchi.some(function(a){ return a.q === "entrambi"; }))
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
@@ -165,7 +167,7 @@ function plcPartiHTML(id, s, cb, sc){
       var nome = part.l + (q > 1 ? " " + (k + 1) : "");
       var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mirato")
                 + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lacerante");
-      if(cb.aether && sc && sc.scudo && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
+      if(cb.aether && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
       var testa = plcIsTesta(part.l);
       if(testa){
         var soglia = plcSoglia(s, cb.st.n);
