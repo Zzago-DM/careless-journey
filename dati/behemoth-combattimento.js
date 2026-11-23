@@ -155,5 +155,30 @@ const PL_COMB = {
       "Zampa": "Si muove di 2 quadretti in meno.",
       "Coda": "Perde il Colpo di coda."
     }
+  },
+  "Embermane": {
+    cat: "Canidi", pa: 6, mov: 8,
+    stati: "Token ardenti.",
+    fren: false,
+    note: [
+      "Ogni attacco base costa 1 punto azione.",
+      "Sotto il 50% dei PV: infuriato e aethercaricato per 4 round, e diventa più veloce (movimento 12).",
+      "Non ha attacchi finali: non resta mai scoperto."
+    ],
+    attacchi: [
+      { n: "Morso", c: 1, d: "1D6", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D4", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D4", q: "sempre" },
+      { n: "Carica", c: 1, d: "1D6", q: "sempre", note: "Da infuriato usa la Carica furiosa." },
+      { n: "Carica furiosa", c: 1, d: "1D10", q: "furia", note: "La carica da infuriato: fa più danno." },
+      { n: "Palle di fuoco a parabola", c: 2, d: "1D8", q: "entrambi", note: "A distanza: le spara verso l'alto e ricadono a terra sul bersaglio, come un mortaio." },
+      { n: "Raffica di palle di fuoco", c: 6, d: "1D6 a palla", q: "entrambi", note: "Tutto il turno: 4 o 5 palle di fuoco una dopo l'altra, a cono davanti a sé. Ogni palla si schiva a parte." }
+    ],
+    rottura: {
+      "Corno": "La Carica fa metà danno.",
+      "Testa": "Il morso non dà più token.",
+      "Zampa": "−2 DES; la Carica arriva a metà distanza.",
+      "Coda": "Perde la Spazzata laterale."
+    }
   }
 };
