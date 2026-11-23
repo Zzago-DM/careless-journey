@@ -380,7 +380,7 @@ function plcPartiHTML(id, s, cb, sc){
       + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>"
       + rott + "<div class='plc-ist" + (q > 1 ? " multi" : "") + "'>" + istanze + "</div></div>";
   });
-  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato</span><span style='color:" + C.lac + "'>■ Lacerante</span><span style='color:" + C.sto + "'>■ Stordente</span>"
+  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato</span><span style='color:" + C.lac + "'>■ Lacerante</span><span style='color:" + C.sto + "'>■ Stordente (solo testa)</span>"
     + ((sc && sc.scudo) ? "<span style='color:" + C.scudo + "'>■ Scudo</span>" : "") + "</div>";
   return "<div class='plc-sez plc-partisez'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti, PV e loot <button class='pl-dcreset' onclick=\"plPartsReset('" + id + "')\">Azzera parti</button></span>" + leg
     + "<div class='plc-help'>Scrivi i danni e scegli il tipo di colpo (Invio = mirato). I danni vanno anche sui PV attuali; quando una barra si svuota la parte si rompe e il loot si segna da solo. Con − e + correggi a mano le parti rotte.</div>"
