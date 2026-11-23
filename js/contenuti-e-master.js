@@ -45,7 +45,7 @@ function plPartsReset(id){tcjConferma({titolo:"Riparare tutte le parti?",testo:"
 function plEsc(x){return (""+x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function plRar(r){return "<span class='pl-rp "+r+"'>"+r+"</span>";}
 /* PL_DROPS: spostato in dati/plancia.js */
-function plDrops(id){
+function plDrops(id,soloRiepilogo){
   var s=plState[id], dm=PL_DROPS[PL_BEHEMOTHS[s.behIndex].nome];
   if(!dm)return "";
   var parts=dm.p.map(function(p,i){
@@ -65,6 +65,7 @@ function plDrops(id){
   var mats=order.length?order.map(function(n){return "<div class='pl-dcmat'><span>"+plEsc(n)+" <b>\u00d7"+agg[n].q+"</b></span>"+plRar(agg[n].r)+"</div>";}).join(""):"<div class='pl-dcempty'>Nessuna parte rotta \u2014 spunta le parti qui sopra.</div>";
   var kills=dm.k.map(function(k){return "<div class='pl-dckill'><span>"+plEsc(k.m)+"</span>"+plRar(k.r)+"</div>";}).join("");
   var notes=(dm.nt&&dm.nt.length)?"<div class='pl-dcnotes'>"+dm.nt.map(function(n){return "<div>"+plEsc(n)+"</div>";}).join("")+"</div>":"";
+  if(soloRiepilogo)return "<div class='pl-drops plc-riep'>"+notes+"<div class='pl-dcsub'>Materiali ottenuti</div><div class='pl-dcmats'>"+mats.replace("spunta le parti qui sopra","colpisci o segna le parti qui sopra")+"</div><div class='pl-dcsub'>Drop da Uccisione (casuali)</div>"+kills+"</div>";
   return "<div class='pl-drops'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti rotte &amp; Drop <button class='pl-dcreset' onclick=\"plPartsReset('"+id+"')\">Azzera parti</button></span><div class='pl-dcparts'>"+parts+"</div>"+notes+"<div class='pl-dcsub'>Materiali ottenuti</div><div class='pl-dcmats'>"+mats+"</div><div class='pl-dcsub'>Drop da Uccisione (casuali)</div>"+kills+"</div>";
 }
 function plRender(){const el=document.getElementById("pl-list");if(!el)return;el.innerHTML=Object.keys(plState).map(id=>plCard(id)).join("");}
@@ -75,22 +76,41 @@ function plCard(id){
   const statsHTML=PL_STAT_ORDER.map(sk=>{const val=beh.stats[sk];const bon=beh.bonus[sk];const bs=bon>=0?"+"+bon:bon;return `<div class="pl-stat"><div class="sk">${sk}</div><div class="sv">${val}</div><div class="sb">${bs}</div></div>`;}).join("");
   const tokensHTML=PL_ELEMENTS.map(e=>{const val=s.tokens[e.k];const on=s.malus[e.k];let dots="";for(let n=1;n<=10;n++){const filled=n<=val;const bg=filled?e.c:"rgba(0,0,0,.25)";const bd=filled?e.c:"rgba(255,255,255,.18)";dots+=`<button class="pl-dot" style="background:${bg};border-color:${bd}" onclick="plSetToken('${id}','${e.k}',${n})" title="${n}"></button>`;}return `<div class="pl-trow"><span class="pl-tname" style="color:${e.c}">${e.k}</span><div class="pl-tdots">${dots}</div><span class="pl-malus ${on?'on':''}" style="color:${e.c}" onclick="plToggleMalus('${id}','${e.k}')">Malus</span></div>`;}).join("");
   const dropsHTML=plDrops(id);
-  const combHTML=typeof plcHTML==="function"?plcHTML(id):"";
-  const latoHTML=typeof plcLato==="function"?plcLato(id):"";
-  const cbs=s.cb||{};
-  return `<div class="pl-card${latoHTML?" plc-con-lato":""}${cbs.furia?" plc-furia":""}${cbs.aether?" plc-aether":""}">${latoHTML}
+  if(typeof plcSinistra==="function")return plCardLarga(id,s,beh,pvMax,multOpts,statsHTML,tokensHTML);
+  const dropsHTML2=dropsHTML;
+  return `<div class="pl-card">
     <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
     <div style="margin-bottom:.7rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div>
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Statistiche</span><div class="pl-stats">${statsHTML}</div></div>
     <hr class="pl-sep">
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Punti Vita</span><div class="pl-pv"><select onchange="plSetMult('${id}',this.value)">${multOpts}</select><div class="pl-pvmax"><div class="n">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" oninput="plSetPvCur('${id}',this.value)"></div></div></div>
-    ${combHTML?`<hr class="pl-sep">${combHTML}`:""}
     <hr class="pl-sep">
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
     <hr class="pl-sep">
-    ${dropsHTML}
+    ${dropsHTML2}
     <hr class="pl-sep">
     <div><span class="pl-lbl">Variazioni / Note</span><textarea class="pl-var" placeholder="Modifiche, abilità speciali, condizioni particolari..." oninput="plSetVar('${id}',this.value)">${s.variazioni}</textarea></div>
+  </div>`;
+}
+/* Plancia larga: due colonne (combattimento a sinistra, parti con PV e loot a destra) */
+function plCardLarga(id,s,beh,pvMax,multOpts,statsHTML,tokensHTML){
+  const cbs=s.cb||{};
+  const pvCur=(parseInt(s.pvCurrent,10)>=0)?parseInt(s.pvCurrent,10):pvMax;
+  const pct=Math.max(0,Math.min(100,Math.round(pvCur/pvMax*100)));
+  return `<div class="pl-card plc-wide plc-con-lato${cbs.furia?" plc-furia":""}${cbs.aether?" plc-aether":""}">${plcLato(id)}
+    <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
+    <div class="plc-top">
+      <div class="plc-top-a"><div style="margin-bottom:.5rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div><div class="pl-stats">${statsHTML}</div></div>
+      <div class="plc-top-b"><span class="pl-lbl">Punti Vita</span><div class="pl-pv"><select onchange="plSetMult('${id}',this.value)">${multOpts}</select><div class="pl-pvmax"><div class="n">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" onchange="plSetPvCur('${id}',this.value);plRender()"></div></div>
+        <div class="plc-pvbar"><div style="width:${pct}%"></div><span>${pvCur} / ${pvMax}</span><i style="left:50%"></i></div></div>
+    </div>
+    <div class="plc-grid">
+      <div class="plc-col">${plcSinistra(id)}
+        <hr class="pl-sep"><div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
+        <div><span class="pl-lbl">Variazioni / Note</span><textarea class="pl-var" placeholder="Modifiche, abilità speciali, condizioni particolari..." oninput="plSetVar('${id}',this.value)">${s.variazioni}</textarea></div>
+      </div>
+      <div class="plc-col plc-col-dx">${plcDestra(id)}${plDrops(id,true)}</div>
+    </div>
   </div>`;
 }
 

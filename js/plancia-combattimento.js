@@ -330,44 +330,54 @@ function plcPartiHTML(id, s, cb, sc){
   if(!dm || !dm.p.length) return "";
   var C = PL_COLORI, out = "";
   dm.p.forEach(function(part, i){
-    var q = part.rg ? 1 : part.q;
+    var q = part.rg ? 1 : part.q, c = s.brokenParts[i] || 0, mx = part.rg ? 999 : part.q;
+    /* intestazione del gruppo: parte, loot, quante rotte */
+    var ctrl = "<div class='pl-dcstep plc-gstep'><button onclick=\"plPartStep('" + id + "'," + i + ",-1)\"" + (c <= 0 ? " disabled" : "") + ">−</button><span>" + c + " <i>" + (part.rg ? "♻" : "/" + part.q) + "</i></span><button onclick=\"plPartStep('" + id + "'," + i + ",1)\"" + (c >= mx ? " disabled" : "") + ">+</button></div>";
+    var fl = (part.cd ? " <span class='pl-dcfl c' title='condizionale'>⚡</span>" : "") + (part.rg ? " <span class='pl-dcfl r' title='si rigenera'>♻</span>" : "");
+    var rott = (sc && sc.rottura && sc.rottura[part.l]) ? "<div class='plc-rott'>Se si rompe: " + plEsc(sc.rottura[part.l]) + "</div>" : "";
+    var testa = plcIsTesta(part.l);
+    var istanze = "";
     for(var k = 0; k < q; k++){
       var key = i + "-" + k, p = cb.pp[key] || { mir:0, lac:0, sc:0, rotta:false };
-      var nome = part.l + (q > 1 ? " " + (k + 1) : "");
+      var nome = q > 1 ? "#" + (k + 1) : "";
       var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mirato")
                 + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lacerante");
       if(cb.aether && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
-      var testa = plcIsTesta(part.l);
-      if(testa){
-        var soglia = plcSoglia(s, cb.st.n);
-        barre += plcBarra(cb.st.d, soglia, C.sto, "Stordente");
-      }
-      var rott = (sc && sc.rottura && sc.rottura[part.l]) ? "<div class='plc-rott'>Se si rompe: " + plEsc(sc.rottura[part.l]) + "</div>" : "";
+      if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stordente");
       var idIn = "plc-in-" + id + "-" + i + "-" + k;
       var btn = function(tipo, nomeT){ return "<button class='plc-hit " + tipo + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
-      var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
+      var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(part.l + " " + nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
         + (p.rotta ? "" : btn("mir", "Mirato") + btn("lac", "Lacerante"))
         + (testa ? btn("sto", "Stordente") : "")
         + "<button class='plc-fix' title='Riporta la parte integra' onclick=\"plcRipara('" + id + "'," + i + "," + k + ")\">↺</button></div>";
       var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · prossima soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
-      out += "<div class='plc-part" + (p.rotta ? " rotta" : "") + "'><div class='plc-pn'>" + plEsc(nome) + (p.rotta ? " <span class='plc-rb'>ROTTA</span>" : "") + "</div>"
-        + barre + stord + rott + comandi + "</div>";
+      istanze += "<div class='plc-part" + (p.rotta ? " rotta" : "") + "'>" + (nome || p.rotta ? "<div class='plc-pn'>" + nome + (p.rotta ? " <span class='plc-rb'>ROTTA</span>" : "") + "</div>" : "")
+        + barre + stord + comandi + "</div>";
     }
+    out += "<div class='plc-grp" + (c ? " ha-rotte" : "") + "'><div class='plc-gh'><div class='plc-gt'><b>" + plEsc(part.l) + (q > 1 ? " ×" + q : "") + "</b>" + fl
+      + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>"
+      + rott + "<div class='plc-ist" + (q > 1 ? " multi" : "") + "'>" + istanze + "</div></div>";
   });
   var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato</span><span style='color:" + C.lac + "'>■ Lacerante</span><span style='color:" + C.sto + "'>■ Stordente</span>"
     + ((sc && sc.scudo) ? "<span style='color:" + C.scudo + "'>■ Scudo</span>" : "") + "</div>";
-  return "<div class='plc-sez'><span class='pl-lbl'>PV delle parti</span>" + leg
-    + "<div class='plc-help'>Scrivi i danni e scegli il tipo di colpo. I danni vanno anche sui PV attuali; quando una barra si svuota la parte si rompe e il loot si segna da solo.</div>"
-    + "<div class='plc-parts'>" + out + "</div></div>";
+  return "<div class='plc-sez plc-partisez'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti, PV e loot <button class='pl-dcreset' onclick=\"plPartsReset('" + id + "')\">Azzera parti</button></span>" + leg
+    + "<div class='plc-help'>Scrivi i danni e scegli il tipo di colpo (Invio = mirato). I danni vanno anche sui PV attuali; quando una barra si svuota la parte si rompe e il loot si segna da solo. Con − e + correggi a mano le parti rotte.</div>"
+    + "<div class='plc-gruppi'>" + out + "</div></div>";
 }
 
-/* tutto il blocco combattimento della scheda */
-function plcHTML(id){
+/* colonna sinistra: stati, livello e dadi, attacchi, evocazioni */
+function plcSinistra(id){
   var s = plState[id]; if(!s) return "";
   var cb = plcCb(s), sc = plcScheda(s), v = plcValori(s);
   var cat = sc && sc.cat ? "<span class='plc-cat'>" + plEsc(sc.cat) + "</span>" : "";
-  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcEvHTML(id, s, cb, sc) + plcPartiHTML(id, s, cb, sc) + "</div>";
+  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcEvHTML(id, s, cb, sc) + "</div>";
 }
+/* colonna destra: parti con PV e loot */
+function plcDestra(id){
+  var s = plState[id]; if(!s) return "";
+  return plcPartiHTML(id, s, plcCb(s), plcScheda(s));
+}
+function plcHTML(id){ return plcSinistra(id) + plcDestra(id); }
 
 /* pulsanti laterali della scheda */
 function plcLato(id){
