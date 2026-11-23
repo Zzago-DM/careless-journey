@@ -345,6 +345,31 @@ PL_COMB["Stormclaw"] = {
   }
 };
 
+PL_COMB["Fenroar"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token terrestri.",
+  note: [
+    "Plasma la terra: alza rocce sospese e le usa per saltare e piombare addosso agli Slayer.",
+    "Da infuriato è più veloce: 2 quadretti in più.",
+    "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+    "Non ha attacchi finali."
+  ],
+  rotL: { "Coda": -2 },
+  speciali: [
+    { n: "Rocce sospese", c: 1, d: "", q: "sempre", note: "Plasma la terra e alza una roccia sospesa (15 PV) su cui può saltare." },
+    { n: "Balzo dalla roccia", c: 2, d: "P", q: "sempre", note: "Salta da una roccia sospesa e piomba su uno Slayer. Serve almeno una roccia in campo." },
+    { n: "Pugno di terra", c: 2, d: "L", colpi: 2, q: "aether", note: "Proposta: fa esplodere due spuntoni di roccia dal terreno sotto gli Slayer. Ognuno si schiva a parte." }
+  ],
+  evoc: [{ k: "roccia", n: "Roccia sospesa", pv: 15, q: "sempre", note: "ci salta sopra per il Balzo; distruggerla gli toglie l'appoggio." }],
+  mod: { "Corno": { FOR: -2 }, "Zampa": { DES: -2, mov: -2 } },
+  rottura: {
+    "Corno": "−2 FOR.",
+    "Testa": "Il morso non dà più token.",
+    "Zampa": "−2 DES e 2 quadretti di movimento in meno.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
