@@ -320,6 +320,31 @@ const PL_COMB = {
   }
 };
 
+PL_COMB["Stormclaw"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token folgoranti.",
+  note: [
+    "Da infuriato è più veloce: 2 quadretti in più.",
+    "Può attraversare i suoi recinti elettrificati senza danno; gli Slayer no.",
+    "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+    "Non ha attacchi finali."
+  ],
+  rotL: { "Coda": -2 },
+  speciali: [
+    { n: "Teletrasporto fulminante", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare vicino a uno Slayer; il fulmine fa poco danno a chi è lì.", rot: { "Corna": "perde" } },
+    { n: "Recinto elettrificato", c: 2, d: "", q: "sempre", note: "Crea un recinto elettrificato da 15 PV. Lui lo attraversa, gli Slayer no." },
+    { n: "Scossa del recinto", c: "—", d: "L", q: "sempre", note: "A uno Slayer che tocca o prova ad attraversare un recinto." }
+  ],
+  evoc: [{ k: "recinto", n: "Recinto elettrificato", pv: 15, q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
+  mod: { "Zampa": { DES: -3 } },
+  rottura: {
+    "Corna": "Perde il Teletrasporto fulminante.",
+    "Testa": "Il morso non dà più token.",
+    "Zampa": "−3 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
