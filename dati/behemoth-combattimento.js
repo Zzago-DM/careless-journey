@@ -454,5 +454,9 @@ PL_COMB["Koshai Alboreo"].speciali.push(
   { n: "Alterare il tempo", c: 3, d: "", q: "sempre", note: "Proposta: metà turno, rallenta il tempo intorno a sé. Per 1 round gli Slayer entro 5 quadretti hanno metà movimento e niente azione bonus." }
 );
 PL_COMB["Koshai Foscomanto"].speciali.push(
-  { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." }
+  { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." },
+  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 3 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." }
 );
+PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).concat([
+  { k: "bomba", n: "Bomba oscura", pv: 10, crea: 3, q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
+]);
