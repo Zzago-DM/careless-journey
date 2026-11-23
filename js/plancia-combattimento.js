@@ -11,6 +11,7 @@ function plcCb(s){
   if(!s.cb.st) s.cb.st = { d:0, n:0 };
   if(!s.cb.lv) s.cb.lv = 1;
   if(!s.cb.log) s.cb.log = [];
+  if(!s.cb.ev) s.cb.ev = [];
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -198,7 +199,8 @@ function plcModAtk(s, cb, a, v){
 function plcFormula(s, cb, a, v){
   var d = plcDadi(a, cb.lv); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
-  return (a.colpi > 1 ? a.colpi + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+  var nc = plcColpi(cb, a);
+  return (nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
@@ -221,13 +223,65 @@ function plcAttacchiHTML(id, s, cb, sc, v){
     + "<div class='plc-atks'>" + rows + "</div></div>";
 }
 
+/* colpi di un attacco: colpiFuria li cambia da infuriato (es. aculei raddoppiati) */
+function plcColpi(cb, a){ var n = (cb.furia && a.colpiFuria) ? a.colpiFuria : a.colpi; return n > 1 ? n : 1; }
+
+/* ---------- evocazioni: torrette, globi, cloni… (sc.evoc) ---------- */
+function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
+function plcEvCrea(id, k){
+  var s = plState[id], cb = plcCb(s), d = plcEvDef(plcScheda(s), k); if(!d) return;
+  for(var i = 0; i < (d.crea || 1); i++) cb.ev.push({ k: k, d: 0, c: 0 });
+  if(typeof sfxPlay === "function") sfxPlay("on");
+  plRender();
+}
+function plcEvColpo(id, j){
+  var s = plState[id], cb = plcCb(s), e = cb.ev[j]; if(!e) return;
+  var d = plcEvDef(plcScheda(s), e.k), inp = document.getElementById("plc-ev-" + id + "-" + j);
+  var n = inp ? parseInt(inp.value, 10) : NaN; if(isNaN(n) || n <= 0){ if(inp) inp.focus(); return; }
+  e.d = Math.min(d.pv, e.d + n);
+  if(e.d >= d.pv){
+    cb.ev.splice(j, 1);
+    if(d.spegneAether && cb.aether){ cb.aether = false; Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; }); }
+    if(d.distrutta) plcLog(cb, { t: d.n + " distrutta", f: "", dadi: [], note: [d.distrutta], tot: "✕" });
+    if(typeof sfxPlay === "function") sfxPlay("crack");
+  }
+  plRender();
+}
+function plcEvCarica(id, j){
+  var s = plState[id], cb = plcCb(s), e = cb.ev[j]; if(!e) return;
+  var d = plcEvDef(plcScheda(s), e.k); e.c = Math.min(d.cariche, e.c + 1);
+  if(e.c >= d.cariche && typeof sfxPlay === "function") sfxPlay("crack");
+  plRender();
+}
+function plcEvDel(id, j){ var cb = plcCb(plState[id]); cb.ev.splice(j, 1); plRender(); }
+
+function plcEvHTML(id, s, cb, sc){
+  if(!sc || !sc.evoc) return "";
+  var crea = sc.evoc.map(function(d){
+    var blocco = plcBlocco(s, cb, d);
+    return "<button class='plc-evadd' " + (blocco ? "disabled title='" + plEsc(blocco) + "'" : "") + " onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">+ " + plEsc(d.n) + ((d.crea || 1) > 1 ? " ×" + d.crea : "") + "</button>";
+  }).join("");
+  var lista = cb.ev.map(function(e, j){
+    var d = plcEvDef(sc, e.k); if(!d) return "";
+    var car = d.cariche ? "<div class='plc-evc'>" + (e.c >= d.cariche ? "<b>Cariche piene: " + plEsc(d.piena || "pronta") + "</b>" : "Cariche " + e.c + "/" + d.cariche)
+      + (e.c < d.cariche ? " <button onclick=\"plcEvCarica('" + id + "'," + j + ")\">+1 carica</button>" : "") + "</div>" : "";
+    return "<div class='plc-ev'><div class='plc-pn'>" + plEsc(d.n) + "</div>" + plcBarra(e.d, d.pv, "#9fd8ff", "PV") + car
+      + "<div class='plc-cmd'><input id='plc-ev-" + id + "-" + j + "' type='text' inputmode='numeric' placeholder='Danni' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcEvColpo('" + id + "'," + j + ")}\">"
+      + "<button class='plc-hit' onclick=\"plcEvColpo('" + id + "'," + j + ")\">Colpisci</button>"
+      + "<button class='plc-fix' title='Togli' onclick=\"plcEvDel('" + id + "'," + j + ")\">✕</button></div></div>";
+  }).join("");
+  var note = sc.evoc.map(function(d){ return d.note ? "<div><b>" + plEsc(d.n) + ":</b> " + plEsc(d.note) + "</div>" : ""; }).join("");
+  return "<div class='plc-sez'><span class='pl-lbl'>Evocazioni</span><div class='plc-help'>" + note + "</div>"
+    + "<div class='plc-evbar'>" + crea + "</div>" + (lista ? "<div class='plc-parts'>" + lista + "</div>" : "") + "</div>";
+}
+
 /* ---------- zona dei dadi ---------- */
 function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
 function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.length = 8; }
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), sc = plcScheda(s); if(!sc || !sc.attacchi[k]) return;
   var a = sc.attacchi[k], v = plcValori(s), d = plcDadi(a, cb.lv); if(!d) return;
-  var m = plcModAtk(s, cb, a, v), colpi = a.colpi > 1 ? a.colpi : 1, tutti = [], tots = [];
+  var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){
     var dadi = plcLancia(d.n, d.f), tot = dadi.reduce(function(x, y){ return x + y; }, 0);
@@ -251,7 +305,7 @@ function plcDadiHTML(id, s, cb, sc, v){
   for(var n = 1; n <= PLC_LV_MAX; n++) liv += "<button class='plc-lv" + (cb.lv === n ? " on" : "") + "' onclick=\"plcLivello('" + id + "'," + n + ")\" aria-pressed='" + (cb.lv === n) + "'>" + n + "</button>";
   var rows = cb.log.map(function(l, i){
     return "<div class='plc-lg" + (i === 0 ? " new" : "") + "'><span class='plc-lgt'>" + plEsc(l.t) + " <i>" + l.f + (l.extra ? " " + plEsc(l.extra) : "") + "</i></span>"
-      + "<span class='plc-lgd'>" + (typeof l.dadi[0] === "string" ? l.dadi.join(" ") : "[" + l.dadi.join(", ") + "]") + (l.note.length ? " " + plEsc(l.note.join(", ")) : "") + "</span>"
+      + "<span class='plc-lgd'>" + (!l.dadi.length ? "" : typeof l.dadi[0] === "string" ? l.dadi.join(" ") : "[" + l.dadi.join(", ") + "]") + (l.note.length ? " " + plEsc(l.note.join(", ")) : "") + "</span>"
       + "<b class='plc-lgn'>" + l.tot + "</b></div>";
   }).join("");
   var val = "<div class='plc-val'>"
@@ -312,7 +366,7 @@ function plcHTML(id){
   var s = plState[id]; if(!s) return "";
   var cb = plcCb(s), sc = plcScheda(s), v = plcValori(s);
   var cat = sc && sc.cat ? "<span class='plc-cat'>" + plEsc(sc.cat) + "</span>" : "";
-  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcPartiHTML(id, s, cb, sc) + "</div>";
+  return "<div class='plc'>" + cat + plcStatiHTML(id, s, cb, sc, v) + plcDadiHTML(id, s, cb, sc, v) + plcAttacchiHTML(id, s, cb, sc, v) + plcEvHTML(id, s, cb, sc) + plcPartiHTML(id, s, cb, sc) + "</div>";
 }
 
 /* pulsanti laterali della scheda */

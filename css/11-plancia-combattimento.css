@@ -91,3 +91,11 @@
 .plc-roll:hover{background:rgba(255,210,120,.2)}
 .plc-roll-x{flex:0 0 2rem}
 .plc-lgn{text-align:right;max-width:9rem}
+/* evocazioni */
+.plc-evbar{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem}
+.plc-evadd{border-radius:3px;padding:.35rem .6rem;font-family:'Cinzel',serif;font-size:.72rem;cursor:pointer;background:rgba(159,216,255,.08);border:1px solid rgba(159,216,255,.45);color:#cfeaff}
+.plc-evadd:disabled{opacity:.35;cursor:not-allowed}
+.plc-ev{background:rgba(159,216,255,.05);border:1px solid rgba(159,216,255,.25);border-radius:5px;padding:.55rem .6rem}
+.plc-evc{font-size:.76rem;color:#cfeaff;margin:.25rem 0}
+.plc-evc b{color:#ffd27a}
+.plc-evc button{background:none;border:1px solid rgba(159,216,255,.5);color:#cfeaff;border-radius:3px;font-size:.66rem;padding:0 .35rem;cursor:pointer;margin-left:.3rem}

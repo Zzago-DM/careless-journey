@@ -16,7 +16,10 @@
      mod      = effetti delle rotture sulle statistiche, contati dalla Plancia:
                 { "Parte": { FOR: -2, DES: -2, mov: -2 oppure "meta" } }
      movFuria = quadretti in più da infuriato
-     negli attacchi, colpi = numero di colpi (ognuno si tira e si schiva a parte)
+     negli attacchi, colpi = numero di colpi (ognuno si tira e si schiva a parte); colpiFuria = colpi da infuriato
+     evoc     = cose che il Behemoth crea in campo (torrette, globi…), con i loro PV:
+                [{ k, n: nome, pv, crea: quante ne crea, q: quando, cariche: n, piena: "cosa succede",
+                   spegneAether: true se distruggerla interrompe l'aethercarica, distrutta: "cosa succede", note }]
      negli attacchi, rot = { "Parte": "perde" | "meta" | numero } → se la parte è rotta l'attacco
                 non si può usare, fa metà danno, oppure ha quel malus ai danni
      rottura  = { "Nome parte": "effetto quando si rompe" } */
@@ -132,6 +135,7 @@ const PL_COMB = {
       { n: "Tornado di ghiaccio", c: 4, d: "2D10", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
       { n: "Globo di ghiaccio", c: 2, d: "", q: "entrambi", note: "Crea un globo di ghiaccio con 20 PV. Raggio 10 quadretti: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare. Sparisce quando i PV arrivano a 0." }
     ],
+    evoc: [{ k: "globo", n: "Globo di ghiaccio", pv: 20, q: "entrambi", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
     rottura: {
       "Testa": "−2 a colpire con la Beccata.",
       "Ala": "Non può più volare: gli Slayer lo schivano più facilmente (CD per Schivare −2).",
@@ -242,5 +246,74 @@ const PL_COMB = {
       "Zampa": "−1 DES.",
       "Coda": "Perde il Giro di coda."
     }
+  },
+  "Nayzaga": {
+    cat: "Salamandre", pa: 6, mov: 8, movFuria: 2,
+    stati: "Token folgoranti.",
+    fren: false,
+    note: [
+      "Ha gli aculei sulla schiena: li spara in alto e si piantano a terra come torrette.",
+      "Da aethercaricato la carica dà la scossa a chi ha intorno lungo il percorso, e crea la Torretta madre.",
+      "Torretta madre: ogni round prende 1 carica; dopo 3 round il Nayzaga esplode con un'ondata di fulmini intorno a sé. Se la torretta viene distrutta, l'aethercarica si interrompe e il Nayzaga resta a terra per 1 round.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha attacchi finali."
+    ],
+    attacchi: [
+      { n: "Morso", c: 1, d: "1D6", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D6", q: "sempre", rot: { "Coda": "perde" } },
+      { n: "Carica", c: 1, d: "1D8", q: "sempre" },
+      { n: "Pioggia di aculei", c: 2, d: "", q: "sempre", note: "Spara gli aculei in alto: si piantano a terra e diventano 4 torrette da 15 PV." },
+      { n: "Sfera della torretta", c: "—", d: "1D4", q: "sempre", note: "Ogni round ogni torretta d'aculei spara una sfera elettrica a uno Slayer." },
+      { n: "Carica elettrica", c: 1, d: "1D8", q: "aether", note: "Al posto della carica: chi gli sta intorno lungo il percorso prende la scossa (tira la Scossa)." },
+      { n: "Scossa della carica", c: "—", d: "1D6", q: "aether", note: "A ogni Slayer vicino al percorso della Carica elettrica." },
+      { n: "Sfere inseguitrici", c: "—", d: "1D6", q: "aether", note: "Ogni round la Torretta madre lancia una sfera per ogni Slayer in campo: lo segue." },
+      { n: "Esplosione di fulmini", c: "—", d: "3D8", q: "aether", note: "Quando la Torretta madre ha 3 cariche: ondata di fulmini intorno al Nayzaga." }
+    ],
+    evoc: [
+      { k: "torr", n: "Torretta d'aculei", pv: 15, crea: 4, q: "sempre", note: "4 per ogni Pioggia di aculei; ogni round spara una sfera a uno Slayer." },
+      { k: "madre", n: "Torretta madre", pv: 40, q: "aether", cariche: 3, piena: "il Nayzaga esplode (Esplosione di fulmini)", spegneAether: true, distrutta: "Aethercarica interrotta: il Nayzaga resta a terra per 1 round.", note: "1 carica a round; se distrutta interrompe l'aethercarica." }
+    ],
+    mod: { "Zampa": { DES: -2 } },
+    rottura: {
+      "Testa": "Il morso non dà più token.",
+      "Zampa": "−2 DES.",
+      "Coda": "Perde la Spazzata laterale."
+    }
+  },
+  "Quillshot": {
+    cat: "Salamandre", pa: 6, mov: 8, movFuria: 2,
+    stati: "Neutro: non dà token.",
+    fren: false,
+    note: [
+      "È un po' lento: la carica costa 2 punti azione.",
+      "Da infuriato tutti gli attacchi con gli aculei sono raddoppiati, e carica più volte di fila.",
+      "Gli aculei sulla schiena si rigenerano quando è aethercaricato.",
+      "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round.",
+      "Non ha attacchi finali."
+    ],
+    attacchi: [
+      { n: "Morso", c: 1, d: "1D6", q: "sempre" },
+      { n: "Zampata", c: 1, d: "1D6", q: "sempre" },
+      { n: "Spazzata laterale", c: 1, d: "1D6", q: "sempre", rot: { "Coda": "perde" } },
+      { n: "Carica", c: 2, d: "1D10", q: "sempre", rot: { "Testa": -2 } },
+      { n: "Cariche a raffica", c: 3, d: "1D10", colpi: 3, q: "furia", note: "Metà turno: più cariche una dopo l'altra, contano come un solo attacco. Ogni carica si schiva a parte.", rot: { "Testa": -2, "Zampa": "perde" } },
+      { n: "Aculei dall'alto", c: 2, d: "1D8", colpi: 1, colpiFuria: 2, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
+      { n: "Raffica d'aculei", c: 6, d: "2D6", colpi: 1, colpiFuria: 2, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." }
+    ],
+    mod: { "Zampa": { mov: -2 } },
+    rottura: {
+      "Testa": "La Carica fa 2 danni in meno.",
+      "Zampa": "Più lento (−2 movimento) e perde le Cariche a raffica.",
+      "Coda": "Perde la Spazzata laterale.",
+      "Aculei": "Si rigenerano quando è aethercaricato: si possono rompere di nuovo."
+    }
   }
 };
+
+/* Varianti: stessa logica del Behemoth base, cambia l'elemento (e qualche dettaglio) */
+function plVariante(base, diff){ var o = JSON.parse(JSON.stringify(PL_COMB[base])); for(var k in diff) o[k] = diff[k]; return o; }
+PL_COMB["Quillshot Fiammeggiante"] = plVariante("Quillshot", { stati: "Token ardenti." });
+PL_COMB["Nayzaga Statico"] = plVariante("Nayzaga", {});
+PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." });
+PL_COMB["Nayzaga Foscomanto"].note = ["Carica perpetua: sparisce in un portale e carica passando da un portale all'altro. A volte al suo posto carica un clone oscuro."].concat(PL_COMB["Nayzaga"].note);
