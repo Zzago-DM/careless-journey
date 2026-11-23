@@ -32,8 +32,8 @@ function plAdd(){
   plRender();
 }
 function plDel(id){const s=plState[id],bn=(s&&typeof PL_BEHEMOTHS!=="undefined"&&PL_BEHEMOTHS[s.behIndex])?PL_BEHEMOTHS[s.behIndex].nome:"";tcjConferma({titolo:"Togliere questo Behemoth dalla Plancia?",testo:"La scheda"+(bn?" di <b>"+String(bn).replace(/</g,"&lt;")+"</b>":"")+" verrà tolta dalla Plancia, con i suoi PV e le parti rotte.",si:"Sì, togli",attesa:0}).then(function(ok){if(!ok)return;sfxPlay("drop");delete plState[id];plRender();});}
-function plSetBeh(id,idx){plState[id].behIndex=parseInt(idx);plState[id].brokenParts={};plRender();}
-function plSetMult(id,m){plState[id].mult=m;plRender();}
+function plSetBeh(id,idx){plState[id].behIndex=parseInt(idx);plState[id].brokenParts={};delete plState[id].cb;plRender();}
+function plSetMult(id,m){plState[id].mult=m;if(plState[id].cb)plState[id].cb.pp={};plRender();}
 function plSetPvCur(id,v){plState[id].pvCurrent=v;}
 function plSetVar(id,v){plState[id].variazioni=v;}
 function plSetNumParts(id,v){let n=parseInt(v)||0;n=Math.max(0,Math.min(20,n));plState[id].numParts=n;Object.keys(plState[id].brokenParts).forEach(k=>{if(parseInt(k)>=n)delete plState[id].brokenParts[k];});plRender();}
@@ -75,12 +75,16 @@ function plCard(id){
   const statsHTML=PL_STAT_ORDER.map(sk=>{const val=beh.stats[sk];const bon=beh.bonus[sk];const bs=bon>=0?"+"+bon:bon;return `<div class="pl-stat"><div class="sk">${sk}</div><div class="sv">${val}</div><div class="sb">${bs}</div></div>`;}).join("");
   const tokensHTML=PL_ELEMENTS.map(e=>{const val=s.tokens[e.k];const on=s.malus[e.k];let dots="";for(let n=1;n<=10;n++){const filled=n<=val;const bg=filled?e.c:"rgba(0,0,0,.25)";const bd=filled?e.c:"rgba(255,255,255,.18)";dots+=`<button class="pl-dot" style="background:${bg};border-color:${bd}" onclick="plSetToken('${id}','${e.k}',${n})" title="${n}"></button>`;}return `<div class="pl-trow"><span class="pl-tname" style="color:${e.c}">${e.k}</span><div class="pl-tdots">${dots}</div><span class="pl-malus ${on?'on':''}" style="color:${e.c}" onclick="plToggleMalus('${id}','${e.k}')">Malus</span></div>`;}).join("");
   const dropsHTML=plDrops(id);
-  return `<div class="pl-card">
+  const combHTML=typeof plcHTML==="function"?plcHTML(id):"";
+  const latoHTML=typeof plcLato==="function"?plcLato(id):"";
+  const cbs=s.cb||{};
+  return `<div class="pl-card${latoHTML?" plc-con-lato":""}${cbs.furia?" plc-furia":""}${cbs.aether?" plc-aether":""}">${latoHTML}
     <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
     <div style="margin-bottom:.7rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div>
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Statistiche</span><div class="pl-stats">${statsHTML}</div></div>
     <hr class="pl-sep">
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Punti Vita</span><div class="pl-pv"><select onchange="plSetMult('${id}',this.value)">${multOpts}</select><div class="pl-pvmax"><div class="n">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" oninput="plSetPvCur('${id}',this.value)"></div></div></div>
+    ${combHTML?`<hr class="pl-sep">${combHTML}`:""}
     <hr class="pl-sep">
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
     <hr class="pl-sep">
