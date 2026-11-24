@@ -73,6 +73,11 @@
       "Nella linguetta <b>✉ Messaggi</b>, sul lato destro, adesso ci sono due chat: <b>🔒 Con il Master</b>, la vostra chat privata come prima, e <b>👥 Gruppo</b>, dove scrivete tutti insieme, Master compreso.",
       "Con <b>☑ Seleziona</b> potete scegliere i vostri messaggi ed eliminarli con <b>🗑 Elimina</b>: spariscono per tutti."
     ]}
+    ,{ id: "2026-11-nuovo-manuale-prova", i: "📖", t: "Il nuovo Manuale dello Slayer (prova)", p: [
+      "Nella sezione <b>Manuale dello Slayer</b> trovate il pulsante <b>«📖 Nuovo Manuale · versione di prova»</b>: è il manuale riscritto da capo, impaginato come un vero libro, con <b>65 pagine</b> divise in cinque Parti, esempi al tavolo, appendici e la scheda dello Slayer da stampare.",
+      "È ancora una <b>prova</b>: alcune regole e alcuni testi possono cambiare. Finché non diventa ufficiale, al tavolo vale il manuale attuale, che trovate accanto con il pulsante <b>«📜 Manuale attuale»</b>.",
+      "<small>Il file è pesante (circa 20 MB): sul telefono può metterci un po' ad aprirsi.</small>"
+    ]}
   ];
   var KV = "tcj-novita-viste", KD = "tcj-dispositivo";
   var L = null; try { L = window.localStorage; L.setItem("tcj-prova", "1"); L.removeItem("tcj-prova"); } catch(e){ L = null; }
