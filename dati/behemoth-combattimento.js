@@ -20,7 +20,9 @@
                 d può essere "L" / "P" (dado leggero / pesante della taglia, "2P" = due dadi pesanti)
                 oppure un dado fisso ("1D4"). Il livello aggiunge sempre un dado.
      scudo    = true (tutte le parti) oppure ["Testa","Coda"]
-     perc     = percentuali dei PV delle parti diverse da quelle generali
+     perc     = percentuali dei PV delle parti diverse da quelle generali (lac: 0 = niente barra lacerante)
+     testa    = nome della parte frontale dove va lo stordimento, se non si chiama "Testa"
+     Le parti sovrastanti (corno sopra la testa, antenne, gemma sulla coda) hanno 5% mirato e 1% lacerante.
      mod      = rotture sulle statistiche: { "Parte": { FOR: -2, DES: -2, mov: -2 | "meta" } }
      evoc     = cose create in campo (torrette, globi…): [{ k, n, pv (0 = senza PV, "terzo" = 1/3 dei PV del mostro), crea, elemento (true = elemento a caso), q, cariche, piena, distrutta, note }]
      elemCasuale = true se l'attacco ha un elemento a caso (il sito lo tira)
@@ -442,6 +444,7 @@ PL_COMB["Koshai"] = {
 
 PL_COMB["Skarn"] = {
   pa: 6, mov: 8,
+  perc: { "Armatura/Dorso": { mir: 5, lac: 0 } },
   stati: "Token terrestri.",
   leggeri: "zampata, testata, morso", pesanti: "lancia le rocce dello scudo e se le richiama addosso",
   note: [
@@ -705,10 +708,10 @@ PL_COMB["Cryomuth"] = {
 };
 
 PL_COMB["Shar'dmaw"] = {
-  pa: 4, mov: 8,
+  pa: 4, mov: 8, testa: "Corna",
   stati: "Token glaciali.",
   leggeri: "zampata, cornata", pesanti: "carica, colpo di coda",
-  note: ["Non ha una testa da colpire: non si può stordire.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
+  note: ["La sua testa sono le corna, sul davanti: lì va lo stordimento.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
   rotL: { "Coda": -2 }, rotP: { "Corna": -2 },
   speciali: [
     { n: "Rigetto glaciale", c: 2, d: "P", q: "sempre", note: "Da tutto il corpo rilascia aria gelida tutto intorno a sé: colpisce chi gli sta vicino." },
@@ -894,12 +897,12 @@ PL_COMB["Malkarion"] = {
 };
 
 PL_COMB["Agarus"] = {
-  pa: 6, mov: 2,
+  pa: 6, mov: 2, testa: "Tronco",
   stati: "Token terrestri e Avvelenamento.",
   leggeri: "colpo di liana, pestone di radice", pesanti: "manata col braccio-tronco",
   note: [
     "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
-    "Quasi non si muove (1 o 2 caselle): resta sempre al centro dell'arena. Non ha una testa: non si stordisce.",
+    "Quasi non si muove (1 o 2 caselle): resta sempre al centro dell'arena. La sua testa è la parte frontale del tronco: lì va lo stordimento.",
     "Pugno col braccio-tronco: il braccio si distrugge; nel round dopo deve usare il turno per ricostruirlo.",
     "Mossa finale: finché le radici restano in piedi, a ogni round tira la Rigenerazione delle radici (1D12 per radice). Intanto la zona intorno a lui è piena di tossine: token terrestri e Avvelenamento a chi ci sta.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."

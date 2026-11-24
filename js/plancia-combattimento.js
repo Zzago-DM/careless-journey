@@ -29,14 +29,23 @@ function plcAttacchi(s){
   return out.concat(sc.speciali || []);
 }
 function plcPvMax(s){ return plcBeh(s).pv[s.mult]; }
-function plcIsTesta(label){ return /^testa/i.test(label); }
+/* testa = dove va lo stordimento: "Testa", oppure la parte frontale indicata nella scheda (sc.testa) */
+function plcIsTesta(label, s){ var sc = s ? plcScheda(s) : null; return sc && sc.testa ? label === sc.testa : /^testa/i.test(label); }
+/* parti "sovrastanti" (corno sopra la testa, antenne, gemma sulla coda…): 5% mirato e 1% lacerante */
+var PLC_PERC_SOPRA = { mir: 5, lac: 1 };
+function plcSovrastante(s, label){
+  if(!/^(corno|corna|antenna|gemma)/i.test(label)) return false;
+  var dm = PL_DROPS[plcBeh(s).nome]; if(!dm) return false;
+  return dm.p.some(function(p){ return /^(testa|coda)/i.test(p.l); }) && !plcIsTesta(label, s);
+}
 
 /* percentuali di una parte: scheda del Behemoth, altrimenti regola generale */
 function plcPerc(s, label){
   var sc = plcScheda(s);
   if(sc && sc.perc && sc.perc[label]) return sc.perc[label];
+  if(plcSovrastante(s, label)) return PLC_PERC_SOPRA;
   var cat = (sc && sc.cat && typeof PL_CATEGORIE !== "undefined" && PL_CATEGORIE[sc.cat] && PL_CATEGORIE[sc.cat].perc) || PL_PERC_DEF;
-  return plcIsTesta(label) ? cat.testa : cat.altro;
+  return plcIsTesta(label, s) ? cat.testa : cat.altro;
 }
 function plcMaxParte(s, label, tipo){ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
 
@@ -516,19 +525,19 @@ function plcPartiHTML(id, s, cb, sc){
     elenco += "<div class='plc-grp" + (c ? " ha-rotte" : "") + "'><div class='plc-gh'><div class='plc-gt'><b>" + plEsc(part.l) + (part.q > 1 ? " ×" + part.q : "") + "</b>" + fl
       + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>" + rott + "</div>";
     /* riquadri sulla sagoma, uno per ogni parte */
-    var testa = plcIsTesta(part.l);
+    var testa = plcIsTesta(part.l, s), conLac = plcPerc(s, part.l).lac > 0;
     for(var k = 0; k < q; k++){
       var key = i + "-" + k, p = cb.pp[key] || { mir:0, lac:0, sc:0, rotta:false };
       var pos = plcPos(part.l, k, q);
       var nome = part.l + (q > 1 ? plcNomeLato(part.l, pos, q, k) : "");
       var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mir.")
-                + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lac.");
+                + (conLac ? plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lac.") : "");
       if(plcScudoOn(cb, sc) && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
       if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stord.");
       var idIn = "plc-in-" + id + "-" + i + "-" + k;
       var btn = function(tipo, nomeT, tit){ return "<button class='plc-hit " + tipo + "' title='" + tit + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
       var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
-        + (p.rotta ? "" : btn("mir", "M", "Mirato") + btn("lac", "L", "Lacerante"))
+        + (p.rotta ? "" : btn("mir", "M", "Mirato") + (conLac ? btn("lac", "L", "Lacerante") : ""))
         + (testa ? btn("sto", "S", "Stordente") : "")
         + "<button class='plc-fix' title='Riporta la parte integra' onclick=\"plcRipara('" + id + "'," + i + "," + k + ")\">↺</button></div>";
       var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
