@@ -13,6 +13,7 @@ function plcCb(s){
   if(!s.cb.log) s.cb.log = [];
   if(!s.cb.ev) s.cb.ev = [];
   if(!s.cb.dado) s.cb.dado = {};
+  if(s.cb.ca == null) s.cb.ca = 0;
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -134,21 +135,71 @@ function plcBarra(val, max, col, etichetta){
     + "<span class='plc-bn'>" + resto + "<i>/" + max + "</i></span></div>";
 }
 
+/* ---------- cariche aetheriche del Behemoth (24/11) ----------
+   +1 ogni volta che colpisce uno Slayer, massimo 5. Gli speciali costano 1–3 cariche.
+   Con 5 cariche può spenderle tutte per entrare in aethercarica.
+   La furia invece arriva dai PV: si infuria al 50% e al 25%. */
+var PLC_CA_MAX = 5;
+function plcCarica(id, d){
+  var cb = plcCb(plState[id]); cb.ca = Math.max(0, Math.min(PLC_CA_MAX, (cb.ca || 0) + d));
+  if(typeof sfxPlay === "function") sfxPlay(d > 0 ? "on" : "off");
+  plRender();
+}
+function plcEntraAether(id){
+  var s = plState[id], cb = plcCb(s); if(cb.ca < PLC_CA_MAX) return;
+  cb.ca = 0; cb.aether = true;
+  Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; });
+  plcLog(cb, { t: "Entra in aethercarica", f: "", dadi: [], note: ["spese 5 cariche"], tot: "✦" });
+  if(typeof sfxPlay === "function") sfxPlay("crack");
+  plRender();
+}
+/* cariche che costa uno speciale: 1 PA = 1, 2–3 PA = 2, 4+ PA = 3 (o il campo ca della scheda).
+   Leggero, Pesante, effetti passivi (—) e attacchi finali non costano cariche. */
+function plcCostoCa(a){
+  if(a.base || a.fin || typeof a.c !== "number") return 0;
+  if(a.ca != null) return a.ca;
+  return a.c <= 1 ? 1 : a.c <= 3 ? 2 : 3;
+}
+function plcUsa(id, k){
+  var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
+  var costo = plcCostoCa(a); cb.ca = Math.max(0, cb.ca - costo);
+  plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + " cariche"] : [], tot: "✓" });
+  plRender();
+}
+/* furia dai PV: 50% e 25% (una volta ciascuna) */
+function plcFuriaPV(s, cb){
+  var pv = plcPvCur(s), max = plcPvMax(s);
+  [50, 25].forEach(function(p){
+    var k = "f" + p;
+    if(pv <= max * p / 100 && !cb[k]){ cb[k] = true; cb.furia = true; plcLog(cb, { t: "Si infuria (" + p + "% dei PV)", f: "", dadi: [], note: [], tot: "🔥" }); }
+    if(pv > max * p / 100 && cb[k]) cb[k] = false;
+  });
+}
+function plcCaHTML(id, cb){
+  var pips = "";
+  for(var i = 0; i < PLC_CA_MAX; i++) pips += "<span class='plc-pip" + (i < cb.ca ? " on" : "") + "'></span>";
+  var pieno = cb.ca >= PLC_CA_MAX;
+  return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + PLC_CA_MAX + "</b>"
+    + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 colpo a segno</button>"
+    + "<button onclick=\"plcCarica('" + id + "',-1)\" title='Togli una carica'>−1</button>"
+    + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
+    + "<small>+1 carica ogni colpo a segno su uno Slayer. Gli speciali costano 1–3 cariche. Con 5 può entrare in aethercarica.</small></div>";
+}
+
 function plcStatiHTML(id, s, cb, sc, v){
+  plcFuriaPV(s, cb);
   var bs = plcSegno(v.bFOR);
   var righe = [];
   if(cb.furia || cb.aether) righe.push("Ogni attacco fa i suoi dadi <b>" + bs + "</b> (bonus FOR).");
-  if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round (4 se è sceso al 50% dei PV).");
+  if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round. Si infuria da solo al 50% e al 25% dei PV.");
   if(cb.aether){
-    righe.push("<b>Aethercaricato:</b> dura 3 round (4 se è sceso al 50% dei PV). Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
+    righe.push("<b>Aethercaricato:</b> dura 3 round. Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
     if(sc && sc.scudo) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
   }
   if(cb.furia && cb.aether && plcAttacchi(s).some(function(a){ return a.q === "entrambi"; }))
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
-  var pv = plcPvCur(s), meta = plcPvMax(s) / 2;
-  var avviso = (pv <= meta && !(cb.furia && cb.aether)) ? "<div class='plc-avv'>Sotto il 50% dei PV: entra in furia e carica insieme, per 4 round.</div>" : "";
   var note = (sc && sc.note) ? "<ul class='plc-note'>" + sc.note.map(function(n){ return "<li>" + plEsc(n) + "</li>"; }).join("") + "</ul>" : "";
-  return "<div class='plc-stati'>" + avviso + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
+  return "<div class='plc-stati'>" + plcCaHTML(id, cb) + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
 }
 
 /* ---------- livello, rotture e valori in combattimento ---------- */
@@ -184,7 +235,9 @@ function plcValori(s){
 /* l'attacco si può usare? ("" se sì, altrimenti il motivo) */
 function plcBlocco(s, cb, a){
   if(a.q === "furia" && !cb.furia) return "Da infuriato";
-  if(a.q === "aether" && !cb.aether) return "Da aethercaricato";
+  var costo = plcCostoCa(a);
+  if(a.q === "aether" && !cb.aether && !costo) return "Da aethercaricato";
+  if(costo && (cb.ca || 0) < costo) return "Servono " + costo + " cariche";
   if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
   if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
   return "";
@@ -228,11 +281,11 @@ function plcAttacchiHTML(id, s, cb, sc, v){
     var costo = (typeof a.c === "number") ? a.c : "—";
     return "<div class='plc-atk" + (no ? " off" : "") + (a.fin ? " fin" : "") + (a.base ? " base" : "") + "'>"
       + "<span class='plc-ac'>" + costo + "</span>"
-      + "<div class='plc-ai'><div class='plc-an'>" + plEsc(a.n) + (a.fin ? " <em>attacco finale</em>" : "") + "</div>"
+      + "<div class='plc-ai'><div class='plc-an'>" + plEsc(a.n) + (plcCostoCa(a) ? " <span class='plc-cac' title='cariche aetheriche'>✦" + plcCostoCa(a) + "</span>" : "") + (a.fin ? " <em>attacco finale</em>" : "") + "</div>"
       + (no ? "<div class='plc-aq'>" + plEsc(no) + "</div>" : "")
       + (a.note ? "<div class='plc-anote'>" + plEsc(a.note) + "</div>" : "") + "</div>"
       + "<span class='plc-ad'>" + plEsc(plcFormula(s, cb, a, v, k)) + "</span>" + sel
-      + (d && !no ? "<button class='plc-roll' title='Tira i dadi' aria-label='Tira i dadi di " + plEsc(a.n) + "' onclick=\"plcTira('" + id + "'," + k + ")\">🎲</button>" : "<span class='plc-roll-x'></span>")
+      + (d && !no ? "<button class='plc-roll' title='Tira i dadi' aria-label='Tira i dadi di " + plEsc(a.n) + "' onclick=\"plcTira('" + id + "'," + k + ")\">🎲</button>" : (!no && plcCostoCa(a) ? "<button class='plc-roll plc-usa' title='Usa (spende le cariche)' onclick=\"plcUsa('" + id + "'," + k + ")\">✓</button>" : "<span class='plc-roll-x'></span>"))
       + "</div>";
   }).join("");
   var nome = plcBeh(s).nome, extra = [];
@@ -310,7 +363,9 @@ function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.le
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
+  var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
   var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
+  if(costo) m.note = m.note.concat(["−" + costo + " cariche"]);
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){
     var dadi = plcLancia(d.n, d.f), tot = dadi.reduce(function(x, y){ return x + y; }, 0);
