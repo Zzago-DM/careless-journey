@@ -837,6 +837,35 @@ PL_COMB["Urska"] = {
   }
 };
 
+PL_COMB["Torgadoro"] = {
+  pa: 6, mov: 10, movFuria: 2,
+  stati: "Token ardenti. La Presa può Stordire.",
+  leggeri: "pugno, gomitata", pesanti: "doppio pugno, pestone",
+  note: [
+    "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
+    "Si combatte vicino a un vulcano.",
+    "Pugni rinforzati: per 3 round i suoi leggeri e pesanti tirano un dado in più (cambia il dado a mano o alza di uno il livello).",
+    "Pugno nella terra: resta fermo per un round. Se gli Slayer non fanno almeno 50 danni al pugno entro la fine del round, tutta l'arena si riempie di lava per 2 round: a inizio turno ogni Slayer prende il dado leggero e 2 token ardenti.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Braccio": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token ardenti.", rot: { "Braccio": "perde" } },
+    { n: "Giravolta fiammante", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno, dura un round: gira su se stesso velocissimo come un tornado di fuoco e si lancia contro gli Slayer. Ogni colpo si schiva a parte." },
+    { n: "Pugni rinforzati", c: 1, d: "", q: "sempre", note: "Infila i pugni nel terreno: il magma scioglie la roccia e gli forma pugni ancora più grossi (vedi nota).", rot: { "Guanti": "perde" } },
+    { n: "Palla di magma", c: 2, d: "2P", q: "sempre", note: "Strappa una roccia da terra, la scioglie col magma e la scaglia contro uno Slayer." },
+    { n: "Pugno nella terra", c: 6, d: "", q: "sempre", note: "Tutto il turno: pianta un pugno nel terreno e resta fermo per un round. Crealo nelle Evocazioni per contare i 50 danni da fare al pugno." },
+    { n: "Lava nell'arena", c: "—", d: "L", q: "sempre", note: "Se il Pugno nella terra non è stato fermato: per 2 round, a inizio turno, a ogni Slayer (più 2 token ardenti)." },
+    { n: "Pugno del vulcano", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): si arrampica sul vulcano, ci si infila dentro, sfrutta l'eruzione per lanciarsi in aria e tira un pugno fortissimo al terreno. L'esplosione di fuoco colpisce tutta l'arena. Chi schiva prende metà danno." }
+  ],
+  evoc: [{ k: "pugno", n: "Pugno nella terra", pv: 50, q: "sempre", cariche: 1, piena: "NON FERMATO: lava in tutta l'arena per 2 round", distrutta: "Pugno fermato: niente lava.", note: "50 danni entro un round per fermarlo." }],
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Braccio": "Perde la Presa; i leggeri fanno 2 danni in meno.",
+    "Guanti": "Perde i Pugni rinforzati."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -999,7 +1028,7 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Pugno nella terra": ["pugno"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
