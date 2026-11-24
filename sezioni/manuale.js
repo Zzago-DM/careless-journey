@@ -210,7 +210,7 @@ tcjSezione(`<section id="manuale">
           <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth infuocati. Può infliggere <b>Ibernato</b>, ma non ai Behemoth di ghiaccio.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth glaciali, ¼ in più da quelli infuocati.</span></div></div>
         <div class="mn-c el" style="--c:var(--earth)"><div class="ct">🌍 Terrestre</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth elettrici. Può infliggere <b>Interrato</b>, ma non ai Behemoth di terra.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth elettrici. Può infliggere <b>Drenato</b>, ma non ai Behemoth di terra.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth terrestri, ¼ in più da quelli elettrici.</span></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Elettrico</div>
           <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth terrestri. Può infliggere <b>Fulminato</b>, ma non ai Behemoth elettrici.</span></div>
@@ -240,8 +240,8 @@ tcjSezione(`<section id="manuale">
           <div><b>Elettrificato</b><span>−1 PV a turno, niente azioni bonus</span><i>3 turni</i></div><div class="arr">→</div>
           <div><b>Fulminato</b><span>−3 PV a turno, niente azioni bonus</span><i>3 turni</i></div></div></div>
         <div class="mn-c el" style="--c:var(--earth)"><div class="ct">🌍 Terra</div><div class="mn-pair">
-          <div><b>Interrato</b><span>Movimento dimezzato</span><i>3 turni</i></div><div class="arr">→</div>
-          <div><b>Drenato</b><span>Non puoi muoverti</span><i>3 turni</i></div></div></div>
+          <div><b>Drenato</b><span>Movimento dimezzato, −1D6 PV a round</span><i>3 round</i></div><div class="arr">→</div>
+          <div><b>Avvelenato</b><span>Movimento a ⅓, −2D8 PV a round</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Oscurità</div><div class="mn-pair">
           <div><b>Corrotto</b><span>−5 PV a turno, svantaggio ai tiri di COST</span><i>5 turni</i></div></div></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Luce</div><div class="mn-pair">

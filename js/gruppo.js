@@ -26,7 +26,7 @@
     { f:"fuoco",    n:"Fuoco",       i:"🔥", c:"#ff6a2a", forme:[{id:"scottato", n:"Scottato", fx:"−2 PV a turno", t:3, dot:2}, {id:"bruciato", n:"Bruciato", fx:"−5 PV a turno", t:3, dot:5}] },
     { f:"ghiaccio", n:"Ghiaccio",    i:"❄️", c:"#7ec8e3", forme:[{id:"ghiacciato", n:"Ghiacciato", fx:"−3 DES", t:3}, {id:"ibernato", n:"Ibernato", fx:"−5 DES", t:3}] },
     { f:"fulmine",  n:"Elettricità", i:"⚡", c:"#f0d020", forme:[{id:"elettrificato", n:"Elettrificato", fx:"−1 PV a turno · niente azioni bonus", t:3, dot:1}, {id:"fulminato", n:"Fulminato", fx:"−3 PV a turno · niente azioni bonus", t:3, dot:3}] },
-    { f:"terra",    n:"Terra",       i:"🌍", c:"#5fae50", forme:[{id:"interrato", n:"Interrato", fx:"Movimento dimezzato", t:3}, {id:"drenato", n:"Drenato", fx:"Non puoi muoverti", t:3}] },
+    { f:"terra",    n:"Terra",       i:"🌍", c:"#5fae50", forme:[{id:"interrato", n:"Drenato", fx:"Movimento dimezzato, −1D6 PV a round", t:3}, {id:"drenato", n:"Avvelenato", fx:"Movimento a ⅓, −2D8 PV a round", t:3}] },
     { f:"oscurita", n:"Oscurità",    i:"🌑", c:"#a57cf0", forme:[{id:"corrotto", n:"Corrotto", fx:"−5 PV a turno · svantaggio ai tiri di COST", t:5, dot:5}] },
     { f:"luce",     n:"Luce",        i:"✨", c:"#e2c2ff", forme:[{id:"abbagliato", n:"Abbagliato", fx:"−5 PV a turno · svantaggio ai tiri di DES", t:5, dot:5}] }
   ];
