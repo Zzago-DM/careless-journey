@@ -264,18 +264,18 @@ const PL_COMB = {
     leggeri: "morso, zampata, colpo di coda", pesanti: "carica",
     note: [
       "Da infuriato non carica più di corsa: si fa colpire da un fulmine e si teletrasporta vicino agli Slayer.",
-      "Da aethercaricato può teletrasportarsi più volte nello stesso turno e sparare fulmini dalla bocca.",
+      "Può teletrasportarsi più volte nello stesso turno, pagando ogni volta.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
     speciali: [
       { n: "Giro di coda", c: 2, d: "L", colpi: 2, q: "sempre", note: "Gira su se stesso: colpo di coda a 360°, due volte. Ogni colpo si schiva a parte.", rot: { "Coda": "perde" } },
       { n: "Teletrasporto fulmineo", c: 1, d: "1D4", q: "furia", note: "Al posto della carica: un fulmine lo colpisce senza fargli danno e lui ricompare vicino agli Slayer. Il fulmine fa poco danno a chi è lì. Da aethercaricato può farlo più volte nel turno." },
-      { n: "Fulmini dalla bocca", c: 3, d: "L", colpi: 4, q: "aether", note: "Metà turno: 4 fulmini dritti verso gli Slayer. Ognuno si schiva a parte.", rot: { "Testa": "perde" } }
+      { n: "Morso tuonante", c: 1, d: "2P", q: "sempre", note: "All'improvviso scatta di un suo intero movimento e morde uno Slayer.", rot: { "Testa": "perde" } }
     ],
     mod: { "Zampa": { DES: -1 } },
     rottura: {
-      "Testa": "Perde i Fulmini dalla bocca.",
+      "Testa": "Perde il Morso tuonante.",
       "Zampa": "−1 DES.",
       "Coda": "Perde il Giro di coda."
     }
