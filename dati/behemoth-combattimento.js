@@ -487,3 +487,5 @@ PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).co
 ]);
 PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di pietra": "Vortice di pietra e ghiaccio" });
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
+/* il Fortificato fa più danno col vortice */
+PL_COMB["Skarn Fortificato"].speciali.forEach(function(x){ if(x.n === "Risucchio del vortice") x.d = "3P"; });
