@@ -166,6 +166,7 @@ function plcUsa(id, k){
   var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
   var costo = plcCostoCa(a); cb.ca = Math.max(0, cb.ca - costo);
   if(a.scudo){ cb.scudoOn = true; Object.keys(cb.pp).forEach(function(q){ cb.pp[q].sc = 0; }); }
+  if(a.evoca) plcEvNuove(s, a.evoca);
   plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + (costo === 1 ? " carica" : " cariche")] : [], tot: "✓" });
   plRender();
 }
@@ -322,8 +323,14 @@ function plcColpiTira(cb, a){
 
 /* ---------- evocazioni: torrette, globi, cloni… (sc.evoc) ---------- */
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
-function plcEvCrea(id, k){
-  var s = plState[id], cb = plcCb(s), d = plcEvDef(plcScheda(s), k); if(!d) return;
+/* immagini delle evocazioni: il clone usa l'immagine del Behemoth, le altre un simbolo */
+var PLC_EV_ICO = { minion: "👾", lupo: "🐺", globo: "🔮", vulcano: "🌋", torr: "🗼", madre: "🏯", recinto: "⚡", roccia: "🪨",
+  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤" };
+function plcEvPv(s, d){ return d.pv === "terzo" ? Math.max(1, Math.ceil(plcPvCur(s) / 3)) : d.pv; }
+function plcEvCrea(id, k){ if(plcEvNuove(plState[id], k) && typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
+/* crea le evocazioni senza ridisegnare (la usano anche gli speciali) */
+function plcEvNuove(s, k){
+  var cb = plcCb(s), d = plcEvDef(plcScheda(s), k); if(!d) return 0;
   /* crea può essere un numero fisso o un tiro di dado ("1D6", "2D4") */
   var quante = d.crea || 1, m = /^(\d+)D(\d+)$/i.exec(String(quante));
   if(m){
@@ -331,16 +338,17 @@ function plcEvCrea(id, k){
     quante = dadi.reduce(function(x, y){ return x + y; }, 0);
     plcLog(cb, { t: d.n, f: m[0].toUpperCase(), dadi: dadi, note: ["quante ne crea"], tot: quante });
   }
-  for(var i = 0; i < quante; i++) cb.ev.push({ k: k, d: 0, c: 0 });
-  if(typeof sfxPlay === "function") sfxPlay("on");
-  plRender();
+  var pv = plcEvPv(s, d);
+  for(var i = 0; i < quante; i++) cb.ev.push({ k: k, d: 0, c: 0, pv: pv });
+  return quante;
 }
 function plcEvColpo(id, j){
   var s = plState[id], cb = plcCb(s), e = cb.ev[j]; if(!e) return;
   var d = plcEvDef(plcScheda(s), e.k), inp = document.getElementById("plc-ev-" + id + "-" + j);
   var n = inp ? parseInt(inp.value, 10) : NaN; if(isNaN(n) || n <= 0){ if(inp) inp.focus(); return; }
-  e.d = Math.min(d.pv, e.d + n);
-  if(e.d >= d.pv){
+  var pvMax = e.pv || plcEvPv(s, d);
+  e.d = Math.min(pvMax, e.d + n);
+  if(e.d >= pvMax){
     cb.ev.splice(j, 1);
     if(d.spegneAether && cb.aether){ cb.aether = false; Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; }); }
     if(d.distrutta) plcLog(cb, { t: d.n + " distrutta", f: "", dadi: [], note: [d.distrutta], tot: "✕" });
@@ -357,24 +365,33 @@ function plcEvCarica(id, j){
 function plcEvDel(id, j){ var cb = plcCb(plState[id]); cb.ev.splice(j, 1); plRender(); }
 
 function plcEvHTML(id, s, cb, sc){
-  if(!sc || !sc.evoc) return "";
+  if(!sc || !sc.evoc || !sc.evoc.length) return "";
   var crea = sc.evoc.map(function(d){
-    var blocco = plcBlocco(s, cb, d);
-    return "<button class='plc-evadd' " + (blocco ? "disabled title='" + plEsc(blocco) + "'" : "") + " onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">+ " + plEsc(d.n) + ((d.crea && d.crea !== 1) ? " ×" + d.crea : "") + "</button>";
+    var pv = d.pv === "terzo" ? "⅓ PV" : d.pv + " PV";
+    return "<button class='plc-evadd' onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">" + (PLC_EV_ICO[d.k] || "✦") + " + " + plEsc(d.n) + ((d.crea && d.crea !== 1) ? " ×" + d.crea : "") + " <small>" + pv + "</small></button>";
   }).join("");
+  var note = sc.evoc.map(function(d){ return d.note ? "<div><b>" + plEsc(d.n) + ":</b> " + plEsc(d.note) + "</div>" : ""; }).join("");
+  return "<div class='plc-sez'><span class='pl-lbl'>Evocazioni</span><div class='plc-help'>Compaiono da sole quando usi lo speciale che le crea; con questi pulsanti le aggiungi a mano. Le trovi accanto al mostro, nella colonna di destra.</div>"
+    + "<div class='plc-evbar'>" + crea + "</div><div class='plc-help'>" + note + "</div></div>";
+}
+/* le evocazioni in campo, attaccate al mostro (colonna destra) */
+function plcEvCampoHTML(id, s, cb, sc){
+  if(!cb.ev.length) return "";
+  var beh = plcBeh(s);
   var lista = cb.ev.map(function(e, j){
     var d = plcEvDef(sc, e.k); if(!d) return "";
-    var car = d.cariche ? "<div class='plc-evc'>" + (e.c >= d.cariche ? "<b>Cariche piene: " + plEsc(d.piena || "pronta") + "</b>" : "Cariche " + e.c + "/" + d.cariche)
-      + (e.c < d.cariche ? " <button onclick=\"plcEvCarica('" + id + "'," + j + ")\">+1 carica</button>" : "") + "</div>" : "";
-    return "<div class='plc-ev'><div class='plc-pn'>" + plEsc(d.n) + "</div>" + plcBarra(e.d, d.pv, "#9fd8ff", "PV") + car
+    var pvMax = e.pv || plcEvPv(s, d);
+    var img = e.k === "clone" && typeof behIco === "function" ? "<span class='plc-evimg clone'>" + behIco(beh.nome) + "</span>" : "<span class='plc-evimg'>" + (PLC_EV_ICO[e.k] || "✦") + "</span>";
+    var car = d.cariche ? "<div class='plc-evc'>" + (e.c >= d.cariche ? "<b>" + plEsc(d.piena || "pronta") + "</b>" : "Round " + e.c + "/" + d.cariche)
+      + (e.c < d.cariche ? " <button onclick=\"plcEvCarica('" + id + "'," + j + ")\">+1 round</button>" : "") + "</div>" : "";
+    return "<div class='plc-ev'><div class='plc-evtop'>" + img + "<div class='plc-pn'>" + plEsc(d.n) + "</div></div>" + plcBarra(e.d, pvMax, "#9fd8ff", "PV") + car
       + "<div class='plc-cmd'><input id='plc-ev-" + id + "-" + j + "' type='text' inputmode='numeric' placeholder='Danni' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcEvColpo('" + id + "'," + j + ")}\">"
       + "<button class='plc-hit' onclick=\"plcEvColpo('" + id + "'," + j + ")\">Colpisci</button>"
       + "<button class='plc-fix' title='Togli' onclick=\"plcEvDel('" + id + "'," + j + ")\">✕</button></div></div>";
   }).join("");
-  var note = sc.evoc.map(function(d){ return d.note ? "<div><b>" + plEsc(d.n) + ":</b> " + plEsc(d.note) + "</div>" : ""; }).join("");
-  return "<div class='plc-sez'><span class='pl-lbl'>Evocazioni</span><div class='plc-help'>" + note + "</div>"
-    + "<div class='plc-evbar'>" + crea + "</div>" + (lista ? "<div class='plc-parts'>" + lista + "</div>" : "") + "</div>";
+  return "<div class='plc-sez plc-campo'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>In campo con lui <button class='pl-dcreset' onclick=\"plcEvTutte('" + id + "')\">Togli tutto</button></span><div class='plc-evgrid'>" + lista + "</div></div>";
 }
+function plcEvTutte(id){ plcCb(plState[id]).ev = []; plRender(); }
 
 /* ---------- zona dei dadi ---------- */
 function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
@@ -383,6 +400,7 @@ function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
   var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
+  if(a.evoca) plcEvNuove(s, a.evoca);
   var m = plcModAtk(s, cb, a, v), colpi = plcColpiTira(cb, a), tutti = [], tots = [];
   if(costo) m.note = m.note.concat(["−" + costo + (costo === 1 ? " carica" : " cariche")]);
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
@@ -523,7 +541,7 @@ function plcSinistra(id){
 /* colonna destra: parti con PV e loot */
 function plcDestra(id){
   var s = plState[id]; if(!s) return "";
-  return plcPartiHTML(id, s, plcCb(s), plcScheda(s));
+  return plcEvCampoHTML(id, s, plcCb(s), plcScheda(s)) + plcPartiHTML(id, s, plcCb(s), plcScheda(s));
 }
 function plcHTML(id){ return plcSinistra(id) + plcDestra(id); }
 

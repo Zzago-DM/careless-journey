@@ -523,12 +523,12 @@ PL_COMB["Shrowd"] = {
   ],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Clone oscuro", c: 2, d: "", q: "sempre", note: "Crea un suo clone oscuro che combatte al suo fianco (attacca col dado leggero). Si abbatte con un colpo e sparisce da solo dopo 2 round." },
+    { n: "Clone oscuro", c: 2, d: "", q: "sempre", note: "Crea un suo clone oscuro con 1/3 dei suoi PV attuali, che combatte al suo fianco (attacca col dado leggero) e sparisce da solo dopo 2 round." },
     { n: "Bomba oscura", c: 2, d: "", q: "sempre", note: "Fa comparire una sola grande bomba oscura da 50 PV. Detona dopo 3 round: se non viene distrutta, gli Slayer lì vicino restano a 1 PV." },
     { n: "Bolla di oscurità", c: 3, d: "", q: "sempre", note: "Metà turno: avvolge il campo nell'oscurità per 2 round. Tutti gli Slayer non vedono e tirano con svantaggio a tutto. Non si può distruggere: finisce solo dopo i 2 round." }
   ],
   evoc: [
-    { k: "clone", n: "Clone oscuro", pv: 1, q: "sempre", cariche: 2, piena: "il clone sparisce", note: "si abbatte con un colpo; attacca col dado leggero; sparisce dopo 2 round." },
+    { k: "clone", n: "Clone oscuro", pv: "terzo", q: "sempre", cariche: 2, piena: "il clone sparisce", note: "ha 1/3 dei PV attuali dello Shrowd; attacca col dado leggero; sparisce dopo 2 round." },
     { k: "bomba", n: "Grande bomba oscura", pv: 50, q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
   ],
   mod: { "Zampa": { DES: -2 }, "Ala": { DES: -2 } },
@@ -646,3 +646,19 @@ PL_COMB["Rezakiri Fiammeggiante"].speciali = PL_COMB["Rezakiri Fiammeggiante"].s
 });
 PL_COMB["Valomyr Regnante"] = plVariante("Valomyr", {});
 PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {});
+
+/* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
+(function(){
+  var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
+    "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
+    "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"], "Vortice di roccia": ["vortice"], "Vortice di roccia e ghiaccio": ["vortice"],
+    "Corazza radiante": ["bolla"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Globo di ghiaccio": ["globo"], "Mini vulcano": ["vulcano"] };
+  Object.keys(PL_COMB).forEach(function(nome){
+    var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
+    (sc.speciali || []).forEach(function(a){
+      if(a.evoca || !lega[a.n]) return;
+      var k = lega[a.n].filter(function(x){ return chiavi.indexOf(x) >= 0; })[0];
+      if(k){ if(a === PL_PORTALE_OSCURO) return; a.evoca = k; }
+    });
+  });
+})();
