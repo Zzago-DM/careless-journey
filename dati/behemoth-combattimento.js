@@ -84,7 +84,7 @@ const PL_TAGLIA = {
 };
 
 /* Frenesia: tutti i neutri. Sanguinamento: queste famiglie (varianti comprese) */
-const PL_FRENESIA = ["Gnasher", "Gnasher Algente", "Gnasher Fiammeggiante", "Quillshot", "Shrike", "Shrike Magno", "Prysaloose"];
+const PL_FRENESIA = ["Gnasher", "Gnasher Algente", "Gnasher Fiammeggiante", "Quillshot", "Quillshot Fiammeggiante", "Shrike", "Shrike Magno", "Prysaloose"];
 const PL_SANGUE = ["Kharabak", "Kharabak Regina", "Quillshot", "Quillshot Fiammeggiante", "Shrike", "Shrike Magno",
   "Skraev", "Sahvyt", "Sahvyt 2.0", "Phaelanx", "Alpheion"];
 
