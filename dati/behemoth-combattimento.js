@@ -524,7 +524,7 @@ PL_COMB["Nayzaga Statico"] = plVariante("Nayzaga", {});
 PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." });
 PL_COMB["Nayzaga Foscomanto"].note = ["Carica perpetua: sparisce in un portale e carica passando da un portale all'altro. A volte al suo posto carica un clone oscuro."].concat(PL_COMB["Nayzaga"].note);
 PL_COMB["Drask Tuonante"] = plVariante("Drask", {});
-PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." }, { "Teletrasporto fulmineo": "Teletrasporto oscuro", "Un fulmine lo colpisce senza fargli danno": "Un lampo oscuro lo avvolge senza fargli danno", "si fa colpire da un fulmine": "si avvolge in un lampo oscuro", "Fulmini dalla bocca": "Raggi oscuri dalla bocca", "4 fulmini dritti": "4 raggi oscuri dritti", "Il fulmine fa poco danno": "Il lampo fa poco danno" });
+PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." }, { "Teletrasporto fulmineo": "Portale oscuro", "Un fulmine lo colpisce senza fargli danno": "Un lampo oscuro lo avvolge senza fargli danno", "si fa colpire da un fulmine": "si avvolge in un lampo oscuro", "Fulmini dalla bocca": "Raggi oscuri dalla bocca", "4 fulmini dritti": "4 raggi oscuri dritti", "Il fulmine fa poco danno": "Il lampo fa poco danno" });
 PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
@@ -537,19 +537,59 @@ PL_COMB["Boreus Alboreo"].speciali = [
   { n: "Riavvolgimento", c: 2, d: "3P", q: "sempre", note: "Torna indietro nel tempo: rifà il salto al contrario fino al punto da cui era partito e colpisce di nuovo chi è sul percorso." }
 ];
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
-PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti. Trattiene con i viticci." });
-PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri. Trattiene con i viticci." });
-PL_COMB["Koshai Alboreo"].speciali.push(
-  { n: "Palle di luce", c: 2, d: "P", q: "sempre", note: "Spara una palla di luce a distanza." },
-  { n: "Alterare il tempo", c: 3, d: "", q: "sempre", note: "Proposta: metà turno, rallenta il tempo intorno a sé. Per 1 round gli Slayer entro 5 quadretti hanno metà movimento e niente azione bonus." }
-);
-PL_COMB["Koshai Foscomanto"].speciali.push(
+/* Portale oscuro: la mossa di tutti i Behemoth oscuri */
+const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
+
+PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti." });
+PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.filter(function(x){ return !/viticci/.test(x); });
+PL_COMB["Koshai Alboreo"].evoc = [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }];
+PL_COMB["Koshai Alboreo"].speciali = [
+  { n: "Riavvolgimento", c: 2, d: "2P", q: "sempre", note: "Torna indietro nel tempo fino al punto dove si trovava il round prima, colpendo chi c'è sul percorso." },
+  { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Come il Rezakiri: imprigiona uno Slayer in uno scudo di energia da 30 PV; finché non si rompe non può muoversi." },
+  { n: "Raggi radianti", c: 2, d: "P", colpi: 3, q: "sempre", note: "Spara raggi di luce dalla coda, uno dopo l'altro. Ognuno si schiva a parte.", rot: { "Coda": "perde" } }
+];
+PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "I leggeri fanno 2 danni in meno e perde i Raggi radianti.", "Corna": "−2 FOR." });
+PL_COMB["Koshai Alboreo"].mod = Object.assign({}, PL_COMB["Koshai Alboreo"].mod, { "Corna": { FOR: -2 } });
+
+PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri." });
+PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.filter(function(x){ return !/viticci/.test(x); });
+PL_COMB["Koshai Foscomanto"].speciali = [
+  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." },
   { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." },
-  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." }
-);
-PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).concat([
+  PL_PORTALE_OSCURO
+];
+PL_COMB["Koshai Foscomanto"].evoc = [
   { k: "bomba", n: "Bomba oscura", pv: 10, crea: "1D8", q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
-]);
+];
+PL_COMB["Koshai Foscomanto"].rottura = Object.assign({}, PL_COMB["Koshai Foscomanto"].rottura, { "Corna": "−2 FOR." });
+PL_COMB["Koshai Foscomanto"].mod = Object.assign({}, PL_COMB["Koshai Foscomanto"].mod, { "Corna": { FOR: -2 } });
+
+/* Riftstalker: portale oscuro, dimensione oscura, caduta mortale */
+PL_COMB["Riftstalker"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token oscuri.",
+  leggeri: "artigliata, morso", pesanti: "spazzata laterale, colpo di coda girando su se stesso",
+  note: [
+    "Dimensione oscura: una bolla che imprigiona gli Slayer per 3 round. Dentro attacca come vuole insieme ai suoi cloni: gli Slayer devono trovare e colpire quello vero e fargli almeno 30 danni per romperla. Se ci riescono, resta scoperto per 1 round.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    PL_PORTALE_OSCURO,
+    { n: "Dimensione oscura", c: 4, d: "", q: "sempre", note: "Crea una bolla oscura che imprigiona gli Slayer per 3 round, piena di cloni. Crealo nelle Evocazioni per contare i 30 danni al Riftstalker vero." },
+    { n: "Colpi dei cloni", c: "—", d: "L", colpiDado: "1D4", q: "sempre", note: "Dentro la Dimensione oscura, a ogni round: 1D4 cloni attaccano. Ogni colpo si schiva a parte." },
+    { n: "Caduta mortale", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: apre un portale sotto e uno sopra di sé e precipita senza sosta, sbucando da una parte all'altra della mappa addosso agli Slayer. Dura un round intero: gli Slayer devono schivarlo di continuo." }
+  ],
+  evoc: [{ k: "dimensione", n: "Dimensione oscura", pv: 30, q: "sempre", cariche: 3, piena: "la dimensione si chiude da sola (3 round)", distrutta: "Dimensione rotta: il Riftstalker resta scoperto per 1 round.", note: "segna 1 carica a round; 30 danni al Riftstalker vero la rompono." }],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+PL_COMB["Riftstalker Sopravvissuto"] = plVariante("Riftstalker", {});
+
 PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di roccia": "Vortice di roccia e ghiaccio" });
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
 /* il Fortificato fa più danno col vortice */
