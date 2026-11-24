@@ -423,6 +423,31 @@ PL_COMB["Koshai"] = {
   }
 };
 
+PL_COMB["Skarn"] = {
+  pa: 6, mov: 8,
+  stati: "Token terrestri.",
+  leggeri: "zampata, testata, morso", pesanti: "lancia le rocce dello scudo e se le richiama addosso",
+  note: [
+    "Controlla roccia e terra come il Fenroar: il suo scudo è fatto di rocce, che lancia e si rimette su.",
+    "L'armatura sul dorso si rigenera quando è aethercaricato e si può rompere più volte.",
+    "Vortice di pietra: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, resta scoperto per 1 round.",
+    "Al 50% dei PV: infuriato e aethercaricato insieme per 4 round."
+  ],
+  rotP: { "Armatura/Dorso": "perde" },
+  speciali: [
+    { n: "Vortice di pietra", c: 6, d: "", q: "aether", note: "Tutto il turno: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Crealo nelle Evocazioni per contare i 20 danni che servono a interromperlo.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Risucchio del vortice", c: "—", d: "2P", q: "aether", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
+  ],
+  evoc: [{ k: "vortice", n: "Vortice di pietra", pv: 20, q: "aether", cariche: 2, piena: "il vortice finisce da solo", distrutta: "Vortice interrotto: lo Skarn resta scoperto per 1 round.", note: "segna 1 carica a round (dura 2 round); 20 danni lo interrompono e lo Skarn resta scoperto." }],
+  mod: { "Zampa": { DES: -2 } },
+  rotL: { "Testa": -2 },
+  rottura: {
+    "Testa": "I leggeri fanno 2 danni in meno.",
+    "Zampa": "−2 DES.",
+    "Armatura/Dorso": "Niente rocce finché non si rigenera: perde il pesante e il Vortice di pietra."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -460,3 +485,5 @@ PL_COMB["Koshai Foscomanto"].speciali.push(
 PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).concat([
   { k: "bomba", n: "Bomba oscura", pv: 10, crea: "1D8", q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
 ]);
+PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di pietra": "Vortice di pietra e ghiaccio" });
+PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
