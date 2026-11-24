@@ -24,6 +24,7 @@
      mod      = rotture sulle statistiche: { "Parte": { FOR: -2, DES: -2, mov: -2 | "meta" } }
      evoc     = cose create in campo (torrette, globi…): [{ k, n, pv (0 = senza PV, "terzo" = 1/3 dei PV del mostro), crea, elemento (true = elemento a caso), q, cariche, piena, distrutta, note }]
      elemCasuale = true se l'attacco ha un elemento a caso (il sito lo tira)
+     rimbalzo = true se il Behemoth subisce lo stesso danno che infligge
      rottura  = { "Parte": "effetto scritto" } */
 
 /* Colori dei tre tipi di colpo: diversi da quelli degli elementi (Folgorante, Ardente, Glaciale) */
@@ -655,6 +656,32 @@ PL_COMB["Alyra"] = {
   }
 };
 
+PL_COMB["Karkonos"] = {
+  pa: 4, mov: 8,
+  stati: "Token oscuri.",
+  leggeri: "colpo di chela, pestone", pesanti: "pungiglione della coda, doppia chela",
+  note: [
+    "Granchio colossale con la coda da scorpione: molti attacchi piovono dall'alto e colpiscono più Slayer insieme.",
+    "Sfere della Codata traumatica: lente ma inseguono sempre gli Slayer e non si possono distruggere. Spariscono solo se il Karkonos ci passa sopra. Se colpiscono, lo Slayer prende 2D10 e il Karkonos perde la stessa quantità di PV.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Chela": -2 }, rotP: { "Coda": -2 },
+  speciali: [
+    { n: "Pioggia oscura", c: 2, d: "2P", q: "sempre", note: "Apre portali sopra di sé da cui cadono palle di oscurità sugli Slayer vicini." },
+    { n: "Tenaglia d'ombra", c: 2, d: "2P", q: "sempre", note: "Un colpo di tenaglia che fa esplodere un cono d'ombra davanti a sé, verso lo Slayer che sta puntando.", rot: { "Chela": "perde" } },
+    { n: "Codata traumatica", c: 2, d: "", q: "sempre", note: "Picchia la coda a terra e ne escono 1D4 piccole sfere oscure che inseguono gli Slayer.", rot: { "Coda": "perde" } },
+    { n: "Colpo della sfera", c: "—", d: "2D10", rimbalzo: true, q: "sempre", note: "Quando una sfera raggiunge uno Slayer: il Karkonos perde la stessa quantità di PV (il sito la toglie da solo)." }
+  ],
+  evoc: [{ k: "sfera", n: "Sfera oscura", pv: 0, crea: "1D4", q: "sempre", note: "lenta, insegue uno Slayer, non si distrugge; sparisce se il Karkonos ci passa sopra (premi ✕)." }],
+  mod: { "Zampa di sostegno": { mov: -2 } },
+  rottura: {
+    "Testa": "Più facile da stordire.",
+    "Chela": "Perde la Tenaglia d'ombra; i leggeri fanno 2 danni in meno.",
+    "Zampa di sostegno": "2 quadretti di movimento in meno.",
+    "Coda": "Perde la Codata traumatica; i pesanti fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -805,7 +832,7 @@ PL_COMB["Alyra Primo"].speciali = [
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){

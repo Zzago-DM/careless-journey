@@ -325,7 +325,7 @@ function plcColpiTira(cb, a){
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
 /* immagini delle evocazioni: il clone usa l'immagine del Behemoth, le altre un simbolo */
 var PLC_EV_ICO = { minion: "👾", lupo: "🐺", globo: "🔮", vulcano: "🌋", torr: "🗼", madre: "🏯", recinto: "⚡", roccia: "🪨",
-  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯" };
+  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯", sfera: "🟣" };
 function plcEvPv(s, d){ return d.pv === "terzo" ? Math.max(1, Math.ceil(plcPvCur(s) / 3)) : d.pv; }
 function plcEvCrea(id, k){ if(plcEvNuove(plState[id], k) && typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
 /* crea le evocazioni senza ridisegnare (la usano anche gli speciali) */
@@ -418,6 +418,8 @@ function plcTira(id, k){
     tots.push(Math.max(0, tot + m.fl)); tutti.push("[" + dadi.join(", ") + "]");
   }
   if(a.elemCasuale) m.note = m.note.concat(["elemento: " + plcElemCasuale()]);
+  /* rimbalzo: il Behemoth subisce lo stesso danno che fa (es. sfere della Codata traumatica) */
+  if(a.rimbalzo){ var dann = tots.reduce(function(x, y){ return x + y; }, 0); plcTogliPv(s, dann); m.note = m.note.concat(["anche il Behemoth perde " + dann + " PV"]); }
   plcLog(cb, { t: a.n, f: (colpi > 1 ? colpi + " × " : "") + d.n + "D" + d.f, dadi: tutti, note: m.note, tot: tots.join(" · "), extra: d.extra });
   if(typeof sfxPlay === "function") sfxPlay("click");
   plRender();
