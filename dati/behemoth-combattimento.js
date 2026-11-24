@@ -493,17 +493,17 @@ PL_COMB["Rezakiri"] = {
 PL_COMB["Valomyr"] = {
   pa: 4, mov: 8,
   stati: "Token radianti.",
-  scudo: true, scudoSpeciale: "Corazza radiante",
   note: [
-    "Lento ma corazzato: la Corazza radiante mette uno scudo da 15 PV su ogni parte.",
+    "Corazza radiante: una bolla di luce (30 PV) intorno a sé che intrappola gli Slayer vicini per 1 round; dentro piove luce, fuori non succede niente.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Corazza radiante", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di luce solida: ogni parte prende uno scudo da 15 PV, da rompere prima di colpire la parte.", rot: { "Corno": "perde" } },
-    { n: "Cannoni radianti", c: 2, d: "P", colpi: 2, q: "sempre", note: "Spara due raggi di luce a distanza. Ognuno si schiva a parte." },
+    { n: "Corazza radiante", c: 2, d: "2P", q: "sempre", note: "Crea una bolla di luce (30 PV) intorno a sé e intrappola gli Slayer vicini. Dura 1 round: chi è dentro deve schivare la pioggia radiante, altrimenti prende il danno. Chi è fuori non subisce niente.", rot: { "Corno": "perde" } },
+    { n: "Cannoni radianti", c: 2, d: "P", colpiDado: "1D4", q: "sempre", note: "Fa comparire 1D4 cannoni di luce dove vuole sulla mappa: ognuno spara un raggio a uno Slayer e poi sparisce. Ogni raggio si schiva a parte." },
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce in un lampo di luce e ricompare in un altro punto del campo." }
   ],
+  evoc: [{ k: "bolla", n: "Bolla radiante", pv: 30, q: "sempre", cariche: 1, piena: "la bolla svanisce (dura 1 round)", note: "intrappola chi è dentro per 1 round; 30 danni la rompono prima." }],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
     "Corno": "Perde la Corazza radiante.",
