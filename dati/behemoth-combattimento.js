@@ -128,17 +128,16 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Agguato", c: 1, d: "P", q: "sempre", note: "Sbuca alle spalle di uno Slayer e attacca con vantaggio." },
-      { n: "Soffio di brina", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." },
       { n: "Evocazione minion", c: 2, d: "", q: "sempre", note: "Chiama 1D4 lupi minori (10 PV ciascuno) che attaccano col dado leggero." },
-      { n: "Carica glaciale", c: 2, d: "2P", q: "entrambi", note: "Una carica più forte, da infuriato e aethercaricato." }
+      { n: "Carica glaciale", c: 2, d: "2P", q: "sempre", note: "Una carica avvolta nel gelo, più forte della carica normale." },
+      { n: "Spazzata di brina", c: 2, d: "2L", q: "sempre", note: "Con la coda spazza il terreno e solleva una piccola ondata gelida a cono davanti a sé.", rot: { "Coda": "perde" } }
     ],
     evoc: [{ k: "lupo", n: "Lupo minore", pv: 10, crea: "1D4", q: "sempre", note: "attacca col dado leggero; si abbatte con pochi colpi." }],
     mod: { "Zampa": { DES: -2 } },
     rottura: {
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la carica arriva a metà distanza.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "Perde la Spazzata di brina; i leggeri fanno 2 danni in meno."
     }
   },
   "Pangar": {
