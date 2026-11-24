@@ -157,3 +157,34 @@ html[data-zm=oro] .npc-qty input{border-color:rgba(242,177,27,.35)}
 .npc-tit{display:flex;align-items:center;gap:.5rem;min-width:0}
 .npc-num{flex-shrink:0;font-family:"Cinzel",serif;font-size:.72rem;font-weight:700;color:#fff;background:rgba(200,56,56,.35);border:1px solid var(--master);padding:.1rem .45rem;border-radius:3px}
 html[data-zm=oro] .npc-num{background:rgba(242,177,27,.25);border-color:rgba(242,177,27,.6)}
+/* Dossier umanoidi: armi, tiri e token elementali */
+.npc-armi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-top:.6rem}
+.npc-arma{display:flex;align-items:center;gap:.4rem;padding:.35rem .45rem;background:rgba(255,255,255,.02);border:1px solid rgba(200,56,56,.12);border-left:2px solid var(--c,rgba(200,56,56,.45));font-size:.72rem;line-height:1.25;min-width:0}
+.npc-arma b{font-family:"Cinzel",serif;font-size:.68rem;color:var(--text)}
+.npc-arma i{color:#a08080;font-size:.62rem}
+.npc-arma small{color:#a08080;font-size:.62rem}
+.npc-ai{font-size:1.1rem;flex-shrink:0}
+.npc-btns{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.npc-btns button{flex:1 1 auto;background:rgba(200,56,56,.12);border:1px solid rgba(200,56,56,.35);color:var(--master2);font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.06em;padding:.45rem .5rem;cursor:pointer}
+.npc-btns button:hover:not(:disabled){background:rgba(200,56,56,.25)}
+.npc-btns button:disabled{opacity:.4;cursor:not-allowed}
+.npc-tokr{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin-top:.5rem}
+.npc-tokl{font-family:"Cinzel",serif;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:#a08080;margin-right:.2rem}
+.npc-tokb{display:inline-flex;align-items:center;gap:.2rem;background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--text);padding:.2rem .4rem;font-size:.8rem;cursor:pointer;border-radius:3px}
+.npc-tokb b{font-family:"Cinzel",serif;font-size:.68rem;color:#a08080}
+.npc-tokb.on{border-color:var(--c);box-shadow:0 0 6px -2px var(--c)}
+.npc-tokb.on b{color:var(--c)}
+.npc-stati{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.npc-stato{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--c);color:var(--c);background:rgba(0,0,0,.25);padding:.15rem .4rem;font-size:.68rem;border-radius:3px}
+.npc-stato small{color:#b8a8a8;font-size:.6rem}
+.npc-stato button{background:transparent;border:none;color:#a08080;cursor:pointer;font-size:.65rem;padding:0 .1rem}
+.npc-log{margin-top:.5rem;display:flex;flex-direction:column;gap:.25rem}
+.npc-lr{font-size:.7rem;line-height:1.4;padding:.35rem .45rem;background:rgba(0,0,0,.25);border:1px solid rgba(200,56,56,.15)}
+.npc-lr.old{opacity:.55}
+.npc-ok{color:#8fd18f}
+.npc-ko{color:#e08a7a}
+.npc-tot{display:inline-block;margin-left:.3rem;font-family:"Cinzel",serif;font-weight:700;color:var(--master2)}
+.npc-tk{display:inline-block;margin-left:.3rem;color:var(--c);font-size:.66rem}
+@media (max-width:640px){.npc-armi{grid-template-columns:1fr}}
+html[data-zm=oro] .npc-arma,html[data-zm=oro] .npc-lr{border-color:rgba(242,177,27,.15)}
+html[data-zm=oro] .npc-btns button{background:rgba(242,177,27,.1);border-color:rgba(242,177,27,.35)}

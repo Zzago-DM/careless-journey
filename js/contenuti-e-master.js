@@ -162,8 +162,10 @@ function npcGenerate(){
   let base=NPC_DOSS.filter(d=>d.role===role).reduce((m,d)=>Math.max(m,d.num||0),0);
   for(let i=0;i<npcQty;i++){
     const stats=npcRollStats(level);
-    const hp=(5+Math.floor((stats.COST-10)/2))*level;
-    nuovi.push({id:"d"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),role:role,num:base+i+1,level:level,stats:stats,hp:hp,cur:hp,nuovo:i+1});
+    const hp=20+(5+Math.floor((stats.COST-10)/2))*level;
+    const nd={id:"d"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),role:role,num:base+i+1,level:level,stats:stats,hp:hp,cur:hp,pv20:1,nuovo:i+1};
+    if(typeof npcArmi==="function")npcArmi(nd);
+    nuovi.push(nd);
   }
   NPC_DOSS=nuovi.concat(NPC_DOSS);
   npcRender();npcSalva();
@@ -187,7 +189,8 @@ function npcCard(d){
           <span class="npc-st-v">${d.stats[s.k]} <b>${npcMod(d.stats[s.k])}</b></span>
         </div>`).join("")}
       </div>
-      <div class="npc-form">PV = (5 + bonus COST ${npcMod(d.stats.COST)}) × Lv.${d.level} = ${d.hp}</div>
+      <div class="npc-form">PV = 20 + (5 + bonus COST ${npcMod(d.stats.COST)}) × Lv.${d.level} = ${d.hp}</div>
+      ${typeof npcCombHTML==="function"?npcCombHTML(d):""}
     </div>`;
 }
 /* i dossier salvati prima dei numeri: li numero per ruolo, dal più vecchio */
@@ -198,6 +201,7 @@ function npcNumera(){
 }
 function npcRender(){
   npcNumera();
+  if(typeof npcArmi==="function"){let c=false;NPC_DOSS.forEach(d=>{if(npcArmi(d))c=true;});if(c)setTimeout(npcSalva,0);}
   const el=document.getElementById("npc-results");if(!el)return;
   el.innerHTML=(NPC_DOSS.length?`<div class="npc-tools"><span>${NPC_DOSS.length} ${NPC_DOSS.length===1?"dossier":"dossier"} salvati</span><button type="button" class="npc-clear" onclick="npcClear()">Svuota tutti</button></div>`:"")+(NPC_DOSS.length?`<div class="npc-griglia">${NPC_DOSS.map(npcCard).join("")}</div>`:"");
   NPC_DOSS.forEach(d=>{delete d.nuovo;});
