@@ -513,6 +513,33 @@ PL_COMB["Valomyr"] = {
   }
 };
 
+PL_COMB["Shrowd"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token oscuri.",
+  leggeri: "artigliata, beccata, colpo d'ala", pesanti: "picchiata, spazzata con le ali",
+  note: [
+    "È l'unico oscuro senza Portale oscuro: al suo posto ha la Bolla di oscurità.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Clone oscuro", c: 2, d: "", q: "sempre", note: "Crea un suo clone oscuro che combatte al suo fianco (attacca col dado leggero). Si abbatte con un colpo e sparisce da solo dopo 2 round." },
+    { n: "Bomba oscura", c: 2, d: "", q: "sempre", note: "Fa comparire una sola grande bomba oscura da 50 PV. Detona dopo 3 round: se non viene distrutta, gli Slayer lì vicino restano a 1 PV." },
+    { n: "Bolla di oscurità", c: 3, d: "", q: "sempre", note: "Metà turno: avvolge il campo nell'oscurità per 2 round. Tutti gli Slayer non vedono e tirano con svantaggio a tutto. Non si può distruggere: finisce solo dopo i 2 round." }
+  ],
+  evoc: [
+    { k: "clone", n: "Clone oscuro", pv: 1, q: "sempre", cariche: 2, piena: "il clone sparisce", note: "si abbatte con un colpo; attacca col dado leggero; sparisce dopo 2 round." },
+    { k: "bomba", n: "Grande bomba oscura", pv: 50, q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
+  ],
+  mod: { "Zampa": { DES: -2 }, "Ala": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Ala": "−2 DES: non può più volare.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -618,3 +645,4 @@ PL_COMB["Rezakiri Fiammeggiante"].speciali = PL_COMB["Rezakiri Fiammeggiante"].s
   return { n: "Meteore di fuoco", c: 6, d: "4D8", q: "sempre", note: "Tutto il turno: fa piovere su un'area una sequela di palle di fuoco. Fanno particolarmente male: 4D8 a ogni Slayer colpito nell'area." };
 });
 PL_COMB["Valomyr Regnante"] = plVariante("Valomyr", {});
+PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {});
