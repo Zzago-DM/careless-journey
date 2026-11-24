@@ -147,9 +147,8 @@ const PL_COMB = {
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Armatura glaciale", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: testa e coda prendono uno scudo da 15 PV, da rompere prima di colpire la parte." },
-      { n: "Carica repentina", c: 2, d: "2P", q: "sempre", note: "Scatta all'improvviso su uno Slayer, quasi senza preavviso." },
-      { n: "Soffio di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." },
-      { n: "Caricata rotolata furiosa", c: 4, d: "3P", q: "entrambi", fin: true, note: "Si arrotola a riccio e rotola per la mappa per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." }
+      { n: "Carica repentina", c: 4, d: "3P", q: "sempre", note: "Si arrotola a riccio e rotola all'improvviso per la mappa, per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." },
+      { n: "Soffio di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
     ],
     mod: { "Zampa posteriore": { FOR: -3 } },
     rottura: {
