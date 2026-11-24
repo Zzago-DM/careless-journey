@@ -369,18 +369,18 @@ PL_COMB["Fenroar"] = {
   pa: 6, mov: 8, movFuria: 2,
   stati: "Token terrestri.",
   note: [
-    "Plasma la terra: alza rocce sospese e le usa per saltare e piombare addosso agli Slayer.",
+    "Plasma la terra: alza rocce sospese per saltare, muri di terra per bloccare e schiacciare.",
     "Da infuriato è più veloce: 2 quadretti in più.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
   rotL: { "Coda": -2 },
   speciali: [
-    { n: "Rocce sospese", c: 1, d: "", q: "sempre", note: "Plasma la terra e alza una roccia sospesa (15 PV) su cui può saltare." },
-    { n: "Balzo dalla roccia", c: 2, d: "P", q: "sempre", note: "Salta da una roccia sospesa e piomba su uno Slayer. Serve almeno una roccia in campo." },
-    { n: "Pugno di terra", c: 2, d: "L", colpi: 2, q: "aether", note: "Proposta: fa esplodere due spuntoni di roccia dal terreno sotto gli Slayer. Ognuno si schiva a parte." }
+    { n: "Balzo dalla roccia", c: 2, d: "2P", q: "sempre", note: "Plasma la terra e alza una roccia sospesa, ci salta sopra, balza in alto e piomba su uno Slayer." },
+    { n: "Muri di terra", c: 2, d: "2P", q: "sempre", note: "Alza 2 muri di terra (20 PV ciascuno). Può farli scontrare: chi è in mezzo deve schivare o prende il danno. Oppure li usa per bloccare gli Slayer e tagliare il campo." },
+    { n: "Getti veleniferi", c: 2, d: "L", colpi: 3, q: "sempre", note: "Spara intorno a sé 3 palle di veleno: chi viene colpito prende token terrestri e Avvelenamento. Ognuna si schiva a parte." }
   ],
-  evoc: [{ k: "roccia", n: "Roccia sospesa", pv: 15, q: "sempre", note: "ci salta sopra per il Balzo; distruggerla gli toglie l'appoggio." }],
+  evoc: [{ k: "muro", n: "Muro di terra", pv: 20, crea: 2, q: "sempre", note: "può scontrarsi con l'altro muro o bloccare il passaggio." }],
   mod: { "Corno": { FOR: -2 }, "Zampa": { DES: -2, mov: -2 } },
   rottura: {
     "Corno": "−2 FOR.",
@@ -1167,7 +1167,7 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
 (function(){
   var lega = { "Evocazione minion": ["minion", "lupo", "larva"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
-    "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
+    "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"], "Muri di terra": ["muro"],
     "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Pugno nella terra": ["pugno"], "Zone di veleno": ["veleno"], "Radici giganti": ["radice"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
