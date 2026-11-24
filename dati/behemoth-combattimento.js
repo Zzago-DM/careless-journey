@@ -607,6 +607,29 @@ PL_COMB["Phaelanx"] = {
   }
 };
 
+PL_COMB["Sahvyt"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token folgoranti. Causa Sanguinamento.",
+  leggeri: "falciata, morso", pesanti: "doppia falciata, carica",
+  note: [
+    "Velocissimo e preciso, ma poco resistente. Le falci sono il suo punto debole.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Frustata elettrica", c: 2, d: "P", q: "sempre", note: "Colpisce con le falci e lascia a terra 2 falciate elettriche che restano per un round: chi ci passa sopra prende 2 token folgoranti.", rot: { "Falce": "perde" } },
+    { n: "Scatto fulminante", c: 1, d: "2P", q: "sempre", note: "Scatta per 6 quadretti in linea retta e colpisce forte con l'elettricità chi trova sul percorso." },
+    { n: "Onda folgorante", c: 2, d: "P", q: "sempre", note: "Lancia davanti a sé un'onda d'urto folgorante: chi è davanti a lui deve schivarla." }
+  ],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Falce": "Perde la Frustata elettrica.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -736,6 +759,12 @@ PL_COMB["Gnasher Fiammeggiante"].speciali = [
 PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Codata fiammante." });
 
 PL_COMB["Shrike Magno"] = plVariante("Shrike", {});
+
+PL_COMB["Sahvyt 2.0"] = plVariante("Sahvyt", {}, {
+  "lascia a terra 2 falciate elettriche": "lascia a terra 2 falciate elettriche lunghe il doppio",
+  "Scatta per 6 quadretti": "Scatta per 12 quadretti",
+  "Lancia davanti a sé un'onda d'urto folgorante: chi è davanti a lui deve schivarla.": "Lancia un'onda d'urto folgorante a 360°, tutto intorno a sé: chi è vicino deve schivarla."
+});
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
