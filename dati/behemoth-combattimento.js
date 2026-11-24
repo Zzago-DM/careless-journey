@@ -96,8 +96,7 @@ const PL_COMB = {
     scudo: true,
     leggeri: "incornata, zampata, spazzata laterale", pesanti: "carica",
     note: [
-      "Non si infuria prima del 50% dei PV.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche."
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
     ],
     rotL: { "Coda": -2 },
     speciali: [
@@ -117,7 +116,7 @@ const PL_COMB = {
     stati: "Token glaciali.",
     leggeri: "zampata, morso, spazzata laterale", pesanti: "carica",
     note: [
-      "Si infuria al 50% e al 25% dei PV: movimento 12 e il morso dà 2 token glaciali.",
+      "Furia al 75% e al 30% dei PV: movimento 12 e il morso dà 2 token glaciali.",
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     rotL: { "Coda": -2 },
@@ -138,7 +137,7 @@ const PL_COMB = {
     leggeri: "testata, zampata, spazzata laterale", pesanti: "carica",
     note: [
       "Da aethercaricato: scudo da 15 PV solo su testa e coda, non sulle zampe.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche."
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
@@ -158,7 +157,7 @@ const PL_COMB = {
     leggeri: "artigliata, beccata, spazzata d'ala, getto d'ala (a distanza, in linea retta)", pesanti: "carica in planata",
     note: [
       "Da infuriato è molto più veloce: movimento 10.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     rotL: { "Zampa": -2 },
@@ -182,7 +181,7 @@ const PL_COMB = {
     note: [
       "Da infuriato si muove di 2 quadretti in più.",
       "Da aethercaricato: da sopra ogni zampa esce un getto di fiamme. Chi passa vicino deve schivare ogni volta. I getti restano finché resta carico o finché non si rompe la sacca da cui escono.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     rotP: { "Coda": "perde" },
@@ -202,7 +201,7 @@ const PL_COMB = {
     stati: "Token ardenti.",
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica",
     note: [
-      "Si infuria al 50% e al 25% dei PV e diventa più veloce (movimento 12).",
+      "Furia al 75% e al 30% dei PV e diventa più veloce (movimento 12).",
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     rotL: { "Coda": -2 }, rotP: { "Corno": "meta" },
@@ -225,7 +224,7 @@ const PL_COMB = {
     leggeri: "testata, zampata, spazzata laterale", pesanti: "carica",
     note: [
       "Da infuriato rilascia lava a terra intorno a sé: chi ci sta sopra prende 1 token ardente all'inizio del proprio turno.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha scudo."
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -3 },
@@ -248,7 +247,7 @@ const PL_COMB = {
     note: [
       "Da infuriato non carica più di corsa: si fa colpire da un fulmine e si teletrasporta vicino agli Slayer.",
       "Da aethercaricato può teletrasportarsi più volte nello stesso turno e sparare fulmini dalla bocca.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali: non resta mai scoperto."
     ],
     speciali: [
@@ -272,7 +271,7 @@ const PL_COMB = {
       "Spara gli aculei della schiena in alto: si piantano a terra come torrette.",
       "Da aethercaricato la carica dà la scossa a chi ha intorno lungo il percorso, e crea la Torretta madre.",
       "Torretta madre: ogni round prende 1 carica; dopo 3 round il Nayzaga esplode con un'ondata di fulmini intorno a sé. Se la torretta viene distrutta, l'aethercarica si interrompe e il Nayzaga resta a terra per 1 round.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 },
@@ -301,7 +300,7 @@ const PL_COMB = {
     note: [
       "Da infuriato tutti gli attacchi con gli aculei sono raddoppiati, e carica più volte di fila.",
       "Gli aculei sulla schiena si rigenerano quando è aethercaricato.",
-      "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+      "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
@@ -326,7 +325,7 @@ PL_COMB["Stormclaw"] = {
   note: [
     "Da infuriato è più veloce: 2 quadretti in più.",
     "Può attraversare i suoi recinti elettrificati senza danno; gli Slayer no.",
-    "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
   rotL: { "Coda": -2 },
@@ -351,7 +350,7 @@ PL_COMB["Fenroar"] = {
   note: [
     "Plasma la terra: alza rocce sospese e le usa per saltare e piombare addosso agli Slayer.",
     "Da infuriato è più veloce: 2 quadretti in più.",
-    "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
   rotL: { "Coda": -2 },
@@ -380,7 +379,7 @@ PL_COMB["Kharabak"] = {
     "Artigliata: una schivata sola per tutte e due le chele; se fallisce prende entrambi i colpi.",
     "Da aethercaricato gli crescono spuntoni sulle zampe anteriori: i leggeri fanno un dado pesante in più. Dopo il lancio degli spuntoni ci mettono 2 round a ricrescere.",
     "Chi viene colpito da spuntoni o artigliate potenziate: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
-    "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche. Frenesia (proposta: 10 punti azione)."
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche. Frenesia (proposta: 10 punti azione)."
   ],
   rotL: { "Zampa anteriore": "perde" },
   speciali: [
@@ -403,7 +402,7 @@ PL_COMB["Koshai"] = {
     "Usa i viticci per intrappolare gli Slayer e per arrampicarsi.",
     "Le corna compaiono (e si possono rompere) solo quando è aethercaricato.",
     "Da infuriato è più veloce: 2 quadretti in più.",
-    "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
@@ -430,7 +429,7 @@ PL_COMB["Skarn"] = {
     "Controlla roccia e terra come il Fenroar: il suo scudo è fatto di rocce, che lancia e si rimette su.",
     "L'armatura sul dorso si rigenera quando è aethercaricato e si può rompere più volte.",
     "Vortice di pietra: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, resta scoperto per 1 round.",
-    "Si infuria al 50% e al 25% dei PV; si aethercarica spendendo 5 cariche."
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotP: { "Armatura/Dorso": "perde" },
   speciali: [

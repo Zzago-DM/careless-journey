@@ -165,14 +165,22 @@ function plcUsa(id, k){
   plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + (costo === 1 ? " carica" : " cariche")] : [], tot: "✓" });
   plRender();
 }
-/* furia dai PV: 50% e 25% (una volta ciascuna) */
+/* furia dai PV (24/11): al 75% e al 30% dei PV la furia diventa disponibile;
+   il Master sceglie se attivarla subito o tenersela per dopo. */
+var PLC_SOGLIE_FURIA = [75, 30];
 function plcFuriaPV(s, cb){
   var pv = plcPvCur(s), max = plcPvMax(s);
-  [50, 25].forEach(function(p){
+  if(cb.fd == null) cb.fd = 0;
+  PLC_SOGLIE_FURIA.forEach(function(p){
     var k = "f" + p;
-    if(pv <= max * p / 100 && !cb[k]){ cb[k] = true; cb.furia = true; plcLog(cb, { t: "Si infuria (" + p + "% dei PV)", f: "", dadi: [], note: [], tot: "🔥" }); }
-    if(pv > max * p / 100 && cb[k]) cb[k] = false;
+    if(pv <= max * p / 100 && !cb[k]){ cb[k] = true; cb.fd++; plcLog(cb, { t: "Furia disponibile (" + p + "% dei PV)", f: "", dadi: [], note: [], tot: "🔥" }); }
   });
+}
+function plcUsaFuria(id){
+  var cb = plcCb(plState[id]); if(!cb.fd) return;
+  cb.fd--; cb.furia = true;
+  if(typeof sfxPlay === "function") sfxPlay("on");
+  plRender();
 }
 function plcCaHTML(id, cb){
   var pips = "";
@@ -190,7 +198,7 @@ function plcStatiHTML(id, s, cb, sc, v){
   var bs = plcSegno(v.bFOR);
   var righe = [];
   if(cb.furia || cb.aether) righe.push("Ogni attacco fa i suoi dadi <b>" + bs + "</b> (bonus FOR).");
-  if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round. Si infuria da solo al 50% e al 25% dei PV.");
+  if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round. La furia si sblocca al 75% e al 30% dei PV.");
   if(cb.aether){
     righe.push("<b>Aethercaricato:</b> dura 3 round. Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
     if(sc && sc.scudo) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
@@ -198,7 +206,8 @@ function plcStatiHTML(id, s, cb, sc, v){
   if(cb.furia && cb.aether && plcAttacchi(s).some(function(a){ return a.q === "entrambi"; }))
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
   var note = (sc && sc.note) ? "<ul class='plc-note'>" + sc.note.map(function(n){ return "<li>" + plEsc(n) + "</li>"; }).join("") + "</ul>" : "";
-  return "<div class='plc-stati'>" + plcCaHTML(id, cb) + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
+  var fdisp = cb.fd ? "<div class='plc-fd'><button onclick=\"plcUsaFuria('" + id + "')\">🔥 Attiva furia</button><span>" + (cb.fd > 1 ? cb.fd + " furie disponibili" : "Furia disponibile") + ": attivala ora o tienila per dopo.</span></div>" : "";
+  return "<div class='plc-stati'>" + fdisp + plcCaHTML(id, cb) + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
 }
 
 /* ---------- livello, rotture e valori in combattimento ---------- */

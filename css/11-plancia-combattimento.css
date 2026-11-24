@@ -175,3 +175,5 @@
 .plc-ca small{flex-basis:100%;font-size:.7rem;color:rgba(201,244,255,.6)}
 .plc-cac{font-family:'Cinzel',serif;font-size:.68rem;color:#8ee6ff;border:1px solid rgba(142,230,255,.5);border-radius:3px;padding:0 .25rem;margin-left:.25rem}
 .plc-usa{color:#8ee6ff;font-weight:700}
+.plc-fd{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:rgba(255,90,70,.12);border:1px solid #ff5a45;border-radius:5px;padding:.5rem .6rem;margin-bottom:.5rem;color:#ffc2b8;font-size:.85rem;animation:plcPop .35s ease-out}
+.plc-fd button{border-radius:4px;padding:.35rem .7rem;font-family:'Cinzel',serif;font-size:.78rem;cursor:pointer;background:rgba(255,90,70,.25);border:1px solid #ff5a45;color:#fff;box-shadow:0 0 12px rgba(255,90,70,.45)}
