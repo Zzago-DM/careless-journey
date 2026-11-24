@@ -76,10 +76,13 @@ function plcPP(cb, key){ if(!cb.pp[key]) cb.pp[key] = { mir:0, lac:0, sc:0, rott
 
 /* applica il danno allo scudo, se c'è; restituisce il danno che passa alla parte */
 /* scudo: true = tutte le parti; un elenco = solo quelle parti (es. ["Testa","Coda"]) */
+/* lo scudo è attivo: da aethercaricato, oppure (sc.scudoSpeciale) quando ha usato lo speciale che lo crea */
+function plcScudoOn(cb, sc){ return !!(sc && sc.scudo && (sc.scudoSpeciale ? cb.scudoOn : cb.aether)); }
+function plcScudoOff(id){ var cb = plcCb(plState[id]); cb.scudoOn = false; plRender(); }
 function plcHaScudo(sc, label){ return !!(sc && sc.scudo && (sc.scudo === true || sc.scudo.indexOf(label) >= 0)); }
 function plcScudo(s, cb, p, n, label){
   var sc = plcScheda(s);
-  if(!cb.aether || !plcHaScudo(sc, label)) return n;
+  if(!plcScudoOn(cb, sc) || !plcHaScudo(sc, label)) return n;
   var resto = PL_SCUDO - (p.sc || 0);
   if(resto <= 0) return n;
   var preso = Math.min(resto, n);
@@ -162,6 +165,7 @@ function plcCostoCa(a){
 function plcUsa(id, k){
   var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
   var costo = plcCostoCa(a); cb.ca = Math.max(0, cb.ca - costo);
+  if(a.scudo){ cb.scudoOn = true; Object.keys(cb.pp).forEach(function(q){ cb.pp[q].sc = 0; }); }
   plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + (costo === 1 ? " carica" : " cariche")] : [], tot: "✓" });
   plRender();
 }
@@ -201,8 +205,9 @@ function plcStatiHTML(id, s, cb, sc, v){
   if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round. La furia si sblocca al 75% e al 30% dei PV.");
   if(cb.aether){
     righe.push("<b>Aethercaricato:</b> dura 3 round. Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
-    if(sc && sc.scudo) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
+    if(sc && sc.scudo && !sc.scudoSpeciale) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b>: va rotto prima di colpire la parte.");
   }
+  if(plcScudoOn(cb, sc) && sc.scudoSpeciale) righe.push((sc.scudo === true ? "Ogni parte ha" : sc.scudo.join(" e ") + " hanno") + " uno <b>scudo da " + PL_SCUDO + " PV</b> (" + plEsc(sc.scudoSpeciale) + "): va rotto prima di colpire la parte. <button class='plc-lgclr' onclick=\"plcScudoOff('" + id + "')\">togli</button>");
   if(cb.furia && cb.aether && plcAttacchi(s).some(function(a){ return a.q === "entrambi"; }))
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
   var note = (sc && sc.note) ? "<ul class='plc-note'>" + sc.note.map(function(n){ return "<li>" + plEsc(n) + "</li>"; }).join("") + "</ul>" : "";
@@ -479,7 +484,7 @@ function plcPartiHTML(id, s, cb, sc){
       var nome = part.l + (q > 1 ? plcNomeLato(part.l, pos, q, k) : "");
       var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mir.")
                 + plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lac.");
-      if(cb.aether && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
+      if(plcScudoOn(cb, sc) && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
       if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stord.");
       var idIn = "plc-in-" + id + "-" + i + "-" + k;
       var btn = function(tipo, nomeT, tit){ return "<button class='plc-hit " + tipo + "' title='" + tit + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };

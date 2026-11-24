@@ -93,17 +93,18 @@ const PL_COMB = {
   "Boreus": {
     cat: "Colosso", pa: 4, mov: 10,
     stati: "Token glaciali. Stordito solo col Pesante (carica), da infuriato e aethercaricato.",
-    scudo: true,
+    scudo: true, scudoSpeciale: "Corazza di ghiaccio",
     leggeri: "incornata, zampata, spazzata laterale", pesanti: "carica",
     note: [
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Richiamo", c: 1, d: "", q: "sempre", note: "Evoca piccoli minion glaciali con pochissimi PV." },
-      { n: "Carica glaciale", c: 2, d: "2P", q: "aether" },
-      { n: "Schianto dal pilastro", c: 4, d: "3P", q: "entrambi", fin: true, note: "Crea un pilastro di ghiaccio, si lancia in alto e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
+      { n: "Corazza di ghiaccio", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: ogni parte prende uno scudo da 15 PV, da rompere prima di colpire la parte." },
+      { n: "Evocazione minion", c: 1, d: "", q: "sempre", note: "Evoca 1D4 piccoli minion glaciali (10 PV ciascuno)." },
+      { n: "Tuffo glaciale", c: 4, d: "3P", q: "entrambi", fin: true, note: "Crea un pilastro di ghiaccio, si lancia in alto e si tuffa schiantandosi. Se non colpisce nessuno, resta scoperto per 1 round." }
     ],
+    evoc: [{ k: "minion", n: "Minion glaciale", pv: 10, crea: "1D4", q: "sempre", note: "piccolo minion, attacca col dado leggero." }],
     mod: { "Testa": { FOR: -2 }, "Zampa posteriore": { mov: "meta" } },
     rottura: {
       "Testa": "−2 FOR.",
@@ -137,15 +138,17 @@ const PL_COMB = {
   "Pangar": {
     cat: "Colosso", pa: 4, mov: 10,
     stati: "Token glaciali.",
-    scudo: ["Testa", "Coda"],
-    leggeri: "testata, zampata, spazzata laterale", pesanti: "carica",
+    scudo: ["Testa", "Coda"], scudoSpeciale: "Armatura glaciale",
+    leggeri: "testata, zampata, spazzata laterale", pesanti: "carica, caricata rotolata",
     note: [
-      "Da aethercaricato: scudo da 15 PV solo su testa e coda, non sulle zampe.",
+      "Armatura glaciale: scudo da 15 PV solo su testa e coda, non sulle zampe.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
-      { n: "Caricata rotolata", c: 2, d: "2P", q: "aether", note: "Al posto della carica si arrotola e rotola addosso a uno Slayer." },
+      { n: "Armatura glaciale", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: testa e coda prendono uno scudo da 15 PV, da rompere prima di colpire la parte." },
+      { n: "Carica repentina", c: 2, d: "2P", q: "sempre", note: "Scatta all'improvviso su uno Slayer, quasi senza preavviso." },
+      { n: "Soffio di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." },
       { n: "Caricata rotolata furiosa", c: 4, d: "3P", q: "entrambi", fin: true, note: "Si arrotola a riccio e rotola per la mappa per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." }
     ],
     mod: { "Zampa posteriore": { FOR: -3 } },
@@ -230,7 +233,7 @@ const PL_COMB = {
   "Hellion": {
     cat: "Colosso", pa: 4, mov: 10,
     stati: "Token ardenti.",
-    leggeri: "testata, zampata, spazzata laterale", pesanti: "carica",
+    leggeri: "testata, zampata, spazzata laterale", pesanti: "carica, caricata rotolata",
     note: [
       "Da infuriato rilascia lava a terra intorno a sé: chi ci sta sopra prende 1 token ardente all'inizio del proprio turno.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
@@ -504,13 +507,13 @@ PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
 PL_COMB["Pangar Gelovelo"] = plVariante("Pangar", {});
-PL_COMB["Boreus Alboreo"] = plVariante("Boreus", { stati: "Token radianti. Stordito solo col Pesante (carica), da infuriato e aethercaricato." }, { "Carica glaciale": "Carica radiante", "minion glaciali": "minion radianti" });
-/* il Boreus Alboreo non usa il pilastro: salta, atterra e poi torna indietro nel tempo fino al punto di partenza */
-PL_COMB["Boreus Alboreo"].speciali = PL_COMB["Boreus Alboreo"].speciali.map(function(x){
-  if(x.n !== "Schianto dal pilastro") return x;
-  return { n: "Salto a ritroso", c: 4, d: "3P", colpi: 2, q: "entrambi", fin: true,
-    note: "Salta altissimo e atterra (1° colpo), poi torna indietro nel tempo e \"risalta\" al contrario fino al punto da cui era partito (2° colpo). Ogni colpo si schiva a parte. Se non colpisce nessuno, resta scoperto per 1 round." };
-});
+PL_COMB["Boreus Alboreo"] = plVariante("Boreus", { stati: "Token radianti. Stordito solo col Pesante (carica), da infuriato e aethercaricato.", scudo: false, scudoSpeciale: null }, { "minion glaciali": "minion radianti", "Minion glaciale": "Minion radiante" });
+/* l'Alboreo non ha la corazza: salta e si tuffa, poi può riavvolgere il tempo */
+PL_COMB["Boreus Alboreo"].speciali = [
+  PL_COMB["Boreus Alboreo"].speciali[1],
+  { n: "Tuffo radiante", c: 4, d: "3P", q: "entrambi", fin: true, note: "Salta altissimo e si tuffa schiantandosi a terra. Se non colpisce nessuno, resta scoperto per 1 round." },
+  { n: "Riavvolgimento", c: 2, d: "3P", q: "sempre", note: "Torna indietro nel tempo: rifà il salto al contrario fino al punto da cui era partito e colpisce di nuovo chi è sul percorso." }
+];
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
 PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti. Trattiene con i viticci." });
 PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri. Trattiene con i viticci." });
