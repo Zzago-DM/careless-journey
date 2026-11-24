@@ -682,6 +682,133 @@ PL_COMB["Karkonos"] = {
   }
 };
 
+PL_COMB["Cryomuth"] = {
+  pa: 4, mov: 8,
+  stati: "Token glaciali.",
+  leggeri: "pugno, zannata", pesanti: "doppio pugno, carica con le zanne",
+  note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
+  rotL: { "Braccio anteriore": -2 }, rotP: { "Zanna": -2 },
+  speciali: [
+    { n: "Terremoto glaciale", c: 2, d: "2P", q: "sempre", note: "Picchia i pugni a terra: un'onda d'urto di ghiaccio colpisce tutta la zona intorno.", rot: { "Braccio anteriore": "perde" } },
+    { n: "Macigno glaciale", c: 2, d: "2P", q: "sempre", note: "Soffia sulle mani e crea una gigantesca palla di ghiaccio, poi la scaglia contro uno Slayer." },
+    { n: "Soffio glaciale", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé.", rot: { "Testa": "perde" } }
+  ],
+  mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
+  rottura: {
+    "Testa": "Perde il Soffio glaciale.",
+    "Zanna": "I pesanti fanno 2 danni in meno.",
+    "Braccio anteriore": "Perde il Terremoto glaciale; i leggeri fanno 2 danni in meno.",
+    "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno."
+  }
+};
+
+PL_COMB["Shar'dmaw"] = {
+  pa: 4, mov: 8,
+  stati: "Token glaciali.",
+  leggeri: "zampata, cornata", pesanti: "carica, colpo di coda",
+  note: ["Non ha una testa da colpire: non si può stordire.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
+  rotL: { "Coda": -2 }, rotP: { "Corna": -2 },
+  speciali: [
+    { n: "Rigetto glaciale", c: 2, d: "P", q: "sempre", note: "Da tutto il corpo rilascia aria gelida tutto intorno a sé: colpisce chi gli sta vicino." },
+    { n: "Pioggia di stalagmiti", c: 2, d: "P", colpiDado: "1D4", q: "sempre", note: "Spara il soffio in cielo e fa piovere stalagmiti sul terreno. Ognuna si schiva a parte." },
+    { n: "Soffio glaciale", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
+  ],
+  mod: { "Zampa": { mov: -2 } },
+  rottura: {
+    "Corna": "I pesanti fanno 2 danni in meno.",
+    "Dorso": "Perde il Rigetto glaciale.",
+    "Zampa": "2 quadretti di movimento in meno.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+PL_COMB["Shar'dmaw"].speciali[0].rot = { "Dorso": "perde" };
+
+PL_COMB["Yondrake"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token folgoranti.",
+  leggeri: "zampata, morso", pesanti: "carica, colpo di coda",
+  note: [
+    "Fulmine concatenato: lo Slayer agganciato, per 3 round, all'inizio del suo turno prende 1 token folgorante in più.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Diventa un fulmine e ricompare in un altro punto del campo." },
+    { n: "Fulmine concatenato", c: 2, d: "P", q: "sempre", note: "Dalle corna spara fulmini che si agganciano agli Slayer colpiti: per 3 round, all'inizio del loro turno, prendono 1 token folgorante.", rot: { "Corna": "perde" } },
+    { n: "Palla di tuono", c: 2, d: "2P", q: "sempre", note: "Spara una palla di tuono a distanza contro uno Slayer." }
+  ],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Corna": "Perde il Fulmine concatenato.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
+PL_COMB["Alpheion"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token terrestri. Causa Sanguinamento.",
+  leggeri: "chelata, morso", pesanti: "doppia chela, colpo di coda",
+  note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Colpo pressurizzato", c: 2, d: "2P", q: "sempre", note: "Dalla chela spara un getto di aether terrestre contro uno Slayer.", rot: { "Chela": "perde" } },
+    { n: "Assalto sotterraneo", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: va sottoterra e per un round intero attacca gli Slayer da sotto. Ogni attacco si schiva a parte." },
+    { n: "Codata germoglio", c: 2, d: "", q: "sempre", note: "Picchia la coda a terra e fa spuntare 1D4 viticci intorno agli Slayer (non proprio sotto di loro).", rot: { "Coda": "perde" } }
+  ],
+  evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, crea: "1D4", q: "sempre", note: "spunta intorno a uno Slayer e lo trattiene se ci passa (FOR CD 13 per liberarsi)." }],
+  mod: { "Zampa posteriore": { mov: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Chela": "Perde il Colpo pressurizzato.",
+    "Zampa posteriore": "2 quadretti di movimento in meno.",
+    "Coda": "Perde la Codata germoglio; i leggeri fanno 2 danni in meno."
+  }
+};
+
+PL_COMB["Noctylume"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token radianti (la Luce elementale dà l'elemento tirato).",
+  leggeri: "zampata, colpo di lingua", pesanti: "balzo, colpo di coda",
+  note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo tiene fermo dov'è: tiro salvezza FOR CD 13 per liberarsi.", rot: { "Testa": "perde" } },
+    { n: "Salto radiante", c: 2, d: "2P", q: "sempre", note: "Con la protuberanza sulla testa crea piattaforme di luce in cielo, ci salta sopra e piomba sul terreno.", rot: { "Antenna": "perde" } },
+    { n: "Luce elementale", c: 2, d: "P", elemCasuale: true, q: "sempre", note: "Dalla protuberanza sulla testa spara una palla elementale contro uno Slayer: l'elemento si tira a caso.", rot: { "Antenna": "perde" } }
+  ],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Testa": "Perde la Presa appiccicosa; i pesanti fanno 2 danni in meno.",
+    "Antenna": "Perde il Salto radiante e la Luce elementale.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
+PL_COMB["Prysaloose"] = {
+  pa: 6, mov: 6,
+  stati: "Neutro: non dà token. Può dare Frenesia.",
+  leggeri: "colpo di tentacolo", pesanti: "stretta con più tentacoli",
+  note: [
+    "Chiamata d'aiuto: dopo un round arriva un altro Prysaloose. Gli Slayer hanno quel round per abbatterlo: se non ci riescono, ne arriva un altro (aggiungi una scheda alla Plancia).",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Arto tentacoloso": -1 },
+  speciali: [
+    { n: "Ipnosi", c: 2, d: "", q: "sempre", note: "Fissa uno Slayer con lo sguardo: tiro salvezza SAG CD 13, se fallisce per 1 round è ipnotizzato e il Master decide dove si muove; non può attaccare." },
+    { n: "Chiamata d'aiuto", c: 2, d: "", q: "sempre", note: "Chiama un altro della sua specie, che arriva dopo un round. Crealo nelle Evocazioni per contare il round." },
+    { n: "Tocco soporifero", c: 1, d: "", q: "sempre", note: "Sfiora uno Slayer con un tentacolo: tiro salvezza COST CD 13, se fallisce si addormenta finché qualcuno non lo colpisce o lo scuote (o per 2 round)." }
+  ],
+  evoc: [{ k: "rinforzo", n: "Prysaloose in arrivo", pv: 0, q: "sempre", cariche: 1, piena: "ARRIVA un altro Prysaloose: aggiungi una scheda", note: "un round per abbatterlo, poi arriva il rinforzo." }],
+  rottura: {
+    "Testa": "Perde l'Ipnosi.",
+    "Arto tentacoloso": "I leggeri fanno 1 danno in meno per ogni tentacolo rotto."
+  }
+};
+PL_COMB["Prysaloose"].speciali[0].rot = { "Testa": "perde" };
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -827,12 +954,24 @@ PL_COMB["Alyra Primo"].speciali = [
   PL_COMB["Alyra"].speciali[2]
 ];
 
+PL_COMB["Yondrake Tuonante"] = plVariante("Yondrake", {}, {
+  "prende 1 token folgorante in più": "prende 2 token folgoranti in più",
+  "prendono 1 token folgorante.": "prendono 2 token folgoranti."
+});
+PL_COMB["Noctylume Foscomanto"] = plVariante("Noctylume", { stati: "Token oscuri." });
+PL_COMB["Noctylume Foscomanto"].speciali = [
+  { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo trascina vicino a sé: tiro salvezza FOR CD 13 per liberarsi.", rot: { "Testa": "perde" } },
+  { n: "Raggio oscuro", c: 2, d: "2P", q: "sempre", note: "Dalla protuberanza sulla testa spara un raggio oscuro contro uno Slayer.", rot: { "Antenna": "perde" } },
+  { n: "Nuoto umbroso", c: 2, d: "L", q: "sempre", note: "Apre un portale nel terreno e ci nuota dentro per 2 round, con velocità doppia: lascia una scia oscura che fa danno a chi le si mette davanti." }
+];
+PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"].rottura, { "Antenna": "Perde il Raggio oscuro." });
+
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
