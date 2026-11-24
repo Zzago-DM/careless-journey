@@ -252,7 +252,14 @@ function plcColpi(cb, a){ var n = (cb.furia && a.colpiFuria) ? a.colpiFuria : a.
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
 function plcEvCrea(id, k){
   var s = plState[id], cb = plcCb(s), d = plcEvDef(plcScheda(s), k); if(!d) return;
-  for(var i = 0; i < (d.crea || 1); i++) cb.ev.push({ k: k, d: 0, c: 0 });
+  /* crea può essere un numero fisso o un tiro di dado ("1D6", "2D4") */
+  var quante = d.crea || 1, m = /^(\d+)D(\d+)$/i.exec(String(quante));
+  if(m){
+    var dadi = plcLancia(parseInt(m[1], 10), parseInt(m[2], 10));
+    quante = dadi.reduce(function(x, y){ return x + y; }, 0);
+    plcLog(cb, { t: d.n, f: m[0].toUpperCase(), dadi: dadi, note: ["quante ne crea"], tot: quante });
+  }
+  for(var i = 0; i < quante; i++) cb.ev.push({ k: k, d: 0, c: 0 });
   if(typeof sfxPlay === "function") sfxPlay("on");
   plRender();
 }
@@ -281,7 +288,7 @@ function plcEvHTML(id, s, cb, sc){
   if(!sc || !sc.evoc) return "";
   var crea = sc.evoc.map(function(d){
     var blocco = plcBlocco(s, cb, d);
-    return "<button class='plc-evadd' " + (blocco ? "disabled title='" + plEsc(blocco) + "'" : "") + " onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">+ " + plEsc(d.n) + ((d.crea || 1) > 1 ? " ×" + d.crea : "") + "</button>";
+    return "<button class='plc-evadd' " + (blocco ? "disabled title='" + plEsc(blocco) + "'" : "") + " onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">+ " + plEsc(d.n) + ((d.crea && d.crea !== 1) ? " ×" + d.crea : "") + "</button>";
   }).join("");
   var lista = cb.ev.map(function(e, j){
     var d = plcEvDef(sc, e.k); if(!d) return "";

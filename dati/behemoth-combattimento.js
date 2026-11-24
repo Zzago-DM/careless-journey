@@ -278,14 +278,14 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Pioggia di aculei", c: 2, d: "", q: "sempre", note: "Spara gli aculei in alto: si piantano a terra e diventano 4 torrette da 15 PV." },
+      { n: "Pioggia di aculei", c: 2, d: "", q: "sempre", note: "Spara gli aculei in alto: si piantano a terra e diventano 1D6 torrette da 15 PV." },
       { n: "Sfera della torretta", c: "—", d: "1D4", q: "sempre", note: "Ogni round ogni torretta d'aculei spara una sfera elettrica a uno Slayer." },
       { n: "Scossa della carica", c: "—", d: "L", q: "aether", note: "Da aethercaricato, a ogni Slayer vicino al percorso della carica." },
       { n: "Sfere inseguitrici", c: "—", d: "L", q: "aether", note: "Ogni round la Torretta madre lancia una sfera per ogni Slayer in campo: lo segue." },
       { n: "Esplosione di fulmini", c: "—", d: "3P", q: "aether", note: "Quando la Torretta madre ha 3 cariche: ondata di fulmini intorno al Nayzaga." }
     ],
     evoc: [
-      { k: "torr", n: "Torretta d'aculei", pv: 15, crea: 4, q: "sempre", note: "4 per ogni Pioggia di aculei; ogni round spara una sfera a uno Slayer." },
+      { k: "torr", n: "Torretta d'aculei", pv: 15, crea: "1D6", q: "sempre", note: "1D6 per ogni Pioggia di aculei; ogni round spara una sfera a uno Slayer." },
       { k: "madre", n: "Torretta madre", pv: 40, q: "aether", cariche: 3, piena: "il Nayzaga esplode (Esplosione di fulmini)", spegneAether: true, distrutta: "Aethercarica interrotta: il Nayzaga resta a terra per 1 round.", note: "1 carica a round; se distrutta interrompe l'aethercarica." }
     ],
     mod: { "Zampa": { DES: -2 } },
@@ -333,10 +333,10 @@ PL_COMB["Stormclaw"] = {
   rotL: { "Coda": -2 },
   speciali: [
     { n: "Teletrasporto fulminante", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare vicino a uno Slayer; il fulmine fa poco danno a chi è lì.", rot: { "Corna": "perde" } },
-    { n: "Recinto elettrificato", c: 2, d: "", q: "sempre", note: "Crea un recinto elettrificato da 15 PV. Lui lo attraversa, gli Slayer no." },
+    { n: "Recinto elettrificato", c: 2, d: "", q: "sempre", note: "Crea 2D4 recinti elettrificati da 15 PV ciascuno. Lui lo attraversa, gli Slayer no." },
     { n: "Scossa del recinto", c: "—", d: "L", q: "sempre", note: "A uno Slayer che tocca o prova ad attraversare un recinto." }
   ],
-  evoc: [{ k: "recinto", n: "Recinto elettrificato", pv: 15, q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
+  evoc: [{ k: "recinto", n: "Recinto elettrificato", pv: 15, crea: "2D4", q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
   mod: { "Zampa": { DES: -3 } },
   rottura: {
     "Corna": "Perde il Teletrasporto fulminante.",
@@ -455,8 +455,8 @@ PL_COMB["Koshai Alboreo"].speciali.push(
 );
 PL_COMB["Koshai Foscomanto"].speciali.push(
   { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." },
-  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 3 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." }
+  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." }
 );
 PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).concat([
-  { k: "bomba", n: "Bomba oscura", pv: 10, crea: 3, q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
+  { k: "bomba", n: "Bomba oscura", pv: 10, crea: "1D8", q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
 ]);
