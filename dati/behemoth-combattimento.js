@@ -456,9 +456,9 @@ PL_COMB["Skarn"] = {
   rotP: { "Armatura/Dorso": "perde" },
   speciali: [
     { n: "Muro di pietra", c: 2, d: "", q: "sempre", note: "Alza un muro di pietra (20 PV) che blocca passaggio e colpi a distanza." },
-    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, per 1 round gli Slayer lo attaccano con vantaggio.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, per 1 round gli Slayer lo attaccano con vantaggio.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Macigno", c: 2, d: "2P", q: "sempre", note: "Strappa un masso enorme dal terreno e lo scaglia su uno Slayer.", rot: { "Armatura/Dorso": "perde" } },
-    { n: "Risucchio del vortice", c: "—", d: "2P", q: "aether", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
+    { n: "Risucchio del vortice", c: "—", d: "2P", q: "sempre", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
   ],
   evoc: [
     { k: "muro", n: "Muro di pietra", pv: 20, q: "sempre", note: "blocca passaggio e colpi a distanza finché non viene rotto." }
@@ -1140,6 +1140,22 @@ PL_COMB["Noctylume Foscomanto"].speciali = [
   { n: "Nuoto umbroso", c: 2, d: "L", q: "sempre", note: "Apre un portale nel terreno e ci nuota dentro per 2 round, con velocità doppia: lascia una scia oscura che fa danno a chi le si mette davanti." }
 ];
 PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"].rottura, { "Antenna": "Perde il Raggio oscuro." });
+
+/* 24/11: niente più attacchi finali né speciali legati agli stati (tranne le mosse finali dei leggendari).
+   Ogni speciale con un costo in punti azione si usa quando si vuole, pagando 1 carica.
+   Restano legati agli stati solo gli effetti passivi (—), come i getti del Charrogg o la lava dell'Hellion. */
+(function(){
+  Object.keys(PL_COMB).forEach(function(nome){
+    if(PL_TAGLIA[nome] === "leggendaria") return;
+    (PL_COMB[nome].speciali || []).forEach(function(a){
+      if(typeof a.c !== "number") return;
+      a.q = "sempre";
+      if(a.fin){ delete a.fin; if(a.note) a.note = a.note.replace(/ ?Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio\.?/, ""); }
+    });
+    var sc = PL_COMB[nome];
+    if(sc.note) sc.note = sc.note.filter(function(x){ return !/^Non ha attacchi finali/.test(x); });
+  });
+})();
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
