@@ -325,7 +325,7 @@ function plcColpiTira(cb, a){
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
 /* immagini delle evocazioni: il clone usa l'immagine del Behemoth, le altre un simbolo */
 var PLC_EV_ICO = { minion: "👾", lupo: "🐺", globo: "🔮", vulcano: "🌋", torr: "🗼", madre: "🏯", recinto: "⚡", roccia: "🪨",
-  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥" };
+  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯" };
 function plcEvPv(s, d){ return d.pv === "terzo" ? Math.max(1, Math.ceil(plcPvCur(s) / 3)) : d.pv; }
 function plcEvCrea(id, k){ if(plcEvNuove(plState[id], k) && typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
 /* crea le evocazioni senza ridisegnare (la usano anche gli speciali) */
@@ -339,7 +339,7 @@ function plcEvNuove(s, k){
     plcLog(cb, { t: d.n, f: m[0].toUpperCase(), dadi: dadi, note: ["quante ne crea"], tot: quante });
   }
   var pv = plcEvPv(s, d);
-  for(var i = 0; i < quante; i++) cb.ev.push({ k: k, d: 0, c: 0, pv: pv });
+  for(var i = 0; i < quante; i++) cb.ev.push({ k: k, d: 0, c: 0, pv: pv, el: d.elemento ? plcElemCasuale() : null });
   return quante;
 }
 function plcEvColpo(id, j){
@@ -367,7 +367,7 @@ function plcEvDel(id, j){ var cb = plcCb(plState[id]); cb.ev.splice(j, 1); plRen
 function plcEvHTML(id, s, cb, sc){
   if(!sc || !sc.evoc || !sc.evoc.length) return "";
   var crea = sc.evoc.map(function(d){
-    var pv = d.pv === "terzo" ? "⅓ PV" : d.pv + " PV";
+    var pv = d.pv === "terzo" ? "⅓ PV" : d.pv ? d.pv + " PV" : "";
     return "<button class='plc-evadd' onclick=\"plcEvCrea('" + id + "','" + d.k + "')\">" + (PLC_EV_ICO[d.k] || "✦") + " + " + plEsc(d.n) + ((d.crea && d.crea !== 1) ? " ×" + d.crea : "") + " <small>" + pv + "</small></button>";
   }).join("");
   var note = sc.evoc.map(function(d){ return d.note ? "<div><b>" + plEsc(d.n) + ":</b> " + plEsc(d.note) + "</div>" : ""; }).join("");
@@ -380,11 +380,14 @@ function plcEvCampoHTML(id, s, cb, sc){
   var beh = plcBeh(s);
   var lista = cb.ev.map(function(e, j){
     var d = plcEvDef(sc, e.k); if(!d) return "";
-    var pvMax = e.pv || plcEvPv(s, d);
+    var pvMax = e.pv || plcEvPv(s, d), senzaPv = !pvMax;
+    var nomeEv = plEsc(d.n) + (e.el ? " <b style='color:" + plcElemColore(e.el) + "'>" + e.el + "</b>" : "");
     var img = e.k === "clone" && typeof behIco === "function" ? "<span class='plc-evimg clone'>" + behIco(beh.nome) + "</span>" : "<span class='plc-evimg'>" + (PLC_EV_ICO[e.k] || "✦") + "</span>";
     var car = d.cariche ? "<div class='plc-evc'>" + (e.c >= d.cariche ? "<b>" + plEsc(d.piena || "pronta") + "</b>" : "Round " + e.c + "/" + d.cariche)
       + (e.c < d.cariche ? " <button onclick=\"plcEvCarica('" + id + "'," + j + ")\">+1 round</button>" : "") + "</div>" : "";
-    return "<div class='plc-ev'><div class='plc-evtop'>" + img + "<div class='plc-pn'>" + plEsc(d.n) + "</div></div>" + plcBarra(e.d, pvMax, "#9fd8ff", "PV") + car
+    if(senzaPv) return "<div class='plc-ev'" + (e.el ? " style='border-color:" + plcElemColore(e.el) + "'" : "") + "><div class='plc-evtop'>" + img + "<div class='plc-pn'>" + nomeEv + "</div></div>" + car
+      + "<div class='plc-cmd'><button class='plc-fix' title='Togli' onclick=\"plcEvDel('" + id + "'," + j + ")\">✕ togli</button></div></div>";
+    return "<div class='plc-ev'><div class='plc-evtop'>" + img + "<div class='plc-pn'>" + nomeEv + "</div></div>" + plcBarra(e.d, pvMax, "#9fd8ff", "PV") + car
       + "<div class='plc-cmd'><input id='plc-ev-" + id + "-" + j + "' type='text' inputmode='numeric' placeholder='Danni' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcEvColpo('" + id + "'," + j + ")}\">"
       + "<button class='plc-hit' onclick=\"plcEvColpo('" + id + "'," + j + ")\">Colpisci</button>"
       + "<button class='plc-fix' title='Togli' onclick=\"plcEvDel('" + id + "'," + j + ")\">✕</button></div></div>";
@@ -392,6 +395,11 @@ function plcEvCampoHTML(id, s, cb, sc){
   return "<div class='plc-sez plc-campo'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>In campo con lui <button class='pl-dcreset' onclick=\"plcEvTutte('" + id + "')\">Togli tutto</button></span><div class='plc-evgrid'>" + lista + "</div></div>";
 }
 function plcEvTutte(id){ plcCb(plState[id]).ev = []; plRender(); }
+
+/* elemento a caso tra i sei (il neutro non vale) */
+var PLC_ELEMENTI = ["Glaciale", "Ardente", "Folgorante", "Terrestre", "Radiante", "Oscuro"];
+function plcElemCasuale(){ return PLC_ELEMENTI[Math.floor(Math.random() * PLC_ELEMENTI.length)]; }
+function plcElemColore(el){ var x = (typeof PL_ELEMENTS !== "undefined" ? PL_ELEMENTS : []).filter(function(e){ return e.k === el; })[0]; return x ? x.c : "#ddd"; }
 
 /* ---------- zona dei dadi ---------- */
 function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
@@ -409,6 +417,7 @@ function plcTira(id, k){
     if(m.meta) tot = Math.ceil(tot / 2);
     tots.push(Math.max(0, tot + m.fl)); tutti.push("[" + dadi.join(", ") + "]");
   }
+  if(a.elemCasuale) m.note = m.note.concat(["elemento: " + plcElemCasuale()]);
   plcLog(cb, { t: a.n, f: (colpi > 1 ? colpi + " × " : "") + d.n + "D" + d.f, dadi: tutti, note: m.note, tot: tots.join(" · "), extra: d.extra });
   if(typeof sfxPlay === "function") sfxPlay("click");
   plRender();

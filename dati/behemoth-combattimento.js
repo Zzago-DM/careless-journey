@@ -22,7 +22,8 @@
      scudo    = true (tutte le parti) oppure ["Testa","Coda"]
      perc     = percentuali dei PV delle parti diverse da quelle generali
      mod      = rotture sulle statistiche: { "Parte": { FOR: -2, DES: -2, mov: -2 | "meta" } }
-     evoc     = cose create in campo (torrette, globi…): [{ k, n, pv, crea, q, cariche, piena, spegneAether, distrutta, note }]
+     evoc     = cose create in campo (torrette, globi…): [{ k, n, pv (0 = senza PV, "terzo" = 1/3 dei PV del mostro), crea, elemento (true = elemento a caso), q, cariche, piena, distrutta, note }]
+     elemCasuale = true se l'attacco ha un elemento a caso (il sito lo tira)
      rottura  = { "Parte": "effetto scritto" } */
 
 /* Colori dei tre tipi di colpo: diversi da quelli degli elementi (Folgorante, Ardente, Glaciale) */
@@ -630,6 +631,30 @@ PL_COMB["Sahvyt"] = {
   }
 };
 
+PL_COMB["Alyra"] = {
+  pa: 6, mov: 6, movFuria: 4,
+  stati: "Token radianti (o dell'elemento del glifo su cui si trova).",
+  leggeri: "artigliata, colpo d'ala, colpo di coda", pesanti: "picchiata, carica",
+  note: [
+    "Glifi elementali: se l'Alyra sta su un glifo, per un round prende quell'elemento in attacco e in difesa e i suoi colpi danno 2 token di quell'elemento. Se uno Slayer ci sale sopra, per un round i suoi colpi danno 1 token in più di quell'elemento.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Teletrasporto accecante", c: 1, d: "", q: "sempre", note: "Un lampo di luce acceca tutti gli Slayer (svantaggio per 1 round) e lei ricompare in un'altra parte del campo." },
+    { n: "Glifi elementali", c: 2, d: "", q: "sempre", note: "Lascia a terra 1D4 glifi, ognuno di un elemento a caso. Vedi la nota sui glifi." },
+    { n: "Controllo temporale", c: 2, d: "2P", q: "sempre", note: "Come il Riavvolgimento degli Alborei: torna indietro nel tempo dove si trovava il round prima, colpendo chi è sul percorso." }
+  ],
+  evoc: [{ k: "glifo", n: "Glifo", pv: 0, crea: "1D4", elemento: true, q: "sempre", note: "elemento a caso; chi ci sta sopra prende quell'elemento per un round." }],
+  mod: { "Ala": { DES: -2 } },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Ala": "Non può più volare: −2 DES.",
+    "Zampa": "Più lenta: 2 quadretti di movimento in meno.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -766,12 +791,21 @@ PL_COMB["Sahvyt 2.0"] = plVariante("Sahvyt", {}, {
   "Lancia davanti a sé un'onda d'urto folgorante: chi è davanti a lui deve schivarla.": "Lancia un'onda d'urto folgorante a 360°, tutto intorno a sé: chi è vicino deve schivarla."
 });
 
+PL_COMB["Alyra Primo"] = plVariante("Alyra", { stati: "Token dell'elemento del raggio (a caso) o radianti." });
+PL_COMB["Alyra Primo"].note = PL_COMB["Alyra Primo"].note.filter(function(x){ return !/Glifi/.test(x); });
+PL_COMB["Alyra Primo"].evoc = [];
+PL_COMB["Alyra Primo"].speciali = [
+  PL_COMB["Alyra"].speciali[0],
+  { n: "Raggio elementale", c: 2, d: "2P", q: "sempre", elemCasuale: true, note: "Spara davanti a sé un raggio laser contro uno Slayer, di un elemento a caso (il sito lo tira insieme ai danni): dà i token di quell'elemento." },
+  PL_COMB["Alyra"].speciali[2]
+];
+
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
