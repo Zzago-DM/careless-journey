@@ -16,7 +16,7 @@
      colpiL   = colpi del Leggero (es. 2 per le due chele del Kharabak)
      rotL, rotP = effetto delle parti rotte su Leggero / Pesante: { "Parte": "perde" | "meta" | numero }
      speciali = [{ n, c: punti azione, d: dadi, q: "sempre" | "furia" | "aether" | "entrambi", fin: attacco finale,
-                   colpi, colpiFuria, rot, note }]
+                   colpi, colpiFuria, colpiDado (es. "1D2+2"), rot, note }]
                 d può essere "L" / "P" (dado leggero / pesante della taglia, "2P" = due dadi pesanti)
                 oppure un dado fisso ("1D4"). Il livello aggiunge sempre un dado.
      scudo    = true (tutte le parti) oppure ["Testa","Coda"]
@@ -446,6 +446,29 @@ PL_COMB["Skarn"] = {
   }
 };
 
+PL_COMB["Rezakiri"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token radianti.",
+  note: [
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 },
+  speciali: [
+    { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Imprigiona uno Slayer in uno scudo di energia da 30 PV: finché non si rompe non può muoversi." },
+    { n: "Pioggia radiante", c: 2, d: "4D8", q: "sempre", note: "Una sequela di piccole sfere di luce sugli Slayer." },
+    { n: "Multilaser caudale", c: 6, d: "2D8", colpiDado: "1D2+2", q: "sempre", note: "Tutto il turno: dalla coda spara laser che attraversano tutta la mappa, per 3 o 4 giri. Dura un round intero: all'inizio del proprio turno ogni Slayer deve schivare ogni laser, altrimenti 2D8 per laser.", rot: { "Coda": "perde", "Gemma sulla coda": "perde" } }
+  ],
+  evoc: [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }],
+  mod: { "Zampa": { DES: -2 } },
+  rotP: { "Testa": -2 },
+  rottura: {
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno e perde il Multilaser caudale.",
+    "Gemma sulla coda": "Perde il Multilaser caudale."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -487,3 +510,4 @@ PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
 /* il Fortificato fa più danno col vortice */
 PL_COMB["Skarn Fortificato"].speciali.forEach(function(x){ if(x.n === "Risucchio del vortice") x.d = "3P"; });
+PL_COMB["Rezakiri Fiammeggiante"] = plVariante("Rezakiri", { stati: "Token ardenti." });

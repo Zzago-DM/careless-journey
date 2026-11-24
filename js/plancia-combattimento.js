@@ -276,7 +276,7 @@ function plcFormula(s, cb, a, v, k){
   var d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
   var nc = plcColpi(cb, a);
-  return (nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+  return (a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
@@ -308,6 +308,12 @@ function plcAttacchiHTML(id, s, cb, sc, v){
 
 /* colpi di un attacco: colpiFuria li cambia da infuriato (es. aculei raddoppiati) */
 function plcColpi(cb, a){ var n = (cb.furia && a.colpiFuria) ? a.colpiFuria : a.colpi; return n > 1 ? n : 1; }
+/* colpi a numero casuale (colpiDado: "1D2+2" = 3 o 4) */
+function plcColpiTira(cb, a){
+  var m = a.colpiDado && /^(\d+)D(\d+)(?:\+(\d+))?$/i.exec(a.colpiDado);
+  if(!m) return plcColpi(cb, a);
+  return plcLancia(parseInt(m[1], 10), parseInt(m[2], 10)).reduce(function(x, y){ return x + y; }, 0) + parseInt(m[3] || "0", 10);
+}
 
 /* ---------- evocazioni: torrette, globi, cloni… (sc.evoc) ---------- */
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
@@ -372,7 +378,7 @@ function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
   var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
-  var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
+  var m = plcModAtk(s, cb, a, v), colpi = plcColpiTira(cb, a), tutti = [], tots = [];
   if(costo) m.note = m.note.concat(["−" + costo + (costo === 1 ? " carica" : " cariche")]);
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){
