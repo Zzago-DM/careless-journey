@@ -162,7 +162,7 @@ function plcCostoCa(a){
 function plcUsa(id, k){
   var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
   var costo = plcCostoCa(a); cb.ca = Math.max(0, cb.ca - costo);
-  plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + " cariche"] : [], tot: "✓" });
+  plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + (costo === 1 ? " carica" : " cariche")] : [], tot: "✓" });
   plRender();
 }
 /* furia dai PV: 50% e 25% (una volta ciascuna) */
@@ -236,7 +236,7 @@ function plcBlocco(s, cb, a){
   if(a.q === "furia" && !cb.furia) return "Da infuriato";
   var costo = plcCostoCa(a);
   if(a.q === "aether" && !cb.aether && !costo) return "Da aethercaricato";
-  if(costo && (cb.ca || 0) < costo) return "Servono " + costo + " cariche";
+  if(costo && (cb.ca || 0) < costo) return costo === 1 ? "Serve 1 carica" : "Servono " + costo + " cariche";
   if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
   if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
   return "";
@@ -364,7 +364,7 @@ function plcTira(id, k){
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
   var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
   var m = plcModAtk(s, cb, a, v), colpi = plcColpi(cb, a), tutti = [], tots = [];
-  if(costo) m.note = m.note.concat(["−" + costo + " cariche"]);
+  if(costo) m.note = m.note.concat(["−" + costo + (costo === 1 ? " carica" : " cariche")]);
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){
     var dadi = plcLancia(d.n, d.f), tot = dadi.reduce(function(x, y){ return x + y; }, 0);
