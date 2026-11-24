@@ -222,7 +222,7 @@ const PL_COMB = {
     rotL: { "Coda": -2 }, rotP: { "Corno": "meta" },
     speciali: [
       { n: "Carica furiosa", c: 2, d: "2P", q: "furia", note: "La carica da infuriato: fa più danno.", rot: { "Corno": "meta" } },
-      { n: "Palle di fuoco a parabola", c: 2, d: "P", q: "entrambi", note: "A distanza: le spara verso l'alto e ricadono sul bersaglio, come un mortaio." },
+      { n: "Mortaio di fuoco", c: 2, d: "P", q: "entrambi", note: "A distanza: spara palle di fuoco verso l'alto che ricadono sul bersaglio, come un mortaio." },
       { n: "Raffica di palle di fuoco", c: 6, d: "L", colpi: 5, q: "entrambi", note: "Tutto il turno: 4 o 5 palle di fuoco a cono davanti a sé. Ognuna si schiva a parte (se sono 4, ignora l'ultima)." }
     ],
     mod: { "Zampa": { DES: -2 } },
