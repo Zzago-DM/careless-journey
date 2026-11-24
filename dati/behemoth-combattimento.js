@@ -539,6 +539,27 @@ PL_COMB["Shrowd"] = {
   }
 };
 
+PL_COMB["Gnasher"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Neutro: non dà token. Il Morso frenetico causa Frenesia.",
+  leggeri: "morso, artigliata", pesanti: "carica, spazzata laterale",
+  note: [
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Morso frenetico", c: 1, d: "P", q: "sempre", note: "Un morso rabbioso: chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
+    { n: "Colpo di coda etereo", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra più volte: ogni colpo manda un'onda d'urto aetherica fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
+    { n: "Zampata eterica", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: due onde d'urto aetheriche. Ognuna si schiva a parte." }
+  ],
+  mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
+  rottura: {
+    "Testa": "Perde il Morso frenetico; i pesanti fanno 2 danni in meno.",
+    "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno.",
+    "Coda": "Perde il Colpo di coda etereo."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -651,6 +672,21 @@ PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {}, {
 });
 /* lo Spargisangue è più forte: bomba da 100 PV, bolla di 4 round */
 PL_COMB["Shrowd Spargisangue"].evoc.forEach(function(e){ if(e.k === "bomba") e.pv = 100; });
+
+PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali." });
+PL_COMB["Gnasher Algente"].speciali = [
+  { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più.", rot: { "Testa": "perde" } },
+  { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza.", rot: { "Coda": "perde" } },
+  PL_COMB["Gnasher"].speciali[2]
+];
+PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Palla di ghiaccio." });
+PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti." });
+PL_COMB["Gnasher Fiammeggiante"].speciali = [
+  { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più.", rot: { "Testa": "perde" } },
+  { n: "Palle di fuoco", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con un colpo di coda lancia palle di fuoco a distanza. Ognuna si schiva a parte.", rot: { "Coda": "perde" } },
+  PL_COMB["Gnasher"].speciali[2]
+];
+PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde le Palle di fuoco." });
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
