@@ -510,4 +510,10 @@ PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
 /* il Fortificato fa più danno col vortice */
 PL_COMB["Skarn Fortificato"].speciali.forEach(function(x){ if(x.n === "Risucchio del vortice") x.d = "3P"; });
-PL_COMB["Rezakiri Fiammeggiante"] = plVariante("Rezakiri", { stati: "Token ardenti." });
+PL_COMB["Rezakiri Fiammeggiante"] = plVariante("Rezakiri", { stati: "Token ardenti." }, { "Pioggia radiante": "Pioggia di fiamme", "piccole sfere di luce": "piccole palle di fuoco" });
+/* il Fiammeggiante non ha lo scudo di luce: al suo posto fa cadere meteore di fuoco */
+PL_COMB["Rezakiri Fiammeggiante"].evoc = [];
+PL_COMB["Rezakiri Fiammeggiante"].speciali = PL_COMB["Rezakiri Fiammeggiante"].speciali.map(function(x){
+  if(x.n !== "Scudo di luce") return x;
+  return { n: "Meteore di fuoco", c: 6, d: "4D8", q: "sempre", note: "Tutto il turno: fa piovere su un'area una sequela di palle di fuoco. Fanno particolarmente male: 4D8 a ogni Slayer colpito nell'area." };
+});
