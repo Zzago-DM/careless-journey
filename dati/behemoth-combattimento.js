@@ -450,12 +450,11 @@ PL_COMB["Skarn"] = {
   rotP: { "Armatura/Dorso": "perde" },
   speciali: [
     { n: "Muro di pietra", c: 2, d: "", q: "sempre", note: "Alza un muro di pietra (20 PV) che blocca passaggio e colpi a distanza." },
-    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Crealo nelle Evocazioni per contare i 20 danni che servono a interromperlo.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, resta scoperto per 1 round.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Macigno", c: 2, d: "2P", q: "sempre", note: "Strappa un masso enorme dal terreno e lo scaglia su uno Slayer.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Risucchio del vortice", c: "—", d: "2P", q: "aether", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
   ],
   evoc: [
-    { k: "vortice", n: "Vortice di roccia", pv: 20, q: "aether", cariche: 2, piena: "il vortice finisce da solo", distrutta: "Vortice interrotto: lo Skarn resta scoperto per 1 round.", note: "segna 1 carica a round (dura 2 round); 20 danni lo interrompono e lo Skarn resta scoperto." },
     { k: "muro", n: "Muro di pietra", pv: 20, q: "sempre", note: "blocca passaggio e colpi a distanza finché non viene rotto." }
   ],
   mod: { "Zampa": { DES: -2 } },
@@ -651,7 +650,7 @@ PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {});
 (function(){
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
-    "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"], "Vortice di roccia": ["vortice"], "Vortice di roccia e ghiaccio": ["vortice"],
+    "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
     "Corazza radiante": ["bolla"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Globo di ghiaccio": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
