@@ -108,7 +108,7 @@ const PL_COMB = {
     speciali: [
       { n: "Corazza di ghiaccio", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: ogni parte prende uno scudo da 15 PV, da rompere prima di colpire la parte." },
       { n: "Evocazione minion", c: 1, d: "", q: "sempre", note: "Evoca 1D4 piccoli minion glaciali (10 PV ciascuno)." },
-      { n: "Tuffo glaciale", c: 4, d: "3P", q: "entrambi", fin: true, note: "Crea un pilastro di ghiaccio, si lancia in alto e si tuffa schiantandosi. Se non colpisce nessuno, resta scoperto per 1 round." }
+      { n: "Tuffo glaciale", c: 4, d: "3P", q: "entrambi", fin: true, note: "Crea un pilastro di ghiaccio, si lancia in alto e si tuffa schiantandosi. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
     ],
     evoc: [{ k: "minion", n: "Minion glaciale", pv: 10, crea: "1D4", q: "sempre", note: "piccolo minion, attacca col dado leggero." }],
     mod: { "Testa": { FOR: -2 }, "Zampa posteriore": { mov: "meta" } },
@@ -124,7 +124,7 @@ const PL_COMB = {
     leggeri: "zampata, morso, spazzata laterale", pesanti: "carica",
     note: [
       "Furia al 75% e al 30% dei PV: movimento 12 e il morso dà 2 token glaciali.",
-      "Non ha attacchi finali: non resta mai scoperto."
+      "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 },
     speciali: [
@@ -153,7 +153,7 @@ const PL_COMB = {
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Armatura glaciale", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: testa e coda prendono uno scudo da 15 PV, da rompere prima di colpire la parte." },
-      { n: "Carica repentina", c: 4, d: "3P", q: "sempre", note: "Si arrotola a riccio e rotola all'improvviso per la mappa, per colpire più Slayer possibile. Se non colpisce nessuno, resta scoperto per 1 round." },
+      { n: "Carica repentina", c: 4, d: "3P", q: "sempre", note: "Si arrotola a riccio e rotola all'improvviso per la mappa, per colpire più Slayer possibile. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." },
       { n: "Soffio di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
     ],
     mod: { "Zampa posteriore": { FOR: -3 } },
@@ -170,7 +170,7 @@ const PL_COMB = {
     note: [
       "Da infuriato è molto più veloce: movimento 10.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
-      "Non ha attacchi finali: non resta mai scoperto."
+      "Non ha attacchi finali."
     ],
     rotL: { "Zampa": -2 },
     speciali: [
@@ -195,7 +195,7 @@ const PL_COMB = {
       "Da infuriato si muove di 2 quadretti in più.",
       "Da aethercaricato: da sopra ogni zampa esce un getto di fiamme. Chi passa vicino deve schivare ogni volta. I getti restano finché resta carico o finché non si rompe la sacca da cui escono.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
-      "Non ha attacchi finali: non resta mai scoperto."
+      "Non ha attacchi finali."
     ],
     rotP: { "Coda": "perde" },
     speciali: [
@@ -218,7 +218,7 @@ const PL_COMB = {
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica",
     note: [
       "Furia al 75% e al 30% dei PV e diventa più veloce (movimento 12).",
-      "Non ha attacchi finali: non resta mai scoperto."
+      "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 }, rotP: { "Corno": "meta" },
     speciali: [
@@ -249,7 +249,7 @@ const PL_COMB = {
       { n: "Mini vulcano", c: 2, d: "", q: "sempre", note: "Alza un piccolo vulcano (20 PV) che a ogni round spara lapilli su uno Slayer finché non viene distrutto." },
       { n: "Lapilli del vulcano", c: "—", d: "L", q: "sempre", note: "A ogni round, da ogni mini vulcano in campo." },
       { n: "Lava", c: "—", d: "", q: "furia", note: "Sempre attiva da infuriato: chi sta sulla lava prende 1 token ardente a inizio turno." },
-      { n: "Assalto sottoterra", c: 2, d: "3P", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
+      { n: "Assalto sottoterra", c: 2, d: "3P", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
     ],
     evoc: [{ k: "vulcano", n: "Mini vulcano", pv: 20, q: "sempre", note: "ogni round spara lapilli (dado leggero) su uno Slayer." }],
     mod: { "Zampa posteriore": { DES: -1, mov: -2 } },
@@ -267,7 +267,7 @@ const PL_COMB = {
       "Da infuriato non carica più di corsa: si fa colpire da un fulmine e si teletrasporta vicino agli Slayer.",
       "Da aethercaricato può teletrasportarsi più volte nello stesso turno e sparare fulmini dalla bocca.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
-      "Non ha attacchi finali: non resta mai scoperto."
+      "Non ha attacchi finali."
     ],
     speciali: [
       { n: "Giro di coda", c: 2, d: "L", colpi: 2, q: "sempre", note: "Gira su se stesso: colpo di coda a 360°, due volte. Ogni colpo si schiva a parte.", rot: { "Coda": "perde" } },
@@ -406,7 +406,7 @@ PL_COMB["Kharabak"] = {
   speciali: [
     { n: "Carica completa", c: 4, d: "2P", q: "sempre", note: "Si sposta così veloce da sembrare teletrasportarsi, si prepara e carica." },
     { n: "Lancio degli spuntoni", c: 2, d: "P", q: "aether", note: "Spezza gli spuntoni e li lancia davanti a sé. Poi 2 round per ricrescere.", rot: { "Zampa anteriore": "perde" } },
-    { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, resta scoperto per 1 round." }
+    { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
   ],
   rottura: {
     "Testa": "I pesanti fanno 2 danni in meno.",
@@ -450,13 +450,13 @@ PL_COMB["Skarn"] = {
   note: [
     "Controlla roccia e terra come il Fenroar: il suo scudo è fatto di rocce, che lancia e si rimette su.",
     "L'armatura sul dorso si rigenera quando è aethercaricato e si può rompere più volte.",
-    "Vortice di roccia: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, resta scoperto per 1 round.",
+    "Vortice di roccia: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, per 1 round gli Slayer lo attaccano con vantaggio.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotP: { "Armatura/Dorso": "perde" },
   speciali: [
     { n: "Muro di pietra", c: 2, d: "", q: "sempre", note: "Alza un muro di pietra (20 PV) che blocca passaggio e colpi a distanza." },
-    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, resta scoperto per 1 round.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, per 1 round gli Slayer lo attaccano con vantaggio.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Macigno", c: 2, d: "2P", q: "sempre", note: "Strappa un masso enorme dal terreno e lo scaglia su uno Slayer.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Risucchio del vortice", c: "—", d: "2P", q: "aether", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
   ],
@@ -1022,7 +1022,7 @@ PL_COMB["Boreus Alboreo"] = plVariante("Boreus", { stati: "Token radianti. Stord
 /* l'Alboreo non ha la corazza: salta e si tuffa, poi può riavvolgere il tempo */
 PL_COMB["Boreus Alboreo"].speciali = [
   PL_COMB["Boreus Alboreo"].speciali[1],
-  { n: "Tuffo radiante", c: 4, d: "3P", q: "entrambi", fin: true, note: "Salta altissimo e si tuffa schiantandosi a terra. Se non colpisce nessuno, resta scoperto per 1 round." },
+  { n: "Tuffo radiante", c: 4, d: "3P", q: "entrambi", fin: true, note: "Salta altissimo e si tuffa schiantandosi a terra. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." },
   { n: "Riavvolgimento", c: 2, d: "3P", q: "sempre", note: "Torna indietro nel tempo: rifà il salto al contrario fino al punto da cui era partito e colpisce di nuovo chi è sul percorso." }
 ];
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
@@ -1057,7 +1057,7 @@ PL_COMB["Riftstalker"] = {
   stati: "Token oscuri.",
   leggeri: "artigliata, morso", pesanti: "spazzata laterale, colpo di coda girando su se stesso",
   note: [
-    "Dimensione oscura: una bolla che imprigiona gli Slayer per 3 round. Dentro attacca come vuole insieme ai suoi cloni: gli Slayer devono trovare e colpire quello vero e fargli almeno 30 danni per romperla. Se ci riescono, resta scoperto per 1 round.",
+    "Dimensione oscura: una bolla che imprigiona gli Slayer per 3 round. Dentro attacca come vuole insieme ai suoi cloni: gli Slayer devono trovare e colpire quello vero e fargli almeno 30 danni per romperla. Se ci riescono, per 1 round gli Slayer lo attaccano con vantaggio.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
@@ -1067,7 +1067,7 @@ PL_COMB["Riftstalker"] = {
     { n: "Colpi dei cloni", c: "—", d: "L", colpiDado: "1D4", q: "sempre", note: "Dentro la Dimensione oscura, a ogni round: 1D4 cloni attaccano. Ogni colpo si schiva a parte." },
     { n: "Caduta mortale", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: apre un portale sotto e uno sopra di sé e precipita senza sosta, sbucando da una parte all'altra della mappa addosso agli Slayer. Dura un round intero: gli Slayer devono schivarlo di continuo." }
   ],
-  evoc: [{ k: "dimensione", n: "Dimensione oscura", pv: 30, q: "sempre", cariche: 3, piena: "la dimensione si chiude da sola (3 round)", distrutta: "Dimensione rotta: il Riftstalker resta scoperto per 1 round.", note: "segna 1 carica a round; 30 danni al Riftstalker vero la rompono." }],
+  evoc: [{ k: "dimensione", n: "Dimensione oscura", pv: 30, q: "sempre", cariche: 3, piena: "la dimensione si chiude da sola (3 round)", distrutta: "Dimensione rotta: per 1 round gli Slayer attaccano il Riftstalker con vantaggio.", note: "segna 1 carica a round; 30 danni al Riftstalker vero la rompono." }],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
     "Testa": "I pesanti fanno 2 danni in meno.",
