@@ -582,6 +582,31 @@ PL_COMB["Shrike"] = {
   }
 };
 
+PL_COMB["Phaelanx"] = {
+  pa: 6, mov: 6, movFuria: 4,
+  stati: "Token ardenti. Causa Sanguinamento.",
+  leggeri: "artigliata, beccata, colpo d'ala", pesanti: "carica, colpo di coda",
+  note: [
+    "Behemoth meccanico: lento a terra, veloce in volo coi propulsori. Da infuriato movimento 10.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotP: { "Coda": -2 }, rotL: { "Zampa": -2 },
+  speciali: [
+    { n: "Laser oculari", c: 2, d: "2P", q: "sempre", note: "Spara dagli occhi un raggio laser in linea retta: chi è sulla linea deve schivarlo.", rot: { "Testa": "perde" } },
+    { n: "Picchiata jet", c: 2, d: "2P", q: "sempre", note: "Si lancia in alto coi propulsori e piomba su uno Slayer a tutta velocità.", rot: { "Ala": "perde" } },
+    { n: "Scaglie esplosive", c: 2, d: "", q: "sempre", note: "Lascia cadere 3D6 scaglie esplosive in una zona della mappa: dopo un round esplodono tutte." },
+    { n: "Esplosione delle scaglie", c: "—", d: "L", q: "sempre", note: "Quando le scaglie esplodono: tira per ogni Slayer vicino a una scaglia." }
+  ],
+  evoc: [{ k: "scaglia", n: "Scaglia esplosiva", pv: 5, crea: "3D6", q: "sempre", cariche: 1, piena: "ESPLODE: dado leggero a chi è vicino", note: "esplodono dopo un round; si possono distruggere prima (5 PV)." }],
+  mod: { "Ala": { DES: -2 } },
+  rottura: {
+    "Testa": "Perde i Laser oculari.",
+    "Ala": "−2 DES e perde la Picchiata jet.",
+    "Zampa": "I leggeri fanno 2 danni in meno.",
+    "Coda": "I pesanti fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -717,7 +742,7 @@ PL_COMB["Shrike Magno"] = plVariante("Shrike", {});
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
