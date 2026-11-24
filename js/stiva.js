@@ -56,7 +56,7 @@
   };
   /* che cosa fa ogni elemento montato in attacco o in difesa (finestra «Monta») */
   var OPP = { glaciale: "ardente", ardente: "glaciale", folgorante: "terrestre", terrestre: "folgorante", radiante: "oscuro", oscuro: "radiante" };
-  var MAL = { glaciale: "Ibernato", ardente: "Bruciato", folgorante: "Fulminato", terrestre: "Drenato", radiante: "Abbagliato", oscuro: "Corrotto" };
+  var MAL = { glaciale: "Ibernato", ardente: "Bruciato", folgorante: "Fulminato", terrestre: "Avvelenato", radiante: "Abbagliato", oscuro: "Corrotto" };
   var PL = { glaciale: "glaciali", ardente: "ardenti", folgorante: "folgoranti", terrestre: "terrestri", radiante: "radianti", oscuro: "oscuri" };
   function effAtt(e){ return "+2 danni contro i Behemoth " + PL[OPP[e.id]] + ". I tuoi colpi mettono token " + e.n + ": a 10 il Behemoth diventa " + MAL[e.id] + ". Contro i Behemoth " + PL[e.id] + " non ha effetto, perché sono immuni al loro elemento."; }
   function effDef(e){ return "Subisci ¼ di danni in meno dagli attacchi " + PL[e.id] + ", ma ¼ in più da quelli " + PL[OPP[e.id]] + "."; }
