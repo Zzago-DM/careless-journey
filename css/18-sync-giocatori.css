@@ -158,7 +158,7 @@ html[data-zm=oro] .npc-qty input{border-color:rgba(242,177,27,.35)}
 .npc-num{flex-shrink:0;font-family:"Cinzel",serif;font-size:.72rem;font-weight:700;color:#fff;background:rgba(200,56,56,.35);border:1px solid var(--master);padding:.1rem .45rem;border-radius:3px}
 html[data-zm=oro] .npc-num{background:rgba(242,177,27,.25);border-color:rgba(242,177,27,.6)}
 /* Dossier umanoidi: armi, tiri e token elementali */
-.npc-armi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-top:.6rem}
+.npc-armi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin-top:.6rem}
 .npc-arma{display:flex;align-items:center;gap:.4rem;padding:.35rem .45rem;background:rgba(255,255,255,.02);border:1px solid rgba(200,56,56,.12);border-left:2px solid var(--c,rgba(200,56,56,.45));font-size:.72rem;line-height:1.25;min-width:0}
 .npc-arma b{font-family:"Cinzel",serif;font-size:.68rem;color:var(--text)}
 .npc-arma i{color:#a08080;font-size:.62rem}
@@ -188,3 +188,4 @@ html[data-zm=oro] .npc-num{background:rgba(242,177,27,.25);border-color:rgba(242
 @media (max-width:640px){.npc-armi{grid-template-columns:1fr}}
 html[data-zm=oro] .npc-arma,html[data-zm=oro] .npc-lr{border-color:rgba(242,177,27,.15)}
 html[data-zm=oro] .npc-btns button{background:rgba(242,177,27,.1);border-color:rgba(242,177,27,.35)}
+.npc-sch{color:#c8b0a0;font-size:.64rem;font-style:italic}
