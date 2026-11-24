@@ -866,6 +866,33 @@ PL_COMB["Torgadoro"] = {
   }
 };
 
+PL_COMB["Malkarion"] = {
+  pa: 6, mov: 8, movFuria: 4,
+  stati: "Token folgoranti. La Presa può Stordire.",
+  leggeri: "artigliata, morso, colpo d'ala", pesanti: "picchiata, colpo di coda",
+  note: [
+    "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
+    "Colpo fulminante: per 2 round tutti i suoi attacchi tirano un dado in più (alza di uno il livello nella Plancia per 2 round).",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Zampa": -2 }, rotP: { "Coda": -2 },
+  speciali: [
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token folgoranti.", rot: { "Zampa": "perde" } },
+    { n: "Sfera di tuono", c: 2, d: "2P", q: "sempre", note: "Crea una grande sfera di tuono e la schianta su uno Slayer." },
+    { n: "Fulmine impetuoso", c: 2, d: "P", colpi: 3, q: "sempre", note: "Apre la bocca e spara più fulmini contro gli Slayer. Ognuno si schiva a parte.", rot: { "Testa": "perde" } },
+    { n: "Colpo fulminante", c: 1, d: "P", q: "sempre", note: "Si copre di elettricità e colpisce: per 2 round tutti i suoi attacchi sono potenziati (vedi nota)." },
+    { n: "Carica impetuosa", c: 4, d: "2P", q: "sempre", note: "Si carica di elettricità e plana su quasi tutta l'area, cercando di colpire tutti gli Slayer col suo colpo elettrico.", rot: { "Ala": "perde" } },
+    { n: "Uovo di tuono", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): crea una gigantesca sfera di tuono, ci si chiude dentro come un cucciolo nell'uovo, scende piano fino a terra ed esplode su tutta l'arena. Chi schiva prende metà danno." }
+  ],
+  mod: { "Ala": { DES: -2 } },
+  rottura: {
+    "Testa": "Perde il Fulmine impetuoso.",
+    "Ala": "Non può più volare: −2 DES e perde la Carica impetuosa.",
+    "Zampa": "Perde la Presa; i leggeri fanno 2 danni in meno.",
+    "Coda": "I pesanti fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
