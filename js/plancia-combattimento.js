@@ -287,7 +287,7 @@ function plcFormula(s, cb, a, v, k){
   var d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v);
   var nc = plcColpi(cb, a);
-  return (a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+  return (a.colpiEvoc ? "1 per radice × " : a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
@@ -321,6 +321,8 @@ function plcAttacchiHTML(id, s, cb, sc, v){
 function plcColpi(cb, a){ var n = (cb.furia && a.colpiFuria) ? a.colpiFuria : a.colpi; return n > 1 ? n : 1; }
 /* colpi a numero casuale (colpiDado: "1D2+2" = 3 o 4) */
 function plcColpiTira(cb, a){
+  /* colpiEvoc: un colpo per ogni evocazione di quel tipo in campo (es. radici dell'Agarus) */
+  if(a.colpiEvoc) return cb.ev.filter(function(e){ return e.k === a.colpiEvoc; }).length;
   var m = a.colpiDado && /^(\d+)D(\d+)(?:\+(\d+))?$/i.exec(a.colpiDado);
   if(!m) return plcColpi(cb, a);
   return plcLancia(parseInt(m[1], 10), parseInt(m[2], 10)).reduce(function(x, y){ return x + y; }, 0) + parseInt(m[3] || "0", 10);
@@ -330,7 +332,7 @@ function plcColpiTira(cb, a){
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
 /* immagini delle evocazioni: il clone usa l'immagine del Behemoth, le altre un simbolo */
 var PLC_EV_ICO = { minion: "👾", lupo: "🐺", globo: "🔮", vulcano: "🌋", torr: "🗼", madre: "🏯", recinto: "⚡", roccia: "🪨",
-  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯", sfera: "🟣", rinforzo: "📯", pugno: "👊" };
+  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯", sfera: "🟣", rinforzo: "📯", pugno: "👊", veleno: "☠️", radice: "🌳" };
 function plcEvPv(s, d){ return d.pv === "terzo" ? Math.max(1, Math.ceil(plcPvCur(s) / 3)) : d.pv; }
 function plcEvCrea(id, k){ if(plcEvNuove(plState[id], k) && typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
 /* crea le evocazioni senza ridisegnare (la usano anche gli speciali) */
@@ -412,6 +414,7 @@ function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.le
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
+  if(a.colpiEvoc && !cb.ev.some(function(e){ return e.k === a.colpiEvoc; })){ plcLog(cb, { t: a.n, f: "", dadi: [], note: ["niente in campo"], tot: "0" }); plRender(); return; }
   var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
   if(a.evoca) plcEvNuove(s, a.evoca);
   var m = plcModAtk(s, cb, a, v), colpi = plcColpiTira(cb, a), tutti = [], tots = [];
@@ -424,6 +427,8 @@ function plcTira(id, k){
   }
   if(a.elemCasuale) m.note = m.note.concat(["elemento: " + plcElemCasuale()]);
   /* rimbalzo: il Behemoth subisce lo stesso danno che fa (es. sfere della Codata traumatica) */
+  /* cura: il Behemoth recupera i PV tirati */
+  if(a.cura){ var cur = tots.reduce(function(x, y){ return x + y; }, 0); s.pvCurrent = String(Math.min(plcPvMax(s), plcPvCur(s) + cur)); m.note = m.note.concat(["il Behemoth recupera " + cur + " PV"]); }
   if(a.rimbalzo){ var dann = tots.reduce(function(x, y){ return x + y; }, 0); plcTogliPv(s, dann); m.note = m.note.concat(["anche il Behemoth perde " + dann + " PV"]); }
   plcLog(cb, { t: a.n, f: (colpi > 1 ? colpi + " × " : "") + d.n + "D" + d.f, dadi: tutti, note: m.note, tot: tots.join(" · "), extra: d.extra });
   if(typeof sfxPlay === "function") sfxPlay("click");

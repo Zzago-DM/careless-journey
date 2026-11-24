@@ -893,6 +893,39 @@ PL_COMB["Malkarion"] = {
   }
 };
 
+PL_COMB["Agarus"] = {
+  pa: 6, mov: 2,
+  stati: "Token terrestri e Avvelenamento.",
+  leggeri: "colpo di liana, pestone di radice", pesanti: "manata col braccio-tronco",
+  note: [
+    "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
+    "Quasi non si muove (1 o 2 caselle): resta sempre al centro dell'arena. Non ha una testa: non si stordisce.",
+    "Pugno col braccio-tronco: il braccio si distrugge; nel round dopo deve usare il turno per ricostruirlo.",
+    "Mossa finale: finché le radici restano in piedi, a ogni round tira la Rigenerazione delle radici (1D12 per radice). Intanto la zona intorno a lui è piena di tossine: token terrestri e Avvelenamento a chi ci sta.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Braccio liana": -2 }, rotP: { "Braccio massiccio": -2 },
+  speciali: [
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer con la liana: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token terrestri.", rot: { "Braccio liana": "perde" } },
+    { n: "Frustata sottoterra", c: 2, d: "P", colpi: 2, q: "sempre", note: "Infila la liana sotto terra fino a uno Slayer: colpisce quando la tira su e di nuovo quando la ritira giù. Ogni colpo si schiva a parte.", rot: { "Braccio liana": "perde" } },
+    { n: "Palla di tossine", c: 2, d: "P", colpi: 3, q: "sempre", note: "I 3 funghi sulla schiena lanciano 3 palle di tossine contro uno o più Slayer: token terrestri e Avvelenamento." },
+    { n: "Pugno col braccio-tronco", c: 4, d: "3P", q: "sempre", note: "Allunga il braccio-tronco e tira un pugno fortissimo che lo distrugge: nel round dopo deve usare il turno per ricostruirlo.", rot: { "Braccio massiccio": "perde" } },
+    { n: "Zone di veleno", c: 2, d: "", q: "sempre", note: "Crea 2D8 zone di veleno intorno alla mappa per un round: chi ci sta prende Avvelenamento e token terrestri. Vanno evitate, non si distruggono." },
+    { n: "Radici giganti", c: 6, d: "", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche): fa spuntare 4 radici giganti da 70 PV ciascuna. Finché restano in piedi lo curano ogni round (vedi Rigenerazione) e la zona intorno a lui si riempie di tossine." },
+    { n: "Rigenerazione delle radici", c: "—", d: "1D12", colpiEvoc: "radice", cura: true, q: "sempre", note: "A ogni round: 1D12 PV per ogni radice ancora in piedi. Il sito li aggiunge da solo ai PV attuali." }
+  ],
+  evoc: [
+    { k: "veleno", n: "Zona di veleno", pv: 0, crea: "2D8", q: "sempre", cariche: 1, piena: "la zona sparisce", note: "dura un round; non si distrugge." },
+    { k: "radice", n: "Radice gigante", pv: 70, crea: 4, q: "sempre", note: "finché è in piedi lo cura ogni round." }
+  ],
+  rottura: {
+    "Braccio massiccio": "Perde il Pugno col braccio-tronco; i pesanti fanno 2 danni in meno.",
+    "Braccio liana": "Perde la Presa e la Frustata sottoterra; i leggeri fanno 2 danni in meno.",
+    "Fungo": "Una palla di tossine in meno per ogni fungo rotto.",
+    "Tronco": "Si rigenera: si può rompere di nuovo."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -1055,7 +1088,7 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Pugno nella terra": ["pugno"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Pugno nella terra": ["pugno"], "Zone di veleno": ["veleno"], "Radici giganti": ["radice"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
