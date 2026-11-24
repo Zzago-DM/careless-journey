@@ -269,15 +269,15 @@ const PL_COMB = {
       "Non ha attacchi finali."
     ],
     speciali: [
-      { n: "Giro di coda", c: 2, d: "L", colpi: 2, q: "sempre", note: "Gira su se stesso: colpo di coda a 360°, due volte. Ogni colpo si schiva a parte.", rot: { "Coda": "perde" } },
       { n: "Teletrasporto fulmineo", c: 1, d: "1D4", q: "furia", note: "Al posto della carica: un fulmine lo colpisce senza fargli danno e lui ricompare vicino agli Slayer. Il fulmine fa poco danno a chi è lì. Da aethercaricato può farlo più volte nel turno." },
-      { n: "Morso tuonante", c: 1, d: "2P", q: "sempre", note: "All'improvviso scatta di un suo intero movimento e morde uno Slayer.", rot: { "Testa": "perde" } }
+      { n: "Morso tuonante", c: 1, d: "2P", q: "sempre", note: "All'improvviso scatta di un suo intero movimento e morde uno Slayer.", rot: { "Testa": "perde" } },
+      { n: "Fulmini", c: 3, d: "L", colpi: 4, q: "sempre", note: "Metà turno: scarica 4 fulmini dritti verso gli Slayer. Ognuno si schiva a parte." }
     ],
     mod: { "Zampa": { DES: -1 } },
     rottura: {
       "Testa": "Perde il Morso tuonante.",
       "Zampa": "−1 DES.",
-      "Coda": "Perde il Giro di coda."
+      "Coda": "I leggeri fanno 2 danni in meno."
     }
   },
   "Nayzaga": {
@@ -317,21 +317,21 @@ const PL_COMB = {
     stati: "Neutro: non dà token.",
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica (è un po' lento)",
     note: [
-      "Da infuriato tutti gli attacchi con gli aculei sono raddoppiati, e carica più volte di fila.",
+      "Da infuriato tutti gli attacchi con gli aculei sono raddoppiati.",
       "Gli aculei sulla schiena si rigenerano quando è aethercaricato.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
-      { n: "Cariche a raffica", c: 3, d: "P", colpi: 3, q: "furia", note: "Metà turno: più cariche una dopo l'altra, contano come un solo attacco. Ogni carica si schiva a parte.", rot: { "Testa": -2, "Zampa": "perde" } },
-      { n: "Aculei dall'alto", c: 2, d: "P", colpiFuria: 2, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
-      { n: "Raffica d'aculei", c: 6, d: "2L", colpiFuria: 2, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." }
+      { n: "Pioggia di aculei", c: 2, d: "P", colpiFuria: 2, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
+      { n: "Raffica d'aculei", c: 6, d: "2L", colpiFuria: 2, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." },
+      { n: "Zannata frenetica", c: 1, d: "P", q: "sempre", note: "Una zannata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Testa": "perde" } }
     ],
     mod: { "Zampa": { mov: -2 } },
     rottura: {
-      "Testa": "I pesanti fanno 2 danni in meno.",
-      "Zampa": "Più lento (−2 movimento) e perde le Cariche a raffica.",
+      "Testa": "Perde la Zannata frenetica; i pesanti fanno 2 danni in meno.",
+      "Zampa": "Più lento (−2 movimento).",
       "Coda": "I leggeri fanno 2 danni in meno.",
       "Aculei": "Si rigenerano quando è aethercaricato: si possono rompere di nuovo."
     }
