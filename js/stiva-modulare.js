@@ -32,7 +32,7 @@
     { id: "lib", i: "✎", n: "Spazio libero", mis: "pmg", comp: [], d: "Nome e uso li scrivete voi.", nascosto: true }   /* non si sceglie più: uno spazio non allestito è già libero (resta solo per le stanze create prima) */
   ];
   var MIS = { p: "piccola", m: "media", g: "grande" };
-  var REGOLA = "Chi passa del tempo in una stanza durante il viaggio sceglie una competenza del suo set: fino alla fine della missione successiva, se non ce l'ha la ottiene come competenza temporanea, se ce l'ha già prende +1. Una stanza piccola la può usare 1 Slayer per viaggio, una media 2, una grande tutto il gruppo.";
+  var REGOLA = "Chi passa del tempo in una stanza durante il viaggio sceglie una competenza del suo set: per la missione successiva, se non ce l'ha la ottiene come competenza temporanea, se ce l'ha già il suo bonus competenza raddoppia. Con 7 giorni di viaggio riesce sempre; con meno tira 1D20 + bonus caratteristica (+ competenza se ce l'ha già): CD 5 con 6 giorni, 7 con 5, 9 con 4, 11 con 3, 13 con 2, 15 con 1. Se fallisce non ottiene nulla. Una stanza piccola la può usare 1 Slayer per viaggio, una media 2, una grande tutto il gruppo.";
   var MAX_NOTE = 2000, MAX_NOME = 40;
   function tipo(id){ for(var i = 0; i < T.length; i++) if(T[i].id === id) return T[i]; return null; }
   function COMP(){ return typeof SC_COMPS !== "undefined" ? SC_COMPS : []; }

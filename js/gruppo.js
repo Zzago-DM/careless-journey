@@ -649,14 +649,69 @@
   /* =================== Scheda: PV e stati =================== */
   function tocca(el){ if(!el) return; el.dispatchEvent(new Event("input", { bubbles: true })); }
   function leggiStati(){ return statiDi(($("sc-stati") || {}).value); }
-  function scriviStati(a){ var h = $("sc-stati"); if(!h) return; h.value = a.length ? JSON.stringify(a) : ""; tocca(h); rendiTiles(); }
+  /* token elementali sugli Slayer: stanno nello stesso campo degli stati, come voci { tk: famiglia, n: token, im: 1 se una cella
+     dà l'immunità alla forma lieve }. statiDi le ignora, quindi il quadro del gruppo e la fine del turno non le vedono.
+     Regole (Manuale, cap. 13): 1 token per colpo, 2 se il Behemoth è aethercaricato. A 5 token arriva la forma lieve; altri 5
+     mentre dura → forma grave, e la durata riparte. Con l'immunità alla lieve servono 10 token per la grave. Corrotto e
+     Abbagliato arrivano a 5, e altri 5 fanno ripartire la durata. I PV di Drenato e Avvelenato non si tolgono da soli. */
+  function leggiTok(){
+    var a; try { a = JSON.parse(($("sc-stati") || {}).value || "[]"); } catch(e){ a = []; }
+    var o = {}; if(Array.isArray(a)) a.forEach(function(x){ if(x && x.tk && FAMI[x.tk]) o[x.tk] = { n: Math.max(0, Math.min(99, num(x.n) || 0)), im: x.im ? 1 : 0 }; });
+    return o;
+  }
+  function scriviStati(a, tk){
+    var h = $("sc-stati"); if(!h) return;
+    tk = tk || leggiTok();
+    var tutto = a.slice();
+    Object.keys(tk).forEach(function(f){ var v = tk[f]; if(v.n || v.im){ var e = { tk: f, n: v.n }; if(v.im) e.im = 1; tutto.push(e); } });
+    h.value = tutto.length ? JSON.stringify(tutto) : ""; tocca(h); rendiTiles();
+  }
+  function soglia(f, tk){ var fa = FAMI[f]; return fa.forme.length > 1 && tk[f] && tk[f].im ? 10 : 5; }
+  function token(f, d){
+    var a = leggiStati(), tk = leggiTok(), fa = FAMI[f], v = tk[f] || { n: 0, im: 0 };
+    v.n = Math.max(0, Math.min(99, v.n + d)); tk[f] = v;
+    var lim = soglia(f, tk), pos = -1, i = -1;
+    a.forEach(function(x, j){ if(FORMA[x.id].fa.f === f){ pos = j; i = fa.forme.indexOf(FORMA[x.id].fo); } });
+    if(d > 0 && v.n >= lim){
+      v.n -= lim;
+      var nx;
+      if(fa.forme.length === 1) nx = 0;                           /* Corrotto, Abbagliato: arriva o riparte */
+      else if(v.im) nx = 1;                                       /* immune alla lieve: dritto alla grave */
+      else nx = Math.min(1, i + 1);                               /* niente → lieve → grave (la grave riparte) */
+      var st = { id: fa.forme[nx].id, t: fa.forme[nx].t };
+      if(pos >= 0) a[pos] = st; else a.push(st);
+      suono(nx > 0 ? "crack" : "charge");
+      var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + f + '"]');
+      if(el){ el.classList.remove("burst"); void el.offsetWidth; el.classList.add("burst"); }
+    } else suono("tick");
+    scriviStati(a, tk);
+  }
+  function immune(f, on){ var tk = leggiTok(), v = tk[f] || { n: 0, im: 0 }; v.im = on ? 1 : 0; tk[f] = v; scriviStati(leggiStati(), tk); }
+  /* Agarus, Fenroar e Alpheion danno Avvelenato senza passare da Drenato */
+  function diretto(f){
+    var a = leggiStati(), fa = FAMI[f], st = { id: fa.forme[fa.forme.length - 1].id, t: fa.forme[fa.forme.length - 1].t }, pos = -1;
+    a.forEach(function(x, j){ if(FORMA[x.id].fa.f === f) pos = j; });
+    if(pos >= 0) a[pos] = st; else a.push(st);
+    suono("crack"); scriviStati(a);
+  }
   function tile(fa){
     var d = document.createElement("div");
     d.className = "gr-tile"; d.setAttribute("role", "button"); d.tabIndex = 0;
     d.setAttribute("data-f", fa.f); d.style.setProperty("--c", fa.c);
     d.innerHTML = '<span class="gr-tring" aria-hidden="true"></span><span class="gr-ti" aria-hidden="true">' + fa.i + '</span><span class="gr-tn"></span><span class="gr-tfx"></span>'
       + '<span class="gr-tt"><button type="button" data-a="-1" aria-label="Un turno in meno">−</button><b></b><button type="button" data-a="1" aria-label="Un turno in più">+</button></span>';
+    if(AE.indexOf(fa) >= 0){
+      d.innerHTML += '<span class="gr-tk"><span class="gr-tkl">Token</span><button type="button" data-k="-1" aria-label="Un token ' + fa.n + ' in meno">−</button><b class="gr-tkn"></b>'
+        + '<button type="button" data-k="1" aria-label="Un token ' + fa.n + ': un colpo">+1</button><button type="button" data-k="2" title="Behemoth aethercaricato" aria-label="Due token ' + fa.n + ': colpo di un Behemoth aethercaricato">+2 ⚡</button></span>'
+        + (fa.forme.length > 1 ? '<label class="gr-tkim"><input type="checkbox" data-im="1"> immune a ' + fa.forme[0].n + ' (cella)</label>' : '')
+        + (fa.f === "terra" ? '<button type="button" class="gr-tkdir" data-dir="1" title="Agarus, Fenroar e Alpheion">☠ Avvelenato diretto</button>' : '');
+    }
+    d.addEventListener("change", function(e){ var c = e.target.closest("input[data-im]"); if(c){ e.stopPropagation(); immune(fa.f, c.checked); } });
     d.addEventListener("click", function(e){
+      if(e.target.closest(".gr-tkim")){ e.stopPropagation(); return; }
+      var bk = e.target.closest("button[data-k]");
+      if(bk){ e.stopPropagation(); token(fa.f, parseInt(bk.getAttribute("data-k"), 10)); return; }
+      if(e.target.closest("button[data-dir]")){ e.stopPropagation(); diretto(fa.f); return; }
       var btn = e.target.closest("button[data-a]");
       if(btn){ e.stopPropagation(); turni(fa.f, parseInt(btn.getAttribute("data-a"), 10)); return; }
       ciclo(fa.f);
@@ -689,8 +744,8 @@
     scriviStati(a);
   }
   window.grPulisci = function(){
-    if(!leggiStati().length) return;
-    var fai = function(){ suono("mend"); scriviStati([]); };
+    if(!leggiStati().length && !Object.keys(leggiTok()).length) return;
+    var fai = function(){ suono("mend"); scriviStati([], {}); };
     if(typeof tcjConferma === "function") tcjConferma({ titolo: "Togliere tutti gli stati?", testo: "Spariranno dalla scheda e dal quadro del gruppo.", si: "Sì, togli tutti" }).then(function(ok){ if(ok) fai(); });
     else fai();
   };
@@ -714,8 +769,14 @@
   function rendiTiles(){
     var ae = $("gr-ae"), di = $("gr-di"); if(!ae || !di) return;
     if(!ae.children.length){ AE.forEach(function(fa){ ae.appendChild(tile(fa)); }); DI.forEach(function(fa){ di.appendChild(tile(fa)); }); }
-    var a = leggiStati(), per = {};
+    var a = leggiStati(), per = {}, tk = leggiTok();
     a.forEach(function(x){ per[FORMA[x.id].fa.f] = x; });
+    AE.forEach(function(fa){
+      var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + fa.f + '"]'); if(!el) return;
+      var v = tk[fa.f] || { n: 0, im: 0 }, b = el.querySelector(".gr-tkn"); if(b) b.textContent = v.n + "/" + soglia(fa.f, tk);
+      el.classList.toggle("tk", v.n > 0);
+      var c = el.querySelector("input[data-im]"); if(c) c.checked = !!v.im;
+    });
     FAM.forEach(function(fa){
       var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + fa.f + '"]'); if(!el) return;
       var x = per[fa.f], F = x ? FORMA[x.id] : null;

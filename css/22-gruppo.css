@@ -357,3 +357,14 @@
   .gc-list li{grid-template-columns:3.8rem 1fr;font-size:.86rem}
   .gc-list time{grid-column:2}
 }
+
+/* token elementali sullo Slayer (js/gruppo.js) */
+.gr-tk{display:flex;align-items:center;gap:.25rem;margin-top:.35rem;flex-wrap:wrap}
+.gr-tkl{font-family:"Cinzel",serif;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);opacity:.7}
+.gr-tk b{font-family:"Cinzel",serif;font-size:.7rem;min-width:2.2rem;text-align:center;color:var(--text)}
+.gr-tile.tk .gr-tk b{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.gr-tk button,.gr-tkdir{min-width:22px;height:22px;padding:0 .35rem;line-height:1;border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(0,0,0,.35);color:var(--text);font-size:.72rem;cursor:pointer}
+.gr-tk button:hover,.gr-tkdir:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
+.gr-tkim{display:flex;align-items:center;gap:.3rem;margin-top:.25rem;font-size:.68rem;color:var(--text2);cursor:pointer}
+.gr-tkim input{accent-color:var(--c);margin:0}
+.gr-tkdir{margin-top:.3rem}

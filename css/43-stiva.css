@@ -11,6 +11,7 @@
 .stv-pyl{--c:#4fc878;position:relative;flex:none;display:inline-block;width:24px;height:42px;margin:3px 2px 0;clip-path:polygon(50% 0,80% 22%,72% 100%,28% 100%,20% 22%);background:linear-gradient(90deg,#3a3326,#6a5b42 45%,#2a2419)}
 .stv-pyl::after{content:"";position:absolute;left:44%;top:22%;width:12%;height:60%;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:2px}
 .stv-orb{--c:#8860d0;flex:none;display:inline-block;width:32px;height:32px;border-radius:50%;vertical-align:middle;background:radial-gradient(circle at 35% 30%,#fff 0 6%,color-mix(in srgb,var(--c) 75%,#fff) 14%,var(--c) 45%,color-mix(in srgb,var(--c) 40%,#000) 100%);box-shadow:0 0 12px color-mix(in srgb,var(--c) 65%,transparent),inset 0 -4px 8px rgba(0,0,0,.4)}
+.stv-orb.pr{width:16px;height:26px;border-radius:50% 50% 30% 30%/60% 60% 25% 25%;margin:0 8px}
 .stv-orb.sm{width:18px;height:18px;margin-right:.3rem}
 .stv-cnt{display:inline-flex;align-items:center;border:1px solid var(--border,rgba(200,168,75,.2));background:var(--bg,#080a0f)}
 .stv-cnt button{width:36px;height:36px;border:0;background:transparent;color:var(--gold2,#e8c870);font-size:1.1rem;cursor:pointer;font-family:"Cinzel",serif}
