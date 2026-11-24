@@ -168,12 +168,11 @@ const PL_COMB = {
     ],
     rotL: { "Zampa": -2 },
     speciali: [
-      { n: "Picchiata", c: 2, d: "2P", q: "sempre", note: "Si alza in volo e piomba dall'alto su uno Slayer." },
       { n: "Tornado di ghiaccio", c: 4, d: "2P", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
       { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte." },
-      { n: "Globo di ghiaccio", c: 2, d: "", q: "entrambi", note: "Globo con 20 PV, raggio 10 quadretti: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare." }
+      { n: "Torre annebbiante", c: 2, d: "", q: "sempre", note: "Alza una torre di ghiaccio (20 PV) che annebbia tutto per 10 quadretti intorno: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare. Sparisce quando viene distrutta." }
     ],
-    evoc: [{ k: "globo", n: "Globo di ghiaccio", pv: 20, q: "entrambi", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
+    evoc: [{ k: "globo", n: "Torre annebbiante", pv: 20, q: "sempre", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
     rottura: {
       "Testa": "−2 a colpire con le beccate.",
       "Ala": "Non può più volare: CD per Schivare −2 per gli Slayer.",
@@ -693,7 +692,7 @@ PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].
   var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
-    "Corazza radiante": ["bolla"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Globo di ghiaccio": ["globo"], "Mini vulcano": ["vulcano"] };
+    "Corazza radiante": ["bolla"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
   Object.keys(PL_COMB).forEach(function(nome){
     var sc = PL_COMB[nome], chiavi = (sc.evoc || []).map(function(e){ return e.k; });
     (sc.speciali || []).forEach(function(a){
