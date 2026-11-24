@@ -513,6 +513,9 @@ PL_COMB["Valomyr"] = {
   }
 };
 
+/* Portale oscuro: la mossa di tutti i Behemoth oscuri */
+const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -521,10 +524,25 @@ function plVariante(base, diff, sost){
 }
 PL_COMB["Quillshot Fiammeggiante"] = plVariante("Quillshot", { stati: "Token ardenti." });
 PL_COMB["Nayzaga Statico"] = plVariante("Nayzaga", {});
-PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." });
-PL_COMB["Nayzaga Foscomanto"].note = ["Carica perpetua: sparisce in un portale e carica passando da un portale all'altro. A volte al suo posto carica un clone oscuro."].concat(PL_COMB["Nayzaga"].note);
+PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." }, { "Torrette minori": "Torrette oscure", "Torretta minore": "Torretta oscura", "sfera elettrica": "sfera oscura" });
+PL_COMB["Nayzaga Foscomanto"].note = ["Si muove con i portali oscuri.", "Spara gli aculei della schiena in alto: si piantano a terra come torrette oscure.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.", "Non ha attacchi finali."];
+PL_COMB["Nayzaga Foscomanto"].speciali = [
+  PL_PORTALE_OSCURO,
+  PL_COMB["Nayzaga Foscomanto"].speciali[0],
+  { n: "Carica doppia", c: 6, d: "P", colpi: 4, q: "sempre", note: "Tutto il turno, dura un round: entra in un portale e ne apre due. Da uno esce lui, dall'altro un clone oscuro: caricano gli Slayer, poi spariscono di nuovo e ripetono. Ogni carica si schiva a parte." },
+  PL_COMB["Nayzaga Foscomanto"].speciali[4]
+];
+PL_COMB["Nayzaga Foscomanto"].evoc = PL_COMB["Nayzaga Foscomanto"].evoc.filter(function(e){ return e.k !== "madre"; });
 PL_COMB["Drask Tuonante"] = plVariante("Drask", {});
-PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." }, { "Teletrasporto fulmineo": "Portale oscuro", "Un fulmine lo colpisce senza fargli danno": "Un lampo oscuro lo avvolge senza fargli danno", "si fa colpire da un fulmine": "si avvolge in un lampo oscuro", "Fulmini dalla bocca": "Raggi oscuri dalla bocca", "4 fulmini dritti": "4 raggi oscuri dritti", "Il fulmine fa poco danno": "Il lampo fa poco danno" });
+PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." });
+PL_COMB["Drask Foscomanto"].note = ["Si muove con i portali oscuri.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.", "Non ha attacchi finali."];
+PL_COMB["Drask Foscomanto"].speciali = [
+  PL_PORTALE_OSCURO,
+  { n: "Raggio di oscurità", c: 2, d: "2P", q: "sempre", note: "Spara dalla bocca un raggio di oscurità dritto davanti a sé.", rot: { "Testa": "perde" } },
+  { n: "Esplosione oscura", c: 3, d: "2P", q: "sempre", note: "Metà turno: si carica di energia oscura ed esplode. Chiunque sia nei paraggi prende il danno." }
+];
+PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità.", "Coda": "I leggeri fanno 2 danni in meno." });
+PL_COMB["Drask Foscomanto"].rotL = { "Coda": -2 };
 PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
@@ -537,8 +555,6 @@ PL_COMB["Boreus Alboreo"].speciali = [
   { n: "Riavvolgimento", c: 2, d: "3P", q: "sempre", note: "Torna indietro nel tempo: rifà il salto al contrario fino al punto da cui era partito e colpisce di nuovo chi è sul percorso." }
 ];
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
-/* Portale oscuro: la mossa di tutti i Behemoth oscuri */
-const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
 PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti." });
 PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.filter(function(x){ return !/viticci/.test(x); });
