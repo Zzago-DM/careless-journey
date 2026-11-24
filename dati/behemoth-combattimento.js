@@ -955,6 +955,32 @@ PL_COMB["Cronovoro"] = {
   }
 };
 
+PL_COMB["Thrax"] = {
+  pa: 6, mov: 8, movFuria: 2,
+  stati: "Token oscuri. La Presa può Stordire.",
+  leggeri: "colpo di zampa, morso", pesanti: "doppio colpo di zampe, colpo di coda",
+  note: [
+    "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
+    "Scia di oscurità: chi tocca la scia viene teletrasportato subito accanto al Thrax e prende 3 token oscuri (in tutto, per ogni volta che la tocca).",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Zampa": -1 }, rotP: { "Coda": -2 },
+  speciali: [
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token oscuri.", rot: { "Testa": "perde" } },
+    { n: "Attacco di falci", c: 3, d: "L", colpi: 3, q: "sempre", note: "Infila un arto in un piccolo portale: si aprono portali vicino a ogni Slayer, da cui vengono trafitti più volte. Tira per ogni Slayer; ogni colpo si schiva a parte." },
+    { n: "Scia di oscurità", c: 4, d: "", q: "sempre", note: "Carica più volte attraverso la mappa senza colpire nessuno, ma lascia una scia oscura a terra (vedi nota)." },
+    { n: "Tuffo divoratore", c: 2, d: "2P", q: "sempre", note: "Sparisce dalla mappa e ricompare dall'alto con la bocca spalancata, mordendo gli Slayer sotto di lui." },
+    { n: "Implosione di oscurità", c: 3, d: "2P", q: "sempre", note: "Si raggomitola, carica l'aether oscuro dentro di sé ed esplode: un'esplosione oscura tutto intorno." },
+    { n: "Tuffo dell'ombra", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): entra nella pozza d'oscurità dove sono gli Slayer e ne fa uscire una sua copia gigantesca, che si tuffa nell'arena ed esplode. Chi schiva prende metà danno." }
+  ],
+  mod: { "Zampa": { DES: -1 } },
+  rottura: {
+    "Testa": "Perde la Presa.",
+    "Zampa": "−1 DES e i leggeri fanno 1 danno in meno per ogni zampa rotta.",
+    "Coda": "I pesanti fanno 2 danni in meno."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
