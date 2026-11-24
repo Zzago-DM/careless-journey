@@ -25,6 +25,8 @@
      evoc     = cose create in campo (torrette, globi…): [{ k, n, pv (0 = senza PV, "terzo" = 1/3 dei PV del mostro), crea, elemento (true = elemento a caso), q, cariche, piena, distrutta, note }]
      elemCasuale = true se l'attacco ha un elemento a caso (il sito lo tira)
      rimbalzo = true se il Behemoth subisce lo stesso danno che infligge
+     ca       = cariche che costa uno speciale (di base 1; la mossa finale dei leggendari 10)
+     LEGGENDARI: 10 cariche al massimo, partono con 3, 5 speciali + la mossa finale (ca: 10)
      rottura  = { "Parte": "effetto scritto" } */
 
 /* Colori dei tre tipi di colpo: diversi da quelli degli elementi (Folgorante, Ardente, Glaciale) */

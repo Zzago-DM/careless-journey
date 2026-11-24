@@ -13,7 +13,7 @@ function plcCb(s){
   if(!s.cb.log) s.cb.log = [];
   if(!s.cb.ev) s.cb.ev = [];
   if(!s.cb.dado) s.cb.dado = {};
-  if(s.cb.ca == null) s.cb.ca = 0;
+  if(s.cb.ca == null) s.cb.ca = plcCaInizio(s);
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -142,15 +142,19 @@ function plcBarra(val, max, col, etichetta){
    +1 ogni volta che colpisce uno Slayer, massimo 5. Ogni speciale costa 1 carica.
    Con 5 cariche può spenderle tutte per entrare in aethercarica.
    La furia invece arriva dai PV: si infuria al 50% e al 25%. */
-var PLC_CA_MAX = 5;
+var PLC_CA_MAX = 5, PLC_CA_AETHER = 5;
+/* i leggendari hanno 10 cariche, partono con 3; la mossa finale ne costa 10 */
+function plcLeggendario(s){ return typeof PL_TAGLIA !== "undefined" && PL_TAGLIA[plcBeh(s).nome] === "leggendaria"; }
+function plcCaMax(s){ var sc = plcScheda(s); return sc.caMax || (plcLeggendario(s) ? 10 : PLC_CA_MAX); }
+function plcCaInizio(s){ var sc = plcScheda(s); return sc.caInizio != null ? sc.caInizio : (plcLeggendario(s) ? 3 : 0); }
 function plcCarica(id, d){
-  var cb = plcCb(plState[id]); cb.ca = Math.max(0, Math.min(PLC_CA_MAX, (cb.ca || 0) + d));
+  var s = plState[id], cb = plcCb(s); cb.ca = Math.max(0, Math.min(plcCaMax(s), (cb.ca || 0) + d));
   if(typeof sfxPlay === "function") sfxPlay(d > 0 ? "on" : "off");
   plRender();
 }
 function plcEntraAether(id){
-  var s = plState[id], cb = plcCb(s); if(cb.ca < PLC_CA_MAX) return;
-  cb.ca = 0; cb.aether = true;
+  var s = plState[id], cb = plcCb(s); if(cb.ca < PLC_CA_AETHER) return;
+  cb.ca -= PLC_CA_AETHER; cb.aether = true;
   Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; });
   plcLog(cb, { t: "Entra in aethercarica", f: "", dadi: [], note: ["spese 5 cariche"], tot: "✦" });
   if(typeof sfxPlay === "function") sfxPlay("crack");
@@ -159,6 +163,7 @@ function plcEntraAether(id){
 /* ogni speciale costa 1 carica (24/11).
    Leggero, Pesante, effetti passivi (—) e attacchi finali non costano cariche. */
 function plcCostoCa(a){
+  if(a.ca != null) return a.ca;
   if(a.base || a.fin || typeof a.c !== "number") return 0;
   return 1;
 }
@@ -187,15 +192,15 @@ function plcUsaFuria(id){
   if(typeof sfxPlay === "function") sfxPlay("on");
   plRender();
 }
-function plcCaHTML(id, cb){
-  var pips = "";
-  for(var i = 0; i < PLC_CA_MAX; i++) pips += "<span class='plc-pip" + (i < cb.ca ? " on" : "") + "'></span>";
-  var pieno = cb.ca >= PLC_CA_MAX;
-  return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + PLC_CA_MAX + "</b>"
+function plcCaHTML(id, s, cb){
+  var pips = "", max = plcCaMax(s);
+  for(var i = 0; i < max; i++) pips += "<span class='plc-pip" + (i < cb.ca ? " on" : "") + "'></span>";
+  var pieno = cb.ca >= PLC_CA_AETHER;
+  return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + max + "</b>"
     + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 colpo a segno</button>"
     + "<button onclick=\"plcCarica('" + id + "',-1)\" title='Togli una carica'>−1</button>"
     + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
-    + "<small>+1 carica ogni colpo a segno su uno Slayer. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
+    + "<small>+1 carica ogni colpo a segno su uno Slayer. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica." + (plcLeggendario(s) ? " Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "") + "</small></div>";
 }
 
 function plcStatiHTML(id, s, cb, sc, v){
@@ -213,7 +218,7 @@ function plcStatiHTML(id, s, cb, sc, v){
     righe.push("Infuriato e aethercaricato: si sblocca l'<b>attacco finale</b>.");
   var note = (sc && sc.note) ? "<ul class='plc-note'>" + sc.note.map(function(n){ return "<li>" + plEsc(n) + "</li>"; }).join("") + "</ul>" : "";
   var fdisp = cb.fd ? "<div class='plc-fd'><button onclick=\"plcUsaFuria('" + id + "')\">🔥 Attiva furia</button><span>" + (cb.fd > 1 ? cb.fd + " furie disponibili" : "Furia disponibile") + ": attivala ora o tienila per dopo.</span></div>" : "";
-  return "<div class='plc-stati'>" + fdisp + plcCaHTML(id, cb) + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
+  return "<div class='plc-stati'>" + fdisp + plcCaHTML(id, s, cb) + (righe.length ? "<div class='plc-cons'>" + righe.map(function(r){ return "<div>" + r + "</div>"; }).join("") + "</div>" : "") + note + "</div>";
 }
 
 /* ---------- livello, rotture e valori in combattimento ---------- */
