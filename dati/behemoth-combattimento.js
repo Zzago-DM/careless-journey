@@ -644,7 +644,13 @@ PL_COMB["Rezakiri Fiammeggiante"].speciali = PL_COMB["Rezakiri Fiammeggiante"].s
   return { n: "Meteore di fuoco", c: 6, d: "4D8", q: "sempre", note: "Tutto il turno: fa piovere su un'area una sequela di palle di fuoco. Fanno particolarmente male: 4D8 a ogni Slayer colpito nell'area." };
 });
 PL_COMB["Valomyr Regnante"] = plVariante("Valomyr", {});
-PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {});
+PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {}, {
+  "una sola grande bomba oscura da 50 PV": "una sola grande bomba oscura da 100 PV",
+  "nell'oscurità per 2 round": "nell'oscurità per 4 round",
+  "finisce solo dopo i 2 round": "finisce solo dopo i 4 round"
+});
+/* lo Spargisangue è più forte: bomba da 100 PV, bolla di 4 round */
+PL_COMB["Shrowd Spargisangue"].evoc.forEach(function(e){ if(e.k === "bomba") e.pv = 100; });
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
