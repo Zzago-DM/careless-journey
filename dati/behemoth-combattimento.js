@@ -683,10 +683,10 @@ PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottur
 PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti. Il Morso ardente causa anche Frenesia." });
 PL_COMB["Gnasher Fiammeggiante"].speciali = [
   { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
-  { n: "Palle di fuoco", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con un colpo di coda lancia palle di fuoco a distanza. Ognuna si schiva a parte.", rot: { "Coda": "perde" } },
-  PL_COMB["Gnasher"].speciali[2]
+  { n: "Codata fiammante", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra: ogni colpo manda un'onda d'urto di fiamme fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
+  { n: "Zampate di fuoco", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: ogni zampata rilascia una palla di fuoco. Ognuna si schiva a parte." }
 ];
-PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde le Palle di fuoco." });
+PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Codata fiammante." });
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
