@@ -78,7 +78,7 @@ const PL_TAGLIA = {
 };
 
 /* Frenesia: tutti i neutri. Sanguinamento: queste famiglie (varianti comprese) */
-const PL_FRENESIA = ["Gnasher", "Quillshot", "Shrike", "Shrike Magno", "Prysaloose"];
+const PL_FRENESIA = ["Gnasher", "Gnasher Algente", "Gnasher Fiammeggiante", "Quillshot", "Shrike", "Shrike Magno", "Prysaloose"];
 const PL_SANGUE = ["Kharabak", "Kharabak Regina", "Quillshot", "Quillshot Fiammeggiante", "Shrike", "Shrike Magno",
   "Skraev", "Sahvyt", "Sahvyt 2.0", "Phaelanx", "Alpheion"];
 
@@ -673,16 +673,16 @@ PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {}, {
 /* lo Spargisangue è più forte: bomba da 100 PV, bolla di 4 round */
 PL_COMB["Shrowd Spargisangue"].evoc.forEach(function(e){ if(e.k === "bomba") e.pv = 100; });
 
-PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali." });
+PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali. Il Morso gelante causa anche Frenesia." });
 PL_COMB["Gnasher Algente"].speciali = [
-  { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più.", rot: { "Testa": "perde" } },
+  { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
   { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza.", rot: { "Coda": "perde" } },
   PL_COMB["Gnasher"].speciali[2]
 ];
 PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Palla di ghiaccio." });
-PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti." });
+PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti. Il Morso ardente causa anche Frenesia." });
 PL_COMB["Gnasher Fiammeggiante"].speciali = [
-  { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più.", rot: { "Testa": "perde" } },
+  { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
   { n: "Palle di fuoco", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con un colpo di coda lancia palle di fuoco a distanza. Ognuna si schiva a parte.", rot: { "Coda": "perde" } },
   PL_COMB["Gnasher"].speciali[2]
 ];
