@@ -366,7 +366,7 @@ PL_COMB["Stormclaw"] = {
 
 PL_COMB["Fenroar"] = {
   pa: 6, mov: 8, movFuria: 2,
-  stati: "Token terrestri.",
+  stati: "Token terrestri. Avvelena direttamente: i Getti veleniferi danno subito Avvelenato, senza passare dai token.",
   note: [
     "Plasma la terra: alza rocce sospese per saltare, muri di terra per bloccare e schiacciare.",
     "Da infuriato è più veloce: 2 quadretti in più.",
@@ -377,7 +377,7 @@ PL_COMB["Fenroar"] = {
   speciali: [
     { n: "Balzo dalla roccia", c: 2, d: "2P", q: "sempre", note: "Plasma la terra e alza una roccia sospesa, ci salta sopra, balza in alto e piomba su uno Slayer." },
     { n: "Muri di terra", c: 2, d: "2P", q: "sempre", note: "Alza 2 muri di terra (20 PV ciascuno). Può farli scontrare: chi è in mezzo deve schivare o prende il danno. Oppure li usa per bloccare gli Slayer e tagliare il campo." },
-    { n: "Getti veleniferi", c: 2, d: "L", colpi: 3, q: "sempre", note: "Spara intorno a sé 3 palle di veleno: chi viene colpito prende token terrestri e Avvelenamento. Ognuna si schiva a parte." }
+    { n: "Getti veleniferi", c: 2, d: "L", colpi: 3, q: "sempre", note: "Spara intorno a sé 3 palle di veleno: chi viene colpito è subito Avvelenato. Ognuna si schiva a parte." }
   ],
   evoc: [{ k: "muro", n: "Muro di terra", pv: 20, crea: 2, q: "sempre", note: "può scontrarsi con l'altro muro o bloccare il passaggio." }],
   mod: { "Corno": { FOR: -2 }, "Zampa": { DES: -2, mov: -2 } },
@@ -752,12 +752,12 @@ PL_COMB["Yondrake"] = {
 
 PL_COMB["Alpheion"] = {
   pa: 6, mov: 8, movFuria: 2,
-  stati: "Token terrestri. Causa Sanguinamento.",
+  stati: "Token terrestri. Causa Sanguinamento. Avvelena direttamente: il Colpo pressurizzato dà subito Avvelenato, senza passare dai token.",
   leggeri: "chelata, morso", pesanti: "doppia chela, colpo di coda",
   note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Colpo pressurizzato", c: 2, d: "2P", q: "sempre", note: "Dalla chela spara un getto di aether terrestre contro uno Slayer.", rot: { "Chela": "perde" } },
+    { n: "Colpo pressurizzato", c: 2, d: "2P", q: "sempre", note: "Dalla chela spara un getto di aether terrestre contro uno Slayer: chi viene colpito è subito Avvelenato.", rot: { "Chela": "perde" } },
     { n: "Assalto sotterraneo", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: va sottoterra e per un round intero attacca gli Slayer da sotto. Ogni attacco si schiva a parte." },
     { n: "Codata germoglio", c: 2, d: "", q: "sempre", note: "Picchia la coda a terra e fa spuntare 1D4 viticci intorno agli Slayer (non proprio sotto di loro).", rot: { "Coda": "perde" } }
   ],
@@ -897,23 +897,23 @@ PL_COMB["Malkarion"] = {
 
 PL_COMB["Agarus"] = {
   pa: 6, mov: 2, testa: "Tronco",
-  stati: "Token terrestri e Avvelenamento.",
+  stati: "Token terrestri. Avvelena direttamente: i suoi attacchi velenosi danno subito Avvelenato, senza passare dai token.",
   leggeri: "colpo di liana, pestone di radice", pesanti: "manata col braccio-tronco",
   note: [
     "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
     "Quasi non si muove (1 o 2 caselle): resta sempre al centro dell'arena. La sua testa è la parte frontale del tronco: lì va lo stordimento.",
     "Pugno col braccio-tronco: il braccio si distrugge; nel round dopo deve usare il turno per ricostruirlo.",
-    "Mossa finale: finché le radici restano in piedi, a ogni round tira la Rigenerazione delle radici (1D12 per radice). Intanto la zona intorno a lui è piena di tossine: token terrestri e Avvelenamento a chi ci sta.",
+    "Mossa finale: finché le radici restano in piedi, a ogni round tira la Rigenerazione delle radici (1D12 per radice). Intanto la zona intorno a lui è piena di tossine: chi ci sta è subito Avvelenato.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotL: { "Braccio liana": -2 }, rotP: { "Braccio massiccio": -2 },
   speciali: [
     { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer con la liana: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token terrestri.", rot: { "Braccio liana": "perde" } },
     { n: "Frustata sottoterra", c: 2, d: "P", colpi: 2, q: "sempre", note: "Infila la liana sotto terra fino a uno Slayer: colpisce quando la tira su e di nuovo quando la ritira giù. Ogni colpo si schiva a parte.", rot: { "Braccio liana": "perde" } },
-    { n: "Palla di tossine", c: 2, d: "P", colpi: 3, q: "sempre", note: "I 3 funghi sulla schiena lanciano 3 palle di tossine contro uno o più Slayer: token terrestri e Avvelenamento." },
+    { n: "Palla di tossine", c: 2, d: "P", colpi: 3, q: "sempre", note: "I 3 funghi sulla schiena lanciano 3 palle di tossine contro uno o più Slayer: chi viene colpito è subito Avvelenato." },
     { n: "Pugno col braccio-tronco", c: 4, d: "3P", q: "sempre", note: "Allunga il braccio-tronco e tira un pugno fortissimo che lo distrugge: nel round dopo deve usare il turno per ricostruirlo.", rot: { "Braccio massiccio": "perde" } },
-    { n: "Zone di veleno", c: 2, d: "", q: "sempre", note: "Crea 2D8 zone di veleno intorno alla mappa per un round: chi ci sta prende Avvelenamento e token terrestri. Vanno evitate, non si distruggono." },
-    { n: "Radici giganti", c: 6, d: "", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche): fa spuntare 4 radici giganti da 70 PV ciascuna. Finché restano in piedi lo curano ogni round (vedi Rigenerazione) e la zona intorno a lui si riempie di tossine." },
+    { n: "Zone di veleno", c: 2, d: "", q: "sempre", note: "Crea 2D8 zone di veleno intorno alla mappa per un round: chi ci sta è subito Avvelenato. Vanno evitate, non si distruggono." },
+    { n: "Radici giganti", c: 6, d: "", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche): fa spuntare 4 radici giganti da 70 PV ciascuna. Finché restano in piedi lo curano ogni round (vedi Rigenerazione) e la zona intorno a lui si riempie di tossine (chi ci sta è Avvelenato)." },
     { n: "Rigenerazione delle radici", c: "—", d: "1D12", colpiEvoc: "radice", cura: true, q: "sempre", note: "A ogni round: 1D12 PV per ogni radice ancora in piedi. Il sito li aggiunge da solo ai PV attuali." }
   ],
   evoc: [
