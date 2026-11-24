@@ -341,7 +341,7 @@ function plcColpiTira(cb, a){
 function plcEvDef(sc, k){ return (sc && sc.evoc || []).filter(function(e){ return e.k === k; })[0]; }
 /* immagini delle evocazioni: il clone usa l'immagine del Behemoth, le altre un simbolo */
 var PLC_EV_ICO = { minion: "👾", lupo: "🐺", globo: "🔮", vulcano: "🌋", torr: "🗼", madre: "🏯", recinto: "⚡", roccia: "🪨",
-  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯", sfera: "🟣", rinforzo: "📯", pugno: "👊", veleno: "☠️", radice: "🌳", bollacrono: "🫧" };
+  viticcio: "🌿", scudoluce: "🛡️", bomba: "💣", muro: "🧱", vortice: "🌀", bolla: "🫧", dimensione: "🌑", clone: "👤", scaglia: "💥", glifo: "🔯", sfera: "🟣", rinforzo: "📯", pugno: "👊", veleno: "☠️", radice: "🌳", bollacrono: "🫧", larva: "🐛" };
 function plcEvPv(s, d){ return d.pv === "terzo" ? Math.max(1, Math.ceil(plcPvCur(s) / 3)) : d.pv; }
 function plcEvCrea(id, k){ if(plcEvNuove(plState[id], k) && typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
 /* crea le evocazioni senza ridisegnare (la usano anche gli speciali) */

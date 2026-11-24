@@ -398,13 +398,13 @@ PL_COMB["Kharabak"] = {
   note: [
     "È il Behemoth più rapido: 8 punti azione, fa molti attacchi uno dopo l'altro.",
     "Artigliata: una schivata sola per tutte e due le chele; se fallisce prende entrambi i colpi.",
-    "Da aethercaricato gli crescono spuntoni sulle zampe anteriori: i leggeri fanno un dado pesante in più. Dopo il lancio degli spuntoni ci mettono 2 round a ricrescere.",
-    "Chi viene colpito da spuntoni o artigliate potenziate: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
+    "Ha spuntoni sulle zampe anteriori. Dopo il Lancio degli spuntoni ci mettono 2 round a ricrescere.",
+    "Chi viene colpito dagli spuntoni: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche. Frenesia (proposta: 10 punti azione)."
   ],
   rotL: { "Zampa anteriore": "perde" },
   speciali: [
-    { n: "Carica completa", c: 4, d: "2P", q: "sempre", note: "Si sposta così veloce da sembrare teletrasportarsi, si prepara e carica." },
+    { n: "Carica fugace", c: 4, d: "2P", q: "sempre", note: "Si sposta così veloce da sembrare teletrasportarsi, si prepara e carica." },
     { n: "Lancio degli spuntoni", c: 2, d: "P", q: "aether", note: "Spezza gli spuntoni e li lancia davanti a sé. Poi 2 round per ricrescere.", rot: { "Zampa anteriore": "perde" } },
     { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
   ],
@@ -1026,6 +1026,12 @@ PL_COMB["Boreus Alboreo"].speciali = [
   { n: "Riavvolgimento", c: 2, d: "3P", q: "sempre", note: "Torna indietro nel tempo: rifà il salto al contrario fino al punto da cui era partito e colpisce di nuovo chi è sul percorso." }
 ];
 PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
+PL_COMB["Kharabak Regina"].speciali = [
+  PL_COMB["Kharabak"].speciali[1],
+  { n: "Evocazione minion", c: 2, d: "", q: "sempre", note: "Evoca 1D6 larve di Kharabak da 20 PV ciascuna." },
+  { n: "Getto velenoso", c: 2, d: "P", q: "sempre", note: "Dall'addome spara un getto di aether che diventa viticci: se colpisce uno Slayer lo blocca dov'è (tiro salvezza FOR CD 13 per liberarsi); se manca, lascia per un round una zona di viticci che blocca chi ci entra." }
+];
+PL_COMB["Kharabak Regina"].evoc = [{ k: "larva", n: "Larva", pv: 20, crea: "1D6", q: "sempre", note: "attacca col dado leggero." }];
 
 PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti." });
 PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.filter(function(x){ return !/viticci/.test(x); });
@@ -1159,7 +1165,7 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
-  var lega = { "Evocazione minion": ["minion", "lupo"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
+  var lega = { "Evocazione minion": ["minion", "lupo", "larva"], "Torrette minori": ["torr"], "Torrette oscure": ["torr"], "Torretta madre": ["madre"],
     "Recinto di tuono": ["recinto"], "Rocce sospese": ["roccia"], "Viticci": ["viticcio"], "Scudo di luce": ["scudoluce"],
     "Bombe oscure": ["bomba"], "Bomba oscura": ["bomba"], "Muro di pietra": ["muro"],
     "Corazza radiante": ["bolla"], "Scaglie esplosive": ["scaglia"], "Glifi elementali": ["glifo"], "Codata traumatica": ["sfera"], "Codata germoglio": ["viticcio"], "Chiamata d'aiuto": ["rinforzo"], "Pugno nella terra": ["pugno"], "Zone di veleno": ["veleno"], "Radici giganti": ["radice"], "Dimensione oscura": ["dimensione"], "Clone oscuro": ["clone"], "Torre annebbiante": ["globo"], "Mini vulcano": ["vulcano"] };
