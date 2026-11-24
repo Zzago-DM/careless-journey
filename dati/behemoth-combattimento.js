@@ -490,6 +490,29 @@ PL_COMB["Rezakiri"] = {
   }
 };
 
+PL_COMB["Valomyr"] = {
+  pa: 4, mov: 8,
+  stati: "Token radianti.",
+  scudo: true, scudoSpeciale: "Corazza radiante",
+  note: [
+    "Lento ma corazzato: la Corazza radiante mette uno scudo da 15 PV su ogni parte.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  speciali: [
+    { n: "Corazza radiante", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di luce solida: ogni parte prende uno scudo da 15 PV, da rompere prima di colpire la parte.", rot: { "Corno": "perde" } },
+    { n: "Cannoni radianti", c: 2, d: "P", colpi: 2, q: "sempre", note: "Spara due raggi di luce a distanza. Ognuno si schiva a parte." },
+    { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce in un lampo di luce e ricompare in un altro punto del campo." }
+  ],
+  mod: { "Zampa": { DES: -2 } },
+  rottura: {
+    "Corno": "Perde la Corazza radiante.",
+    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Zampa": "−2 DES.",
+    "Coda": "I leggeri fanno 2 danni in meno."
+  }
+};
+
 /* Varianti: stessa logica del Behemoth base; sost = parole da cambiare in tutta la scheda */
 function plVariante(base, diff, sost){
   var j = JSON.stringify(PL_COMB[base]);
@@ -538,3 +561,4 @@ PL_COMB["Rezakiri Fiammeggiante"].speciali = PL_COMB["Rezakiri Fiammeggiante"].s
   if(x.n !== "Scudo di luce") return x;
   return { n: "Meteore di fuoco", c: 6, d: "4D8", q: "sempre", note: "Tutto il turno: fa piovere su un'area una sequela di palle di fuoco. Fanno particolarmente male: 4D8 a ogni Slayer colpito nell'area." };
 });
+PL_COMB["Valomyr Regnante"] = plVariante("Valomyr", {});
