@@ -559,6 +559,29 @@ PL_COMB["Gnasher"] = {
   }
 };
 
+PL_COMB["Shrike"] = {
+  pa: 6, mov: 6, movFuria: 4,
+  stati: "Neutro: non dà token. Causa Frenesia e Sanguinamento.",
+  leggeri: "artigliata, beccata, colpo d'ala", pesanti: "picchiata, carica in volo",
+  note: [
+    "Da infuriato è molto più veloce: movimento 10.",
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
+  ],
+  rotL: { "Zampa": -2 },
+  speciali: [
+    { n: "Tornado eterico", c: 4, d: "2P", q: "sempre", note: "Con le ali solleva un tornado di aether: colpisce tutti gli Slayer nell'area." },
+    { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia 3 lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte.", rot: { "Ala": "perde" } },
+    { n: "Beccata frenetica", c: 1, d: "P", q: "sempre", note: "Una beccata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Testa": "perde" } }
+  ],
+  mod: { "Ala": { DES: -2 } },
+  rottura: {
+    "Testa": "Perde la Beccata frenetica.",
+    "Ala": "Non può più volare: −2 DES e perde le Spazzate d'aria.",
+    "Zampa": "I leggeri fanno 2 danni in meno.",
+    "Coda": "Non può più virare in volo: la picchiata va solo in linea retta."
+  }
+};
+
 /* Portale oscuro: la mossa di tutti i Behemoth oscuri */
 const PL_PORTALE_OSCURO = { n: "Portale oscuro", c: 1, d: "", q: "sempre", note: "Entra in un portale oscuro e ricompare da un altro punto del campo. Il primo attacco appena uscito ha vantaggio." };
 
@@ -686,6 +709,8 @@ PL_COMB["Gnasher Fiammeggiante"].speciali = [
   { n: "Zampate di fuoco", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: ogni zampata rilascia una palla di fuoco. Ognuna si schiva a parte." }
 ];
 PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Codata fiammante." });
+
+PL_COMB["Shrike Magno"] = plVariante("Shrike", {});
 
 /* Speciali che creano evocazioni: quando li usi, la Plancia le mette in campo da sola */
 (function(){
