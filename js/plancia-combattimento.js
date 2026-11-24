@@ -136,7 +136,7 @@ function plcBarra(val, max, col, etichetta){
 }
 
 /* ---------- cariche aetheriche del Behemoth (24/11) ----------
-   +1 ogni volta che colpisce uno Slayer, massimo 5. Gli speciali costano 1–3 cariche.
+   +1 ogni volta che colpisce uno Slayer, massimo 5. Ogni speciale costa 1 carica.
    Con 5 cariche può spenderle tutte per entrare in aethercarica.
    La furia invece arriva dai PV: si infuria al 50% e al 25%. */
 var PLC_CA_MAX = 5;
@@ -153,12 +153,11 @@ function plcEntraAether(id){
   if(typeof sfxPlay === "function") sfxPlay("crack");
   plRender();
 }
-/* cariche che costa uno speciale: 1 PA = 1, 2–3 PA = 2, 4+ PA = 3 (o il campo ca della scheda).
+/* ogni speciale costa 1 carica (24/11).
    Leggero, Pesante, effetti passivi (—) e attacchi finali non costano cariche. */
 function plcCostoCa(a){
   if(a.base || a.fin || typeof a.c !== "number") return 0;
-  if(a.ca != null) return a.ca;
-  return a.c <= 1 ? 1 : a.c <= 3 ? 2 : 3;
+  return 1;
 }
 function plcUsa(id, k){
   var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
@@ -183,7 +182,7 @@ function plcCaHTML(id, cb){
     + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 colpo a segno</button>"
     + "<button onclick=\"plcCarica('" + id + "',-1)\" title='Togli una carica'>−1</button>"
     + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
-    + "<small>+1 carica ogni colpo a segno su uno Slayer. Gli speciali costano 1–3 cariche. Con 5 può entrare in aethercarica.</small></div>";
+    + "<small>+1 carica ogni colpo a segno su uno Slayer. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
 }
 
 function plcStatiHTML(id, s, cb, sc, v){
