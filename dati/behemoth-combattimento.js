@@ -121,8 +121,12 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Carica glaciale", c: 2, d: "2P", q: "entrambi", note: "Una carica più forte." }
+      { n: "Agguato", c: 1, d: "P", q: "sempre", note: "Sbuca alle spalle di uno Slayer e attacca con vantaggio." },
+      { n: "Soffio di brina", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." },
+      { n: "Evocazione minion", c: 2, d: "", q: "sempre", note: "Chiama 1D4 lupi minori (10 PV ciascuno) che attaccano col dado leggero." },
+      { n: "Carica glaciale", c: 2, d: "2P", q: "entrambi", note: "Una carica più forte, da infuriato e aethercaricato." }
     ],
+    evoc: [{ k: "lupo", n: "Lupo minore", pv: 10, crea: "1D4", q: "sempre", note: "attacca col dado leggero; si abbatte con pochi colpi." }],
     mod: { "Zampa": { DES: -2 } },
     rottura: {
       "Testa": "Il morso non dà più token.",
@@ -162,7 +166,9 @@ const PL_COMB = {
     ],
     rotL: { "Zampa": -2 },
     speciali: [
+      { n: "Picchiata", c: 2, d: "2P", q: "sempre", note: "Si alza in volo e piomba dall'alto su uno Slayer." },
       { n: "Tornado di ghiaccio", c: 4, d: "2P", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
+      { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte." },
       { n: "Globo di ghiaccio", c: 2, d: "", q: "entrambi", note: "Globo con 20 PV, raggio 10 quadretti: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare." }
     ],
     evoc: [{ k: "globo", n: "Globo di ghiaccio", pv: 20, q: "entrambi", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
@@ -186,7 +192,10 @@ const PL_COMB = {
     ],
     rotP: { "Coda": "perde" },
     speciali: [
-      { n: "Getti di fiamme", c: "—", d: "L", q: "aether", note: "Non costano punti azione: sempre attivi. Un tiro per schivare ogni volta che uno Slayer passa vicino a un getto." }
+      { n: "Guscio incandescente", c: 2, d: "L", q: "sempre", note: "Per 2 round si chiude nel guscio rovente: chi lo colpisce da vicino si scotta (tira il dado a ogni colpo ricevuto)." },
+      { n: "Palla di magma", c: 2, d: "2P", q: "sempre", note: "Sputa una palla di magma a distanza su uno Slayer." },
+      { n: "Lago di lava", c: 4, d: "L", q: "sempre", note: "Allaga di lava una zona del campo: chi ci sta sopra a inizio turno prende il danno e 1 token ardente. Resta 3 round." },
+      { n: "Getti di fiamme", c: "—", d: "L", q: "aether", note: "Da aethercaricato, sempre attivi: un tiro per schivare ogni volta che uno Slayer passa vicino a un getto." }
     ],
     mod: { "Testa": { FOR: -2 }, "Zampa": { mov: -2 } },
     rottura: {
@@ -229,10 +238,13 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -3 },
     speciali: [
-      { n: "Caricata rotolata", c: 2, d: "2P", q: "aether", note: "Come il Pangar: invece della carica si arrotola e rotola addosso a uno Slayer." },
+      { n: "Eruzione di lava", c: 2, d: "2P", q: "sempre", note: "Colonne di lava esplodono dal terreno sotto gli Slayer." },
+      { n: "Mini vulcano", c: 2, d: "", q: "sempre", note: "Alza un piccolo vulcano (20 PV) che a ogni round spara lapilli su uno Slayer finché non viene distrutto." },
+      { n: "Lapilli del vulcano", c: "—", d: "L", q: "sempre", note: "A ogni round, da ogni mini vulcano in campo." },
       { n: "Lava", c: "—", d: "", q: "furia", note: "Sempre attiva da infuriato: chi sta sulla lava prende 1 token ardente a inizio turno." },
-      { n: "Scavo e schianto", c: 2, d: "3P", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
+      { n: "Assalto sottoterra", c: 2, d: "3P", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, resta scoperto per 1 round." }
     ],
+    evoc: [{ k: "vulcano", n: "Mini vulcano", pv: 20, q: "sempre", note: "ogni round spara lapilli (dado leggero) su uno Slayer." }],
     mod: { "Zampa posteriore": { DES: -1, mov: -2 } },
     rottura: {
       "Testa": "I pesanti fanno 3 danni in meno; più facile da stordire.",
@@ -268,23 +280,24 @@ const PL_COMB = {
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica",
     note: [
       "Da infuriato è più veloce: 2 quadretti in più.",
-      "Spara gli aculei della schiena in alto: si piantano a terra come torrette.",
-      "Da aethercaricato la carica dà la scossa a chi ha intorno lungo il percorso, e crea la Torretta madre.",
-      "Torretta madre: ogni round prende 1 carica; dopo 3 round il Nayzaga esplode con un'ondata di fulmini intorno a sé. Se la torretta viene distrutta, l'aethercarica si interrompe e il Nayzaga resta a terra per 1 round.",
+      "Spara gli aculei della schiena in alto: si piantano a terra come torrette minori.",
+      "Torretta madre: ogni round prende 1 carica; dopo 3 round il Nayzaga esplode con un'ondata di fulmini intorno a sé. Se la torretta viene distrutta, il Nayzaga resta a terra per 1 round.",
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Pioggia di aculei", c: 2, d: "", q: "sempre", note: "Spara gli aculei in alto: si piantano a terra e diventano 1D6 torrette da 15 PV." },
-      { n: "Sfera della torretta", c: "—", d: "1D4", q: "sempre", note: "Ogni round ogni torretta d'aculei spara una sfera elettrica a uno Slayer." },
-      { n: "Scossa della carica", c: "—", d: "L", q: "aether", note: "Da aethercaricato, a ogni Slayer vicino al percorso della carica." },
-      { n: "Sfere inseguitrici", c: "—", d: "L", q: "aether", note: "Ogni round la Torretta madre lancia una sfera per ogni Slayer in campo: lo segue." },
-      { n: "Esplosione di fulmini", c: "—", d: "3P", q: "aether", note: "Quando la Torretta madre ha 3 cariche: ondata di fulmini intorno al Nayzaga." }
+      { n: "Torrette minori", c: 2, d: "", q: "sempre", note: "Spara gli aculei della schiena in alto: si piantano a terra e diventano 1D6 torrette da 15 PV." },
+      { n: "Torretta madre", c: 2, d: "", q: "sempre", note: "Pianta la Torretta madre (40 PV): ogni round prende 1 carica, alla terza il Nayzaga esplode. Se viene distrutta, il Nayzaga resta a terra per 1 round." },
+      { n: "Scatto elettrico", c: 1, d: "P", q: "sempre", note: "Scatta carico di elettricità: chi gli sta intorno lungo il percorso prende la scossa (tira la Scossa)." },
+      { n: "Scossa dello scatto", c: "—", d: "L", q: "sempre", note: "A ogni Slayer vicino al percorso dello Scatto elettrico." },
+      { n: "Sfera della torretta", c: "—", d: "1D4", q: "sempre", note: "Ogni round ogni torretta minore spara una sfera elettrica a uno Slayer." },
+      { n: "Sfere inseguitrici", c: "—", d: "L", q: "sempre", note: "Ogni round la Torretta madre lancia una sfera per ogni Slayer in campo: lo segue." },
+      { n: "Esplosione di fulmini", c: "—", d: "3P", q: "sempre", note: "Quando la Torretta madre ha 3 cariche: ondata di fulmini intorno al Nayzaga." }
     ],
     evoc: [
-      { k: "torr", n: "Torretta d'aculei", pv: 15, crea: "1D6", q: "sempre", note: "1D6 per ogni Pioggia di aculei; ogni round spara una sfera a uno Slayer." },
-      { k: "madre", n: "Torretta madre", pv: 40, q: "aether", cariche: 3, piena: "il Nayzaga esplode (Esplosione di fulmini)", spegneAether: true, distrutta: "Aethercarica interrotta: il Nayzaga resta a terra per 1 round.", note: "1 carica a round; se distrutta interrompe l'aethercarica." }
+      { k: "torr", n: "Torretta minore", pv: 15, crea: "1D6", q: "sempre", note: "1D6 a ogni uso; ogni round spara una sfera a uno Slayer." },
+      { k: "madre", n: "Torretta madre", pv: 40, q: "sempre", cariche: 3, piena: "il Nayzaga esplode (Esplosione di fulmini)", distrutta: "Torretta madre distrutta: il Nayzaga resta a terra per 1 round.", note: "1 carica a round; se distrutta interrompe l'aethercarica." }
     ],
     mod: { "Zampa": { DES: -2 } },
     rottura: {
@@ -324,20 +337,21 @@ PL_COMB["Stormclaw"] = {
   stati: "Token folgoranti.",
   note: [
     "Da infuriato è più veloce: 2 quadretti in più.",
-    "Può attraversare i suoi recinti elettrificati senza danno; gli Slayer no.",
+    "Può attraversare i suoi recinti di tuono senza danno; gli Slayer no.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
   rotL: { "Coda": -2 },
   speciali: [
-    { n: "Teletrasporto fulminante", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare vicino a uno Slayer; il fulmine fa poco danno a chi è lì.", rot: { "Corna": "perde" } },
-    { n: "Recinto elettrificato", c: 2, d: "", q: "sempre", note: "Crea 2D4 recinti elettrificati da 15 PV ciascuno. Lui lo attraversa, gli Slayer no." },
+    { n: "Teletrasporto istantaneo", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare all'istante vicino a uno Slayer; il fulmine fa poco danno a chi è lì.", rot: { "Corna": "perde" } },
+    { n: "Recinto di tuono", c: 2, d: "", q: "sempre", note: "Crea 2D4 recinti di tuono da 15 PV ciascuno. Lui li attraversa, gli Slayer no." },
+    { n: "Palle di tuono", c: 2, d: "P", colpi: 2, q: "sempre", note: "Spara palle di tuono a distanza. Ognuna si schiva a parte." },
     { n: "Scossa del recinto", c: "—", d: "L", q: "sempre", note: "A uno Slayer che tocca o prova ad attraversare un recinto." }
   ],
-  evoc: [{ k: "recinto", n: "Recinto elettrificato", pv: 15, crea: "2D4", q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
+  evoc: [{ k: "recinto", n: "Recinto di tuono", pv: 15, crea: "2D4", q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
   mod: { "Zampa": { DES: -3 } },
   rottura: {
-    "Corna": "Perde il Teletrasporto fulminante.",
+    "Corna": "Perde il Teletrasporto istantaneo.",
     "Testa": "Il morso non dà più token.",
     "Zampa": "−3 DES.",
     "Coda": "I leggeri fanno 2 danni in meno."
@@ -428,21 +442,26 @@ PL_COMB["Skarn"] = {
   note: [
     "Controlla roccia e terra come il Fenroar: il suo scudo è fatto di rocce, che lancia e si rimette su.",
     "L'armatura sul dorso si rigenera quando è aethercaricato e si può rompere più volte.",
-    "Vortice di pietra: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, resta scoperto per 1 round.",
+    "Vortice di roccia: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, resta scoperto per 1 round.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotP: { "Armatura/Dorso": "perde" },
   speciali: [
-    { n: "Vortice di pietra", c: 6, d: "", q: "aether", note: "Tutto il turno: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Crealo nelle Evocazioni per contare i 20 danni che servono a interromperlo.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Muro di pietra", c: 2, d: "", q: "sempre", note: "Alza un muro di pietra (20 PV) che blocca passaggio e colpi a distanza." },
+    { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno, da aethercaricato: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Crealo nelle Evocazioni per contare i 20 danni che servono a interromperlo.", rot: { "Armatura/Dorso": "perde" } },
+    { n: "Macigno", c: 2, d: "2P", q: "sempre", note: "Strappa un masso enorme dal terreno e lo scaglia su uno Slayer.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Risucchio del vortice", c: "—", d: "2P", q: "aether", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
   ],
-  evoc: [{ k: "vortice", n: "Vortice di pietra", pv: 20, q: "aether", cariche: 2, piena: "il vortice finisce da solo", distrutta: "Vortice interrotto: lo Skarn resta scoperto per 1 round.", note: "segna 1 carica a round (dura 2 round); 20 danni lo interrompono e lo Skarn resta scoperto." }],
+  evoc: [
+    { k: "vortice", n: "Vortice di roccia", pv: 20, q: "aether", cariche: 2, piena: "il vortice finisce da solo", distrutta: "Vortice interrotto: lo Skarn resta scoperto per 1 round.", note: "segna 1 carica a round (dura 2 round); 20 danni lo interrompono e lo Skarn resta scoperto." },
+    { k: "muro", n: "Muro di pietra", pv: 20, q: "sempre", note: "blocca passaggio e colpi a distanza finché non viene rotto." }
+  ],
   mod: { "Zampa": { DES: -2 } },
   rotL: { "Testa": -2 },
   rottura: {
     "Testa": "I leggeri fanno 2 danni in meno.",
     "Zampa": "−2 DES.",
-    "Armatura/Dorso": "Niente rocce finché non si rigenera: perde il pesante e il Vortice di pietra."
+    "Armatura/Dorso": "Niente rocce finché non si rigenera: perde il pesante, il Vortice di roccia e il Macigno."
   }
 };
 
@@ -506,7 +525,7 @@ PL_COMB["Koshai Foscomanto"].speciali.push(
 PL_COMB["Koshai Foscomanto"].evoc = (PL_COMB["Koshai Foscomanto"].evoc || []).concat([
   { k: "bomba", n: "Bomba oscura", pv: 10, crea: "1D8", q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
 ]);
-PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di pietra": "Vortice di pietra e ghiaccio" });
+PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di roccia": "Vortice di roccia e ghiaccio" });
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
 /* il Fortificato fa più danno col vortice */
 PL_COMB["Skarn Fortificato"].speciali.forEach(function(x){ if(x.n === "Risucchio del vortice") x.d = "3P"; });
