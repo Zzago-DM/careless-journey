@@ -1095,7 +1095,7 @@ PL_COMB["Riftstalker"] = {
 };
 PL_COMB["Riftstalker Sopravvissuto"] = plVariante("Riftstalker", {});
 
-PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di roccia": "Vortice di roccia e ghiaccio" });
+PL_COMB["Skarn Algente"] = plVariante("Skarn", { stati: "Token glaciali." }, { "Armatura/Dorso": "Armatura/Dorso di ghiaccio", "Vortice di roccia": "Vortice glaciale", "Macigno": "Macigno ghiacciato", "scudi di roccia": "scudi di ghiaccio" });
 PL_COMB["Skarn Fortificato"] = plVariante("Skarn", {});
 /* il Fortificato fa più danno col vortice */
 PL_COMB["Skarn Fortificato"].speciali.forEach(function(x){ if(x.n === "Risucchio del vortice") x.d = "3P"; });
