@@ -797,16 +797,15 @@ PL_COMB["Prysaloose"] = {
     "Chiamata d'aiuto: dopo un round arriva un altro Prysaloose. Gli Slayer hanno quel round per abbatterlo: se non ci riescono, ne arriva un altro (aggiungi una scheda alla Plancia).",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Arto tentacoloso": -1 },
   speciali: [
     { n: "Ipnosi frenetica", c: 2, d: "", q: "sempre", note: "A distanza fissa uno Slayer con lo sguardo: tiro salvezza SAG CD 13. Se fallisce, per 1 round diventa nemico dei compagni: entra in Frenesia e cerca di colpire gli alleati. L'ipnosi in sé non fa danno." },
-    { n: "Chiamata d'aiuto", c: 2, d: "", q: "sempre", note: "Chiama un altro della sua specie, che arriva dopo un round. Crealo nelle Evocazioni per contare il round." },
-    { n: "Tocco soporifero", c: 1, d: "", q: "sempre", note: "Sfiora uno Slayer con un tentacolo: tiro salvezza COST CD 13, se fallisce si addormenta finché qualcuno non lo colpisce o lo scuote (o per 2 round)." }
+    { n: "Chiamata d'aiuto", c: 2, d: "", q: "sempre", note: "Chiama un altro della sua specie, che arriva dopo un round. Crealo nelle Evocazioni per contare il round.", rot: { "Testa": "perde" } },
+    { n: "Tocco soporifero", c: 1, d: "", q: "sempre", note: "Sfiora uno Slayer con un tentacolo: tiro salvezza COST CD 13, se fallisce si addormenta finché qualcuno non lo colpisce o lo scuote (o per 2 round).", rot: { "Arto tentacoloso": "tutti" } }
   ],
   evoc: [{ k: "rinforzo", n: "Prysaloose in arrivo", pv: 0, q: "sempre", cariche: 1, piena: "ARRIVA un altro Prysaloose: aggiungi una scheda", note: "un round per abbatterlo, poi arriva il rinforzo." }],
   rottura: {
-    "Testa": "Perde l'Ipnosi frenetica.",
-    "Arto tentacoloso": "I leggeri fanno 1 danno in meno per dado per ogni tentacolo rotto."
+    "Testa": "Perde l'Ipnosi frenetica e la Chiamata d'aiuto.",
+    "Arto tentacoloso": "Con tutti e 6 i tentacoli rotti perde il Tocco soporifero."
   }
 };
 PL_COMB["Prysaloose"].speciali[0].rot = { "Testa": "perde" };
