@@ -642,18 +642,18 @@ PL_COMB["Alyra"] = {
     "Glifi elementali: se l'Alyra sta su un glifo, per un round prende quell'elemento in attacco e in difesa e i suoi colpi danno 2 token di quell'elemento. Se uno Slayer ci sale sopra, per un round i suoi colpi danno 1 token in più di quell'elemento.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  rotL: { "Coda": -2 }, rotP: { "Ala": -2 },
   speciali: [
     { n: "Teletrasporto accecante", c: 1, d: "", q: "sempre", note: "Un lampo di luce acceca tutti gli Slayer (svantaggio per 1 round) e lei ricompare in un'altra parte del campo." },
-    { n: "Glifi elementali", c: 2, d: "", q: "sempre", note: "Lascia a terra 1D4 glifi, ognuno di un elemento a caso. Vedi la nota sui glifi." },
+    { n: "Glifi elementali", c: 2, d: "", q: "sempre", note: "Lascia a terra 1D4 glifi, ognuno di un elemento a caso. Vedi la nota sui glifi.", rot: { "Testa": "perde" } },
     { n: "Controllo temporale", c: 2, d: "2P", q: "sempre", note: "Come il Riavvolgimento degli Alborei: torna indietro nel tempo dove si trovava il round prima, colpendo chi è sul percorso." }
   ],
   evoc: [{ k: "glifo", n: "Glifo", pv: 0, crea: "1D4", elemento: true, q: "sempre", note: "elemento a caso; chi ci sta sopra prende quell'elemento per un round." }],
-  mod: { "Ala": { DES: -2 } },
+  mod: { "Zampa": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Ala": "Non può più volare: −2 DES.",
-    "Zampa": "Più lenta: 2 quadretti di movimento in meno.",
+    "Testa": "Perde i Glifi elementali.",
+    "Ala": "I pesanti fanno 2 danni in meno per dado.",
+    "Zampa": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
@@ -1144,9 +1144,10 @@ PL_COMB["Alyra Primo"].note = PL_COMB["Alyra Primo"].note.filter(function(x){ re
 PL_COMB["Alyra Primo"].evoc = [];
 PL_COMB["Alyra Primo"].speciali = [
   PL_COMB["Alyra"].speciali[0],
-  { n: "Raggio elementale", c: 2, d: "2P", q: "sempre", elemCasuale: true, note: "Spara davanti a sé un raggio laser contro uno Slayer, di un elemento a caso (il sito lo tira insieme ai danni): dà i token di quell'elemento." },
+  { n: "Raggio elementale", c: 2, d: "2P", q: "sempre", elemCasuale: true, note: "Spara davanti a sé un raggio laser contro uno Slayer, di un elemento a caso (il sito lo tira insieme ai danni): dà i token di quell'elemento.", rot: { "Testa": "perde" } },
   PL_COMB["Alyra"].speciali[2]
 ];
+PL_COMB["Alyra Primo"].rottura = Object.assign({}, PL_COMB["Alyra Primo"].rottura, { "Testa": "Perde il Raggio elementale." });
 
 PL_COMB["Yondrake Tuonante"] = plVariante("Yondrake", {}, {
   "prende 1 token folgorante in più": "prende 2 token folgoranti in più",
