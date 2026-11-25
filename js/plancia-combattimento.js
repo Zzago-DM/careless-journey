@@ -300,12 +300,13 @@ function plcSetDado(id, k, f){ var cb = plcCb(plState[id]); f = parseInt(f, 10);
 /* nd = quanti dadi tira l'attacco: i malus delle parti rotte valgono per dado (25/11) */
 function plcModAtk(s, cb, a, v, nd){
   nd = nd || 1;
-  var r = { fl: 0, meta: false, note: [] };
+  var r = { fl: 0, meta: false, q34: false, note: [] };
   if(cb.furia || cb.aether){ r.fl += v.bFOR; r.note.push(plcSegno(v.bFOR) + " FOR"); }
   if(a.rot) for(var parte in a.rot){
     if(!plcRotta(s, parte)) continue;
     var e = a.rot[parte];
     if(e === "meta"){ r.meta = true; r.note.push("metà danno (" + parte + " rotta)"); }
+    else if(e === "tre4"){ r.q34 = true; r.note.push("¼ di danno in meno (" + parte + " rotta)"); }
     else if(typeof e === "number"){ r.fl += e * nd; r.note.push(plcSegno(e) + " per dado (" + parte + " rotta)"); }
   }
   return r;
@@ -314,7 +315,7 @@ function plcFormula(s, cb, a, v, k){
   var d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return "—";
   var m = plcModAtk(s, cb, a, v, d.n);
   var nc = plcColpi(cb, a);
-  return (a.colpiEvoc ? "1 per radice × " : a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
+  return (a.colpiEvoc ? "1 per radice × " : a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (m.q34 ? " ×¾" : "") + (d.extra ? " " + d.extra : "");
 }
 
 function plcAttacchiHTML(id, s, cb, sc, v){
@@ -450,6 +451,7 @@ function plcTira(id, k){
   for(var c = 0; c < colpi; c++){
     var dadi = plcLancia(d.n, d.f), tot = dadi.reduce(function(x, y){ return x + y; }, 0);
     if(m.meta) tot = Math.ceil(tot / 2);
+    if(m.q34) tot = Math.ceil(tot * 3 / 4);
     tots.push(Math.max(0, tot + m.fl)); tutti.push("[" + dadi.join(", ") + "]");
   }
   if(a.elemCasuale) m.note = m.note.concat(["elemento: " + plcElemCasuale()]);

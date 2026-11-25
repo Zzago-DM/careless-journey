@@ -220,17 +220,17 @@ const PL_COMB = {
       "Furia al 75% e al 30% dei PV e diventa più veloce (movimento 12).",
       "Non ha attacchi finali."
     ],
-    rotL: { "Coda": -2 }, rotP: { "Corno": "meta" },
+    rotL: { "Coda": -2 }, rotP: { "Corno": -2 },
     speciali: [
-      { n: "Carica furiosa", c: 2, d: "2P", q: "furia", note: "La carica da infuriato: fa più danno.", rot: { "Corno": "meta" } },
-      { n: "Mortaio di fuoco", c: 2, d: "P", q: "entrambi", note: "A distanza: spara palle di fuoco verso l'alto che ricadono sul bersaglio, come un mortaio." },
-      { n: "Raffica di palle di fuoco", c: 6, d: "L", colpi: 5, q: "entrambi", note: "Tutto il turno: 4 o 5 palle di fuoco a cono davanti a sé. Ognuna si schiva a parte (se sono 4, ignora l'ultima)." }
+      { n: "Carica furiosa", c: 2, d: "2P", q: "furia", note: "La carica da infuriato: fa più danno." },
+      { n: "Mortaio di fuoco", c: 2, d: "P", q: "entrambi", note: "A distanza: spara palle di fuoco verso l'alto che ricadono sul bersaglio, come un mortaio.", rot: { "Testa": "tre4" } },
+      { n: "Raffica di palle di fuoco", c: 6, d: "L", colpi: 5, q: "entrambi", note: "Tutto il turno: 4 o 5 palle di fuoco a cono davanti a sé. Ognuna si schiva a parte (se sono 4, ignora l'ultima).", rot: { "Testa": "tre4" } }
     ],
-    mod: { "Zampa": { DES: -2 } },
+    mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
-      "Corno": "La carica fa metà danno.",
-      "Testa": "Il morso non dà più token.",
-      "Zampa": "−2 DES; la carica arriva a metà distanza.",
+      "Corno": "I pesanti fanno 2 danni in meno per dado.",
+      "Testa": "Le palle di fuoco (Mortaio e Raffica) fanno ¼ di danno in meno.",
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
