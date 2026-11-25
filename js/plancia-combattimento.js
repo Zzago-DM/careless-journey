@@ -14,6 +14,7 @@ function plcCb(s){
   if(!s.cb.ev) s.cb.ev = [];
   if(!s.cb.dado) s.cb.dado = {};
   if(s.cb.ca == null) s.cb.ca = plcCaInizio(s);
+  if(s.cb.scudoOn == null && plcScheda(s).scudoIniziale) s.cb.scudoOn = true;   /* es. lo Skarn parte con l'armatura */
   return s.cb;
 }
 function plcBeh(s){ return PL_BEHEMOTHS[s.behIndex]; }
@@ -218,6 +219,8 @@ function plcUsa(id, k){
   var s = plState[id], cb = plcCb(s), a = plcAttacchi(s)[k]; if(!a) return;
   var costo = plcCostoCa(a); cb.ca = Math.max(0, cb.ca - costo);
   if(a.scudo){ cb.scudoOn = true; Object.keys(cb.pp).forEach(function(q){ cb.pp[q].sc = 0; }); }
+  /* ripara: lo speciale ricostruisce una parte rotta (es. l'armatura del dorso dello Skarn); il loot già preso resta */
+  if(a.ripara){ var dmR = PL_DROPS[plcBeh(s).nome]; if(dmR) dmR.p.forEach(function(p, i){ if(p.l !== a.ripara) return; Object.keys(cb.pp).forEach(function(q){ if(q.indexOf(i + "-") === 0 && cb.pp[q].rotta){ delete cb.pp[q]; s.brokenParts[i] = Math.max(0, (s.brokenParts[i] || 0) - 1); } }); }); }
   if(a.evoca) plcEvNuove(s, a.evoca);
   plcLog(cb, { t: a.n, f: "", dadi: [], note: costo ? ["−" + costo + (costo === 1 ? " carica" : " cariche")] : [], tot: "✓" });
   plRender();

@@ -443,31 +443,28 @@ PL_COMB["Koshai"] = {
 
 PL_COMB["Skarn"] = {
   pa: 6, mov: 8,
+  scudo: ["Testa", "Zampa"], scudoSpeciale: true, scudoIniziale: true,
   perc: { "Armatura/Dorso": { mir: 5, lac: 0 } },
   stati: "Token terrestri.",
   leggeri: "zampata, testata, morso", pesanti: "lancia le rocce dello scudo e se le richiama addosso",
   note: [
     "Controlla roccia e terra come il Fenroar: il suo scudo è fatto di rocce, che lancia e si rimette su.",
-    "L'armatura sul dorso si rigenera quando è aethercaricato e si può rompere più volte.",
+    "Parte sempre con l'armatura: il dorso crea uno scudo di roccia da 15 PV sulla testa e su ogni zampa, da rompere prima di colpire la parte. Con la Rigenerazione dell'armatura (tutto il turno) ricostruisce il dorso e gli scudi.",
     "Vortice di roccia: dura 2 round. A ogni suo turno gli Slayer vicini tirano DES CD 13 per non essere risucchiati; chi viene risucchiato prende i danni del Risucchio. Per interromperlo bisogna colpirlo (tiro per colpire normale) e fargli almeno 20 danni in totale: se si interrompe, per 1 round gli Slayer lo attaccano con vantaggio.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotP: { "Armatura/Dorso": "perde" },
   speciali: [
-    { n: "Muro di pietra", c: 2, d: "", q: "sempre", note: "Alza un muro di pietra (20 PV) che blocca passaggio e colpi a distanza." },
+    { n: "Rigenerazione dell'armatura", c: 6, d: "", q: "sempre", scudo: true, ripara: "Armatura/Dorso", note: "Tutto il turno: si ricostruisce l'armatura del dorso e gli scudi di roccia (15 PV) su testa e zampe. Se il dorso è rotto, è l'unico modo per tornare a usare Vortice e Macigno." },
     { n: "Vortice di roccia", c: 6, d: "", q: "aether", note: "Tutto il turno: si rintana, gira su se stesso e crea un vortice con le pietre dello scudo. Dura 2 round. Per interromperlo bisogna fare almeno 20 danni allo Skarn: se ci riescono, per 1 round gli Slayer lo attaccano con vantaggio.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Macigno", c: 2, d: "2P", q: "sempre", note: "Strappa un masso enorme dal terreno e lo scaglia su uno Slayer.", rot: { "Armatura/Dorso": "perde" } },
     { n: "Risucchio del vortice", c: "—", d: "2P", q: "sempre", note: "A ogni Slayer che fallisce il tiro DES CD 13 e viene risucchiato nel vortice." }
   ],
-  evoc: [
-    { k: "muro", n: "Muro di pietra", pv: 20, q: "sempre", note: "blocca passaggio e colpi a distanza finché non viene rotto." }
-  ],
-  mod: { "Zampa": { DES: -2 } },
-  rotL: { "Testa": -2 },
+  mod: { "Zampa": { DES: -1, per: 1 } },
+  rotL: { "Testa": "perde" },
   rottura: {
-    "Testa": "I leggeri fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES.",
-    "Armatura/Dorso": "Niente rocce finché non si rigenera: perde il pesante, il Vortice di roccia e il Macigno."
+    "Testa": "Perde gli attacchi leggeri.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+    "Armatura/Dorso": "Perde il Vortice di roccia e il Macigno finché non si rigenera l'armatura."
   }
 };
 
