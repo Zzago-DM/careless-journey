@@ -420,24 +420,24 @@ PL_COMB["Koshai"] = {
   stati: "Token terrestri. Trattiene con i viticci.",
   note: [
     "Usa i viticci per intrappolare gli Slayer e per arrampicarsi.",
-    "Le corna compaiono (e si possono rompere) solo quando è aethercaricato.",
+    "Le corna compaiono solo quando è aethercaricato: nascono con le stesse barre della testa in quel momento e la coprono. Rotte le corna esce dall'aethercarica e la testa torna com'era.",
     "Da infuriato è più veloce: 2 quadretti in più.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
-  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  rotL: { "Testa": "perde" }, rotP: { "Coda": "perde" }, cornaTesta: "Corna",
   speciali: [
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce e ricompare in un altro punto del campo." },
     { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa anche per arrampicarsi." },
-    { n: "Ricrescita", c: 3, d: "", q: "aether", note: "Metà turno: si fa ricrescere un arto rotto (premi ↺ sulla parte). Il loot già preso resta.", rot: { "Corna": "perde" } }
+    { n: "Ricrescita", c: 1, ca: 0, d: "", q: "sempre", note: "Con i viticci si fa ricrescere la coda (premi ↺ sulla coda): torna a fare i pesanti. Costa 1 punto azione, niente cariche. Il loot già preso resta. Solo la coda, e solo il Koshai." }
   ],
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, q: "sempre", note: "tiene fermo uno Slayer finché non si libera (FOR CD 13) o il viticcio non viene distrutto." }],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno per dado.",
-    "Corna": "Perde la Ricrescita."
+    "Testa": "Perde gli attacchi leggeri.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+    "Coda": "Perde gli attacchi pesanti finché non se la fa ricrescere con i viticci (Ricrescita, 1 punto).",
+    "Corna": "Esce subito dall'aethercarica; la testa torna ai PV che aveva prima delle corna."
   }
 };
 
@@ -1046,11 +1046,11 @@ PL_COMB["Koshai Alboreo"].speciali = [
   { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Come il Rezakiri: imprigiona uno Slayer in uno scudo di energia da 30 PV; finché non si rompe non può muoversi." },
   { n: "Raggi radianti", c: 2, d: "P", colpi: 3, q: "sempre", note: "Spara raggi di luce dalla coda, uno dopo l'altro. Ognuno si schiva a parte.", rot: { "Coda": "perde" } }
 ];
-PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "I leggeri fanno 2 danni in meno per dado e perde i Raggi radianti.", "Corna": "−2 FOR." });
-PL_COMB["Koshai Alboreo"].mod = Object.assign({}, PL_COMB["Koshai Alboreo"].mod, { "Corna": { FOR: -2 } });
+PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "Perde gli attacchi pesanti e i Raggi radianti (non può farsela ricrescere)." });
 
 PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri." });
 PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.filter(function(x){ return !/viticci/.test(x); });
+PL_COMB["Koshai Foscomanto"].rottura = Object.assign({}, PL_COMB["Koshai Foscomanto"].rottura, { "Coda": "Perde gli attacchi pesanti (non può farsela ricrescere)." });
 PL_COMB["Koshai Foscomanto"].speciali = [
   { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." },
   { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." },

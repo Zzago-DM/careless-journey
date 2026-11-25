@@ -43,9 +43,19 @@ function plcSovrastante(s, label){
 function plcPerc(s, label){
   var sc = plcScheda(s);
   if(sc && sc.perc && sc.perc[label]) return sc.perc[label];
+  if(sc && sc.cornaTesta === label){ var dt = PL_DROPS[plcBeh(s).nome], t = dt && dt.p.filter(function(p){ return plcIsTesta(p.l, s); })[0]; if(t) return plcPerc(s, t.l); }
   if(plcSovrastante(s, label)) return PLC_PERC_SOPRA;
   var cat = (sc && sc.cat && typeof PL_CATEGORIE !== "undefined" && PL_CATEGORIE[sc.cat] && PL_CATEGORIE[sc.cat].perc) || PL_PERC_DEF;
   return plcIsTesta(label, s) ? cat.testa : cat.altro;
+}
+/* corna del Koshai (sc.cornaTesta): nascono con l'aethercarica copiando le barre della testa e la coprono;
+   rotte, il Behemoth esce dall'aethercarica e la testa resta com'era (25/11) */
+function plcCornaNascono(s, cb){
+  var sc = plcScheda(s), dm = PL_DROPS[plcBeh(s).nome]; if(!sc || !sc.cornaTesta || !dm) return;
+  var it = -1, ic = -1; dm.p.forEach(function(p, i){ if(plcIsTesta(p.l, s)) it = i; if(p.l === sc.cornaTesta) ic = i; });
+  if(ic < 0) return;
+  var t = it >= 0 ? (cb.pp[it + "-0"] || {}) : {};
+  cb.pp[ic + "-0"] = { mir: t.mir || 0, lac: t.lac || 0, sc: 0, rotta: false };
 }
 function plcMaxParte(s, label, tipo){ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
 
@@ -76,6 +86,7 @@ function plcAether(id){
   var s = plState[id], cb = plcCb(s); cb.aether = !cb.aether;
   /* lo scudo si rigenera ogni volta che il Behemoth si carica */
   Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; });
+  if(cb.aether) plcCornaNascono(s, cb);
   if(typeof sfxPlay === "function") sfxPlay(cb.aether ? "on" : "off");
   plRender();
 }
@@ -122,6 +133,8 @@ function plcColpo(id, i, k, tipo){
       p.rotta = true;
       s.brokenParts[i] = Math.min(dm.p[i].rg ? 999 : dm.p[i].q, (s.brokenParts[i] || 0) + 1);
       if(typeof sfxPlay === "function") sfxPlay("crack");
+      var scC = plcScheda(s);
+      if(scC && scC.cornaTesta === label && cb.aether){ cb.aether = false; plcLog(cb, { t: "Corna rotte: esce dall'aethercarica", f: "", dadi: [], note: [], tot: "✦" }); }
     }
   } else {
     plcTogliPv(s, passa);
@@ -166,6 +179,7 @@ function plcEntraAether(id){
   var s = plState[id], cb = plcCb(s); if(cb.ca < PLC_CA_AETHER) return;
   cb.ca -= PLC_CA_AETHER; cb.aether = true;
   Object.keys(cb.pp).forEach(function(k){ cb.pp[k].sc = 0; });
+  plcCornaNascono(s, cb);
   plcLog(cb, { t: "Entra in aethercarica", f: "", dadi: [], note: ["spese 5 cariche"], tot: "✦" });
   if(typeof sfxPlay === "function") sfxPlay("crack");
   plRender();
@@ -543,7 +557,7 @@ function plcPartiHTML(id, s, cb, sc){
     elenco += "<div class='plc-grp" + (c ? " ha-rotte" : "") + "'><div class='plc-gh'><div class='plc-gt'><b>" + plEsc(part.l) + (part.q > 1 ? " ×" + part.q : "") + "</b>" + fl
       + "<div class='plc-gl'>" + plEsc(part.m) + (part.y > 1 ? " <b>×" + part.y + "</b>" : "") + " " + plRar(part.r) + "</div></div>" + ctrl + "</div>" + rott + "</div>";
     /* riquadri sulla sagoma, uno per ogni parte */
-    var testa = plcIsTesta(part.l, s), conLac = plcPerc(s, part.l).lac > 0;
+    var testa = plcIsTesta(part.l, s) || (sc && sc.cornaTesta === part.l), conLac = plcPerc(s, part.l).lac > 0;
     for(var k = 0; k < q; k++){
       var key = i + "-" + k, p = cb.pp[key] || { mir:0, lac:0, sc:0, rotta:false };
       var pos = plcPos(part.l, k, q);
