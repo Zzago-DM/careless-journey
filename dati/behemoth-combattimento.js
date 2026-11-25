@@ -176,11 +176,11 @@ const PL_COMB = {
     speciali: [
       { n: "Tornado di ghiaccio", c: 4, d: "2P", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
       { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte." },
-      { n: "Torre annebbiante", c: 2, d: "", q: "sempre", note: "Alza una torre di ghiaccio (20 PV) che annebbia tutto per 10 quadretti intorno: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare. Sparisce quando viene distrutta." }
+      { n: "Torre annebbiante", c: 2, d: "", q: "sempre", note: "Alza una torre di ghiaccio (20 PV) che annebbia tutto per 10 quadretti intorno: chi è dentro non vede e tira con svantaggio a tutto, anche a schivare. Sparisce quando viene distrutta.", rot: { "Testa": "perde" } }
     ],
     evoc: [{ k: "globo", n: "Torre annebbiante", pv: 20, q: "sempre", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
     rottura: {
-      "Testa": "−2 a colpire con le beccate.",
+      "Testa": "Perde la Torre annebbiante: non può più creare la nebbia che acceca.",
       "Ala": "−2 DES per ogni ala rotta (−4 con tutte e due).",
       "Zampa": "I pesanti fanno 2 danni in meno per dado.",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
