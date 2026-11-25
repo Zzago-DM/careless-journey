@@ -875,21 +875,21 @@ PL_COMB["Malkarion"] = {
     "Colpo fulminante: per 2 round tutti i suoi attacchi tirano un dado in più (alza di uno il livello nella Plancia per 2 round).",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Zampa": -2 }, rotP: { "Coda": -2 },
+  rotL: { "Coda": -2 },
   speciali: [
-    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token folgoranti.", rot: { "Zampa": "perde" } },
-    { n: "Sfera di tuono", c: 2, d: "2P", q: "sempre", note: "Crea una grande sfera di tuono e la schianta su uno Slayer." },
-    { n: "Fulmine impetuoso", c: 2, d: "P", colpi: 3, q: "sempre", note: "Apre la bocca e spara più fulmini contro gli Slayer. Ognuno si schiva a parte.", rot: { "Testa": "perde" } },
-    { n: "Colpo fulminante", c: 1, d: "P", q: "sempre", note: "Si copre di elettricità e colpisce: per 2 round tutti i suoi attacchi sono potenziati (vedi nota)." },
-    { n: "Carica impetuosa", c: 4, d: "2P", q: "sempre", note: "Si carica di elettricità e plana su quasi tutta l'area, cercando di colpire tutti gli Slayer col suo colpo elettrico.", rot: { "Ala": "perde" } },
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token folgoranti.", rot: { "Testa": "perde" } },
+    { n: "Sfera di tuono", c: 2, d: "2P", q: "sempre", note: "Crea una grande sfera di tuono e la schianta su uno Slayer.", rot: { "Ala": "perde" } },
+    { n: "Fulmine impetuoso", c: 2, d: "P", colpi: 3, q: "sempre", note: "Apre la bocca e spara più fulmini contro gli Slayer. Ognuno si schiva a parte." },
+    { n: "Colpo fulminante", c: 1, d: "P", q: "sempre", note: "Si copre di elettricità e colpisce: per 2 round tutti i suoi attacchi sono potenziati (vedi nota).", rot: { "Ala": "perde" } },
+    { n: "Carica impetuosa", c: 4, d: "2P", q: "sempre", note: "Si carica di elettricità e plana su quasi tutta l'area, cercando di colpire tutti gli Slayer col suo colpo elettrico." },
     { n: "Uovo di tuono", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): crea una gigantesca sfera di tuono, ci si chiude dentro come un cucciolo nell'uovo, scende piano fino a terra ed esplode su tutta l'arena. Chi schiva prende metà danno." }
   ],
-  mod: { "Ala": { DES: -2 } },
+  mod: { "Zampa": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "Perde il Fulmine impetuoso.",
-    "Ala": "Non può più volare: −2 DES e perde la Carica impetuosa.",
-    "Zampa": "Perde la Presa; i leggeri fanno 2 danni in meno per dado.",
-    "Coda": "I pesanti fanno 2 danni in meno per dado."
+    "Testa": "Perde la Presa.",
+    "Ala": "Perde il Colpo fulminante e la Sfera di tuono.",
+    "Zampa": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
