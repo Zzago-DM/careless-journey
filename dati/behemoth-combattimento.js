@@ -274,11 +274,11 @@ const PL_COMB = {
       { n: "Morso tuonante", c: 1, d: "2P", q: "sempre", note: "All'improvviso scatta di un suo intero movimento e morde uno Slayer.", rot: { "Testa": "perde" } },
       { n: "Fulmini", c: 3, d: "L", colpi: 4, q: "sempre", note: "Metà turno: scarica 4 fulmini dritti verso gli Slayer. Ognuno si schiva a parte." }
     ],
-    mod: { "Zampa": { DES: -1 } },
+    rotP: { "Coda": -2 }, mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
       "Testa": "Perde il Morso tuonante.",
-      "Zampa": "−1 DES.",
-      "Coda": "I leggeri fanno 2 danni in meno per dado."
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+      "Coda": "I pesanti fanno 2 danni in meno per dado."
     }
   },
   "Nayzaga": {
@@ -1012,8 +1012,7 @@ PL_COMB["Drask Foscomanto"].speciali = [
   { n: "Raggio di oscurità", c: 2, d: "2P", q: "sempre", note: "Spara dalla bocca un raggio di oscurità dritto davanti a sé.", rot: { "Testa": "perde" } },
   { n: "Esplosione oscura", c: 3, d: "2P", q: "sempre", note: "Metà turno: si carica di energia oscura ed esplode. Chiunque sia nei paraggi prende il danno." }
 ];
-PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità.", "Coda": "I leggeri fanno 2 danni in meno per dado." });
-PL_COMB["Drask Foscomanto"].rotL = { "Coda": -2 };
+PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità." });
 PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
