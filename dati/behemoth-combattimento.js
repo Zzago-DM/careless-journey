@@ -667,7 +667,7 @@ PL_COMB["Karkonos"] = {
     "Sfere della Codata traumatica: lente ma inseguono sempre gli Slayer e non si possono distruggere. Spariscono solo se il Karkonos ci passa sopra. Se colpiscono, lo Slayer prende 2D10 e il Karkonos perde la stessa quantità di PV.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Chela": -2 }, rotP: { "Coda": -2 },
+  rotP: { "Testa": -2 },
   speciali: [
     { n: "Pioggia oscura", c: 2, d: "2P", q: "sempre", note: "Apre portali sopra di sé da cui cadono palle di oscurità sugli Slayer vicini." },
     { n: "Tenaglia d'ombra", c: 2, d: "2P", q: "sempre", note: "Un colpo di tenaglia che fa esplodere un cono d'ombra davanti a sé, verso lo Slayer che sta puntando.", rot: { "Chela": "perde" } },
@@ -675,12 +675,12 @@ PL_COMB["Karkonos"] = {
     { n: "Colpo della sfera", c: "—", d: "2D10", rimbalzo: true, q: "sempre", note: "Quando una sfera raggiunge uno Slayer: il Karkonos perde la stessa quantità di PV (il sito la toglie da solo)." }
   ],
   evoc: [{ k: "sfera", n: "Sfera oscura", pv: 0, crea: "1D4", q: "sempre", note: "lenta, insegue uno Slayer, non si distrugge; sparisce se il Karkonos ci passa sopra (premi ✕)." }],
-  mod: { "Zampa di sostegno": { mov: -2 } },
+  mod: { "Zampa di sostegno": { DES: -1, per: 1 } },
   rottura: {
-    "Testa": "Più facile da stordire.",
-    "Chela": "Perde la Tenaglia d'ombra; i leggeri fanno 2 danni in meno per dado.",
-    "Zampa di sostegno": "2 quadretti di movimento in meno.",
-    "Coda": "Perde la Codata traumatica; i pesanti fanno 2 danni in meno per dado."
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
+    "Chela": "Perde la Tenaglia d'ombra.",
+    "Zampa di sostegno": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+    "Coda": "Perde la Codata traumatica."
   }
 };
 
