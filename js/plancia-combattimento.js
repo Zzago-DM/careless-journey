@@ -332,6 +332,7 @@ function plcBlocco(s, cb, a){
   if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
   if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
   if(a.colpiZero) return a.colpiZero + ": tutti rotti";
+  if(a.rot) for(var pt in a.rot) if(a.rot[pt] === "tutti"){ var dmT = PL_DROPS[plcBeh(s).nome], qT = 0; if(dmT) dmT.p.forEach(function(p){ if(p.l === pt) qT += p.q || 1; }); if(qT && plcRotteN(s, pt) >= qT) return pt + ": tutti rotti"; }
   return "";
 }
 /* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
@@ -355,7 +356,11 @@ function plcModAtk(s, cb, a, v, nd){
     var e = a.rot[parte];
     if(e === "meta"){ r.meta = true; r.note.push("metà danno (" + parte + " rotta)"); }
     else if(e === "tre4"){ r.q34 = true; r.note.push("¼ di danno in meno (" + parte + " rotta)"); }
-    else if(typeof e === "number"){ r.fl += e * nd; r.note.push(plcSegno(e) + " per dado (" + parte + " rotta)"); }
+    else if(typeof e === "number"){
+      /* rotPer: il malus vale per ogni pezzo rotto (es. i 4 pezzi del tronco dell'Agarus) */
+      var scR = plcScheda(s), kR = scR.rotPer && scR.rotPer[parte] ? plcRotteN(s, parte) : 1;
+      r.fl += e * nd * kR; r.note.push(plcSegno(e * kR) + " per dado (" + parte + (kR > 1 ? " ×" + kR : "") + " rotta)");
+    }
   }
   return r;
 }
@@ -416,6 +421,8 @@ function plcEvNuove(s, k){
   var cb = plcCb(s), d = plcEvDef(plcScheda(s), k); if(!d) return 0;
   /* crea può essere un numero fisso o un tiro di dado ("1D6", "2D4") */
   var quante = d.crea || 1, m = /^(\d+)D(\d+)$/i.exec(String(quante));
+  /* creaParte: tante quante ne fanno i pezzi ancora interi (es. 2 zone di veleno per ogni fungo dell'Agarus) */
+  if(d.creaParte){ quante = d.creaParte.per * Math.max(0, d.creaParte.n - Math.min(d.creaParte.n, plcRotteN(s, d.creaParte.p))); m = null; }
   if(m){
     var dadi = plcLancia(parseInt(m[1], 10), parseInt(m[2], 10));
     quante = dadi.reduce(function(x, y){ return x + y; }, 0);

@@ -904,25 +904,25 @@ PL_COMB["Agarus"] = {
     "Mossa finale: finché le radici restano in piedi, a ogni round tira la Rigenerazione delle radici (1D12 per radice). Intanto la zona intorno a lui è piena di tossine: chi ci sta è subito Avvelenato.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Braccio liana": -2 }, rotP: { "Braccio massiccio": -2 },
+  rotP: { "Tronco": -2 }, rotPer: { "Tronco": true },
   speciali: [
     { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer con la liana: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token terrestri.", rot: { "Braccio liana": "perde" } },
     { n: "Frustata sottoterra", c: 2, d: "P", colpi: 2, q: "sempre", note: "Infila la liana sotto terra fino a uno Slayer: colpisce quando la tira su e di nuovo quando la ritira giù. Ogni colpo si schiva a parte.", rot: { "Braccio liana": "perde" } },
     { n: "Palla di tossine", c: 2, d: "P", colpi: 3, q: "sempre", note: "I 3 funghi sulla schiena lanciano 3 palle di tossine contro uno o più Slayer: chi viene colpito è subito Avvelenato." },
     { n: "Pugno col braccio-tronco", c: 4, d: "3P", q: "sempre", note: "Allunga il braccio-tronco e tira un pugno fortissimo che lo distrugge: nel round dopo deve usare il turno per ricostruirlo.", rot: { "Braccio massiccio": "perde" } },
-    { n: "Zone di veleno", c: 2, d: "", q: "sempre", note: "Crea 2D8 zone di veleno intorno alla mappa per un round: chi ci sta è subito Avvelenato. Vanno evitate, non si distruggono." },
+    { n: "Zone di veleno", c: 2, d: "", q: "sempre", evoca: "veleno", note: "Ogni fungo crea 2 zone di veleno (6 con tutti e 3 i funghi) intorno alla mappa per un round: chi ci sta è subito Avvelenato. Vanno evitate, non si distruggono.", rot: { "Fungo": "tutti" } },
     { n: "Radici giganti", c: 6, d: "", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche): fa spuntare 4 radici giganti da 70 PV ciascuna. Finché restano in piedi lo curano ogni round (vedi Rigenerazione) e la zona intorno a lui si riempie di tossine (chi ci sta è Avvelenato)." },
     { n: "Rigenerazione delle radici", c: "—", d: "1D12", colpiEvoc: "radice", cura: true, q: "sempre", note: "A ogni round: 1D12 PV per ogni radice ancora in piedi. Il sito li aggiunge da solo ai PV attuali." }
   ],
   evoc: [
-    { k: "veleno", n: "Zona di veleno", pv: 0, crea: "2D8", q: "sempre", cariche: 1, piena: "la zona sparisce", note: "dura un round; non si distrugge." },
+    { k: "veleno", n: "Zona di veleno", pv: 0, creaParte: { p: "Fungo", n: 3, per: 2 }, q: "sempre", cariche: 1, piena: "la zona sparisce", note: "dura un round; non si distrugge." },
     { k: "radice", n: "Radice gigante", pv: 70, crea: 4, q: "sempre", note: "finché è in piedi lo cura ogni round." }
   ],
   rottura: {
-    "Braccio massiccio": "Perde il Pugno col braccio-tronco; i pesanti fanno 2 danni in meno per dado.",
-    "Braccio liana": "Perde la Presa e la Frustata sottoterra; i leggeri fanno 2 danni in meno per dado.",
-    "Fungo": "Una palla di tossine in meno per ogni fungo rotto.",
-    "Tronco": "Si rigenera: si può rompere di nuovo."
+    "Braccio massiccio": "Perde il Pugno col braccio-tronco.",
+    "Braccio liana": "Perde la Presa e la Frustata sottoterra.",
+    "Fungo": "Ogni fungo rotto sono 2 zone di veleno in meno (6 → 4 → 2 → 0).",
+    "Tronco": "I pesanti fanno 2 danni in meno per dado per ogni pezzo di tronco rotto (fino a −8). Si rigenera: si può rompere di nuovo."
   }
 };
 
