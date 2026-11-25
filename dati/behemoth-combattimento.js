@@ -294,7 +294,7 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 },
     speciali: [
-      { n: "Torrette minori", c: 2, d: "", q: "sempre", note: "Spara gli aculei della schiena in alto: si piantano a terra e diventano 1D6 torrette da 15 PV." },
+      { n: "Torrette minori", c: 2, d: "", q: "sempre", note: "Spara gli aculei della schiena in alto: si piantano a terra e diventano 1D6 torrette da 15 PV.", rot: { "Testa": "perde" } },
       { n: "Torretta madre", c: 2, d: "", q: "sempre", note: "Pianta la Torretta madre (40 PV): ogni round prende 1 carica, alla terza il Nayzaga esplode. Se viene distrutta, il Nayzaga resta a terra per 1 round." },
       { n: "Scatto elettrico", c: 1, d: "P", q: "sempre", note: "Scatta carico di elettricità: chi gli sta intorno lungo il percorso prende la scossa (tira la Scossa)." },
       { n: "Scossa dello scatto", c: "—", d: "L", q: "sempre", note: "A ogni Slayer vicino al percorso dello Scatto elettrico." },
@@ -306,10 +306,10 @@ const PL_COMB = {
       { k: "torr", n: "Torretta minore", pv: 15, crea: "1D6", q: "sempre", note: "1D6 a ogni uso; ogni round spara una sfera a uno Slayer." },
       { k: "madre", n: "Torretta madre", pv: 40, q: "sempre", cariche: 3, piena: "il Nayzaga esplode (Esplosione di fulmini)", distrutta: "Torretta madre distrutta: il Nayzaga resta a terra per 1 round.", note: "1 carica a round; se distrutta interrompe l'aethercarica." }
     ],
-    mod: { "Zampa": { DES: -2 } },
+    mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
-      "Testa": "Il morso non dà più token.",
-      "Zampa": "−2 DES.",
+      "Testa": "Perde le Torrette minori.",
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
