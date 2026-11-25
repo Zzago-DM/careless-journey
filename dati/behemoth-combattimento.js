@@ -428,15 +428,14 @@ PL_COMB["Koshai"] = {
   rotL: { "Testa": "perde" }, rotP: { "Coda": "perde" }, cornaTesta: "Corna",
   speciali: [
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce e ricompare in un altro punto del campo." },
-    { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa anche per arrampicarsi." },
-    { n: "Ricrescita", c: 1, ca: 0, d: "", q: "sempre", note: "Con i viticci si fa ricrescere la coda (premi ↺ sulla coda): torna a fare i pesanti. Costa 1 punto azione, niente cariche. Il loot già preso resta. Solo la coda, e solo il Koshai." }
+    { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa liberamente per tante cose: arrampicarsi e farsi ricrescere la coda (1 punto azione, premi ↺ sulla coda: tornano i pesanti; il loot già preso resta)." }
   ],
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, q: "sempre", note: "tiene fermo uno Slayer finché non si libera (FOR CD 13) o il viticcio non viene distrutto." }],
   mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
     "Testa": "Perde gli attacchi leggeri.",
     "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
-    "Coda": "Perde gli attacchi pesanti finché non se la fa ricrescere con i viticci (Ricrescita, 1 punto).",
+    "Coda": "Perde gli attacchi pesanti finché non se la fa ricrescere con i viticci (1 punto azione).",
     "Corna": "Esce subito dall'aethercarica; la testa torna ai PV che aveva prima delle corna."
   }
 };
@@ -1038,7 +1037,8 @@ PL_COMB["Kharabak Regina"].rotP = {};
 PL_COMB["Kharabak Regina"].rottura = Object.assign({}, PL_COMB["Kharabak Regina"].rottura, { "Coda": "È l'addome: perde il Getto velenoso." });
 PL_COMB["Kharabak Regina"].evoc = [{ k: "larva", n: "Larva", pv: 20, crea: "1D6", q: "sempre", note: "attacca col dado leggero." }];
 
-PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti." });
+PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti.", cornaTesta: null });
+PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.map(function(x){ return /^Le corna compaiono/.test(x) ? "Ha sempre le corna, anche quando non è aethercaricato." : x; });
 PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.filter(function(x){ return !/viticci/.test(x); });
 PL_COMB["Koshai Alboreo"].evoc = [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }];
 PL_COMB["Koshai Alboreo"].speciali = [
@@ -1048,7 +1048,8 @@ PL_COMB["Koshai Alboreo"].speciali = [
 ];
 PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "Perde gli attacchi pesanti e i Raggi radianti (non può farsela ricrescere)." });
 
-PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri." });
+PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri.", cornaTesta: null });
+PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.map(function(x){ return /^Le corna compaiono/.test(x) ? "Ha sempre le corna, anche quando non è aethercaricato." : x; });
 PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.filter(function(x){ return !/viticci/.test(x); });
 PL_COMB["Koshai Foscomanto"].rottura = Object.assign({}, PL_COMB["Koshai Foscomanto"].rottura, { "Coda": "Perde gli attacchi pesanti (non può farsela ricrescere)." });
 PL_COMB["Koshai Foscomanto"].speciali = [
