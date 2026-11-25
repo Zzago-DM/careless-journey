@@ -203,12 +203,14 @@ function plcUsaFuria(id){
   plRender();
 }
 /* cariche segnate a mano dal Master, come quelle dei player: si clicca il pallino (25/11).
-   Cliccando l'ultimo pallino acceso lo si spegne. */
+   Il pallino cliccato diventa l'ultimo acceso; non si spegne da solo.
+   Con la barra piena compare «Aethercarica»: premendolo le cariche si azzerano e il Behemoth entra in aethercarica. */
 function plcCaSet(id, n){
   var s = plState[id], cb = plcCb(s);
-  n = (cb.ca === n) ? n - 1 : n;
-  cb.ca = Math.max(0, Math.min(plcCaMax(s), n));
-  if(typeof sfxPlay === "function") sfxPlay(n > 0 ? "on" : "off");
+  n = Math.max(0, Math.min(plcCaMax(s), n));
+  if(n === cb.ca) return;
+  if(typeof sfxPlay === "function") sfxPlay(n > cb.ca ? "on" : "off");
+  cb.ca = n;
   plRender();
 }
 function plcCaHTML(id, s, cb){
@@ -216,8 +218,8 @@ function plcCaHTML(id, s, cb){
   for(var i = 0; i < max; i++) pips += "<button type='button' class='plc-pip" + (i < cb.ca ? " on" : "") + "' onclick=\"plcCaSet('" + id + "'," + (i + 1) + ")\" aria-label='" + (i + 1) + (i ? " cariche" : " carica") + "' title='" + (i + 1) + "'></button>";
   var pieno = cb.ca >= PLC_CA_AETHER;
   return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + max + "</b>"
-    + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
-    + "<small>" + (plcLeggendario(s) ? "Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "Parte con 1 carica.") + " +1 per ogni Slayer che colpisce. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
+    + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Aethercarica</button>" : "")
+    + "<small>" + (plcLeggendario(s) ? "Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "Parte con 1 carica.") + " +1 per ogni Slayer che colpisce. Ogni speciale costa 1 carica. Con 5 cariche compare «Aethercarica»: premilo e le cariche si spendono.</small></div>";
 }
 
 function plcStatiHTML(id, s, cb, sc, v){

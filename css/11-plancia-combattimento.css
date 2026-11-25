@@ -10,9 +10,19 @@
 .plc-st.furia.on{background:rgba(255,70,50,.18);border-color:#ff5a45;color:#ffb0a6;box-shadow:0 0 14px rgba(255,80,60,.45)}
 .plc-st.aether.on{background:rgba(120,230,255,.14);border-color:#8ee6ff;color:#c9f4ff;box-shadow:0 0 14px rgba(120,230,255,.45)}
 .plc-st.on span{filter:none;opacity:1}
-.pl-card.plc-furia{box-shadow:inset 3px 0 0 #ff5a45}
-.pl-card.plc-aether{box-shadow:inset 3px 0 0 #8ee6ff}
-.pl-card.plc-furia.plc-aether{box-shadow:inset 3px 0 0 #ff5a45,inset 6px 0 0 #8ee6ff,0 0 24px rgba(255,90,70,.15)}
+.pl-card.plc-furia{box-shadow:0 0 18px rgba(255,59,48,.28)}
+.pl-card.plc-aether{box-shadow:0 0 18px rgba(59,139,255,.3)}
+.pl-card.plc-furia.plc-aether{box-shadow:0 0 22px rgba(160,90,200,.28)}
+/* bordo della scheda: blu da aethercaricato, rosso da infuriato;
+   con entrambi metà blu e metà rosso, e i due colori girano lungo il bordo (25/11) */
+@property --plc-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+.pl-card.plc-furia::after,.pl-card.plc-aether::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:3px;pointer-events:none;z-index:2;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pl-card.plc-furia::after{background:#ff3b30}
+.pl-card.plc-aether::after{background:#3b8bff}
+.pl-card.plc-furia.plc-aether::after{background:conic-gradient(from var(--plc-giro),#ff3b30 0deg 170deg,#3b8bff 190deg 350deg,#ff3b30 360deg);animation:plcGiro 4s linear infinite}
+@keyframes plcGiro{to{--plc-giro:360deg}}
+@media (prefers-reduced-motion:reduce){.pl-card.plc-furia.plc-aether::after{animation:none}}
 
 .plc{position:relative;margin-bottom:.9rem}
 .plc-cat{display:inline-block;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .5rem;border-radius:3px;border:1px solid rgba(255,255,255,.2);color:#e8d8d8;margin-bottom:.6rem}
