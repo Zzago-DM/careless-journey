@@ -549,17 +549,17 @@ PL_COMB["Gnasher"] = {
   note: [
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotP: { "Testa": -2 },
+  rotP: { "Coda": -2 },
   speciali: [
     { n: "Morso frenetico", c: 1, d: "P", q: "sempre", note: "Un morso rabbioso: chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
-    { n: "Colpo di coda etereo", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra più volte: ogni colpo manda un'onda d'urto aetherica fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
+    { n: "Colpo di coda etereo", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra più volte: ogni colpo manda un'onda d'urto aetherica fino agli Slayer. Ogni onda si schiva a parte." },
     { n: "Zampata eterica", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: due onde d'urto aetheriche. Ognuna si schiva a parte." }
   ],
-  mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
+  mod: { "Zampa posteriore": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "Perde il Morso frenetico; i pesanti fanno 2 danni in meno per dado.",
-    "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno.",
-    "Coda": "Perde il Colpo di coda etereo."
+    "Testa": "Perde il Morso frenetico.",
+    "Zampa posteriore": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -1119,17 +1119,17 @@ PL_COMB["Shrowd Spargisangue"].evoc.forEach(function(e){ if(e.k === "bomba") e.p
 PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali." });
 PL_COMB["Gnasher Algente"].speciali = [
   { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più.", rot: { "Testa": "perde" } },
-  { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza.", rot: { "Coda": "perde" } },
+  { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza." },
   PL_COMB["Gnasher"].speciali[2]
 ];
-PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno per dado.", "Coda": "Perde la Palla di ghiaccio." });
+PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante." });
 PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti." });
 PL_COMB["Gnasher Fiammeggiante"].speciali = [
   { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più.", rot: { "Testa": "perde" } },
-  { n: "Codata fiammante", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra: ogni colpo manda un'onda d'urto di fiamme fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
+  { n: "Codata fiammante", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra: ogni colpo manda un'onda d'urto di fiamme fino agli Slayer. Ogni onda si schiva a parte." },
   { n: "Zampate di fuoco", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: ogni zampata rilascia una palla di fuoco. Ognuna si schiva a parte." }
 ];
-PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno per dado.", "Coda": "Perde la Codata fiammante." });
+PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente." });
 
 PL_COMB["Shrike Magno"] = plVariante("Shrike", {});
 
