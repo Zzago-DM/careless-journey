@@ -84,8 +84,8 @@ const PL_TAGLIA = {
   "Prysaloose": "piccola"
 };
 
-/* Frenesia: tutti i neutri. Sanguinamento: queste famiglie (varianti comprese) */
-const PL_FRENESIA = ["Gnasher", "Gnasher Algente", "Gnasher Fiammeggiante", "Quillshot", "Quillshot Fiammeggiante", "Shrike", "Shrike Magno", "Prysaloose"];
+/* Frenesia: solo i neutri (deciso 25/11, varianti elementali escluse). Sanguinamento: queste famiglie (varianti comprese) */
+const PL_FRENESIA = ["Gnasher", "Quillshot", "Shrike", "Shrike Magno", "Prysaloose"];
 const PL_SANGUE = ["Kharabak", "Kharabak Regina", "Quillshot", "Quillshot Fiammeggiante", "Shrike", "Shrike Magno",
   "Skraev", "Sahvyt", "Sahvyt 2.0", "Phaelanx", "Alpheion"];
 
@@ -400,7 +400,7 @@ PL_COMB["Kharabak"] = {
     "Artigliata: una schivata sola per tutte e due le chele; se fallisce prende entrambi i colpi.",
     "Ha spuntoni sulle zampe anteriori. Dopo il Lancio degli spuntoni ci mettono 2 round a ricrescere.",
     "Chi viene colpito dagli spuntoni: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
-    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche. Frenesia (proposta: 10 punti azione)."
+    "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
   rotL: { "Zampa anteriore": "perde" },
   speciali: [
@@ -794,7 +794,7 @@ PL_COMB["Noctylume"] = {
 
 PL_COMB["Prysaloose"] = {
   pa: 6, mov: 6,
-  stati: "Neutro: non dà token. Può dare Frenesia.",
+  stati: "Neutro: non dà token. L'Ipnosi frenetica causa Frenesia.",
   leggeri: "colpo di tentacolo", pesanti: "stretta con più tentacoli",
   note: [
     "Chiamata d'aiuto: dopo un round arriva un altro Prysaloose. Gli Slayer hanno quel round per abbatterlo: se non ci riescono, ne arriva un altro (aggiungi una scheda alla Plancia).",
@@ -802,13 +802,13 @@ PL_COMB["Prysaloose"] = {
   ],
   rotL: { "Arto tentacoloso": -1 },
   speciali: [
-    { n: "Ipnosi", c: 2, d: "", q: "sempre", note: "Fissa uno Slayer con lo sguardo: tiro salvezza SAG CD 13, se fallisce per 1 round è ipnotizzato e il Master decide dove si muove; non può attaccare." },
+    { n: "Ipnosi frenetica", c: 2, d: "", q: "sempre", note: "A distanza fissa uno Slayer con lo sguardo: tiro salvezza SAG CD 13. Se fallisce, per 1 round diventa nemico dei compagni: entra in Frenesia e cerca di colpire gli alleati. L'ipnosi in sé non fa danno." },
     { n: "Chiamata d'aiuto", c: 2, d: "", q: "sempre", note: "Chiama un altro della sua specie, che arriva dopo un round. Crealo nelle Evocazioni per contare il round." },
     { n: "Tocco soporifero", c: 1, d: "", q: "sempre", note: "Sfiora uno Slayer con un tentacolo: tiro salvezza COST CD 13, se fallisce si addormenta finché qualcuno non lo colpisce o lo scuote (o per 2 round)." }
   ],
   evoc: [{ k: "rinforzo", n: "Prysaloose in arrivo", pv: 0, q: "sempre", cariche: 1, piena: "ARRIVA un altro Prysaloose: aggiungi una scheda", note: "un round per abbatterlo, poi arriva il rinforzo." }],
   rottura: {
-    "Testa": "Perde l'Ipnosi.",
+    "Testa": "Perde l'Ipnosi frenetica.",
     "Arto tentacoloso": "I leggeri fanno 1 danno in meno per dado per ogni tentacolo rotto."
   }
 };
@@ -993,7 +993,7 @@ function plVariante(base, diff, sost){
   if(sost) for(var a in sost) j = j.split(a).join(sost[a]);
   var o = JSON.parse(j); for(var k in diff) o[k] = diff[k]; return o;
 }
-PL_COMB["Quillshot Fiammeggiante"] = plVariante("Quillshot", { stati: "Token ardenti." });
+PL_COMB["Quillshot Fiammeggiante"] = plVariante("Quillshot", { stati: "Token ardenti." }, { "Zannata frenetica": "Zannata ardente", "Una zannata rabbiosa: chi viene colpito subisce Frenesia.": "Una zannata rovente: dà 1 token ardente in più." });
 PL_COMB["Nayzaga Statico"] = plVariante("Nayzaga", {});
 PL_COMB["Nayzaga Foscomanto"] = plVariante("Nayzaga", { stati: "Token oscuri." }, { "Torrette minori": "Torrette oscure", "Torretta minore": "Torretta oscura", "sfera elettrica": "sfera oscura" });
 PL_COMB["Nayzaga Foscomanto"].note = ["Si muove con i portali oscuri.", "Spara gli aculei della schiena in alto: si piantano a terra come torrette oscure.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.", "Non ha attacchi finali."];
@@ -1103,16 +1103,16 @@ PL_COMB["Shrowd Spargisangue"] = plVariante("Shrowd", {}, {
 /* lo Spargisangue è più forte: bomba da 100 PV, bolla di 4 round */
 PL_COMB["Shrowd Spargisangue"].evoc.forEach(function(e){ if(e.k === "bomba") e.pv = 100; });
 
-PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali. Il Morso gelante causa anche Frenesia." });
+PL_COMB["Gnasher Algente"] = plVariante("Gnasher", { stati: "Token glaciali." });
 PL_COMB["Gnasher Algente"].speciali = [
-  { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
+  { n: "Morso gelante", c: 1, d: "P", q: "sempre", note: "Un morso gelido: dà 1 token glaciale in più.", rot: { "Testa": "perde" } },
   { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza.", rot: { "Coda": "perde" } },
   PL_COMB["Gnasher"].speciali[2]
 ];
 PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno per dado.", "Coda": "Perde la Palla di ghiaccio." });
-PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti. Il Morso ardente causa anche Frenesia." });
+PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti." });
 PL_COMB["Gnasher Fiammeggiante"].speciali = [
-  { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
+  { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più.", rot: { "Testa": "perde" } },
   { n: "Codata fiammante", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra: ogni colpo manda un'onda d'urto di fiamme fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
   { n: "Zampate di fuoco", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: ogni zampata rilascia una palla di fuoco. Ognuna si schiva a parte." }
 ];
