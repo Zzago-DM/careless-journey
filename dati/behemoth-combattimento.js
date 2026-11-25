@@ -374,18 +374,18 @@ PL_COMB["Fenroar"] = {
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
-  rotL: { "Coda": -2 },
+  rotL: { "Coda": -2 }, rotP: { "Corno": -2 },
   speciali: [
     { n: "Balzo dalla roccia", c: 2, d: "2P", q: "sempre", note: "Plasma la terra e alza una roccia sospesa, ci salta sopra, balza in alto e piomba su uno Slayer." },
     { n: "Muri di terra", c: 2, d: "2P", q: "sempre", note: "Alza 2 muri di terra (20 PV ciascuno). Può farli scontrare: chi è in mezzo deve schivare o prende il danno. Oppure li usa per bloccare gli Slayer e tagliare il campo." },
-    { n: "Getti veleniferi", c: 2, d: "L", colpi: 3, q: "sempre", note: "Spara intorno a sé 3 palle di veleno: chi viene colpito è subito Avvelenato. Ognuna si schiva a parte." }
+    { n: "Getti veleniferi", c: 2, d: "L", colpi: 3, q: "sempre", note: "Spara intorno a sé 3 palle di veleno: chi viene colpito è subito Avvelenato (con la testa rotta invece è Drenato, e Avvelenato solo se lo era già). Ognuna si schiva a parte." }
   ],
   evoc: [{ k: "muro", n: "Muro di terra", pv: 20, crea: 2, q: "sempre", note: "può scontrarsi con l'altro muro o bloccare il passaggio." }],
-  mod: { "Corno": { FOR: -2 }, "Zampa": { DES: -2, mov: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Corno": "−2 FOR.",
-    "Testa": "Il morso non dà più token.",
-    "Zampa": "−2 DES e 2 quadretti di movimento in meno.",
+    "Corno": "I pesanti fanno 2 danni in meno per dado.",
+    "Testa": "I Getti veleniferi non avvelenano più subito: chi è colpito diventa Drenato, e Avvelenato solo se era già Drenato.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
