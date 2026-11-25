@@ -776,15 +776,15 @@ PL_COMB["Noctylume"] = {
   note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo tiene fermo dov'è: tiro salvezza FOR CD 13 per liberarsi.", rot: { "Testa": "perde" } },
-    { n: "Salto radiante", c: 2, d: "2P", q: "sempre", note: "Con la protuberanza sulla testa crea piattaforme di luce in cielo, ci salta sopra e piomba sul terreno.", rot: { "Antenna": "perde" } },
+    { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo tiene fermo dov'è: tiro salvezza FOR CD 13 per liberarsi." },
+    { n: "Salto radiante", c: 2, d: "2P", q: "sempre", note: "Con la protuberanza sulla testa crea piattaforme di luce in cielo, ci salta sopra e piomba sul terreno." },
     { n: "Luce elementale", c: 2, d: "P", elemCasuale: true, q: "sempre", note: "Dalla protuberanza sulla testa spara una palla elementale contro uno Slayer: l'elemento si tira a caso.", rot: { "Antenna": "perde" } }
   ],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Testa": "Perde la Presa appiccicosa; i pesanti fanno 2 danni in meno per dado.",
-    "Antenna": "Perde il Salto radiante e la Luce elementale.",
-    "Zampa": "−2 DES.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
+    "Antenna": "Perde la Luce elementale.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
@@ -1154,7 +1154,7 @@ PL_COMB["Yondrake Tuonante"] = plVariante("Yondrake", {}, {
 });
 PL_COMB["Noctylume Foscomanto"] = plVariante("Noctylume", { stati: "Token oscuri." });
 PL_COMB["Noctylume Foscomanto"].speciali = [
-  { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo trascina vicino a sé: tiro salvezza FOR CD 13 per liberarsi.", rot: { "Testa": "perde" } },
+  { n: "Presa appiccicosa", c: 1, d: "L", q: "sempre", note: "Colpisce uno Slayer con la lingua, lo afferra e lo trascina vicino a sé: tiro salvezza FOR CD 13 per liberarsi." },
   { n: "Raggio oscuro", c: 2, d: "2P", q: "sempre", note: "Dalla protuberanza sulla testa spara un raggio oscuro contro uno Slayer.", rot: { "Antenna": "perde" } },
   { n: "Nuoto umbroso", c: 2, d: "L", q: "sempre", note: "Apre un portale nel terreno e ci nuota dentro per 2 round, con velocità doppia: lascia una scia oscura che fa danno a chi le si mette davanti." }
 ];
