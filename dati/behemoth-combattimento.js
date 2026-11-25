@@ -1008,11 +1008,11 @@ PL_COMB["Drask Tuonante"] = plVariante("Drask", {});
 PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." });
 PL_COMB["Drask Foscomanto"].note = ["Si muove con i portali oscuri.", "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.", "Non ha attacchi finali."];
 PL_COMB["Drask Foscomanto"].speciali = [
-  PL_PORTALE_OSCURO,
-  { n: "Raggio di oscurità", c: 2, d: "2P", q: "sempre", note: "Spara dalla bocca un raggio di oscurità dritto davanti a sé.", rot: { "Testa": "perde" } },
+  Object.assign({}, PL_PORTALE_OSCURO, { rot: { "Testa": "perde" } }),
+  { n: "Raggio di oscurità", c: 2, d: "2P", q: "sempre", note: "Spara dalla bocca un raggio di oscurità dritto davanti a sé." },
   { n: "Esplosione oscura", c: 3, d: "2P", q: "sempre", note: "Metà turno: si carica di energia oscura ed esplode. Chiunque sia nei paraggi prende il danno." }
 ];
-PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità." });
+PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Portale oscuro." });
 PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
 PL_COMB["Hellion Magmatico"] = plVariante("Hellion", {});
