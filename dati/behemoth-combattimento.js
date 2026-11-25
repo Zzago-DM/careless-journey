@@ -1087,10 +1087,10 @@ PL_COMB["Riftstalker"] = {
     { n: "Caduta mortale", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: apre un portale sotto e uno sopra di sé e precipita senza sosta, sbucando da una parte all'altra della mappa addosso agli Slayer. Dura un round intero: gli Slayer devono schivarlo di continuo." }
   ],
   evoc: [{ k: "dimensione", n: "Dimensione oscura", pv: 30, q: "sempre", cariche: 3, piena: "la dimensione si chiude da sola (3 round)", distrutta: "Dimensione rotta: per 1 round gli Slayer attaccano il Riftstalker con vantaggio.", note: "segna 1 carica a round; 30 danni al Riftstalker vero la rompono." }],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
     "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
