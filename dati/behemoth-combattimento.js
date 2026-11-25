@@ -474,7 +474,7 @@ PL_COMB["Rezakiri"] = {
   note: [
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Zampa anteriore": -2 },
+  rotL: { "Zampa posteriore": -2 },
   speciali: [
     { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Imprigiona uno Slayer in uno scudo di energia da 30 PV: finché non si rompe non può muoversi." },
     { n: "Pioggia radiante", c: 2, d: "4D8", q: "sempre", note: "Una sequela di piccole sfere di luce sugli Slayer.", rot: { "Coda": "perde" } },
@@ -482,11 +482,11 @@ PL_COMB["Rezakiri"] = {
   ],
   evoc: [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }],
   mod: { "Testa": { DES: -4 } },
-  rotP: { "Zampa posteriore": -2 },
+  rotP: { "Zampa anteriore": -2 },
   rottura: {
     "Testa": "−4 DES.",
-    "Zampa anteriore": "I leggeri fanno 2 danni in meno per dado.",
-    "Zampa posteriore": "I pesanti fanno 2 danni in meno per dado.",
+    "Zampa anteriore": "I pesanti fanno 2 danni in meno per dado.",
+    "Zampa posteriore": "I leggeri fanno 2 danni in meno per dado.",
     "Coda": "Perde la Pioggia radiante.",
     "Gemma sulla coda": "Perde il Multilaser caudale."
   }
