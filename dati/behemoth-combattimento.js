@@ -1031,8 +1031,11 @@ PL_COMB["Kharabak Regina"] = plVariante("Kharabak", {});
 PL_COMB["Kharabak Regina"].speciali = [
   PL_COMB["Kharabak"].speciali[1],
   { n: "Evocazione minion", c: 2, d: "", q: "sempre", note: "Evoca 1D6 larve di Kharabak da 20 PV ciascuna." },
-  { n: "Getto velenoso", c: 2, d: "P", q: "sempre", note: "Dall'addome spara un getto di aether che diventa viticci: se colpisce uno Slayer lo blocca dov'è (tiro salvezza FOR CD 13 per liberarsi); se manca, lascia per un round una zona di viticci che blocca chi ci entra." }
+  { n: "Getto velenoso", c: 2, d: "P", q: "sempre", note: "Dall'addome spara un getto di aether che diventa viticci: se colpisce uno Slayer lo blocca dov'è (tiro salvezza FOR CD 13 per liberarsi); se manca, lascia per un round una zona di viticci che blocca chi ci entra.", rot: { "Coda": "perde" } }
 ];
+/* la coda è l'addome (ovopositore): rotto, niente Getto velenoso e niente malus ai pesanti (25/11) */
+PL_COMB["Kharabak Regina"].rotP = {};
+PL_COMB["Kharabak Regina"].rottura = Object.assign({}, PL_COMB["Kharabak Regina"].rottura, { "Coda": "È l'addome: perde il Getto velenoso." });
 PL_COMB["Kharabak Regina"].evoc = [{ k: "larva", n: "Larva", pv: 20, crea: "1D6", q: "sempre", note: "attacca col dado leggero." }];
 
 PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti." });
