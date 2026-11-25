@@ -12,7 +12,7 @@ var NPC_EL = [
   {k:"fulmine",n:"Folgorante",i:"⚡",c:"#f0d020",f:[{id:"elettrificato",n:"Elettrificato",fx:"−1 PV a round · niente azioni bonus",dot:1,noBonus:1},{id:"fulminato",n:"Fulminato",fx:"−3 PV a round · niente azioni bonus",dot:3,noBonus:1}]},
   {k:"terra",n:"Terrestre",i:"🌍",c:"#5fae50",f:[{id:"drenato",n:"Drenato",fx:"Movimento dimezzato · −1D6 PV a round",dado:[1,6]},{id:"avvelenato",n:"Avvelenato",fx:"Movimento a ⅓ · −2D8 PV a round",dado:[2,8]}]},
   {k:"oscurita",n:"Oscuro",i:"🌑",c:"#a57cf0",f:[{id:"corrotto",n:"Corrotto",fx:"−5 PV a round · svantaggio ai tiri di COST",dot:5}]},
-  {k:"luce",n:"Radiante",i:"✨",c:"#e2c2ff",f:[{id:"abbagliato",n:"Abbagliato",fx:"−5 PV a round · svantaggio ai tiri di DES",dot:5,svant:1}]}
+  {k:"luce",n:"Radiante",i:"✨",c:"#e2c2ff",f:[{id:"abbagliato",n:"Sovraesposto",fx:"−5 PV a round · svantaggio ai tiri di DES",dot:5,svant:1}]}
 ];
 /* elemento opposto: chi ha il nucleo di difesa X prende ¼ in meno da X e ¼ in più dal suo opposto */
 var NPC_OPP = {fuoco:"ghiaccio", ghiaccio:"fuoco", terra:"fulmine", fulmine:"terra", luce:"oscurita", oscurita:"luce"};

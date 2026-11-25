@@ -28,7 +28,7 @@
     { f:"fulmine",  n:"Elettricità", i:"⚡", c:"#f0d020", forme:[{id:"elettrificato", n:"Elettrificato", fx:"−1 PV a turno · niente azioni bonus", t:3, dot:1}, {id:"fulminato", n:"Fulminato", fx:"−3 PV a turno · niente azioni bonus", t:3, dot:3}] },
     { f:"terra",    n:"Terra",       i:"🌍", c:"#5fae50", forme:[{id:"interrato", n:"Drenato", fx:"Movimento dimezzato · −1D6 PV a round (tiralo e toglili da solo)", t:3}, {id:"drenato", n:"Avvelenato", fx:"Movimento a ⅓ · −2D8 PV a round (tiralo e toglili da solo)", t:3}] },
     { f:"oscurita", n:"Oscurità",    i:"🌑", c:"#a57cf0", forme:[{id:"corrotto", n:"Corrotto", fx:"−5 PV a turno · svantaggio ai tiri di COST", t:5, dot:5}] },
-    { f:"luce",     n:"Luce",        i:"✨", c:"#e2c2ff", forme:[{id:"abbagliato", n:"Abbagliato", fx:"−5 PV a turno · svantaggio ai tiri di DES", t:5, dot:5}] }
+    { f:"luce",     n:"Luce",        i:"✨", c:"#e2c2ff", forme:[{id:"abbagliato", n:"Sovraesposto", fx:"−5 PV a turno · svantaggio ai tiri di DES", t:5, dot:5}] }
   ];
   var DI = [
     { f:"sanguinante", n:"Sanguinante", i:"🩸", c:"#e0533f", forme:[{id:"sanguinante", n:"Sanguinante", fx:"−2 PV quando ti muovi o agisci · si toglie rinunciando al turno", t:3}] },
@@ -653,7 +653,7 @@
      dà l'immunità alla forma lieve }. statiDi le ignora, quindi il quadro del gruppo e la fine del turno non le vedono.
      Regole (Manuale, cap. 13): 1 token per colpo, 2 se il Behemoth è aethercaricato. A 5 token arriva la forma lieve; altri 5
      mentre dura → forma grave, e la durata riparte. Con l'immunità alla lieve servono 10 token per la grave. Corrotto e
-     Abbagliato arrivano a 5, e altri 5 fanno ripartire la durata. I PV di Drenato e Avvelenato non si tolgono da soli. */
+     Sovraesposto arrivano a 5, e altri 5 fanno ripartire la durata. I PV di Drenato e Avvelenato non si tolgono da soli. */
   function leggiTok(){
     var a; try { a = JSON.parse(($("sc-stati") || {}).value || "[]"); } catch(e){ a = []; }
     var o = {}; if(Array.isArray(a)) a.forEach(function(x){ if(x && x.tk && FAMI[x.tk]) o[x.tk] = { n: Math.max(0, Math.min(99, num(x.n) || 0)), im: x.im ? 1 : 0 }; });
@@ -675,7 +675,7 @@
     if(d > 0 && v.n >= lim){
       v.n -= lim;
       var nx;
-      if(fa.forme.length === 1) nx = 0;                           /* Corrotto, Abbagliato: arriva o riparte */
+      if(fa.forme.length === 1) nx = 0;                           /* Corrotto, Sovraesposto: arriva o riparte */
       else if(v.im) nx = 1;                                       /* immune alla lieve: dritto alla grave */
       else nx = Math.min(1, i + 1);                               /* niente → lieve → grave (la grave riparte) */
       var st = { id: fa.forme[nx].id, t: fa.forme[nx].t };

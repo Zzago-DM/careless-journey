@@ -4,7 +4,7 @@
 tcjSezione(`<section id="manuale">
   <div class="si">
     <div class="sh"><div class="sl">Regole</div><h2 class="st">Manuale dello Slayer</h2><div class="sline"></div><p class="sdesc">Le regole per giocare, spiegate in ordine: dalle basi al combattimento, fino a celle, elementi e progressione.</p></div>
-    <div class="cta-row"><a href="media/Manuale_dello_Slayer_nuovo_prova.pdf?v=6" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-purple">📖 Nuovo Manuale · versione di prova</a><a href="media/Manuale_dello_Slayer.pdf" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-gold">📜 Manuale attuale</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-gold">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
+    <div class="cta-row"><a href="media/Manuale_dello_Slayer_nuovo_prova.pdf?v=7" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-purple">📖 Nuovo Manuale · versione di prova</a><a href="media/Manuale_dello_Slayer.pdf" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-gold">📜 Manuale attuale</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-gold">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
     <div class="mtabs">
       <button class="mtab active" data-p="basi" onclick="swTab('basi',this)">Le basi</button>
       <button class="mtab" data-p="combattimento" onclick="swTab('combattimento',this)">Combattimento</button>
@@ -219,7 +219,7 @@ tcjSezione(`<section id="manuale">
           <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth radianti. Può infliggere <b>Corrotto</b>, ma non ai Behemoth oscuri.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth oscuri, ¼ in più da quelli radianti.</span></div></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Radiante</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth oscuri. Può infliggere <b>Abbagliato</b>, ma non ai Behemoth radianti.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth oscuri. Può infliggere <b>Sovraesposto</b>, ma non ai Behemoth radianti.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth radianti, ¼ in più da quelli oscuri.</span></div></div>
       </div>
     </div>
@@ -245,7 +245,7 @@ tcjSezione(`<section id="manuale">
         <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Oscurità</div><div class="mn-pair">
           <div><b>Corrotto</b><span>−5 PV a turno, svantaggio ai tiri di COST</span><i>5 turni</i></div></div></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Luce</div><div class="mn-pair">
-          <div><b>Abbagliato</b><span>−5 PV a turno, svantaggio ai tiri di DES</span><i>5 turni</i></div></div></div>
+          <div><b>Sovraesposto</b><span>−5 PV a turno, svantaggio ai tiri di DES</span><i>5 turni</i></div></div></div>
       </div>
 
       <h3 class="mn-h">Malus di stato</h3>
