@@ -291,20 +291,22 @@ function plcDadi(a, lv, facce, tg){
 var PLC_FACCE = [4, 6, 8, 10, 12, 20];
 function plcSetDado(id, k, f){ var cb = plcCb(plState[id]); f = parseInt(f, 10); if(f) cb.dado[k] = f; else delete cb.dado[k]; plRender(); }
 /* modificatori dell'attacco: bonus FOR (infuriato o aethercaricato), metà danno o malus per le parti rotte */
-function plcModAtk(s, cb, a, v){
+/* nd = quanti dadi tira l'attacco: i malus delle parti rotte valgono per dado (25/11) */
+function plcModAtk(s, cb, a, v, nd){
+  nd = nd || 1;
   var r = { fl: 0, meta: false, note: [] };
   if(cb.furia || cb.aether){ r.fl += v.bFOR; r.note.push(plcSegno(v.bFOR) + " FOR"); }
   if(a.rot) for(var parte in a.rot){
     if(!plcRotta(s, parte)) continue;
     var e = a.rot[parte];
     if(e === "meta"){ r.meta = true; r.note.push("metà danno (" + parte + " rotta)"); }
-    else if(typeof e === "number"){ r.fl += e; r.note.push(plcSegno(e) + " (" + parte + " rotta)"); }
+    else if(typeof e === "number"){ r.fl += e * nd; r.note.push(plcSegno(e) + " per dado (" + parte + " rotta)"); }
   }
   return r;
 }
 function plcFormula(s, cb, a, v, k){
   var d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return "—";
-  var m = plcModAtk(s, cb, a, v);
+  var m = plcModAtk(s, cb, a, v, d.n);
   var nc = plcColpi(cb, a);
   return (a.colpiEvoc ? "1 per radice × " : a.colpiDado ? a.colpiDado + " × " : nc > 1 ? nc + " × " : "") + d.n + "D" + d.f + (m.fl ? " " + plcSegno(m.fl).replace("+", "+ ").replace("−", "− ") : "") + (m.meta ? " ÷2" : "") + (d.extra ? " " + d.extra : "");
 }
@@ -436,7 +438,7 @@ function plcTira(id, k){
   if(a.colpiEvoc && !cb.ev.some(function(e){ return e.k === a.colpiEvoc; })){ plcLog(cb, { t: a.n, f: "", dadi: [], note: ["niente in campo"], tot: "0" }); plRender(); return; }
   var costo = plcCostoCa(a); if(costo) cb.ca = Math.max(0, cb.ca - costo);
   if(a.evoca) plcEvNuove(s, a.evoca);
-  var m = plcModAtk(s, cb, a, v), colpi = plcColpiTira(cb, a), tutti = [], tots = [];
+  var m = plcModAtk(s, cb, a, v, d.n), colpi = plcColpiTira(cb, a), tutti = [], tots = [];
   if(costo) m.note = m.note.concat(["−" + costo + (costo === 1 ? " carica" : " cariche")]);
   /* attacchi a più colpi: ogni colpo si tira (e si schiva) a parte */
   for(var c = 0; c < colpi; c++){

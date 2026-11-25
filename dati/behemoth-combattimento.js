@@ -116,7 +116,7 @@ const PL_COMB = {
     rottura: {
       "Testa": "−2 FOR.",
       "Zampa posteriore": "Velocità dimezzata per 2 round (può ancora pestare).",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Frostwülf": {
@@ -138,7 +138,7 @@ const PL_COMB = {
     rottura: {
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la carica arriva a metà distanza.",
-      "Coda": "Perde la Spazzata di brina; i leggeri fanno 2 danni in meno."
+      "Coda": "Perde la Spazzata di brina; i leggeri fanno 2 danni in meno per dado."
     }
   },
   "Pangar": {
@@ -158,9 +158,9 @@ const PL_COMB = {
     ],
     mod: { "Zampa posteriore": { FOR: -3 } },
     rottura: {
-      "Testa": "Più facile da stordire; i pesanti fanno 2 danni in meno.",
+      "Testa": "Più facile da stordire; i pesanti fanno 2 danni in meno per dado.",
       "Zampa posteriore": "−3 FOR.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Skraev": {
@@ -182,7 +182,7 @@ const PL_COMB = {
     rottura: {
       "Testa": "−2 a colpire con le beccate.",
       "Ala": "Non può più volare: CD per Schivare −2 per gli Slayer.",
-      "Zampa": "I leggeri fanno 2 danni in meno.",
+      "Zampa": "I leggeri fanno 2 danni in meno per dado.",
       "Coda": "Non può più virare in volo: la planata va solo in linea retta."
     }
   },
@@ -231,7 +231,7 @@ const PL_COMB = {
       "Corno": "La carica fa metà danno.",
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES; la carica arriva a metà distanza.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Hellion": {
@@ -254,9 +254,9 @@ const PL_COMB = {
     evoc: [{ k: "vulcano", n: "Mini vulcano", pv: 20, q: "sempre", note: "ogni round spara lapilli (dado leggero) su uno Slayer." }],
     mod: { "Zampa posteriore": { DES: -1, mov: -2 } },
     rottura: {
-      "Testa": "I pesanti fanno 3 danni in meno; più facile da stordire.",
+      "Testa": "I pesanti fanno 3 danni in meno per dado; più facile da stordire.",
       "Zampa posteriore": "−1 DES e 2 quadretti di movimento in meno.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Drask": {
@@ -278,7 +278,7 @@ const PL_COMB = {
     rottura: {
       "Testa": "Perde il Morso tuonante.",
       "Zampa": "−1 DES.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Nayzaga": {
@@ -310,7 +310,7 @@ const PL_COMB = {
     rottura: {
       "Testa": "Il morso non dà più token.",
       "Zampa": "−2 DES.",
-      "Coda": "I leggeri fanno 2 danni in meno."
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Quillshot": {
@@ -331,9 +331,9 @@ const PL_COMB = {
     ],
     mod: { "Zampa": { mov: -2 } },
     rottura: {
-      "Testa": "Perde la Zannata frenetica; i pesanti fanno 2 danni in meno.",
+      "Testa": "Perde la Zannata frenetica; i pesanti fanno 2 danni in meno per dado.",
       "Zampa": "Più lento (−2 movimento).",
-      "Coda": "I leggeri fanno 2 danni in meno.",
+      "Coda": "I leggeri fanno 2 danni in meno per dado.",
       "Aculei": "Si rigenerano quando è aethercaricato: si possono rompere di nuovo."
     }
   }
@@ -361,7 +361,7 @@ PL_COMB["Stormclaw"] = {
     "Corna": "Perde il Teletrasporto istantaneo.",
     "Testa": "Il morso non dà più token.",
     "Zampa": "−3 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -386,7 +386,7 @@ PL_COMB["Fenroar"] = {
     "Corno": "−2 FOR.",
     "Testa": "Il morso non dà più token.",
     "Zampa": "−2 DES e 2 quadretti di movimento in meno.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -409,7 +409,7 @@ PL_COMB["Kharabak"] = {
     { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
   ],
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Zampa anteriore": "Perde l'artigliata e il lancio degli spuntoni.",
     "Coda": "Perde la spazzata con l'addome (resta la carica)."
   },
@@ -435,9 +435,9 @@ PL_COMB["Koshai"] = {
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, q: "sempre", note: "tiene fermo uno Slayer finché non si libera (FOR CD 13) o il viticcio non viene distrutto." }],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno.",
+    "Coda": "I leggeri fanno 2 danni in meno per dado.",
     "Corna": "Perde la Ricrescita."
   }
 };
@@ -466,7 +466,7 @@ PL_COMB["Skarn"] = {
   mod: { "Zampa": { DES: -2 } },
   rotL: { "Testa": -2 },
   rottura: {
-    "Testa": "I leggeri fanno 2 danni in meno.",
+    "Testa": "I leggeri fanno 2 danni in meno per dado.",
     "Zampa": "−2 DES.",
     "Armatura/Dorso": "Niente rocce finché non si rigenera: perde il pesante, il Vortice di roccia e il Macigno."
   }
@@ -488,9 +488,9 @@ PL_COMB["Rezakiri"] = {
   mod: { "Zampa": { DES: -2 } },
   rotP: { "Testa": -2 },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno e perde il Multilaser caudale.",
+    "Coda": "I leggeri fanno 2 danni in meno per dado e perde il Multilaser caudale.",
     "Gemma sulla coda": "Perde il Multilaser caudale."
   }
 };
@@ -512,9 +512,9 @@ PL_COMB["Valomyr"] = {
   mod: { "Zampa": { DES: -2 } },
   rottura: {
     "Corno": "Perde la Corazza radiante.",
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -538,10 +538,10 @@ PL_COMB["Shrowd"] = {
   ],
   mod: { "Zampa": { DES: -2 }, "Ala": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Ala": "−2 DES: non può più volare.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -560,7 +560,7 @@ PL_COMB["Gnasher"] = {
   ],
   mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
   rottura: {
-    "Testa": "Perde il Morso frenetico; i pesanti fanno 2 danni in meno.",
+    "Testa": "Perde il Morso frenetico; i pesanti fanno 2 danni in meno per dado.",
     "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno.",
     "Coda": "Perde il Colpo di coda etereo."
   }
@@ -584,7 +584,7 @@ PL_COMB["Shrike"] = {
   rottura: {
     "Testa": "Perde la Beccata frenetica.",
     "Ala": "Non può più volare: −2 DES e perde le Spazzate d'aria.",
-    "Zampa": "I leggeri fanno 2 danni in meno.",
+    "Zampa": "I leggeri fanno 2 danni in meno per dado.",
     "Coda": "Non può più virare in volo: la picchiata va solo in linea retta."
   }
 };
@@ -609,8 +609,8 @@ PL_COMB["Phaelanx"] = {
   rottura: {
     "Testa": "Perde i Laser oculari.",
     "Ala": "−2 DES e perde la Picchiata jet.",
-    "Zampa": "I leggeri fanno 2 danni in meno.",
-    "Coda": "I pesanti fanno 2 danni in meno."
+    "Zampa": "I leggeri fanno 2 danni in meno per dado.",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -630,10 +630,10 @@ PL_COMB["Sahvyt"] = {
   ],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Falce": "Perde la Frustata elettrica.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -654,10 +654,10 @@ PL_COMB["Alyra"] = {
   evoc: [{ k: "glifo", n: "Glifo", pv: 0, crea: "1D4", elemento: true, q: "sempre", note: "elemento a caso; chi ci sta sopra prende quell'elemento per un round." }],
   mod: { "Ala": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Ala": "Non può più volare: −2 DES.",
     "Zampa": "Più lenta: 2 quadretti di movimento in meno.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -681,9 +681,9 @@ PL_COMB["Karkonos"] = {
   mod: { "Zampa di sostegno": { mov: -2 } },
   rottura: {
     "Testa": "Più facile da stordire.",
-    "Chela": "Perde la Tenaglia d'ombra; i leggeri fanno 2 danni in meno.",
+    "Chela": "Perde la Tenaglia d'ombra; i leggeri fanno 2 danni in meno per dado.",
     "Zampa di sostegno": "2 quadretti di movimento in meno.",
-    "Coda": "Perde la Codata traumatica; i pesanti fanno 2 danni in meno."
+    "Coda": "Perde la Codata traumatica; i pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -701,8 +701,8 @@ PL_COMB["Cryomuth"] = {
   mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
   rottura: {
     "Testa": "Perde il Soffio glaciale.",
-    "Zanna": "I pesanti fanno 2 danni in meno.",
-    "Braccio anteriore": "Perde il Terremoto glaciale; i leggeri fanno 2 danni in meno.",
+    "Zanna": "I pesanti fanno 2 danni in meno per dado.",
+    "Braccio anteriore": "Perde il Terremoto glaciale; i leggeri fanno 2 danni in meno per dado.",
     "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno."
   }
 };
@@ -720,10 +720,10 @@ PL_COMB["Shar'dmaw"] = {
   ],
   mod: { "Zampa": { mov: -2 } },
   rottura: {
-    "Corna": "I pesanti fanno 2 danni in meno.",
+    "Corna": "I pesanti fanno 2 danni in meno per dado.",
     "Dorso": "Perde il Rigetto glaciale.",
     "Zampa": "2 quadretti di movimento in meno.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 PL_COMB["Shar'dmaw"].speciali[0].rot = { "Dorso": "perde" };
@@ -744,10 +744,10 @@ PL_COMB["Yondrake"] = {
   ],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Corna": "Perde il Fulmine concatenato.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -765,10 +765,10 @@ PL_COMB["Alpheion"] = {
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, crea: "1D4", q: "sempre", note: "spunta intorno a uno Slayer e lo trattiene se ci passa (FOR CD 13 per liberarsi)." }],
   mod: { "Zampa posteriore": { mov: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Chela": "Perde il Colpo pressurizzato.",
     "Zampa posteriore": "2 quadretti di movimento in meno.",
-    "Coda": "Perde la Codata germoglio; i leggeri fanno 2 danni in meno."
+    "Coda": "Perde la Codata germoglio; i leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -785,10 +785,10 @@ PL_COMB["Noctylume"] = {
   ],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "Perde la Presa appiccicosa; i pesanti fanno 2 danni in meno.",
+    "Testa": "Perde la Presa appiccicosa; i pesanti fanno 2 danni in meno per dado.",
     "Antenna": "Perde il Salto radiante e la Luce elementale.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
@@ -809,7 +809,7 @@ PL_COMB["Prysaloose"] = {
   evoc: [{ k: "rinforzo", n: "Prysaloose in arrivo", pv: 0, q: "sempre", cariche: 1, piena: "ARRIVA un altro Prysaloose: aggiungi una scheda", note: "un round per abbatterlo, poi arriva il rinforzo." }],
   rottura: {
     "Testa": "Perde l'Ipnosi.",
-    "Arto tentacoloso": "I leggeri fanno 1 danno in meno per ogni tentacolo rotto."
+    "Arto tentacoloso": "I leggeri fanno 1 danno in meno per dado per ogni tentacolo rotto."
   }
 };
 PL_COMB["Prysaloose"].speciali[0].rot = { "Testa": "perde" };
@@ -834,8 +834,8 @@ PL_COMB["Urska"] = {
   ],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "Perde la Presa; i pesanti fanno 2 danni in meno.",
-    "Zampa": "−2 DES; i leggeri fanno 2 danni in meno.",
+    "Testa": "Perde la Presa; i pesanti fanno 2 danni in meno per dado.",
+    "Zampa": "−2 DES; i leggeri fanno 2 danni in meno per dado.",
     "Coda": "Perde la Coda glaciale e la Lancia glaciale."
   }
 };
@@ -863,8 +863,8 @@ PL_COMB["Torgadoro"] = {
   ],
   evoc: [{ k: "pugno", n: "Pugno nella terra", pv: 50, q: "sempre", cariche: 1, piena: "NON FERMATO: lava in tutta l'arena per 2 round", distrutta: "Pugno fermato: niente lava.", note: "50 danni entro un round per fermarlo." }],
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
-    "Braccio": "Perde la Presa; i leggeri fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
+    "Braccio": "Perde la Presa; i leggeri fanno 2 danni in meno per dado.",
     "Guanti": "Perde i Pugni rinforzati."
   }
 };
@@ -891,8 +891,8 @@ PL_COMB["Malkarion"] = {
   rottura: {
     "Testa": "Perde il Fulmine impetuoso.",
     "Ala": "Non può più volare: −2 DES e perde la Carica impetuosa.",
-    "Zampa": "Perde la Presa; i leggeri fanno 2 danni in meno.",
-    "Coda": "I pesanti fanno 2 danni in meno."
+    "Zampa": "Perde la Presa; i leggeri fanno 2 danni in meno per dado.",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -922,8 +922,8 @@ PL_COMB["Agarus"] = {
     { k: "radice", n: "Radice gigante", pv: 70, crea: 4, q: "sempre", note: "finché è in piedi lo cura ogni round." }
   ],
   rottura: {
-    "Braccio massiccio": "Perde il Pugno col braccio-tronco; i pesanti fanno 2 danni in meno.",
-    "Braccio liana": "Perde la Presa e la Frustata sottoterra; i leggeri fanno 2 danni in meno.",
+    "Braccio massiccio": "Perde il Pugno col braccio-tronco; i pesanti fanno 2 danni in meno per dado.",
+    "Braccio liana": "Perde la Presa e la Frustata sottoterra; i leggeri fanno 2 danni in meno per dado.",
     "Fungo": "Una palla di tossine in meno per ogni fungo rotto.",
     "Tronco": "Si rigenera: si può rompere di nuovo."
   }
@@ -953,8 +953,8 @@ PL_COMB["Cronovoro"] = {
   rottura: {
     "Testa": "Perde il Fascio radiante.",
     "Ala": "Non può più volare: −2 DES.",
-    "Tentacolo": "I leggeri fanno 1 danno in meno; se sono tutti rotti perde la Presa.",
-    "Coda": "I pesanti fanno 2 danni in meno."
+    "Tentacolo": "I leggeri fanno 1 danno in meno per dado; se sono tutti rotti perde la Presa.",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -979,8 +979,8 @@ PL_COMB["Thrax"] = {
   mod: { "Zampa": { DES: -1 } },
   rottura: {
     "Testa": "Perde la Presa.",
-    "Zampa": "−1 DES e i leggeri fanno 1 danno in meno per ogni zampa rotta.",
-    "Coda": "I pesanti fanno 2 danni in meno."
+    "Zampa": "−1 DES e i leggeri fanno 1 danno in meno per dado per ogni zampa rotta.",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   }
 };
 
@@ -1012,7 +1012,7 @@ PL_COMB["Drask Foscomanto"].speciali = [
   { n: "Raggio di oscurità", c: 2, d: "2P", q: "sempre", note: "Spara dalla bocca un raggio di oscurità dritto davanti a sé.", rot: { "Testa": "perde" } },
   { n: "Esplosione oscura", c: 3, d: "2P", q: "sempre", note: "Metà turno: si carica di energia oscura ed esplode. Chiunque sia nei paraggi prende il danno." }
 ];
-PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità.", "Coda": "I leggeri fanno 2 danni in meno." });
+PL_COMB["Drask Foscomanto"].rottura = Object.assign({}, PL_COMB["Drask Foscomanto"].rottura, { "Testa": "Perde il Raggio di oscurità.", "Coda": "I leggeri fanno 2 danni in meno per dado." });
 PL_COMB["Drask Foscomanto"].rotL = { "Coda": -2 };
 PL_COMB["Charrogg Spinofiamma"] = plVariante("Charrogg", {});
 PL_COMB["Charrogg Sporizzato"] = plVariante("Charrogg", { stati: "Token terrestri." }, { "Sacca magmatica": "Sacca velenifera", "Getti di fiamme": "Getti di spore", "getto di fiamme": "getto di spore" });
@@ -1041,7 +1041,7 @@ PL_COMB["Koshai Alboreo"].speciali = [
   { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Come il Rezakiri: imprigiona uno Slayer in uno scudo di energia da 30 PV; finché non si rompe non può muoversi." },
   { n: "Raggi radianti", c: 2, d: "P", colpi: 3, q: "sempre", note: "Spara raggi di luce dalla coda, uno dopo l'altro. Ognuno si schiva a parte.", rot: { "Coda": "perde" } }
 ];
-PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "I leggeri fanno 2 danni in meno e perde i Raggi radianti.", "Corna": "−2 FOR." });
+PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "I leggeri fanno 2 danni in meno per dado e perde i Raggi radianti.", "Corna": "−2 FOR." });
 PL_COMB["Koshai Alboreo"].mod = Object.assign({}, PL_COMB["Koshai Alboreo"].mod, { "Corna": { FOR: -2 } });
 
 PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri." });
@@ -1076,9 +1076,9 @@ PL_COMB["Riftstalker"] = {
   evoc: [{ k: "dimensione", n: "Dimensione oscura", pv: 30, q: "sempre", cariche: 3, piena: "la dimensione si chiude da sola (3 round)", distrutta: "Dimensione rotta: per 1 round gli Slayer attaccano il Riftstalker con vantaggio.", note: "segna 1 carica a round; 30 danni al Riftstalker vero la rompono." }],
   mod: { "Zampa": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
     "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno."
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 PL_COMB["Riftstalker Sopravvissuto"] = plVariante("Riftstalker", {});
@@ -1109,14 +1109,14 @@ PL_COMB["Gnasher Algente"].speciali = [
   { n: "Palla di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Con un colpo di coda scaglia una palla di ghiaccio a distanza.", rot: { "Coda": "perde" } },
   PL_COMB["Gnasher"].speciali[2]
 ];
-PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Palla di ghiaccio." });
+PL_COMB["Gnasher Algente"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso gelante; i pesanti fanno 2 danni in meno per dado.", "Coda": "Perde la Palla di ghiaccio." });
 PL_COMB["Gnasher Fiammeggiante"] = plVariante("Gnasher", { stati: "Token ardenti. Il Morso ardente causa anche Frenesia." });
 PL_COMB["Gnasher Fiammeggiante"].speciali = [
   { n: "Morso ardente", c: 1, d: "P", q: "sempre", note: "Un morso rovente: dà 1 token ardente in più e chi viene morso subisce Frenesia.", rot: { "Testa": "perde" } },
   { n: "Codata fiammante", c: 2, d: "L", colpi: 3, q: "sempre", note: "Picchia la coda a terra: ogni colpo manda un'onda d'urto di fiamme fino agli Slayer. Ogni onda si schiva a parte.", rot: { "Coda": "perde" } },
   { n: "Zampate di fuoco", c: 2, d: "L", colpi: 2, q: "sempre", note: "Picchia a terra con la zampa destra e poi con la sinistra: ogni zampata rilascia una palla di fuoco. Ognuna si schiva a parte." }
 ];
-PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno.", "Coda": "Perde la Codata fiammante." });
+PL_COMB["Gnasher Fiammeggiante"].rottura = Object.assign({}, PL_COMB["Gnasher"].rottura, { "Testa": "Perde il Morso ardente; i pesanti fanno 2 danni in meno per dado.", "Coda": "Perde la Codata fiammante." });
 
 PL_COMB["Shrike Magno"] = plVariante("Shrike", {});
 
