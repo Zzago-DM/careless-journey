@@ -428,14 +428,15 @@ PL_COMB["Koshai"] = {
   rotL: { "Testa": "perde" }, rotP: { "Coda": "perde" }, cornaTesta: "Corna",
   speciali: [
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce e ricompare in un altro punto del campo." },
-    { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa liberamente per tante cose: arrampicarsi e farsi ricrescere la coda (1 punto azione, premi ↺ sulla coda: tornano i pesanti; il loot già preso resta)." }
+    { n: "Viticci", c: 2, d: "L", q: "sempre", note: "Fa spuntare viticci (10 PV) che intrappolano uno Slayer: tiro salvezza FOR CD 13 per liberarsi, altrimenti resta fermo. Li usa anche per arrampicarsi." },
+    { n: "Ricrescita", c: 3, d: "", q: "sempre", note: "Metà turno: con i viticci si fa ricrescere una parte rotta qualsiasi, tranne le corna (premi ↺ sulla parte). Con la parte torna anche quello che aveva perso. Il loot già preso resta." }
   ],
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, q: "sempre", note: "tiene fermo uno Slayer finché non si libera (FOR CD 13) o il viticcio non viene distrutto." }],
   mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Testa": "Perde gli attacchi leggeri.",
-    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
-    "Coda": "Perde gli attacchi pesanti finché non se la fa ricrescere con i viticci (1 punto azione).",
+    "Testa": "Perde gli attacchi leggeri finché non se la fa ricrescere (Ricrescita).",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro); con la Ricrescita la zampa torna e il malus sparisce.",
+    "Coda": "Perde gli attacchi pesanti finché non se la fa ricrescere (Ricrescita).",
     "Corna": "Esce subito dall'aethercarica; la testa torna ai PV che aveva prima delle corna."
   }
 };
