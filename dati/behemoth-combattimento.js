@@ -501,16 +501,16 @@ PL_COMB["Valomyr"] = {
   ],
   rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Corazza radiante", c: 2, d: "2P", q: "sempre", note: "Crea una bolla di luce (30 PV) intorno a sé e intrappola gli Slayer vicini. Dura 1 round: chi è dentro deve schivare la pioggia radiante, altrimenti prende il danno. Chi è fuori non subisce niente.", rot: { "Corno": "perde" } },
-    { n: "Cannoni radianti", c: 2, d: "P", colpiDado: "1D4", q: "sempre", note: "Fa comparire 1D4 cannoni di luce dove vuole sulla mappa: ognuno spara un raggio a uno Slayer e poi sparisce. Ogni raggio si schiva a parte." },
+    { n: "Corazza radiante", c: 2, d: "2P", q: "sempre", note: "Crea una bolla di luce (30 PV) intorno a sé e intrappola gli Slayer vicini. Dura 1 round: chi è dentro deve schivare la pioggia radiante, altrimenti prende il danno. Chi è fuori non subisce niente." },
+    { n: "Cannoni radianti", c: 2, d: "P", colpiDado: "1D4", q: "sempre", note: "Fa comparire 1D4 cannoni di luce dove vuole sulla mappa: ognuno spara un raggio a uno Slayer e poi sparisce. Ogni raggio si schiva a parte.", rot: { "Corno": "perde" } },
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Sparisce in un lampo di luce e ricompare in un altro punto del campo." }
   ],
   evoc: [{ k: "bolla", n: "Bolla radiante", pv: 30, q: "sempre", cariche: 1, piena: "la bolla svanisce (dura 1 round)", note: "intrappola chi è dentro per 1 round; 30 danni la rompono prima." }],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Corno": "Perde la Corazza radiante.",
+    "Corno": "Perde i Cannoni radianti.",
     "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
