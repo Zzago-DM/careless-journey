@@ -43,6 +43,14 @@ function plcSovrastante(s, label){
 function plcPerc(s, label){
   var sc = plcScheda(s);
   if(sc && sc.perc && sc.perc[label]) return sc.perc[label];
+  if(sc && sc.cornaSuTesta){
+    var dtc = PL_DROPS[plcBeh(s).nome], tt = dtc && dtc.p.filter(function(p){ return plcIsTesta(p.l, s); })[0];
+    if(tt){
+      var cat0 = (sc.cat && typeof PL_CATEGORIE !== "undefined" && PL_CATEGORIE[sc.cat] && PL_CATEGORIE[sc.cat].perc) || PL_PERC_DEF, pt = (sc.perc && sc.perc[tt.l]) || cat0.testa;
+      if(label === sc.cornaSuTesta) return { mir: pt.mir * 0.75, lac: 0 };
+      if(label === tt.l) return { mir: pt.mir * 0.75, lac: pt.lac };
+    }
+  }
   if(sc && sc.cornaTesta === label){ var dt = PL_DROPS[plcBeh(s).nome], t = dt && dt.p.filter(function(p){ return plcIsTesta(p.l, s); })[0]; if(t) return plcPerc(s, t.l); }
   if(plcSovrastante(s, label)) return PLC_PERC_SOPRA;
   var cat = (sc && sc.cat && typeof PL_CATEGORIE !== "undefined" && PL_CATEGORIE[sc.cat] && PL_CATEGORIE[sc.cat].perc) || PL_PERC_DEF;
@@ -118,6 +126,21 @@ function plcColpo(id, i, k, tipo){
   if(isNaN(n) || n <= 0){ if(inp) inp.focus(); return; }
   var label = dm.p[i].l, key = i + "-" + k, p = plcPP(cb, key);
   var passa = plcScudo(s, cb, p, n, label);
+  /* corna sopra la testa (sc.cornaSuTesta, 25/11): il mirato sulla testa rompe prima le corna, poi la testa */
+  var scT = plcScheda(s);
+  if(tipo === "mir" && scT && scT.cornaSuTesta && plcIsTesta(label, s) && !p.rotta){
+    var ic = -1; dm.p.forEach(function(q, j){ if(q.l === scT.cornaSuTesta) ic = j; });
+    var pc = ic >= 0 ? plcPP(cb, ic + "-0") : null;
+    if(pc && !pc.rotta){
+      var maxc = plcMaxParte(s, scT.cornaSuTesta, "mir"), entra = Math.min(passa, Math.max(0, maxc - (pc.mir || 0)));
+      pc.mir = (pc.mir || 0) + entra; plcTogliPv(s, entra); passa -= entra;
+      if(pc.mir >= maxc){
+        pc.rotta = true; s.brokenParts[ic] = Math.min(dm.p[ic].q, (s.brokenParts[ic] || 0) + 1);
+        if(typeof sfxPlay === "function") sfxPlay("crack");
+      }
+      if(passa <= 0){ plRender(); return; }
+    }
+  }
 
   if(tipo === "sto"){
     /* stordente: va alla soglia di stordimento della testa */

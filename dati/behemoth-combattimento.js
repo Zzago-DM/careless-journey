@@ -213,7 +213,7 @@ const PL_COMB = {
     }
   },
   "Embermane": {
-    cat: "Canidi", pa: 6, mov: 8,
+    cat: "Canidi", pa: 6, mov: 8, cornaSuTesta: "Corno",
     stati: "Token ardenti.",
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica",
     note: [
@@ -366,7 +366,7 @@ PL_COMB["Stormclaw"] = {
 };
 
 PL_COMB["Fenroar"] = {
-  pa: 6, mov: 8, movFuria: 2,
+  pa: 6, mov: 8, movFuria: 2, cornaSuTesta: "Corno",
   stati: "Token terrestri. Avvelena direttamente: i Getti veleniferi danno subito Avvelenato, senza passare dai token.",
   note: [
     "Plasma la terra: alza rocce sospese per saltare, muri di terra per bloccare e schiacciare.",
@@ -1038,31 +1038,39 @@ PL_COMB["Kharabak Regina"].rotP = {};
 PL_COMB["Kharabak Regina"].rottura = Object.assign({}, PL_COMB["Kharabak Regina"].rottura, { "Coda": "È l'addome: perde il Getto velenoso." });
 PL_COMB["Kharabak Regina"].evoc = [{ k: "larva", n: "Larva", pv: 20, crea: "1D6", q: "sempre", note: "attacca col dado leggero." }];
 
-PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti.", cornaTesta: null });
+PL_COMB["Koshai Alboreo"] = plVariante("Koshai", { stati: "Token radianti.", cornaTesta: null, cornaSuTesta: "Corna", rotL: {}, rotP: { "Testa": -2 } });
 PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.map(function(x){ return /^Le corna compaiono/.test(x) ? "Ha sempre le corna, anche quando non è aethercaricato." : x; });
 PL_COMB["Koshai Alboreo"].note = PL_COMB["Koshai Alboreo"].note.filter(function(x){ return !/viticci/.test(x); });
 PL_COMB["Koshai Alboreo"].evoc = [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }];
 PL_COMB["Koshai Alboreo"].speciali = [
   { n: "Riavvolgimento", c: 2, d: "2P", q: "sempre", note: "Torna indietro nel tempo fino al punto dove si trovava il round prima, colpendo chi c'è sul percorso." },
-  { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Come il Rezakiri: imprigiona uno Slayer in uno scudo di energia da 30 PV; finché non si rompe non può muoversi." },
+  { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Come il Rezakiri: imprigiona uno Slayer in uno scudo di energia da 30 PV; finché non si rompe non può muoversi.", rot: { "Corna": "perde" } },
   { n: "Raggi radianti", c: 2, d: "P", colpi: 3, q: "sempre", note: "Spara raggi di luce dalla coda, uno dopo l'altro. Ognuno si schiva a parte.", rot: { "Coda": "perde" } }
 ];
-PL_COMB["Koshai Alboreo"].rottura = Object.assign({}, PL_COMB["Koshai Alboreo"].rottura, { "Coda": "Perde gli attacchi pesanti e i Raggi radianti (non può farsela ricrescere)." });
+PL_COMB["Koshai Alboreo"].rottura = {
+  "Testa": "I pesanti fanno 2 danni in meno per dado.",
+  "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+  "Coda": "Perde i Raggi radianti.",
+  "Corna": "Perde lo Scudo di luce."
+};
 
-PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri.", cornaTesta: null });
+PL_COMB["Koshai Foscomanto"] = plVariante("Koshai", { stati: "Token oscuri.", cornaTesta: null, cornaSuTesta: "Corna", rotL: {}, rotP: { "Testa": -2 } });
 PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.map(function(x){ return /^Le corna compaiono/.test(x) ? "Ha sempre le corna, anche quando non è aethercaricato." : x; });
 PL_COMB["Koshai Foscomanto"].note = PL_COMB["Koshai Foscomanto"].note.filter(function(x){ return !/viticci/.test(x); });
-PL_COMB["Koshai Foscomanto"].rottura = Object.assign({}, PL_COMB["Koshai Foscomanto"].rottura, { "Coda": "Perde gli attacchi pesanti (non può farsela ricrescere)." });
 PL_COMB["Koshai Foscomanto"].speciali = [
-  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV." },
-  { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza." },
+  { n: "Bombe oscure", c: 2, d: "", q: "sempre", note: "Fa comparire 1D8 piccole bombe oscure (10 PV ciascuna). Detonano dopo 3 round: se non vengono distrutte, gli Slayer lì vicino restano a 1 PV.", rot: { "Corna": "perde" } },
+  { n: "Palle di oscurità", c: 2, d: "P", q: "sempre", note: "Spara una palla di oscurità a distanza.", rot: { "Coda": "perde" } },
   PL_PORTALE_OSCURO
 ];
 PL_COMB["Koshai Foscomanto"].evoc = [
   { k: "bomba", n: "Bomba oscura", pv: 10, crea: "1D8", q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
 ];
-PL_COMB["Koshai Foscomanto"].rottura = Object.assign({}, PL_COMB["Koshai Foscomanto"].rottura, { "Corna": "−2 FOR." });
-PL_COMB["Koshai Foscomanto"].mod = Object.assign({}, PL_COMB["Koshai Foscomanto"].mod, { "Corna": { FOR: -2 } });
+PL_COMB["Koshai Foscomanto"].rottura = {
+  "Testa": "I pesanti fanno 2 danni in meno per dado.",
+  "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+  "Coda": "Perde le Palle di oscurità.",
+  "Corna": "Perde le Bombe oscure."
+};
 
 /* Riftstalker: portale oscuro, dimensione oscura, caduta mortale */
 PL_COMB["Riftstalker"] = {
@@ -1185,3 +1193,8 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
     });
   });
 })();
+
+/* corna sopra la testa (25/11): il mirato sulla testa rompe prima le corna e poi la testa (mirato della testa ×1,5, diviso a metà) */
+["Embermane", "Fenroar", "Koshai Alboreo", "Koshai Foscomanto"].forEach(function(n){
+  var c = PL_COMB[n]; c.note = (c.note || []).concat(["I colpi mirati alla testa rompono prima " + (c.cornaSuTesta === "Corno" ? "il corno" : "le corna") + " e poi la testa. Lacerante e stordente vanno sempre alla testa."]);
+});
