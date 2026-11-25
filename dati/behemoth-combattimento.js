@@ -523,21 +523,21 @@ PL_COMB["Shrowd"] = {
     "È l'unico oscuro senza Portale oscuro: al suo posto ha la Bolla di oscurità.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  rotL: { "Coda": -2 }, rotP: { "Ala": -2 },
   speciali: [
     { n: "Clone oscuro", c: 2, d: "", q: "sempre", note: "Crea un suo clone oscuro con 1/3 dei suoi PV attuali, che combatte al suo fianco (attacca col dado leggero) e sparisce da solo dopo 2 round." },
     { n: "Bomba oscura", c: 2, d: "", q: "sempre", note: "Fa comparire una sola grande bomba oscura da 50 PV. Detona dopo 3 round: se non viene distrutta, gli Slayer lì vicino restano a 1 PV." },
-    { n: "Bolla di oscurità", c: 3, d: "", q: "sempre", note: "Metà turno: avvolge il campo nell'oscurità per 2 round. Tutti gli Slayer non vedono e tirano con svantaggio a tutto. Non si può distruggere: finisce solo dopo i 2 round." }
+    { n: "Bolla di oscurità", c: 3, d: "", q: "sempre", note: "Metà turno: avvolge il campo nell'oscurità per 2 round. Tutti gli Slayer non vedono e tirano con svantaggio a tutto. Non si può distruggere: finisce solo dopo i 2 round.", rot: { "Testa": "perde" } }
   ],
   evoc: [
     { k: "clone", n: "Clone oscuro", pv: "terzo", q: "sempre", cariche: 2, piena: "il clone sparisce", note: "ha 1/3 dei PV attuali dello Shrowd; attacca col dado leggero; sparisce dopo 2 round." },
     { k: "bomba", n: "Grande bomba oscura", pv: 50, q: "sempre", cariche: 3, piena: "ESPLODE: gli Slayer vicini restano a 1 PV", note: "segna 1 carica a ogni round; alla terza esplode. Distruggila prima." }
   ],
-  mod: { "Zampa": { DES: -2 }, "Ala": { DES: -2 } },
+  mod: { "Zampa": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Ala": "−2 DES: non può più volare.",
-    "Zampa": "−2 DES.",
+    "Testa": "Perde la Bolla di oscurità.",
+    "Ala": "I pesanti fanno 2 danni in meno per dado.",
+    "Zampa": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
