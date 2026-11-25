@@ -689,18 +689,18 @@ PL_COMB["Cryomuth"] = {
   stati: "Token glaciali.",
   leggeri: "pugno, zannata", pesanti: "doppio pugno, carica con le zanne",
   note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
-  rotL: { "Braccio anteriore": -2 }, rotP: { "Zanna": -2 },
+  rotL: { "Zanna": -2 }, rotP: { "Testa": -2 },
   speciali: [
     { n: "Terremoto glaciale", c: 2, d: "2P", q: "sempre", note: "Picchia i pugni a terra: un'onda d'urto di ghiaccio colpisce tutta la zona intorno.", rot: { "Braccio anteriore": "perde" } },
     { n: "Macigno glaciale", c: 2, d: "2P", q: "sempre", note: "Soffia sulle mani e crea una gigantesca palla di ghiaccio, poi la scaglia contro uno Slayer." },
-    { n: "Soffio glaciale", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé.", rot: { "Testa": "perde" } }
+    { n: "Soffio glaciale", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
   ],
-  mod: { "Zampa posteriore": { DES: -2, mov: -2 } },
+  mod: { "Zampa posteriore": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "Perde il Soffio glaciale.",
-    "Zanna": "I pesanti fanno 2 danni in meno per dado.",
-    "Braccio anteriore": "Perde il Terremoto glaciale; i leggeri fanno 2 danni in meno per dado.",
-    "Zampa posteriore": "−2 DES e 2 quadretti di movimento in meno."
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
+    "Zanna": "I leggeri fanno 2 danni in meno per dado.",
+    "Braccio anteriore": "Perde il Terremoto glaciale.",
+    "Zampa posteriore": "−2 DES per ogni zampa rotta (−4 con tutte e due)."
   }
 };
 
