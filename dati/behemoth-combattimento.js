@@ -474,19 +474,20 @@ PL_COMB["Rezakiri"] = {
   note: [
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Coda": -2 },
+  rotL: { "Zampa anteriore": -2 },
   speciali: [
     { n: "Scudo di luce", c: 2, d: "", q: "sempre", note: "Imprigiona uno Slayer in uno scudo di energia da 30 PV: finché non si rompe non può muoversi." },
-    { n: "Pioggia radiante", c: 2, d: "4D8", q: "sempre", note: "Una sequela di piccole sfere di luce sugli Slayer." },
-    { n: "Multilaser caudale", c: 6, d: "2D8", colpiDado: "1D2+2", q: "sempre", note: "Tutto il turno: dalla coda spara laser che attraversano tutta la mappa, per 3 o 4 giri. Dura un round intero: all'inizio del proprio turno ogni Slayer deve schivare ogni laser, altrimenti 2D8 per laser.", rot: { "Coda": "perde", "Gemma sulla coda": "perde" } }
+    { n: "Pioggia radiante", c: 2, d: "4D8", q: "sempre", note: "Una sequela di piccole sfere di luce sugli Slayer.", rot: { "Coda": "perde" } },
+    { n: "Multilaser caudale", c: 6, d: "2D8", colpiDado: "1D2+2", q: "sempre", note: "Tutto il turno: dalla coda spara laser che attraversano tutta la mappa, per 3 o 4 giri. Dura un round intero: all'inizio del proprio turno ogni Slayer deve schivare ogni laser, altrimenti 2D8 per laser.", rot: { "Gemma sulla coda": "perde" } }
   ],
   evoc: [{ k: "scudoluce", n: "Scudo di luce", pv: 30, q: "sempre", note: "tiene fermo lo Slayer imprigionato finché non viene rotto." }],
-  mod: { "Zampa": { DES: -2 } },
-  rotP: { "Testa": -2 },
+  mod: { "Testa": { DES: -4 } },
+  rotP: { "Zampa posteriore": -2 },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES.",
-    "Coda": "I leggeri fanno 2 danni in meno per dado e perde il Multilaser caudale.",
+    "Testa": "−4 DES.",
+    "Zampa anteriore": "I leggeri fanno 2 danni in meno per dado.",
+    "Zampa posteriore": "I pesanti fanno 2 danni in meno per dado.",
+    "Coda": "Perde la Pioggia radiante.",
     "Gemma sulla coda": "Perde il Multilaser caudale."
   }
 };
