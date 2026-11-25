@@ -842,7 +842,7 @@ PL_COMB["Torgadoro"] = {
   note: [
     "Leggendario: parte con 3 cariche, ne tiene fino a 10; la mossa finale ne costa 10.",
     "Si combatte vicino a un vulcano.",
-    "Pugni rinforzati: crea i Guanti di magma (un costrutto, compare nelle Evocazioni). Finché ci sono, per 3 round i suoi leggeri e pesanti tirano un dado in più (cambia il dado a mano o alza di uno il livello). Distrutti i guanti, l'effetto finisce.",
+    "Pugni rinforzati: crea i Guanti di magma, un costrutto da 70 PV (compare nelle Evocazioni). Finché ci sono, per 3 round i suoi leggeri e pesanti tirano un dado in più (cambia il dado a mano o alza di uno il livello). Distrutti i guanti, l'effetto finisce.",
     "Pugno nella terra: resta fermo per un round. Se gli Slayer non fanno almeno 50 danni al pugno entro la fine del round, tutta l'arena si riempie di lava per 2 round: a inizio turno ogni Slayer prende il dado leggero e 2 token ardenti.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
