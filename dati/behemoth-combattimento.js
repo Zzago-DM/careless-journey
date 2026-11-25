@@ -314,7 +314,7 @@ const PL_COMB = {
     }
   },
   "Quillshot": {
-    cat: "Salamandre", pa: 6, mov: 8, movFuria: 2,
+    cat: "Salamandre", pa: 6, mov: 8, movFuria: 2, pvFissi: { "Aculei": { mir: 20, lac: 0 } },
     stati: "Neutro: non dà token.",
     leggeri: "morso, zampata, spazzata laterale", pesanti: "carica (è un po' lento)",
     note: [
@@ -325,8 +325,8 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
-      { n: "Pioggia di aculei", c: 2, d: "P", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
-      { n: "Raffica d'aculei", c: 6, d: "2L", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." },
+      { n: "Pioggia di aculei", c: 2, d: "3D6", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
+      { n: "Raffica d'aculei", c: 6, d: "3D6", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." },
       { n: "Zannata frenetica", c: 1, d: "P", q: "sempre", note: "Una zannata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Zanne": "perde" } }
     ],
     mod: { "Zampa": { DES: -1, per: 1 } },
@@ -335,7 +335,7 @@ const PL_COMB = {
       "Testa": "I pesanti fanno 2 danni in meno per dado.",
       "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
       "Coda": "I leggeri fanno 2 danni in meno per dado.",
-      "Aculei": "Spara 7 aculei: ogni aculeo rotto è un aculeo in meno nella Pioggia e nella Raffica d'aculei. Si rigenerano quando è aethercaricato."
+      "Aculei": "Spara 7 aculei: ogni aculeo fa 3D6 e ha 20 PV (niente lacerante); ogni aculeo rotto è un aculeo in meno nella Pioggia e nella Raffica d'aculei. Si rigenerano quando è aethercaricato."
     }
   }
 };
@@ -857,7 +857,7 @@ PL_COMB["Torgadoro"] = {
     { n: "Pugno del vulcano", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): si arrampica sul vulcano, ci si infila dentro, sfrutta l'eruzione per lanciarsi in aria e tira un pugno fortissimo al terreno. L'esplosione di fuoco colpisce tutta l'arena. Chi schiva prende metà danno." }
   ],
   evoc: [{ k: "pugno", n: "Pugno nella terra", pv: 50, q: "sempre", cariche: 1, piena: "NON FERMATO: lava in tutta l'arena per 2 round", distrutta: "Pugno fermato: niente lava.", note: "50 danni entro un round per fermarlo." },
-    { k: "guanti", n: "Guanti di magma", pv: 30, q: "sempre", cariche: 3, piena: "i guanti si sciolgono: fine dei Pugni rinforzati", distrutta: "Guanti distrutti: fine dei Pugni rinforzati.", note: "costrutto dei Pugni rinforzati; segna 1 carica a round, dura 3 round. PV proposti, da confermare." }],
+    { k: "guanti", n: "Guanti di magma", pv: 70, q: "sempre", cariche: 3, piena: "i guanti si sciolgono: fine dei Pugni rinforzati", distrutta: "Guanti distrutti: fine dei Pugni rinforzati.", note: "costrutto dei Pugni rinforzati; segna 1 carica a round, dura 3 round." }],
   rottura: {
     "Testa": "Perde la Presa.",
     "Braccio": "Perde la Giravolta fiammante e la Palla di magma.",

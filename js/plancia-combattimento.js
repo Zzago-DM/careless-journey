@@ -50,6 +50,7 @@ function plcSovrastante(s, label){
 /* percentuali di una parte: scheda del Behemoth, altrimenti regola generale */
 function plcPerc(s, label){
   var sc = plcScheda(s);
+  if(sc && sc.pvFissi && sc.pvFissi[label]) return { mir: 1, lac: sc.pvFissi[label].lac ? 1 : 0 };
   if(sc && sc.perc && sc.perc[label]) return sc.perc[label];
   if(sc && sc.cornaSuTesta){
     var dtc = PL_DROPS[plcBeh(s).nome], tt = dtc && dtc.p.filter(function(p){ return plcIsTesta(p.l, s); })[0];
@@ -73,7 +74,8 @@ function plcCornaNascono(s, cb){
   var t = it >= 0 ? (cb.pp[it + "-0"] || {}) : {};
   cb.pp[ic + "-0"] = { mir: t.mir || 0, lac: t.lac || 0, sc: 0, rotta: false };
 }
-function plcMaxParte(s, label, tipo){ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
+function plcMaxParte(s, label, tipo){
+  var scF = plcScheda(s); if(scF && scF.pvFissi && scF.pvFissi[label]) return scF.pvFissi[label][tipo] || 0;   /* PV fissi (es. 20 per aculeo del Quillshot) */ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
 
 /* soglie di stordimento: COST, poi +50% dell'ultima, per eccesso */
 function plcSoglia(s, n){
