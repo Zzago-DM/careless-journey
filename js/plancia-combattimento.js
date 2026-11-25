@@ -251,6 +251,12 @@ function plcRotta(s, label){
   var dm = PL_DROPS[plcBeh(s).nome]; if(!dm) return false;
   return dm.p.some(function(p, i){ return p.l === label && (s.brokenParts[i] || 0) > 0; });
 }
+/* quanti pezzi di quella parte sono rotti (es. 2 zampe posteriori su 2) */
+function plcRotteN(s, label){
+  var dm = PL_DROPS[plcBeh(s).nome], n = 0; if(!dm) return 0;
+  dm.p.forEach(function(p, i){ if(p.l === label) n += Math.min(p.q || 1, s.brokenParts[i] || 0); });
+  return n;
+}
 /* statistiche del Behemoth con le rotture (sc.mod = { "Parte": { FOR:-2, DES:-2, mov:-2 | "meta" } }) */
 function plcValori(s){
   var b = plcBeh(s), sc = plcScheda(s);
@@ -259,9 +265,9 @@ function plcValori(s){
   if(dm) dm.p.forEach(function(p, i){ var c = s.brokenParts[i] || 0; if(c) v.rotte.push(p.l + (p.q > 1 || p.rg ? " ×" + c : "")); });
   if(sc && sc.mod) Object.keys(sc.mod).forEach(function(parte){
     if(!plcRotta(s, parte)) return;
-    var m = sc.mod[parte];
-    if(m.FOR) v.FOR += m.FOR;
-    if(m.DES) v.DES += m.DES;
+    var m = sc.mod[parte], k = m.per ? plcRotteN(s, parte) : 1;   /* per: il malus vale per ogni pezzo rotto */
+    if(m.FOR) v.FOR += m.FOR * k;
+    if(m.DES) v.DES += m.DES * k;
     if(m.mov != null && v.mov != null) v.mov = m.mov === "meta" ? Math.ceil(v.mov / 2) : Math.max(0, v.mov + m.mov);
   });
   var cb = plcCb(s);

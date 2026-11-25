@@ -105,17 +105,17 @@ const PL_COMB = {
     note: [
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
     ],
-    rotL: { "Coda": -2 },
+    rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Corazza di ghiaccio", c: 2, d: "", q: "sempre", scudo: true, note: "Si copre di ghiaccio: ogni parte prende uno scudo da 15 PV, da rompere prima di colpire la parte." },
       { n: "Evocazione minion", c: 1, d: "", q: "sempre", note: "Evoca 1D4 piccoli minion glaciali (10 PV ciascuno)." },
       { n: "Tuffo glaciale", c: 4, d: "3P", q: "entrambi", fin: true, note: "Crea un pilastro di ghiaccio, si lancia in alto e si tuffa schiantandosi. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
     ],
     evoc: [{ k: "minion", n: "Minion glaciale", pv: 10, crea: "1D4", q: "sempre", note: "piccolo minion, attacca col dado leggero." }],
-    mod: { "Testa": { FOR: -2 }, "Zampa posteriore": { mov: "meta" } },
+    mod: { "Zampa posteriore": { DES: -2, per: 1 } },
     rottura: {
-      "Testa": "−2 FOR.",
-      "Zampa posteriore": "Velocità dimezzata per 2 round (può ancora pestare).",
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Zampa posteriore": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
