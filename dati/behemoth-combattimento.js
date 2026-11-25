@@ -127,18 +127,18 @@ const PL_COMB = {
       "Furia al 75% e al 30% dei PV: movimento 12 e il morso dà 2 token glaciali.",
       "Non ha attacchi finali."
     ],
-    rotL: { "Coda": -2 },
+    rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Evocazione minion", c: 2, d: "", q: "sempre", note: "Chiama 1D4 lupi minori (10 PV ciascuno) che attaccano col dado leggero." },
       { n: "Carica glaciale", c: 2, d: "2P", q: "sempre", note: "Una carica avvolta nel gelo, più forte della carica normale." },
-      { n: "Spazzata di brina", c: 2, d: "2L", q: "sempre", note: "Con la coda spazza il terreno e solleva una piccola ondata gelida a cono davanti a sé.", rot: { "Coda": "perde" } }
+      { n: "Spazzata di brina", c: 2, d: "2L", q: "sempre", note: "Con la coda spazza il terreno e solleva una piccola ondata gelida a cono davanti a sé." }
     ],
     evoc: [{ k: "lupo", n: "Lupo minore", pv: 10, crea: "1D4", q: "sempre", note: "attacca col dado leggero; si abbatte con pochi colpi." }],
-    mod: { "Zampa": { DES: -2 } },
+    mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
-      "Testa": "Il morso non dà più token.",
-      "Zampa": "−2 DES; la carica arriva a metà distanza.",
-      "Coda": "Perde la Spazzata di brina; i leggeri fanno 2 danni in meno per dado."
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Pangar": {
