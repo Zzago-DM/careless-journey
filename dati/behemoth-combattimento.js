@@ -820,7 +820,6 @@ PL_COMB["Urska"] = {
     "Si combatte nella sua arena, sotto una grande stalagmite.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Zampa": -2 }, rotP: { "Testa": -2 },
   speciali: [
     { n: "Coda glaciale", c: 1, d: "P", q: "sempre", note: "Con la punta della coda cerca di infilzare uno Slayer: se lo colpisce, gli dà 3 token glaciali.", rot: { "Coda": "perde" } },
     { n: "Terremoto glaciale", c: 2, d: "2P", q: "sempre", note: "Comprime il ghiaccio intorno a sé e lo fa esplodere: colpisce tutta la zona intorno." },
@@ -829,10 +828,10 @@ PL_COMB["Urska"] = {
     { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token glaciali.", rot: { "Testa": "perde" } },
     { n: "Crollo della stalagmite", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): si aggrappa alla stalagmite sopra di sé, la carica di energia glaciale e la fa crollare. L'esplosione colpisce tutta l'arena. Chi schiva prende metà danno." }
   ],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Testa": "Perde la Presa; i pesanti fanno 2 danni in meno per dado.",
-    "Zampa": "−2 DES; i leggeri fanno 2 danni in meno per dado.",
+    "Testa": "Perde la Presa.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "Perde la Coda glaciale e la Lancia glaciale."
   }
 };
