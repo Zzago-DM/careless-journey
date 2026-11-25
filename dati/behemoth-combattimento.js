@@ -1003,6 +1003,10 @@ PL_COMB["Nayzaga Foscomanto"].speciali = [
   { n: "Carica doppia", c: 6, d: "P", colpi: 4, q: "sempre", note: "Tutto il turno, dura un round: entra in un portale e ne apre due. Da uno esce lui, dall'altro un clone oscuro: caricano gli Slayer, poi spariscono di nuovo e ripetono. Ogni carica si schiva a parte." },
   PL_COMB["Nayzaga Foscomanto"].speciali[4]
 ];
+/* testa rotta: perde la Carica doppia, non le torrette (25/11) */
+delete PL_COMB["Nayzaga Foscomanto"].speciali[1].rot;
+PL_COMB["Nayzaga Foscomanto"].speciali[2].rot = { "Testa": "perde" };
+PL_COMB["Nayzaga Foscomanto"].rottura = Object.assign({}, PL_COMB["Nayzaga Foscomanto"].rottura, { "Testa": "Perde la Carica doppia." });
 PL_COMB["Nayzaga Foscomanto"].evoc = PL_COMB["Nayzaga Foscomanto"].evoc.filter(function(e){ return e.k !== "madre"; });
 PL_COMB["Drask Tuonante"] = plVariante("Drask", {});
 PL_COMB["Drask Foscomanto"] = plVariante("Drask", { stati: "Token oscuri." });
