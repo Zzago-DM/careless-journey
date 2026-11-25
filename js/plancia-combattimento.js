@@ -148,14 +148,15 @@ function plcBarra(val, max, col, etichetta){
 }
 
 /* ---------- cariche aetheriche del Behemoth (24/11) ----------
-   +1 ogni volta che colpisce uno Slayer, massimo 5. Ogni speciale costa 1 carica.
+   Parte con 1 carica (25/11). +1 per ogni Slayer che colpisce, massimo 5. Ogni speciale costa 1 carica.
    Con 5 cariche può spenderle tutte per entrare in aethercarica.
    La furia invece arriva dai PV: si infuria al 50% e al 25%. */
 var PLC_CA_MAX = 5, PLC_CA_AETHER = 5;
 /* i leggendari hanno 10 cariche, partono con 3; la mossa finale ne costa 10 */
 function plcLeggendario(s){ return typeof PL_TAGLIA !== "undefined" && PL_TAGLIA[plcBeh(s).nome] === "leggendaria"; }
 function plcCaMax(s){ var sc = plcScheda(s); return sc.caMax || (plcLeggendario(s) ? 10 : PLC_CA_MAX); }
-function plcCaInizio(s){ var sc = plcScheda(s); return sc.caInizio != null ? sc.caInizio : (plcLeggendario(s) ? 3 : 0); }
+/* tutti i Behemoth partono con 1 carica (25/11); i leggendari con 3 */
+function plcCaInizio(s){ var sc = plcScheda(s); return sc.caInizio != null ? sc.caInizio : (plcLeggendario(s) ? 3 : 1); }
 function plcCarica(id, d){
   var s = plState[id], cb = plcCb(s); cb.ca = Math.max(0, Math.min(plcCaMax(s), (cb.ca || 0) + d));
   if(typeof sfxPlay === "function") sfxPlay(d > 0 ? "on" : "off");
@@ -206,10 +207,10 @@ function plcCaHTML(id, s, cb){
   for(var i = 0; i < max; i++) pips += "<span class='plc-pip" + (i < cb.ca ? " on" : "") + "'></span>";
   var pieno = cb.ca >= PLC_CA_AETHER;
   return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + max + "</b>"
-    + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 colpo a segno</button>"
+    + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 Slayer colpito</button>"
     + "<button onclick=\"plcCarica('" + id + "',-1)\" title='Togli una carica'>−1</button>"
     + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
-    + "<small>+1 carica ogni colpo a segno su uno Slayer. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica." + (plcLeggendario(s) ? " Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "") + "</small></div>";
+    + "<small>" + (plcLeggendario(s) ? "Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "Parte con 1 carica.") + " +1 carica per ogni Slayer che colpisce. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
 }
 
 function plcStatiHTML(id, s, cb, sc, v){
@@ -462,8 +463,6 @@ function plcDadiHTML(id, s, cb, sc, v){
   var val = "<div class='plc-val'>"
     + "<span>FOR <b>" + v.FOR + "</b> (" + plcSegno(v.bFOR) + ")</span>"
     + "<span>DES <b>" + v.DES + "</b> (" + plcSegno(v.bDES) + ")</span>"
-    + "<span>Per colpirlo <b>CD " + (5 + v.bDES) + "</b></span>"
-    + "<span>Respingere <b>CD " + (13 + v.bFOR) + "</b></span>"
     + (v.mov != null ? "<span>Movimento <b>" + v.mov + "</b></span>" : "")
     + "</div>"
     + (v.rotte.length ? "<div class='plc-rotte'>Parti rotte: " + plEsc(v.rotte.join(", ")) + "</div>" : "");
@@ -558,6 +557,21 @@ function plcPartiHTML(id, s, cb, sc){
     + "<div class='plc-help'>Le parti sono disposte come sul corpo, visto dall'alto: testa in cima, coda in fondo. Scrivi i danni e premi M, L o S (Invio = mirato).</div>"
     + "<div class='plc-sagoma'>" + mappa + "</div>"
     + "<div class='pl-dcsub'>Loot delle parti</div><div class='plc-gruppi'>" + elenco + "</div></div>";
+}
+
+/* tiri degli Slayer contro questo Behemoth, già calcolati (25/11):
+   colpire = CD 5 + bonus DES · schivare = CD 15 · respingere = CD 13 + bonus FOR.
+   Tengono conto delle parti rotte che tolgono DES o FOR. */
+var PLC_CD_SCHIVARE = 15;
+function plcTiriHTML(id){
+  var s = plState[id]; if(!s) return "";
+  var v = plcValori(s);
+  var box = function(nome, cd, come){ return "<div class='plc-cd'><span class='plc-cdn'>" + nome + "</span><b>CD " + cd + "</b><small>" + come + "</small></div>"; };
+  return "<div class='plc-cds'><span class='pl-lbl'>Tiri degli Slayer</span><div class='plc-cdrow'>"
+    + box("Colpire", 5 + v.bDES, "1D20 + bonus del tipo d'attacco")
+    + box("Schivare", PLC_CD_SCHIVARE, "1D20 + bonus DES")
+    + box("Respingere", 13 + v.bFOR, "1D20 + bonus FOR + COST")
+    + "</div></div>";
 }
 
 /* colonna sinistra: stati, livello e dadi, attacchi, evocazioni */

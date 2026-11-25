@@ -28,6 +28,7 @@
      elemCasuale = true se l'attacco ha un elemento a caso (il sito lo tira)
      rimbalzo = true se il Behemoth subisce lo stesso danno che infligge
      ca       = cariche che costa uno speciale (di base 1; la mossa finale dei leggendari 10)
+     CARICHE: tutti partono con 1 carica (25/11), +1 per ogni Slayer colpito, massimo 5.
      LEGGENDARI: 10 cariche al massimo, partono con 3, 5 speciali + la mossa finale (ca: 10)
      rottura  = { "Parte": "effetto scritto" } */
 

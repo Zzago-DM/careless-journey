@@ -186,3 +186,11 @@
 .plc-evimg.clone img{filter:grayscale(1) brightness(.45) contrast(1.4) drop-shadow(0 0 4px #a888d8)}
 .plc-evimg.clone{border-color:#a888d8;background:#1a1024}
 .plc-evadd small{opacity:.65;font-size:.62rem;margin-left:.2rem}
+
+/* tiri degli Slayer già calcolati (colpire, schivare, respingere) */
+.plc-cds{margin-top:.6rem}
+.plc-cdrow{display:flex;gap:.4rem;flex-wrap:wrap}
+.plc-cd{flex:1 1 6.5rem;display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.35rem .4rem;border:1px solid rgba(200,72,72,.45);border-radius:8px;background:rgba(0,0,0,.28);text-align:center}
+.plc-cdn{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(232,216,216,.75)}
+.plc-cd b{font-family:'Cinzel',serif;font-size:1.15rem;color:#fff}
+.plc-cd small{font-size:.62rem;line-height:1.2;color:rgba(232,216,216,.55)}
