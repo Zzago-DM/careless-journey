@@ -348,19 +348,19 @@ PL_COMB["Stormclaw"] = {
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
     "Non ha attacchi finali."
   ],
-  rotL: { "Coda": -2 },
+  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
   speciali: [
-    { n: "Teletrasporto istantaneo", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare all'istante vicino a uno Slayer; il fulmine fa poco danno a chi è lì.", rot: { "Corna": "perde" } },
+    { n: "Teletrasporto istantaneo", c: 1, d: "1D4", q: "sempre", note: "Diventa un fulmine e ricompare all'istante vicino a uno Slayer; il fulmine fa poco danno a chi è lì." },
     { n: "Recinto di tuono", c: 2, d: "", q: "sempre", note: "Crea 2D4 recinti di tuono da 15 PV ciascuno. Lui li attraversa, gli Slayer no." },
-    { n: "Palle di tuono", c: 2, d: "P", colpi: 2, q: "sempre", note: "Spara palle di tuono a distanza. Ognuna si schiva a parte." },
+    { n: "Palle di tuono", c: 2, d: "P", colpi: 2, q: "sempre", note: "Spara palle di tuono a distanza. Ognuna si schiva a parte.", rot: { "Corna": "tre4" } },
     { n: "Scossa del recinto", c: "—", d: "L", q: "sempre", note: "A uno Slayer che tocca o prova ad attraversare un recinto." }
   ],
   evoc: [{ k: "recinto", n: "Recinto di tuono", pv: 15, crea: "2D4", q: "sempre", note: "lui lo attraversa, gli Slayer no; toccarlo dà la scossa." }],
-  mod: { "Zampa": { DES: -3 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
-    "Corna": "Perde il Teletrasporto istantaneo.",
-    "Testa": "Il morso non dà più token.",
-    "Zampa": "−3 DES.",
+    "Corna": "Le Palle di tuono fanno ¼ di danno in meno.",
+    "Testa": "I pesanti fanno 2 danni in meno per dado.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
