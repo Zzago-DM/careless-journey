@@ -715,11 +715,11 @@ PL_COMB["Shar'dmaw"] = {
     { n: "Pioggia di stalagmiti", c: 2, d: "P", colpiDado: "1D4", q: "sempre", note: "Spara il soffio in cielo e fa piovere stalagmiti sul terreno. Ognuna si schiva a parte." },
     { n: "Soffio glaciale", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
   ],
-  mod: { "Zampa": { mov: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
     "Corna": "I pesanti fanno 2 danni in meno per dado.",
     "Dorso": "Perde il Rigetto glaciale.",
-    "Zampa": "2 quadretti di movimento in meno.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
