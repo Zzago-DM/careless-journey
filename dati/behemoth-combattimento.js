@@ -595,20 +595,19 @@ PL_COMB["Phaelanx"] = {
     "Behemoth meccanico: lento a terra, veloce in volo coi propulsori. Da infuriato movimento 10.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotP: { "Coda": -2 }, rotL: { "Zampa": -2 },
   speciali: [
     { n: "Laser oculari", c: 2, d: "2P", q: "sempre", note: "Spara dagli occhi un raggio laser in linea retta: chi è sulla linea deve schivarlo.", rot: { "Testa": "perde" } },
-    { n: "Picchiata jet", c: 2, d: "2P", q: "sempre", note: "Si lancia in alto coi propulsori e piomba su uno Slayer a tutta velocità.", rot: { "Ala": "perde" } },
-    { n: "Scaglie esplosive", c: 2, d: "", q: "sempre", note: "Lascia cadere 3D6 scaglie esplosive in una zona della mappa: dopo un round esplodono tutte." },
+    { n: "Picchiata jet", c: 2, d: "2P", q: "sempre", note: "Si lancia in alto coi propulsori e piomba su uno Slayer a tutta velocità.", rot: { "Coda": "perde" } },
+    { n: "Scaglie esplosive", c: 2, d: "", q: "sempre", note: "Lascia cadere 3D6 scaglie esplosive in una zona della mappa: dopo un round esplodono tutte.", rot: { "Ala": "perde" } },
     { n: "Esplosione delle scaglie", c: "—", d: "L", q: "sempre", note: "Quando le scaglie esplodono: tira per ogni Slayer vicino a una scaglia." }
   ],
   evoc: [{ k: "scaglia", n: "Scaglia esplosiva", pv: 5, crea: "3D6", q: "sempre", cariche: 1, piena: "ESPLODE: dado leggero a chi è vicino", note: "esplodono dopo un round; si possono distruggere prima (5 PV)." }],
-  mod: { "Ala": { DES: -2 } },
+  mod: { "Zampa": { DES: -2, per: 1 } },
   rottura: {
     "Testa": "Perde i Laser oculari.",
-    "Ala": "−2 DES e perde la Picchiata jet.",
-    "Zampa": "I leggeri fanno 2 danni in meno per dado.",
-    "Coda": "I pesanti fanno 2 danni in meno per dado."
+    "Ala": "Perde le Scaglie esplosive.",
+    "Zampa": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
+    "Coda": "Perde la Picchiata jet."
   }
 };
 
