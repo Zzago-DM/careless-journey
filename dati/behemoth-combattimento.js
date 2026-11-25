@@ -753,19 +753,19 @@ PL_COMB["Alpheion"] = {
   stati: "Token terrestri. Causa Sanguinamento. Avvelena direttamente: il Colpo pressurizzato dà subito Avvelenato, senza passare dai token.",
   leggeri: "chelata, morso", pesanti: "doppia chela, colpo di coda",
   note: ["Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."],
-  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  rotP: { "Testa": -2 },
   speciali: [
-    { n: "Colpo pressurizzato", c: 2, d: "2P", q: "sempre", note: "Dalla chela spara un getto di aether terrestre contro uno Slayer: chi viene colpito è subito Avvelenato.", rot: { "Chela": "perde" } },
-    { n: "Assalto sotterraneo", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: va sottoterra e per un round intero attacca gli Slayer da sotto. Ogni attacco si schiva a parte." },
-    { n: "Codata germoglio", c: 2, d: "", q: "sempre", note: "Picchia la coda a terra e fa spuntare 1D4 viticci intorno agli Slayer (non proprio sotto di loro).", rot: { "Coda": "perde" } }
+    { n: "Colpo pressurizzato", c: 2, d: "2P", q: "sempre", note: "Dalla chela spara un getto di aether terrestre contro uno Slayer: chi viene colpito è subito Avvelenato.", rot: { "Chela": "tutti" } },
+    { n: "Assalto sotterraneo", c: 6, d: "P", colpi: 3, q: "sempre", note: "Tutto il turno: va sottoterra e per un round intero attacca gli Slayer da sotto. Ogni attacco si schiva a parte.", rot: { "Coda": "perde" } },
+    { n: "Codata germoglio", c: 2, d: "", q: "sempre", note: "Picchia la coda a terra e fa spuntare 1D4 viticci intorno agli Slayer (non proprio sotto di loro)." }
   ],
   evoc: [{ k: "viticcio", n: "Viticcio", pv: 10, crea: "1D4", q: "sempre", note: "spunta intorno a uno Slayer e lo trattiene se ci passa (FOR CD 13 per liberarsi)." }],
-  mod: { "Zampa posteriore": { mov: -2 } },
+  mod: { "Zampa posteriore": { DES: -1, per: 1 } },
   rottura: {
     "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Chela": "Perde il Colpo pressurizzato.",
-    "Zampa posteriore": "2 quadretti di movimento in meno.",
-    "Coda": "Perde la Codata germoglio; i leggeri fanno 2 danni in meno per dado."
+    "Chela": "Con entrambe le chele rotte perde il Colpo pressurizzato.",
+    "Zampa posteriore": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+    "Coda": "Perde l'Assalto sotterraneo."
   }
 };
 
