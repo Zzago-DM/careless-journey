@@ -619,17 +619,17 @@ PL_COMB["Sahvyt"] = {
     "Velocissimo e preciso, ma poco resistente. Le falci sono il suo punto debole.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
+  rotL: { "Coda": -2 },
   speciali: [
-    { n: "Frustata elettrica", c: 2, d: "P", q: "sempre", note: "Colpisce con le falci e lascia a terra 2 falciate elettriche che restano per un round: chi ci passa sopra prende 2 token folgoranti.", rot: { "Falce": "perde" } },
-    { n: "Scatto fulminante", c: 1, d: "2P", q: "sempre", note: "Scatta per 6 quadretti in linea retta e colpisce forte con l'elettricità chi trova sul percorso." },
-    { n: "Onda folgorante", c: 2, d: "P", q: "sempre", note: "Lancia davanti a sé un'onda d'urto folgorante: chi è davanti a lui deve schivarla." }
+    { n: "Frustata elettrica", c: 2, d: "P", q: "sempre", note: "Colpisce con le falci e lascia a terra 2 falciate elettriche che restano per un round: chi ci passa sopra prende 2 token folgoranti." },
+    { n: "Scatto fulminante", c: 1, d: "2P", q: "sempre", note: "Scatta per 6 quadretti in linea retta e colpisce forte con l'elettricità chi trova sul percorso.", rot: { "Zampa": "perde" } },
+    { n: "Onda folgorante", c: 2, d: "P", q: "sempre", note: "Lancia davanti a sé un'onda d'urto folgorante: chi è davanti a lui deve schivarla.", rot: { "Falce": "perde" } }
   ],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Testa": { DES: -2 } },
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Falce": "Perde la Frustata elettrica.",
-    "Zampa": "−2 DES.",
+    "Testa": "−2 DES.",
+    "Falce": "Perde l'Onda folgorante.",
+    "Zampa": "Perde lo Scatto fulminante.",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
