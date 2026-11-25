@@ -325,16 +325,17 @@ const PL_COMB = {
     ],
     rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
-      { n: "Pioggia di aculei", c: 2, d: "P", colpiFuria: 2, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
-      { n: "Raffica d'aculei", c: 6, d: "2L", colpiFuria: 2, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." },
-      { n: "Zannata frenetica", c: 1, d: "P", q: "sempre", note: "Una zannata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Testa": "perde" } }
+      { n: "Pioggia di aculei", c: 2, d: "P", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Li spara in alto e ricadono sullo Slayer; si spaccano quando toccano terra. Da infuriato raddoppiati." },
+      { n: "Raffica d'aculei", c: 6, d: "2L", colpiFuria: 2, colpiParte: { p: "Aculei", n: 7 }, q: "sempre", note: "Tutto il turno: si sdraia sul fianco e spara aculei tutto intorno, a chiunque sia vicino. Da infuriato raddoppiata." },
+      { n: "Zannata frenetica", c: 1, d: "P", q: "sempre", note: "Una zannata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Zanne": "perde" } }
     ],
-    mod: { "Zampa": { mov: -2 } },
+    mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
-      "Testa": "Perde la Zannata frenetica; i pesanti fanno 2 danni in meno per dado.",
-      "Zampa": "Più lento (−2 movimento).",
+      "Zanne": "Perde la Zannata frenetica.",
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
       "Coda": "I leggeri fanno 2 danni in meno per dado.",
-      "Aculei": "Si rigenerano quando è aethercaricato: si possono rompere di nuovo."
+      "Aculei": "Spara 7 aculei: ogni aculeo rotto è un aculeo in meno nella Pioggia e nella Raffica d'aculei. Si rigenerano quando è aethercaricato."
     }
   }
 };

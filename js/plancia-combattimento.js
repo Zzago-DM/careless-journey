@@ -27,7 +27,14 @@ function plcAttacchi(s){
     out.push({ n: "Leggero", c: 1, d: "L", q: "sempre", note: sc.leggeri ? "Es.: " + sc.leggeri + "." : "", rot: sc.rotL, colpi: sc.colpiL, base: true });
     out.push({ n: "Pesante", c: 2, d: "P", q: "sempre", note: sc.pesanti ? "Es.: " + sc.pesanti + "." : "", rot: sc.rotP, base: true });
   }
-  return out.concat(sc.speciali || []);
+  /* colpiParte: tanti colpi quanti pezzi di quella parte sono ancora interi (es. 7 aculei del Quillshot, 25/11) */
+  return out.concat((sc.speciali || []).map(function(x){
+    if(!x.colpiParte) return x;
+    var n = Math.max(0, x.colpiParte.n - Math.min(x.colpiParte.n, plcRotteN(s, x.colpiParte.p)));
+    var y = Object.assign({}, x, { colpi: n, colpiZero: n === 0 ? x.colpiParte.p : null });
+    if(x.colpiFuria) y.colpiFuria = n * 2;
+    return y;
+  }));
 }
 function plcPvMax(s){ return plcBeh(s).pv[s.mult]; }
 /* testa = dove va lo stordimento: "Testa", oppure la parte frontale indicata nella scheda (sc.testa) */
@@ -324,6 +331,7 @@ function plcBlocco(s, cb, a){
   if(costo && (cb.ca || 0) < costo) return costo === 1 ? "Serve 1 carica" : "Servono " + costo + " cariche";
   if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
   if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
+  if(a.colpiZero) return a.colpiZero + ": tutti rotti";
   return "";
 }
 /* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
