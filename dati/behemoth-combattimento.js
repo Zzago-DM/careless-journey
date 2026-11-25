@@ -156,10 +156,10 @@ const PL_COMB = {
       { n: "Carica repentina", c: 4, d: "3P", q: "sempre", note: "Si arrotola a riccio e rotola all'improvviso per la mappa, per colpire più Slayer possibile. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." },
       { n: "Soffio di ghiaccio", c: 2, d: "2L", q: "sempre", note: "Soffio gelido a cono davanti a sé." }
     ],
-    mod: { "Zampa posteriore": { FOR: -3 } },
+    mod: { "Zampa posteriore": { DES: -2, per: 1 } },
     rottura: {
-      "Testa": "Più facile da stordire; i pesanti fanno 2 danni in meno per dado.",
-      "Zampa posteriore": "−3 FOR.",
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Zampa posteriore": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
@@ -243,7 +243,7 @@ const PL_COMB = {
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha scudo."
     ],
-    rotL: { "Coda": -2 }, rotP: { "Testa": -3 },
+    rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Eruzione di lava", c: 2, d: "2P", q: "sempre", note: "Colonne di lava esplodono dal terreno sotto gli Slayer." },
       { n: "Mini vulcano", c: 2, d: "", q: "sempre", note: "Alza un piccolo vulcano (20 PV) che a ogni round spara lapilli su uno Slayer finché non viene distrutto." },
@@ -252,10 +252,10 @@ const PL_COMB = {
       { n: "Assalto sottoterra", c: 2, d: "3P", q: "entrambi", fin: true, note: "Metà turno: scava, va sottoterra, riesce da un'altra parte del campo, si lancia in alto e si schianta. Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
     ],
     evoc: [{ k: "vulcano", n: "Mini vulcano", pv: 20, q: "sempre", note: "ogni round spara lapilli (dado leggero) su uno Slayer." }],
-    mod: { "Zampa posteriore": { DES: -1, mov: -2 } },
+    mod: { "Zampa posteriore": { DES: -2, per: 1 } },
     rottura: {
-      "Testa": "I pesanti fanno 3 danni in meno per dado; più facile da stordire.",
-      "Zampa posteriore": "−1 DES e 2 quadretti di movimento in meno.",
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Zampa posteriore": "−2 DES per ogni zampa rotta (−4 con tutte e due).",
       "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
