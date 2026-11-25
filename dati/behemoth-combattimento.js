@@ -172,7 +172,7 @@ const PL_COMB = {
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
-    rotL: { "Zampa": -2 },
+    rotL: { "Coda": -2 }, rotP: { "Zampa": -2 }, mod: { "Ala": { DES: -2, per: 1 } },
     speciali: [
       { n: "Tornado di ghiaccio", c: 4, d: "2P", q: "sempre", note: "Colpisce tutti gli Slayer nell'area del tornado." },
       { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte." },
@@ -181,9 +181,9 @@ const PL_COMB = {
     evoc: [{ k: "globo", n: "Torre annebbiante", pv: 20, q: "sempre", note: "raggio 10 quadretti, dentro si tira con svantaggio a tutto." }],
     rottura: {
       "Testa": "−2 a colpire con le beccate.",
-      "Ala": "Non può più volare: CD per Schivare −2 per gli Slayer.",
-      "Zampa": "I leggeri fanno 2 danni in meno per dado.",
-      "Coda": "Non può più virare in volo: la planata va solo in linea retta."
+      "Ala": "−2 DES per ogni ala rotta (−4 con tutte e due).",
+      "Zampa": "I pesanti fanno 2 danni in meno per dado.",
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Charrogg": {
@@ -574,18 +574,18 @@ PL_COMB["Shrike"] = {
     "Da infuriato è molto più veloce: movimento 10.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Zampa": -2 },
+  rotL: { "Coda": -2 }, rotP: { "Zampa": -2 },
   speciali: [
     { n: "Tornado eterico", c: 4, d: "2P", q: "sempre", note: "Con le ali solleva un tornado di aether: colpisce tutti gli Slayer nell'area." },
-    { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia 3 lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte.", rot: { "Ala": "perde" } },
-    { n: "Beccata frenetica", c: 1, d: "P", q: "sempre", note: "Una beccata rabbiosa: chi viene colpito subisce Frenesia.", rot: { "Testa": "perde" } }
+    { n: "Spazzate d'aria", c: 2, d: "L", colpi: 3, q: "sempre", note: "Con le ali lancia 3 lame d'aria a distanza, una dopo l'altra. Ognuna si schiva a parte." },
+    { n: "Beccata frenetica", c: 1, d: "P", q: "sempre", note: "Una beccata rabbiosa: chi viene colpito subisce Frenesia. Con la testa rotta la beccata colpisce ancora, ma non dà più Frenesia." }
   ],
-  mod: { "Ala": { DES: -2 } },
+  mod: { "Ala": { DES: -2, per: 1 } },
   rottura: {
-    "Testa": "Perde la Beccata frenetica.",
-    "Ala": "Non può più volare: −2 DES e perde le Spazzate d'aria.",
-    "Zampa": "I leggeri fanno 2 danni in meno per dado.",
-    "Coda": "Non può più virare in volo: la picchiata va solo in linea retta."
+    "Testa": "La Beccata frenetica non dà più Frenesia.",
+    "Ala": "−2 DES per ogni ala rotta (−4 con tutte e due).",
+    "Zampa": "I pesanti fanno 2 danni in meno per dado.",
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 
