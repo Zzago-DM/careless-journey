@@ -1195,6 +1195,8 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
 })();
 
 /* corna sopra la testa (25/11): il mirato sulla testa rompe prima le corna e poi la testa (mirato della testa ×1,5, diviso a metà) */
-["Embermane", "Fenroar", "Koshai Alboreo", "Koshai Foscomanto"].forEach(function(n){
-  var c = PL_COMB[n]; c.note = (c.note || []).concat(["I colpi mirati alla testa rompono prima " + (c.cornaSuTesta === "Corno" ? "il corno" : "le corna") + " e poi la testa. Lacerante e stordente vanno sempre alla testa."]);
+[["Stormclaw", "Corna"], ["Valomyr", "Corno"], ["Valomyr Regnante", "Corno"], ["Yondrake", "Corna"], ["Yondrake Tuonante", "Corna"],
+ ["Noctylume", "Antenna"], ["Noctylume Foscomanto", "Antenna"], ["Quillshot", "Zanne"], ["Quillshot Fiammeggiante", "Zanne"]].forEach(function(x){ PL_COMB[x[0]].cornaSuTesta = x[1]; });
+["Embermane", "Fenroar", "Koshai Alboreo", "Koshai Foscomanto", "Stormclaw", "Valomyr", "Valomyr Regnante", "Yondrake", "Yondrake Tuonante", "Noctylume", "Noctylume Foscomanto", "Quillshot", "Quillshot Fiammeggiante"].forEach(function(n){
+  var c = PL_COMB[n]; c.note = (c.note || []).concat(["I colpi mirati alla testa rompono prima " + ({ Corno: "il corno", Corna: "le corna", Antenna: "l'antenna", Zanne: "le zanne" })[c.cornaSuTesta] + " e poi la testa. Lacerante e stordente vanno sempre alla testa."]);
 });
