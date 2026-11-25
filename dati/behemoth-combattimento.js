@@ -197,19 +197,19 @@ const PL_COMB = {
       "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche.",
       "Non ha attacchi finali."
     ],
-    rotP: { "Coda": "perde" },
+    rotL: { "Coda": -2 }, rotP: { "Testa": -2 },
     speciali: [
       { n: "Guscio incandescente", c: 2, d: "L", q: "sempre", note: "Per 2 round si chiude nel guscio rovente: chi lo colpisce da vicino si scotta (tira il dado a ogni colpo ricevuto)." },
       { n: "Palla di magma", c: 2, d: "2P", q: "sempre", note: "Sputa una palla di magma a distanza su uno Slayer." },
       { n: "Lago di lava", c: 4, d: "L", q: "sempre", note: "Allaga di lava una zona del campo: chi ci sta sopra a inizio turno prende il danno e 1 token ardente. Resta 3 round." },
       { n: "Getti di fiamme", c: "—", d: "L", q: "aether", note: "Da aethercaricato, sempre attivi: un tiro per schivare ogni volta che uno Slayer passa vicino a un getto." }
     ],
-    mod: { "Testa": { FOR: -2 }, "Zampa": { mov: -2 } },
+    mod: { "Zampa": { DES: -1, per: 1 } },
     rottura: {
-      "Testa": "−2 FOR.",
-      "Sacca magmatica": "Il getto di fiamme di quella zampa si spegne.",
-      "Zampa": "Si muove di 2 quadretti in meno.",
-      "Coda": "Perde il pesante (colpo di coda)."
+      "Testa": "I pesanti fanno 2 danni in meno per dado.",
+      "Sacca magmatica": "Il getto di fiamme di quella zampa si spegne: da lì non spara più.",
+      "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
+      "Coda": "I leggeri fanno 2 danni in meno per dado."
     }
   },
   "Embermane": {
