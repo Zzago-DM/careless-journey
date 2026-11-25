@@ -312,7 +312,7 @@ function plcValori(s){
   if(dm) dm.p.forEach(function(p, i){ var c = s.brokenParts[i] || 0; if(c) v.rotte.push(p.l + (p.q > 1 || p.rg ? " ×" + c : "")); });
   if(sc && sc.mod) Object.keys(sc.mod).forEach(function(parte){
     if(!plcRotta(s, parte)) return;
-    var m = sc.mod[parte], k = m.per ? plcRotteN(s, parte) : 1;   /* per: il malus vale per ogni pezzo rotto */
+    var m = sc.mod[parte], k = m.per ? Math.max(0, plcRotteN(s, parte) - (m.dopo || 0)) : 1;   /* per: il malus vale per ogni pezzo rotto (dopo: i primi N non contano) */
     if(m.FOR) v.FOR += m.FOR * k;
     if(m.DES) v.DES += m.DES * k;
     if(m.mov != null && v.mov != null) v.mov = m.mov === "meta" ? Math.ceil(v.mov / 2) : Math.max(0, v.mov + m.mov);
