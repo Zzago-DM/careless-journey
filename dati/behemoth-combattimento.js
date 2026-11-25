@@ -402,18 +402,17 @@ PL_COMB["Kharabak"] = {
     "Chi viene colpito dagli spuntoni: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Zampa anteriore": "perde" },
   speciali: [
     { n: "Carica fugace", c: 4, d: "2P", q: "sempre", note: "Si sposta così veloce da sembrare teletrasportarsi, si prepara e carica." },
     { n: "Lancio degli spuntoni", c: 2, d: "P", q: "aether", note: "Spezza gli spuntoni e li lancia davanti a sé. Poi 2 round per ricrescere.", rot: { "Zampa anteriore": "perde" } },
     { n: "Schianto", c: 8, d: "3P", q: "aether", fin: true, note: "Tutto il turno: scarica l'aethercarica su un'area. Chi è colpito cade prono; tiro salvezza COST CD 13 o è anche Stordito. Dopo torna normale (niente spuntoni). Se non colpisce nessuno, per 1 round gli Slayer lo attaccano con vantaggio." }
   ],
   rottura: {
-    "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Zampa anteriore": "Perde l'artigliata e il lancio degli spuntoni.",
-    "Coda": "Perde la spazzata con l'addome (resta la carica)."
+    "Testa": "−2 DES.",
+    "Zampa anteriore": "Perde il Lancio degli spuntoni.",
+    "Coda": "I pesanti fanno 2 danni in meno per dado."
   },
-  rotP: { "Testa": -2 }
+  rotP: { "Coda": -2 }, mod: { "Testa": { DES: -2 } }
 };
 
 PL_COMB["Koshai"] = {
