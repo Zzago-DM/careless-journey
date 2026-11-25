@@ -737,13 +737,13 @@ PL_COMB["Yondrake"] = {
   speciali: [
     { n: "Teletrasporto", c: 1, d: "", q: "sempre", note: "Diventa un fulmine e ricompare in un altro punto del campo." },
     { n: "Fulmine concatenato", c: 2, d: "P", q: "sempre", note: "Dalle corna spara fulmini che si agganciano agli Slayer colpiti: per 3 round, all'inizio del loro turno, prendono 1 token folgorante.", rot: { "Corna": "perde" } },
-    { n: "Palla di tuono", c: 2, d: "2P", q: "sempre", note: "Spara una palla di tuono a distanza contro uno Slayer." }
+    { n: "Palla di tuono", c: 2, d: "2P", q: "sempre", note: "Spara una palla di tuono a distanza contro uno Slayer.", rot: { "Corna": "perde" } }
   ],
-  mod: { "Zampa": { DES: -2 } },
+  mod: { "Zampa": { DES: -1, per: 1 } },
   rottura: {
     "Testa": "I pesanti fanno 2 danni in meno per dado.",
-    "Corna": "Perde il Fulmine concatenato.",
-    "Zampa": "−2 DES.",
+    "Corna": "Perde il Fulmine concatenato e la Palla di tuono.",
+    "Zampa": "−1 DES per ogni zampa rotta (−4 con tutte e quattro).",
     "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
