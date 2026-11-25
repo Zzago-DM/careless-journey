@@ -202,15 +202,22 @@ function plcUsaFuria(id){
   if(typeof sfxPlay === "function") sfxPlay("on");
   plRender();
 }
+/* cariche segnate a mano dal Master, come quelle dei player: si clicca il pallino (25/11).
+   Cliccando l'ultimo pallino acceso lo si spegne. */
+function plcCaSet(id, n){
+  var s = plState[id], cb = plcCb(s);
+  n = (cb.ca === n) ? n - 1 : n;
+  cb.ca = Math.max(0, Math.min(plcCaMax(s), n));
+  if(typeof sfxPlay === "function") sfxPlay(n > 0 ? "on" : "off");
+  plRender();
+}
 function plcCaHTML(id, s, cb){
   var pips = "", max = plcCaMax(s);
-  for(var i = 0; i < max; i++) pips += "<span class='plc-pip" + (i < cb.ca ? " on" : "") + "'></span>";
+  for(var i = 0; i < max; i++) pips += "<button type='button' class='plc-pip" + (i < cb.ca ? " on" : "") + "' onclick=\"plcCaSet('" + id + "'," + (i + 1) + ")\" aria-label='" + (i + 1) + (i ? " cariche" : " carica") + "' title='" + (i + 1) + "'></button>";
   var pieno = cb.ca >= PLC_CA_AETHER;
   return "<div class='plc-ca'><span class='plc-cal'>Cariche aetheriche</span><span class='plc-pips'>" + pips + "</span><b>" + cb.ca + "/" + max + "</b>"
-    + "<button onclick=\"plcCarica('" + id + "',1)\" title='Ha colpito uno Slayer'>+1 Slayer colpito</button>"
-    + "<button onclick=\"plcCarica('" + id + "',-1)\" title='Togli una carica'>−1</button>"
     + (pieno && !cb.aether ? "<button class='plc-caon' onclick=\"plcEntraAether('" + id + "')\">✦ Spendi 5 → Aethercarica</button>" : "")
-    + "<small>" + (plcLeggendario(s) ? "Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "Parte con 1 carica.") + " +1 carica per ogni Slayer che colpisce. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
+    + "<small>" + (plcLeggendario(s) ? "Leggendario: parte con 3 cariche, ne tiene fino a 10, la mossa finale costa 10." : "Parte con 1 carica.") + " +1 per ogni Slayer che colpisce. Ogni speciale costa 1 carica. Con 5 può entrare in aethercarica.</small></div>";
 }
 
 function plcStatiHTML(id, s, cb, sc, v){
