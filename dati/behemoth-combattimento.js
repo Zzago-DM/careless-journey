@@ -397,7 +397,7 @@ PL_COMB["Kharabak"] = {
   colpiL: 2,
   note: [
     "È il Behemoth più rapido: 8 punti azione, fa molti attacchi uno dopo l'altro.",
-    "Artigliata: una schivata sola per tutte e due le chele; se fallisce prende entrambi i colpi.",
+    "Artigliata: due colpi, uno per chela, e ognuno si schiva a parte. Le due chele possono colpire lo stesso Slayer o due Slayer vicini.",
     "Ha spuntoni sulle zampe anteriori. Dopo il Lancio degli spuntoni ci mettono 2 round a ricrescere.",
     "Chi viene colpito dagli spuntoni: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
