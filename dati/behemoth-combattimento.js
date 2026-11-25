@@ -936,22 +936,22 @@ PL_COMB["Cronovoro"] = {
     "Rigenerazione: nel suo turno sceglie uno dei colpi subiti e recupera metà di quel danno (scrivilo tu nei PV attuali).",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."
   ],
-  rotL: { "Tentacolo": -1 }, rotP: { "Coda": -2 },
+  rotL: { "Coda": -2 },
   speciali: [
     { n: "Teletrasporto esplosivo", c: 1, d: "L", colpiDado: "1D4", q: "sempre", note: "Sparisce e ricompare altrove lasciando una sequela di sfere radianti: poco danno, ma chi viene colpito resta imprigionato in una bolla radiante da 15 PV." },
-    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer coi tentacoli: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token radianti.", rot: { "Tentacolo": "perde" } },
+    { n: "Presa", c: 2, d: "P", q: "sempre", note: "Afferra uno Slayer coi tentacoli: tiro salvezza FOR CD 13. Se fallisce, finisce a terra Stordito e prende 3 token radianti.", rot: { "Tentacolo": "min2" } },
     { n: "Fascio radiante", c: 2, d: "P", q: "sempre", note: "Un fascio di luce che colpisce tutti: chi viene colpito tira con svantaggio il prossimo tiro per colpire, perché il Cronovoro ha già visto il futuro.", rot: { "Testa": "perde" } },
     { n: "Rigenerazione", c: 1, d: "", q: "sempre", note: "Sceglie uno degli attacchi che ha subito e recupera PV pari alla metà di quel danno." },
-    { n: "Onda d'urto radiante", c: 4, d: "P", colpiDado: "1D2+3", q: "sempre", note: "Si appallottola al centro e colpisce il suolo più volte: 4 o 5 onde d'urto che coprono tutta l'arena. Ognuna si schiva a parte." },
+    { n: "Onda d'urto radiante", c: 4, d: "P", colpiDado: "1D2+3", q: "sempre", note: "Si appallottola al centro e colpisce il suolo più volte: 4 o 5 onde d'urto che coprono tutta l'arena. Ognuna si schiva a parte.", rot: { "Tentacolo": "tutti" } },
     { n: "Supernova", c: 6, d: "4P", ca: 10, fin: true, q: "sempre", note: "MOSSA FINALE (10 cariche, tutto il turno): si fa cadere addosso un fascio di luce, si raggomitola come una piccola supernova ed esplode su tutta l'arena. Chi schiva prende metà danno." }
   ],
   evoc: [{ k: "bollacrono", n: "Bolla radiante", pv: 15, q: "sempre", note: "imprigiona lo Slayer colpito da una sfera del teletrasporto; 15 danni per liberarlo." }],
-  mod: { "Ala": { DES: -2 } },
+  mod: { "Ala": { DES: -2, per: 1 } },
   rottura: {
     "Testa": "Perde il Fascio radiante.",
-    "Ala": "Non può più volare: −2 DES.",
-    "Tentacolo": "I leggeri fanno 1 danno in meno per dado; se sono tutti rotti perde la Presa.",
-    "Coda": "I pesanti fanno 2 danni in meno per dado."
+    "Ala": "−2 DES per ogni ala rotta (−4 con tutte e due).",
+    "Tentacolo": "Con 2 tentacoli rotti perde la Presa; con tutti e 4 rotti perde anche l'Onda d'urto radiante.",
+    "Coda": "I leggeri fanno 2 danni in meno per dado."
   }
 };
 

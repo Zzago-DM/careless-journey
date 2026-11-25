@@ -332,6 +332,8 @@ function plcBlocco(s, cb, a){
   if(a.q === "entrambi" && !(cb.furia && cb.aether)) return "Infuriato e aethercaricato";
   if(a.rot) for(var parte in a.rot) if(a.rot[parte] === "perde" && plcRotta(s, parte)) return parte + " rotta: non può usarlo";
   if(a.colpiZero) return a.colpiZero + ": tutti rotti";
+  /* rot "minN": si perde quando sono rotti almeno N pezzi di quella parte (es. 2 tentacoli su 4 del Cronovoro) */
+  if(a.rot) for(var pm in a.rot){ var mm = /^min(\d+)$/.exec(String(a.rot[pm])); if(mm && plcRotteN(s, pm) >= parseInt(mm[1], 10)) return mm[1] + " × " + pm + " rotti: non può usarlo"; }
   if(a.rot) for(var pt in a.rot) if(a.rot[pt] === "tutti"){ var dmT = PL_DROPS[plcBeh(s).nome], qT = 0; if(dmT) dmT.p.forEach(function(p){ if(p.l === pt) qT += p.q || 1; }); if(qT && plcRotteN(s, pt) >= qT) return pt + ": tutti rotti"; }
   return "";
 }
