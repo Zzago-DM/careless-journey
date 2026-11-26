@@ -297,6 +297,57 @@
     return o;
   }
 
+  /* ---------------- foto della scritta (per Telegram): la lingua disegnata su pergamena, come PNG ---------------- */
+  var FONT_L = { aurebesh: ["TCJ Aurebesh", "media/font/aurebesh.woff2"], tengwar: ["TCJ Tengwar", "media/font/tengwar-annatar.woff"], ogham: ["TCJ Ogham", "media/font/noto-ogham.woff2"],
+    cuneiforme: ["TCJ Ugaritico", "media/font/noto-ugaritic.woff2"], marathi: ["TCJ Devanagari", "media/font/noto-devanagari.woff2"], hindi: ["TCJ Devanagari", "media/font/noto-devanagari.woff2"],
+    precursor: ["TCJ Precursor", "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap"] };
+  var datiFont = {};
+  function aDati(b){ return new Promise(function(ok, ko){ var fr = new FileReader(); fr.onload = function(){ ok(fr.result); }; fr.onerror = ko; fr.readAsDataURL(b); }); }
+  function fontDati(l){
+    var F = FONT_L[l]; if(!F) return Promise.resolve("");
+    if(!datiFont[l]) datiFont[l] = (/fonts\.googleapis/.test(F[1])
+        ? fetch(F[1]).then(function(r){ return r.text(); }).then(function(css){ var m = css.match(/url\((https:[^)]+)\)/); return m ? fetch(m[1]) : null; })
+        : fetch(F[1]))
+      .then(function(r){ return r && r.ok ? r.blob() : null; }).then(function(b){ return b ? aDati(b) : ""; })
+      .then(function(u){ return u ? '@font-face{font-family:"' + F[0] + '";src:url(' + u + ')}' : ""; }).catch(function(){ return ""; });
+    return datiFont[l];
+  }
+  function regoleLingue(){
+    var out = [];
+    Array.prototype.forEach.call(document.styleSheets, function(ss){
+      var R; try { R = ss.cssRules; } catch(e){ return; }
+      Array.prototype.forEach.call(R || [], function(r){ if(r.selectorText && /\.(lg-|mt-|ik-|sk-|gf)/.test(r.selectorText)) out.push(r.cssText); });
+    });
+    return out.join("\n");
+  }
+  function immagine(t, chi, opz){
+    opz = opz || {};
+    var l = lingua(chi), corpo = l ? html(t, l) : null; if(!corpo) return Promise.resolve(null);
+    var W = 760, PAD = 34, SC = 2;
+    return fontDati(l).then(function(ff){
+      var css = ff + "\n" + regoleLingue() + "\n.tcj-foto{box-sizing:border-box;width:" + W + "px;padding:" + PAD + "px;background:#f1e6cc;color:#2b1d0e;font:22px/1.5 Georgia,serif;border:6px double #8a6a35}"
+        + ".tcj-foto p:last-child{margin-bottom:0}.tcj-foto .tcj-t{font:italic 15px Georgia,serif;color:#7a5c2e;margin:0 0 14px;letter-spacing:.06em}";
+      var testa = opz.titolo ? '<p class="tcj-t">' + esc(opz.titolo) + '</p>' : "";
+      /* misura l'altezza vera con un blocco nascosto */
+      var st = document.createElement("style"); st.textContent = ff;
+      var box = document.createElement("div"); box.className = "tcj-foto"; box.style.cssText = "position:fixed;left:-99999px;top:0;width:" + W + "px;box-sizing:border-box;padding:" + PAD + "px;font:22px/1.5 Georgia,serif";
+      box.innerHTML = testa + corpo; document.head.appendChild(st); document.body.appendChild(box);
+      var pronti = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      return pronti.then(function(){ return new Promise(function(r){ setTimeout(r, 120); }); }).then(function(){
+        var H = Math.ceil(box.getBoundingClientRect().height) + 12;
+        document.body.removeChild(box); document.head.removeChild(st);
+        var xs = new XMLSerializer().serializeToString(new DOMParser().parseFromString('<div xmlns="http://www.w3.org/1999/xhtml" class="tcj-foto">' + testa + corpo + '</div>', "text/html").body.firstChild);
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' + css.replace(/</g, "\\3c ") + '</style>' + xs + '</div></foreignObject></svg>';
+        var im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        return im.decode().then(function(){
+          var cv = document.createElement("canvas"); cv.width = W * SC; cv.height = H * SC;
+          var x = cv.getContext("2d"); x.fillStyle = "#f1e6cc"; x.fillRect(0, 0, cv.width, cv.height); x.scale(SC, SC); x.drawImage(im, 0, 0);
+          return new Promise(function(ok){ cv.toBlob(ok, "image/png"); });
+        });
+      });
+    });
+  }
+
   /* ---------------- l'uscita ---------------- */
   function html(t, pg, opz){
     var l = lingua(pg); opz = opz || {};
@@ -316,7 +367,7 @@
     return null;   /* nessuna lingua (o non ancora pronta): chi chiama mostra l'italiano */
   }
   window.LINGUE = {
-    html: html, rune: rune, ignota: ignota, gallifreyano: gallifreyano, ogham: ogham, cuneiforme: cuneiforme, galattico: galattico, devanagari: devanagari,
+    html: html, immagine: immagine, rune: rune, ignota: ignota, gallifreyano: gallifreyano, ogham: ogham, cuneiforme: cuneiforme, galattico: galattico, devanagari: devanagari,
     di: lingua,
     nome: function(chi){ return NOMI[lingua(chi)] || ""; },
     pronta: function(chi){ return !!lingua(chi); },

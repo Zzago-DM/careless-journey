@@ -502,24 +502,23 @@
       var b = panel && panel.querySelector(".msg-invia"); if(b){ b.disabled = false; b.textContent = "Invia"; }
     });
   }
-  /* ---------- «Anche su Telegram»: il bot ripete nel gruppo il messaggio del Master ---------- */
-  var TG_TESTO = { rune: 1, ogham: 1, cuneiforme: 1, galattico: 1, marathi: 1, hindi: 1 };   /* lingue fatte di lettere normali, che Telegram sa mostrare */
-  function testoTelegram(m){
-    if(!m.x) return "";
-    if(!m.lingua || !window.LINGUE) return esc(m.x);
-    if(m.lingua === true) return "✒ <i>Un messaggio per ognuno nella sua lingua: leggetelo nella chat del sito.</i>";
-    var l = m.lingua, nome = LINGUE.nome(l);
-    if(TG_TESTO[l]){
-      var d = document.createElement("div"); d.innerHTML = (LINGUE.html(m.x, l, {}) || "").replace(/<br\s*\/?>/g, "\n").replace(/<\/p>/g, "\n\n");
-      return "✒ <i>" + esc(nome) + "</i>\n" + esc(d.textContent.trim());
-    }
-    return "✒ <i>Un messaggio in " + esc(nome) + ": leggetelo nella chat del sito.</i>";
+  /* ---------- «Anche su Telegram»: il bot ripete nel gruppo il messaggio del Master ----------
+     in lingua comune manda il testo; in un'altra lingua manda la FOTO della scritta (mai l'italiano) */
+  function fotoLingua(testo, l, titolo){
+    return LINGUE.immagine(testo, l, { titolo: titolo }).then(function(b){ return b ? TCJTG.foto(b, "") : null; });
   }
   function versoTelegram(m){
-    var t = testoTelegram(m), p = Promise.resolve();
-    if(m.img) p = p.then(function(){ return fetch(m.img).then(function(r){ return r.blob(); }).then(function(b){ return TCJTG.file ? TCJTG.foto(b, "") : null; }); });
-    if(t) p = p.then(function(){ return TCJTG.testo(t); });
-    return p;
+    var p = Promise.resolve();
+    if(m.img) p = p.then(function(){ return fetch(m.img).then(function(r){ return r.blob(); }).then(function(b){ return TCJTG.foto(b, ""); }); });
+    if(!m.x) return p;
+    if(!m.lingua || !window.LINGUE || !LINGUE.immagine) return p.then(function(){ return TCJTG.testo(esc(m.x)); });
+    if(m.lingua === true){
+      /* ognuno nella sua lingua: una foto per ogni Slayer che ne ha una */
+      return CH.filter(function(k){ return LINGUE.di(k); }).reduce(function(q, k){
+        return q.then(function(){ return fotoLingua(m.x, LINGUE.di(k), "✒ Per " + (CORTO[k] || k) + " · " + LINGUE.nome(k)); });
+      }, p);
+    }
+    return p.then(function(){ return fotoLingua(m.x, m.lingua, "✒ " + LINGUE.nome(m.lingua)); });
   }
 
   /* ---------- eliminare i messaggi ---------- */
