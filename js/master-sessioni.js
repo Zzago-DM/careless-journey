@@ -292,7 +292,7 @@
         + '<label class="mses-ck mses-sub"><input type="checkbox" id="mses-bl"' + (bozzaLg.blocca ? " checked" : "") + '> 🔒 Da decifrare: niente pulsante «Traduci»</label>'
         + '<label class="mses-l mses-sub">Immagine in gallifreyano (facoltativa: dal traduttore ufficiale, al posto del disegno automatico)<input type="file" id="mses-gf" accept="image/*"></label>'
         + (bozzaLg.gf ? '<div class="mses-gfv"><img src="' + bozzaLg.gf + '" alt=""><button type="button" class="bk-btn mses-sec" data-az="togliGf">✕ Togli immagine</button></div>' : "")
-        + '<div class="mses-riga"><label class="mses-l mses-num">Vedi come<select id="mses-come"><option value="">Italiano</option>' + CH.map(function(k){ return '<option value="' + k + '"' + (bozzaLg.come === k ? " selected" : "") + '>' + esc(S.CORTO[k]) + '</option>'; }).join("") + '</select></label></div></div>'
+        + '<div class="mses-riga"><label class="mses-l mses-num">Vedi come<select id="mses-come"><option value="">Lingua comune</option>' + CH.map(function(k){ return '<option value="' + k + '"' + (bozzaLg.come === k ? " selected" : "") + '>' + esc(S.CORTO[k]) + '</option>'; }).join("") + '</select></label></div></div>'
         + '<label class="mses-ck"><input type="checkbox" id="mses-itg"' + (tg().chat ? " checked" : " disabled") + '> Avvisa su Telegram che la sessione sta per iniziare</label>'
         + '<div class="mses-riga"><button type="button" class="bk-btn mses-big" data-az="inizia">▶ Inizia sessione</button><button type="button" class="bk-btn mses-sec" data-az="anteprima">👁 Prova la scena solo qui</button></div></div>';
     }
