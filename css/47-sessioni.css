@@ -216,7 +216,8 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-cun{font-family:"TCJ Ugaritico","Segoe UI Historic",serif;font-size:1.25em;letter-spacing:.08em;word-break:break-all}
 .lg-sga{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Math",system-ui,sans-serif;letter-spacing:.12em;word-spacing:.3em}
 .lg-dev{font-family:"TCJ Devanagari","Noto Sans Devanagari","Nirmala UI",sans-serif;font-size:1.1em;line-height:1.8}
-.lg-tng p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-dev p{margin:0 0 .9em}
+.lg-pre{font-family:"TCJ Precursor",serif;font-size:1.35em;letter-spacing:.06em;word-spacing:.35em;line-height:1.6}
+.lg-tng p,.lg-pre p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-dev p{margin:0 0 .9em}
 /* il Master vede sotto al messaggio come appare al giocatore */
 .msg-anteprima{margin-top:.45rem;padding:.45rem .6rem;border:1px dashed rgba(201,168,76,.35);border-radius:8px;background:rgba(0,0,0,.25)}
 .msg-anteprima small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);opacity:.75;margin-bottom:.25rem}

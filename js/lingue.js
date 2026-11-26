@@ -17,7 +17,7 @@
   var NOMI = { rune: "Rune · Isole Glaciali", gallifreyano: "Gallifreyano · Solcavuoto", aurebesh: "Lingua delle Terre Oscure · Isole Oscure",
     tengwar: "Elfico · Maelstrom", matoran: "Matoran · Folgoranti, Tecnoslayer", ogham: "Ogham · Radianti, Pirati",
     cuneiforme: "Cuneiforme · Radianti, Primordiali", galattico: "Glifi galattici · Radianti, Paradosso",
-    marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", ignota: "Lingua degli Unseen · Occulti" };
+    marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", precursor: "Precursor · Folgoranti, Ostinguard", ignota: "Lingua degli Unseen · Occulti" };
   var SEGRETE = { ignota: true };   /* lingue extra: nessuno può tradurle in automatico */
   function lingua(chi){ return LINGUA[chi] || (NOMI[chi] ? chi : ""); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -281,6 +281,7 @@
     if(l === "matoran") return paragrafi(t, matoran, "lg-mat");
     if(l === "ogham"){ font("TCJ Ogham", "noto-ogham.woff2"); return paragrafi(t, ogham, "lg-ogh"); }
     if(l === "cuneiforme"){ font("TCJ Ugaritico", "noto-ugaritic.woff2"); return paragrafi(t, cuneiforme, "lg-cun"); }
+    if(l === "precursor"){ font("TCJ Precursor", "precursor-alpha.woff2"); return paragrafi(t, function(p){ return esc(senzaAccenti(p)).replace(/\n/g, "<br>"); }, "lg-pre", ' lang="x-precursor"'); }
     if(l === "galattico") return paragrafi(t, galattico, "lg-sga");
     if(l === "marathi" || l === "hindi"){ font("TCJ Devanagari", "noto-devanagari.woff2"); return paragrafi(t, function(p){ return devanagari(p, l === "marathi"); }, "lg-dev", ' lang="' + (l === "marathi" ? "mr" : "hi") + '"'); }
     if(l === "gallifreyano"){ if(opz.img) return '<div class="gf-blocco"><img class="gf-img" src="' + opz.img + '" alt="Testo in gallifreyano"></div>'; return gallifreyano(t); }
