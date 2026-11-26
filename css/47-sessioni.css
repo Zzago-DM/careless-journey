@@ -221,7 +221,11 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-iok .ik-w{display:inline-block;white-space:nowrap;margin-right:.55em}
 .lg-iok .ik-c{height:2.1em;vertical-align:middle;margin:0 .03em}
 .lg-iok .ik-p{vertical-align:middle}
-.lg-tng p,.lg-pre p,.lg-iok p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-dev p{margin:0 0 .9em}
+.lg-shk{line-height:2}
+.lg-shk .sk-w{display:inline-block;white-space:nowrap;margin-right:.6em}
+.lg-shk .sk-c{height:1.5em;vertical-align:middle;margin:0 .06em}
+.lg-shk .sk-p{vertical-align:middle}
+.lg-tng p,.lg-pre p,.lg-iok p,.lg-shk p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-dev p{margin:0 0 .9em}
 /* il Master vede sotto al messaggio come appare al giocatore */
 .msg-anteprima{margin-top:.45rem;padding:.45rem .6rem;border:1px dashed rgba(201,168,76,.35);border-radius:8px;background:rgba(0,0,0,.25)}
 .msg-anteprima small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);opacity:.75;margin-bottom:.25rem}
