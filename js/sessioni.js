@@ -376,8 +376,8 @@
     if(x.lingua && me && me !== "master" && x.x) return { html: inLingua(x.x, { lingue: x.lingua, blocca: x.blocca, pg: me, gf: gfImg ? x.img : "" }).html, gfImg: gfImg };
     if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE){
       /* il Master vede il testo vero e, sotto, come appare al giocatore */
-      var lgM = x.lingua === true ? x.dest : x.lingua, vista = LINGUE.html(x.x, lgM, {});
-      return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 da decifrare" : "") + '</span>'
+      var ognuno = x.lingua === true && x.dest === "gruppo", lgM = x.lingua === true ? x.dest : x.lingua, vista = ognuno ? "" : LINGUE.html(x.x, lgM, {});
+      return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(ognuno ? "ognuno nella sua lingua" : LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 senza «Traduci»" : "") + '</span>'
         + (vista ? '<div class="msg-anteprima"><small>Come lo vede il giocatore</small>' + vista + '</div>' : ""), gfImg: false };
     }
     return { html: x.x ? '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div>' : "", gfImg: false };
@@ -417,8 +417,9 @@
       h += '<div class="msg-scrivi">' + (allegato ? '<div class="msg-alleg"><img src="' + allegato + '" alt=""><button type="button" class="msg-tolgi">✕ Togli immagine</button></div>' : "")
         + '<textarea id="msg-txt" rows="2" placeholder="' + (gr ? "Scrivi al gruppo…" : me === "master" ? "Scrivi a " + esc(CORTO[k]) + "…" : "Scrivi al Master…") + '" aria-label="Messaggio"></textarea>'
         + '<div class="msg-az"><label class="msg-file-b" title="Allega un\'immagine">🖼<input type="file" id="msg-file" accept="image/*" hidden></label>'
-        + (me === "master" && gr ? '<label class="msg-opt"><input type="checkbox" id="msg-mostra"> 📣 Mostra a schermo</label>' : "")
-        + (me === "master" && !gr ? '<label class="msg-opt">✒ <select id="msg-lingua" aria-label="Lingua del messaggio"><option value="">Lingua comune (italiano)</option><option value="sua">Nella sua lingua</option>' + (window.LINGUE ? LINGUE.elenco().map(function(l){ return '<option value="' + l.k + '">' + esc(l.n) + '</option>'; }).join("") : "") + '</select></label><label class="msg-opt"><input type="checkbox" id="msg-blocca"> 🔒 Da decifrare</label><label class="msg-opt"><input type="checkbox" id="msg-mostra"> 📣 Mostra a schermo</label><label class="msg-opt"><input type="checkbox" id="msg-tutti"> A tutti</label>' : "")
+        + (me === "master" ? '<label class="msg-opt">✒ <select id="msg-lingua" aria-label="Lingua del messaggio"><option value="">Lingua comune (italiano)</option><option value="sua">' + (gr ? "Ognuno nella sua lingua" : "Nella sua lingua") + '</option>' + (window.LINGUE ? LINGUE.elenco().map(function(l){ return '<option value="' + l.k + '">' + esc(l.n) + '</option>'; }).join("") : "") + '</select></label>'
+          + '<label class="msg-opt" title="Spuntato: chi legge vede solo i simboli, senza il pulsante «Traduci». Lo capisce solo se lo decifra in gioco. Non spuntato: sotto al messaggio c\'è «Traduci» e il giocatore lo legge in italiano."><input type="checkbox" id="msg-blocca"> 🔒 Senza «Traduci» (da decifrare in gioco)</label>'
+          + '<label class="msg-opt"><input type="checkbox" id="msg-mostra"> 📣 Mostra a schermo</label>' + (gr ? "" : '<label class="msg-opt"><input type="checkbox" id="msg-tutti"> A tutti</label>') : "")
         + '<button type="button" class="msg-invia">Invia</button></div><div class="msg-err" id="msg-err" hidden></div></div>';
       var txt = panel.querySelector("#msg-txt"), val = txt ? txt.value : (panel._bozza || ""), lgS = panel.querySelector("#msg-lingua"), lgV = lgS ? lgS.value : "";
       panel._bozza = val; panel.innerHTML = h;
@@ -471,7 +472,7 @@
     var dest = convSel === "gruppo" ? ["gruppo"] : me === "master" ? (tutti ? CH.slice() : [convSel]) : [me];
     var msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), da: me, t: Date.now(), x: x.slice(0, 4000) };
     if(allegato) msg.img = allegato; if(mostra && me === "master") msg.mostra = true;
-    if(lingua && me === "master" && x && convSel !== "gruppo"){ msg.lingua = lingua; if(blocca) msg.blocca = true; }
+    if(lingua && me === "master" && x){ msg.lingua = lingua; if(blocca) msg.blocca = true; }
     inviando = true; errore(""); panel.querySelector(".msg-invia").disabled = true; panel.querySelector(".msg-invia").textContent = "Invio…";
     Promise.all(dest.map(function(k){
       var tok = tokPer(k);
