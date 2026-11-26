@@ -17,7 +17,7 @@
   var NOMI = { rune: "Rune · Isole Glaciali", gallifreyano: "Gallifreyano · Solcavuoto", aurebesh: "Lingua delle Terre Oscure · Isole Oscure",
     tengwar: "Elfico · Maelstrom", matoran: "Matoran · Folgoranti, Tecnoslayer", ogham: "Ogham · Radianti, Pirati",
     cuneiforme: "Cuneiforme · Radianti, Primordiali", galattico: "Glifi galattici · Radianti, Paradosso",
-    marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", ignota: "Lingua …" };
+    marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", ignota: "Lingua degli Unseen · Occulti" };
   var SEGRETE = { ignota: true };   /* lingue extra: nessuno può tradurle in automatico */
   function lingua(chi){ return LINGUA[chi] || (NOMI[chi] ? chi : ""); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
