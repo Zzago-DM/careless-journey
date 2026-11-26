@@ -515,10 +515,10 @@
     if(m.lingua === true){
       /* ognuno nella sua lingua: una foto per ogni Slayer che ne ha una */
       return CH.filter(function(k){ return LINGUE.di(k); }).reduce(function(q, k){
-        return q.then(function(){ return fotoLingua(m.x, LINGUE.di(k), "✒ Per " + (CORTO[k] || k) + " · " + LINGUE.nome(k)); });
+        return q.then(function(){ return fotoLingua(m.x, LINGUE.di(k), "Per " + (CORTO[k] || k)); });
       }, p);
     }
-    return p.then(function(){ return fotoLingua(m.x, m.lingua, "✒ " + LINGUE.nome(m.lingua)); });
+    return p.then(function(){ return fotoLingua(m.x, m.lingua, ""); });
   }
 
   /* ---------- eliminare i messaggi ---------- */
