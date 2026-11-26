@@ -374,7 +374,12 @@
   function testoMsg(x, me){
     var gfImg = !!(x.lingua && x.img && me !== "master" && chiLingua(x.lingua, me) === "gallifreyano");
     if(x.lingua && me && me !== "master" && x.x) return { html: inLingua(x.x, { lingue: x.lingua, blocca: x.blocca, pg: me, gf: gfImg ? x.img : "" }).html, gfImg: gfImg };
-    if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE) return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(LINGUE.nome(x.lingua === true ? x.dest : x.lingua) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 da decifrare" : "") + '</span>', gfImg: false };
+    if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE){
+      /* il Master vede il testo vero e, sotto, come appare al giocatore */
+      var lgM = x.lingua === true ? x.dest : x.lingua, vista = LINGUE.html(x.x, lgM, {});
+      return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 da decifrare" : "") + '</span>'
+        + (vista ? '<div class="msg-anteprima"><small>Come lo vede il giocatore</small>' + vista + '</div>' : ""), gfImg: false };
+    }
     return { html: x.x ? '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div>' : "", gfImg: false };
   }
   function eliminabile(x, me){ return me === "master" || (x.da === me && !x.del); }

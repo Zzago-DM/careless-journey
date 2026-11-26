@@ -13,7 +13,11 @@
 (function(){
   "use strict";
   var LINGUA = { athena: "rune", asonnes: "gallifreyano", panlan: "aurebesh" };
-  var NOMI = { rune: "Rune anglosassoni", gallifreyano: "Gallifreyano", aurebesh: "Lingua delle Terre Oscure", ignota: "Lingua …" };
+  /* ogni lingua con il suo posto (26/11): l'etichetta compare nel menu del Master */
+  var NOMI = { rune: "Rune · Isole Glaciali", gallifreyano: "Gallifreyano · Solcavuoto", aurebesh: "Lingua delle Terre Oscure · Isole Oscure",
+    tengwar: "Elfico · Maelstrom", matoran: "Matoran · Folgoranti, Tecnoslayer", ogham: "Ogham · Radianti, Pirati",
+    cuneiforme: "Cuneiforme · Radianti, Primordiali", galattico: "Glifi galattici · Radianti, Paradosso",
+    marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", ignota: "Lingua …" };
   var SEGRETE = { ignota: true };   /* lingue extra: nessuno può tradurle in automatico */
   function lingua(chi){ return LINGUA[chi] || (NOMI[chi] ? chi : ""); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -185,17 +189,105 @@
     return '<div class="gf-blocco">' + frasi.map(frase).join("") + '</div>';
   }
 
+
+  /* ---------------- font locali (licenze in media/font/LICENZE-FONT.txt) ---------------- */
+  var fontFatti = {};
+  function font(nome, file, formato){
+    if(fontFatti[nome]) return; fontFatti[nome] = true;
+    var st = document.createElement("style");
+    st.textContent = '@font-face{font-family:"' + nome + '";src:url("media/font/' + file + '") format("' + (formato || "woff2") + '");font-display:swap}';
+    document.head.appendChild(st);
+  }
+  function paragrafi(t, fn, cls, extra){
+    return '<div class="' + cls + '"' + (extra || "") + '>' + t.split(/\n{2,}/).map(function(p){ return "<p>" + fn(p) + "</p>"; }).join("") + '</div>';
+  }
+
+  /* ---------------- elfico: Tengwar, modo d'uso generale (js/tengwar.js, font Tengwar Annatar) ---------------- */
+  function tengwar(t){ if(typeof window.TCJ_TENGWAR !== "function") return esc(t); try { return esc(window.TCJ_TENGWAR(senzaAccenti(t).toLowerCase())).replace(/\n/g, "<br>"); } catch(e){ return esc(t); } }
+
+  /* ---------------- Matoran (Bionicle): un cerchio per lettera, dai glifi di «matoran-alphabet» (MPL 2.0) ---------------- */
+  var MAT = {"0": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/>", "1": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"340\" x2=\"404\" y2=\"20\"/>", "2": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"340\" x2=\"404\" y2=\"20\"/><line x1=\"404\" y1=\"468\" x2=\"404\" y2=\"788\"/>", "3": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"340\" x2=\"404\" y2=\"20\"/><line x1=\"349.5\" y1=\"436.5\" x2=\"75\" y2=\"604\"/><line x1=\"458.5\" y1=\"436.5\" x2=\"733\" y2=\"604\"/>", "4": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"340\" x2=\"404\" y2=\"20\"/><line x1=\"404\" y1=\"468\" x2=\"404\" y2=\"788\"/><line x1=\"340\" y1=\"404\" x2=\"20\" y2=\"404\"/><line x1=\"468\" y1=\"404\" x2=\"788\" y2=\"404\"/>", "5": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"340\" x2=\"404\" y2=\"20\"/><line x1=\"343.5\" y1=\"384.5\" x2=\"39\" y2=\"285.5\"/><line x1=\"464.5\" y1=\"384.5\" x2=\"769\" y2=\"285.5\"/><line x1=\"367\" y1=\"455.5\" x2=\"178\" y2=\"714.5\"/><line x1=\"441\" y1=\"455.5\" x2=\"630\" y2=\"714.5\"/>", "6": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><circle r=\"128\" cx=\"404\" cy=\"404\"/>", "7": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><circle r=\"128\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"276\" x2=\"404\" y2=\"20\"/>", "8": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><circle r=\"128\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"276\" x2=\"404\" y2=\"20\"/><line x1=\"404\" y1=\"532\" x2=\"404\" y2=\"788\"/>", "9": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"404\"/><circle r=\"128\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"276\" x2=\"404\" y2=\"20\"/><line x1=\"295\" y1=\"469\" x2=\"75\" y2=\"604\"/><line x1=\"513\" y1=\"469\" x2=\"733\" y2=\"604\"/>", "a": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"660\"/>", "b": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"660\"/><circle r=\"64\" cx=\"404\" cy=\"148\"/>", "c": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"660\" cy=\"404\"/>", "d": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"660\" cy=\"404\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/>", "e": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"74\" y1=\"212\" x2=\"734\" y2=\"212\"/><line x1=\"74\" y1=\"596\" x2=\"734\" y2=\"596\"/>", "f": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"74\" y1=\"212\" x2=\"734\" y2=\"212\"/>", "g": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/><line x1=\"404\" y1=\"404\" x2=\"788\" y2=\"404\"/>", "h": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"660\"/><circle r=\"64\" cx=\"404\" cy=\"148\"/><line x1=\"212\" y1=\"74\" x2=\"212\" y2=\"734\"/><line x1=\"596\" y1=\"74\" x2=\"596\" y2=\"734\"/>", "i": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/>", "j": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"212\" cy=\"596\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/>", "k": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"404\" y1=\"404\" x2=\"20\" y2=\"404\"/><line x1=\"404\" y1=\"404\" x2=\"676\" y2=\"132\"/><line x1=\"404\" y1=\"404\" x2=\"676\" y2=\"676\"/>", "l": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"596\" cy=\"596\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/>", "m": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"212\" y1=\"74\" x2=\"212\" y2=\"734\"/><line x1=\"596\" y1=\"74\" x2=\"596\" y2=\"734\"/>", "n": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"676\" y1=\"676\" x2=\"132\" y2=\"132\"/>", "o": "<circle r=\"384\" cx=\"404\" cy=\"404\"/>", "p": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"596\" cy=\"212\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/>", "q": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"596\" cy=\"596\"/>", "r": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"596\" cy=\"212\"/><line x1=\"404\" y1=\"20\" x2=\"404\" y2=\"788\"/><line x1=\"404\" y1=\"404\" x2=\"788\" y2=\"404\"/>", "s": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"596\" cy=\"212\"/><circle r=\"64\" cx=\"212\" cy=\"596\"/>", "t": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"20\" y1=\"404\" x2=\"788\" y2=\"404\"/><line x1=\"404\" y1=\"404\" x2=\"404\" y2=\"788\"/>", "u": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"148\"/>", "v": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"404\" cy=\"148\"/><line x1=\"676\" y1=\"676\" x2=\"132\" y2=\"132\"/><line x1=\"676\" y1=\"132\" x2=\"132\" y2=\"676\"/>", "w": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><circle r=\"64\" cx=\"660\" cy=\"404\"/><circle r=\"64\" cx=\"148\" cy=\"404\"/><line x1=\"676\" y1=\"676\" x2=\"132\" y2=\"132\"/><line x1=\"676\" y1=\"132\" x2=\"132\" y2=\"676\"/>", "x": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"676\" y1=\"676\" x2=\"132\" y2=\"132\"/><line x1=\"676\" y1=\"132\" x2=\"132\" y2=\"676\"/>", "y": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"676\" y1=\"676\" x2=\"132\" y2=\"132\"/><line x1=\"404\" y1=\"404\" x2=\"676\" y2=\"132\"/>", "z": "<circle r=\"384\" cx=\"404\" cy=\"404\"/><line x1=\"676\" y1=\"132\" x2=\"132\" y2=\"676\"/>"};
+  function matoran(t){
+    return senzaAccenti(t).toLowerCase().split(/\n/).map(function(riga){
+      return riga.split(/\s+/).filter(Boolean).map(function(w){
+        return '<span class="mt-w">' + w.split("").map(function(c){
+          return MAT[c] ? '<svg class="mt-c" viewBox="0 0 808 808" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="44">' + MAT[c] + '</g></svg>' : '<span class="mt-p">' + esc(c) + '</span>';
+        }).join("") + '</span>';
+      }).join(" ");
+    }).join("<br>");
+  }
+
+  /* ---------------- Ogham ---------------- */
+  var OGH = { b: "ᚁ", l: "ᚂ", f: "ᚃ", v: "ᚃ", w: "ᚃ", s: "ᚄ", n: "ᚅ", h: "ᚆ", d: "ᚇ", t: "ᚈ", c: "ᚉ", k: "ᚉ", q: "ᚊ", m: "ᚋ", g: "ᚌ", z: "ᚎ", r: "ᚏ",
+    a: "ᚐ", o: "ᚑ", u: "ᚒ", e: "ᚓ", i: "ᚔ", j: "ᚔ", y: "ᚔ", p: "ᚚ", x: "ᚉᚄ" };
+  function ogham(t){
+    return senzaAccenti(t).toLowerCase().split(/\n/).map(function(riga){
+      var s = riga.replace(/ng/g, "ᚍ").split("").map(function(c){ return OGH[c] || (c === " " ? " " : /[a-z]/.test(c) ? "" : c); }).join("");
+      return s.trim() ? "᚛" + s.trim() + "᚜" : "";
+    }).join("<br>");
+  }
+
+  /* ---------------- cuneiforme (alfabeto ugaritico) ---------------- */
+  var UGA = { a: "𐎀", b: "𐎁", g: "𐎂", d: "𐎄", h: "𐎅", w: "𐎆", v: "𐎆", z: "𐎇", y: "𐎊", j: "𐎊", k: "𐎋", c: "𐎋", l: "𐎍", m: "𐎎", n: "𐎐", s: "𐎒",
+    p: "𐎔", f: "𐎔", q: "𐎖", r: "𐎗", t: "𐎚", i: "𐎛", u: "𐎜", e: "𐎓", o: "𐎈", x: "𐎋𐎒" };
+  function cuneiforme(t){ return senzaAccenti(t).toLowerCase().split("").map(function(c){ return UGA[c] || (c === " " ? "𐎟" : c === "\n" ? "<br>" : /[a-z]/.test(c) ? "" : esc(c)); }).join(""); }
+
+  /* ---------------- glifi galattici (Standard Galactic Alphabet, resa in Unicode) ---------------- */
+  var SGA = { a: "ᔑ", b: "ʖ", c: "ᓵ", d: "↸", e: "ᒷ", f: "⎓", g: "⊣", h: "⍑", i: "╎", j: "⋮", k: "ꖌ", l: "ꖎ", m: "ᒲ", n: "リ", o: "𝙹", p: "!¡", q: "ᑑ", r: "∷", s: "ᓭ",
+    t: "ℸ ̣", u: "⚍", v: "⍊", w: "∴", x: " ̇/", y: "||", z: "⨅" };
+  function galattico(t){ return senzaAccenti(t).toLowerCase().split("").map(function(c){ return SGA[c] || (c === "\n" ? "<br>" : esc(c)); }).join(""); }
+
+  /* ---------------- marathi e hindi: l'italiano scritto in devanagari (non è una traduzione) ---------------- */
+  var DV_V = { a: ["अ", ""], e: ["ए", "े"], i: ["इ", "ि"], o: ["ओ", "ो"], u: ["उ", "ु"] };
+  function devanagari(t, marathi){
+    var s = senzaAccenti(t).toLowerCase(), o = "", i = 0;
+    function cons(i){
+      var r3 = s.substr(i, 3), r2 = s.substr(i, 2), c = s[i], n = s[i + 1] || "";
+      if(r3 === "sci" || r3 === "sce") return ["श", 2];
+      if(r2 === "gn") return ["ञ", 2];
+      if(r2 === "gl" && n === "l" && s[i + 2] === "i") return ["ल्य", 3];
+      if(r2 === "ch") return ["क", 2]; if(r2 === "gh") return ["ग", 2]; if(r2 === "qu") return ["क्व", 2];
+      if(c === "c") return [/[ei]/.test(n) ? "च" : "क", 1];
+      if(c === "g") return [/[ei]/.test(n) ? "ज" : "ग", 1];
+      if(c === "l" && marathi && n === "l") return ["ळ", 2];
+      var M = { b: "ब", d: "द", f: "फ़", j: "ज", k: "क", l: "ल", m: "म", n: "न", p: "प", q: "क", r: "र", s: "स", t: "त", v: "व", w: "व", x: "क्स", y: "य", z: "ज़" };
+      return M[c] ? [M[c], 1] : null;
+    }
+    while(i < s.length){
+      var c = s[i];
+      if(c === "h"){ i++; continue; }
+      if(DV_V[c]){ o += DV_V[c][0]; i++; continue; }
+      var k = cons(i);
+      if(k){
+        i += k[1];
+        if(k[0] === "च" || k[0] === "ज" || k[0] === "श"){ if(s[i] === "i" && /[aeou]/.test(s[i + 1] || "")) i++; }   /* ci, gi, sci davanti a vocale: la i non si legge */
+        var v = s[i];
+        if(DV_V[v]){ o += k[0] + DV_V[v][1]; i++; }
+        else o += k[0] + "्";
+        continue;
+      }
+      o += c === "\n" ? "<br>" : esc(c); i++;
+    }
+    return o;
+  }
+
   /* ---------------- l'uscita ---------------- */
   function html(t, pg, opz){
     var l = lingua(pg); opz = opz || {};
     if(l === "rune"){ caricaFontRune(); return '<div class="lg-rune" lang="ang">' + t.split(/\n{2,}/).map(function(p){ return "<p>" + esc(rune(p)).replace(/\n/g, "<br>") + "</p>"; }).join("") + '</div>'; }
     if(l === "aurebesh"){ caricaFontAur(); return '<div class="lg-aur" lang="x-aurebesh">' + t.split(/\n{2,}/).map(function(p){ return "<p>" + esc(aurebesh(p)).replace(/\n/g, "<br>") + "</p>"; }).join("") + '</div>'; }
     if(l === "ignota") return '<div class="lg-ign">' + t.split(/\n{2,}/).map(function(p){ return "<p>" + esc(ignota(p)).replace(/\n/g, "<br>") + "</p>"; }).join("") + '</div>';
+    if(l === "tengwar"){ font("TCJ Tengwar", "tengwar-annatar.woff", "woff"); return paragrafi(t, tengwar, "lg-tng", ' lang="x-tengwar"'); }
+    if(l === "matoran") return paragrafi(t, matoran, "lg-mat");
+    if(l === "ogham"){ font("TCJ Ogham", "noto-ogham.woff2"); return paragrafi(t, ogham, "lg-ogh"); }
+    if(l === "cuneiforme"){ font("TCJ Ugaritico", "noto-ugaritic.woff2"); return paragrafi(t, cuneiforme, "lg-cun"); }
+    if(l === "galattico") return paragrafi(t, galattico, "lg-sga");
+    if(l === "marathi" || l === "hindi"){ font("TCJ Devanagari", "noto-devanagari.woff2"); return paragrafi(t, function(p){ return devanagari(p, l === "marathi"); }, "lg-dev", ' lang="' + (l === "marathi" ? "mr" : "hi") + '"'); }
     if(l === "gallifreyano"){ if(opz.img) return '<div class="gf-blocco"><img class="gf-img" src="' + opz.img + '" alt="Testo in gallifreyano"></div>'; return gallifreyano(t); }
     return null;   /* nessuna lingua (o non ancora pronta): chi chiama mostra l'italiano */
   }
   window.LINGUE = {
-    html: html, rune: rune, ignota: ignota, gallifreyano: gallifreyano,
+    html: html, rune: rune, ignota: ignota, gallifreyano: gallifreyano, ogham: ogham, cuneiforme: cuneiforme, galattico: galattico, devanagari: devanagari,
     di: lingua,
     nome: function(chi){ return NOMI[lingua(chi)] || ""; },
     pronta: function(chi){ return !!lingua(chi); },

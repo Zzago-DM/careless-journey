@@ -207,3 +207,16 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-aur p{margin:0 0 .9em}
 .msg-opt select{background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(232,200,112,.3);font:inherit;font-size:.8rem;padding:.15rem .3rem;max-width:11rem}
 #mses .mses-lg select{max-width:100%}
+/* lingue aggiunte il 26/11 (js/lingue.js) */
+.lg-tng{font-family:"TCJ Tengwar",serif;font-size:1.45em;line-height:2.1;word-spacing:.15em}
+.lg-mat{line-height:1.9}
+.lg-mat .mt-w{display:inline-flex;gap:.12em;margin-right:.55em;white-space:nowrap;vertical-align:middle}
+.lg-mat .mt-c{width:1.25em;height:1.25em}
+.lg-ogh{font-family:"TCJ Ogham","Segoe UI Historic",serif;font-size:1.3em;letter-spacing:.02em;word-break:break-all}
+.lg-cun{font-family:"TCJ Ugaritico","Segoe UI Historic",serif;font-size:1.25em;letter-spacing:.08em;word-break:break-all}
+.lg-sga{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Math",system-ui,sans-serif;letter-spacing:.12em;word-spacing:.3em}
+.lg-dev{font-family:"TCJ Devanagari","Noto Sans Devanagari","Nirmala UI",sans-serif;font-size:1.1em;line-height:1.8}
+.lg-tng p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-dev p{margin:0 0 .9em}
+/* il Master vede sotto al messaggio come appare al giocatore */
+.msg-anteprima{margin-top:.45rem;padding:.45rem .6rem;border:1px dashed rgba(201,168,76,.35);border-radius:8px;background:rgba(0,0,0,.25)}
+.msg-anteprima small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);opacity:.75;margin-bottom:.25rem}
