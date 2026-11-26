@@ -4,3 +4,4 @@ Font usati dal sito per le lingue degli Slayer:
 - tengwar-annatar.woff — Tengwar Annatar di Johan Winge, freeware, distribuito con tengwarjs di Kris Kowal (licenza MIT)
 I glifi Matoran sono generati con «matoran-alphabet» di JrMasterModelBuilder (Mozilla Public License 2.0).
 - precursor-alpha.woff2 — «Precursor Alpha» di Sarah Combs, font amatoriale gratuito per uso non commerciale; alfabeto Precursor © Naughty Dog (Jak and Daxter). Usato solo su questo sito personale, senza scopo di lucro.
+- Iokharic: lettere ridisegnate come vettori dall'alfabeto fornito dal Master (nessun font esterno).
