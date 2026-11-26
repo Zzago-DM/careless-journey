@@ -395,10 +395,9 @@ PL_COMB["Kharabak"] = {
   pa: 8, mov: 8,
   stati: "Token terrestri. Sanguinamento dagli spuntoni.",
   leggeri: "artigliata con le due chele (massimo 4 di fila)", pesanti: "spazzata laterale con l'addome, carica breve",
-  colpiL: 2,
   note: [
     "È il Behemoth più rapido: 8 punti azione, fa molti attacchi uno dopo l'altro.",
-    "Artigliata: due colpi, uno per chela, e ognuno si schiva a parte. Le due chele possono colpire lo stesso Slayer o due Slayer vicini.",
+    "Artigliata: un colpo solo, un dado. Se il Master vuole, può tirare una seconda volta per l'altra chela (anche su un altro Slayer vicino); ogni colpo si schiva a parte.",
     "Ha spuntoni sulle zampe anteriori. Dopo il Lancio degli spuntoni ci mettono 2 round a ricrescere.",
     "Chi viene colpito dagli spuntoni: tiro salvezza COST CD 13, se fallisce Sanguinamento.",
     "Furia al 75% e al 30% dei PV; si aethercarica spendendo 5 cariche."

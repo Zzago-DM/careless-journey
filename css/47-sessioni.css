@@ -86,7 +86,7 @@ html.ses-aperta{overflow:hidden}
 .msg-badge{min-width:1.3rem;height:1.3rem;border-radius:1rem;background:#c84848;color:#fff;font-size:.7rem;display:flex;align-items:center;justify-content:center;padding:0 .3rem;font-family:system-ui,sans-serif}
 #msg-tab.nuovo{animation:msgPulse 2s ease-in-out infinite}
 @keyframes msgPulse{50%{box-shadow:-4px 4px 18px rgba(0,0,0,.35),0 0 18px rgba(232,200,112,.5)}}
-#msg-panel{position:fixed;top:0;right:0;bottom:0;z-index:8500;width:min(380px,100vw);display:flex;flex-direction:column;background:linear-gradient(180deg,#11141d,#0b0d13);border-left:1px solid rgba(var(--gold-rgb,200,168,75),.35);box-shadow:-20px 0 50px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .28s ease;padding:calc(.9rem + env(safe-area-inset-top,0px)) calc(.9rem + env(safe-area-inset-right,0px)) calc(.9rem + env(safe-area-inset-bottom,0px)) .9rem;color:var(--text,#d0c8b8)}
+#msg-panel{position:fixed;top:0;right:0;bottom:0;z-index:8500;width:min(460px,100vw);display:flex;flex-direction:column;background:linear-gradient(180deg,#11141d,#0b0d13);border-left:1px solid rgba(var(--gold-rgb,200,168,75),.35);box-shadow:-20px 0 50px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .28s ease;padding:calc(.9rem + env(safe-area-inset-top,0px)) calc(.9rem + env(safe-area-inset-right,0px)) calc(.9rem + env(safe-area-inset-bottom,0px)) .9rem;color:var(--text,#d0c8b8)}
 #msg-panel.aperto{transform:none}
 .msg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;margin-bottom:.6rem}
 .msg-sub{font-family:"Cinzel",Georgia,serif;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text2,#908878)}
