@@ -75,6 +75,8 @@
   }
   window.TCJTG = {
     pronto: function(){ var t = tg(); return !!(t.token && t.chat); },
+    /* testo già in HTML di Telegram (la chat di gruppo del sito lo usa per «Anche su Telegram») */
+    testo: function(html){ return tgInvia(html); },
     gruppo: function(){ return tg().nome || ""; },
     foto: function(src, didascalia){ return tgFoto(src, didascalia ? "<b>" + h(didascalia) + "</b>" : ""); },
     /* qualità piena: il file così com'è (mappe grandi, GIF animate) */
@@ -287,7 +289,7 @@
         + '<label class="mses-l mses-grow">Titolo della sessione precedente (facoltativo)<input type="text" id="mses-tit" maxlength="80" placeholder="Es. Il cielo sopra Ramsgate" value="' + esc(prec && prec.titolo || "") + '"></label></div>'
         + '<label class="mses-l">Riassunto della sessione precedente<textarea id="mses-ria" rows="6" placeholder="Lo scriviamo insieme in chat e lo incolli qui. Lascia una riga vuota tra un paragrafo e l\'altro.">' + esc(prec && prec.riassunto || "") + '</textarea></label>'
         + '<div class="mses-lg"><label class="mses-l">✒ Lingua del riassunto<select id="mses-lg">'
-          + [["", "Italiano per tutti"], ["sua", "Nella lingua di ogni Slayer (Athena in rune, Asonnes in gallifreyano, Pan Lan nella lingua delle Terre Oscure)"]].concat(window.LINGUE ? LINGUE.elenco().map(function(l){ return [l.k, "Tutti in " + l.n]; }) : [])
+          + [["", "Lingua comune per tutti"], ["sua", "Nella lingua di ogni Slayer (Athena in rune, Asonnes in gallifreyano, Pan Lan nella lingua delle Terre Oscure)"]].concat(window.LINGUE ? LINGUE.elenco().map(function(l){ return [l.k, "Tutti in " + l.n]; }) : [])
             .map(function(o){ var v = bozzaLg.on === true ? "sua" : (bozzaLg.on || ""); return '<option value="' + o[0] + '"' + (v === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>'; }).join("") + '</select></label>'
         + '<label class="mses-ck mses-sub"><input type="checkbox" id="mses-bl"' + (bozzaLg.blocca ? " checked" : "") + '> 🔒 Da decifrare: niente pulsante «Traduci»</label>'
         + '<label class="mses-l mses-sub">Immagine in gallifreyano (facoltativa: dal traduttore ufficiale, al posto del disegno automatico)<input type="file" id="mses-gf" accept="image/*"></label>'

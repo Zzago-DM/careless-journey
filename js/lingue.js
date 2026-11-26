@@ -18,7 +18,7 @@
     tengwar: "Elfico · Maelstrom", matoran: "Matoran · Folgoranti, Tecnoslayer", ogham: "Ogham · Radianti, Pirati",
     cuneiforme: "Cuneiforme · Radianti, Primordiali", galattico: "Glifi galattici · Radianti, Paradosso",
     marathi: "Marathi · Ardenti, Amorlarien", hindi: "Hindi · Ardenti, Gothzian", precursor: "Precursor · Folgoranti, Ostinguard", iokharic: "Iokharic · Terrestri, Slayer di Frontiera", sheikah: "Sheikah · Terrestri, Thornguard", ignota: "Lingua degli Unseen · Occulti" };
-  var SEGRETE = { ignota: true };   /* lingue extra: nessuno può tradurle in automatico */
+  var SEGRETE = {};   /* lingue che nessuno può tradurre in automatico (26/11: anche gli Unseen ora si traducono) */
   function lingua(chi){ return LINGUA[chi] || (NOMI[chi] ? chi : ""); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function senzaAccenti(t){ return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, ""); }

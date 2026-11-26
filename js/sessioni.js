@@ -419,7 +419,8 @@
         + '<div class="msg-az"><label class="msg-file-b" title="Allega un\'immagine">🖼<input type="file" id="msg-file" accept="image/*" hidden></label>'
         + (me === "master" ? '<label class="msg-opt">✒ <select id="msg-lingua" aria-label="Lingua del messaggio"><option value="">Lingua comune (italiano)</option><option value="sua">' + (gr ? "Ognuno nella sua lingua" : "Nella sua lingua") + '</option>' + (window.LINGUE ? LINGUE.elenco().map(function(l){ return '<option value="' + l.k + '">' + esc(l.n) + '</option>'; }).join("") : "") + '</select></label>'
           + '<label class="msg-opt" title="Spuntato: chi legge vede solo i simboli, senza il pulsante «Traduci». Lo capisce solo se lo decifra in gioco. Non spuntato: sotto al messaggio c\'è «Traduci» e il giocatore lo legge in italiano."><input type="checkbox" id="msg-blocca"> 🔒 Senza «Traduci» (da decifrare in gioco)</label>'
-          + '<label class="msg-opt"><input type="checkbox" id="msg-mostra"> 📣 Mostra a schermo</label>' + (gr ? "" : '<label class="msg-opt"><input type="checkbox" id="msg-tutti"> A tutti</label>') : "")
+          + '<label class="msg-opt"><input type="checkbox" id="msg-mostra"> 📣 Mostra a schermo</label>'
+          + (gr && window.TCJTG && TCJTG.pronto() ? '<label class="msg-opt" title="Il bot manda lo stesso messaggio nel gruppo Telegram' + (TCJTG.gruppo() ? " «" + esc(TCJTG.gruppo()) + "»" : "") + '"><input type="checkbox" id="msg-tg"> 📨 Anche su Telegram</label>' : "") + (gr ? "" : '<label class="msg-opt"><input type="checkbox" id="msg-tutti"> A tutti</label>') : "")
         + '<button type="button" class="msg-invia">Invia</button></div><div class="msg-err" id="msg-err" hidden></div></div>';
       var txt = panel.querySelector("#msg-txt"), val = txt ? txt.value : (panel._bozza || ""), lgS = panel.querySelector("#msg-lingua"), lgV = lgS ? lgS.value : "";
       panel._bozza = val; panel.innerHTML = h;
@@ -467,6 +468,7 @@
     if(inviando || !panel) return;
     var me = io(), t = panel.querySelector("#msg-txt"), x = (t.value || "").trim();
     if(!x && !allegato) return;
+    var suTg = me === "master" && convSel === "gruppo" && !!(panel.querySelector("#msg-tg") || {}).checked;
     var mostra = !!(panel.querySelector("#msg-mostra") || {}).checked, tutti = !!(panel.querySelector("#msg-tutti") || {}).checked;
     var lgv = (panel.querySelector("#msg-lingua") || {}).value || "", lingua = lgv === "sua" ? true : lgv, blocca = lingua && !!(panel.querySelector("#msg-blocca") || {}).checked;
     var dest = convSel === "gruppo" ? ["gruppo"] : me === "master" ? (tutti ? CH.slice() : [convSel]) : [me];
@@ -486,10 +488,13 @@
         d.m = m; d.tipo = "messaggi";
       }, (k === "gruppo" ? "Chat di gruppo: messaggio " : "Messaggio ") + (me === "master" ? "del Master" : "di " + (CORTO[me] || me))).then(function(d){ CONV[k].m = d.m; CONV[k].etag = null; salvaJ("tcjmsg_" + k, { m: d.m.slice(-60) }); });
     })).then(function(){
+      if(suTg) return versoTelegram(msg).catch(function(){ return "no"; });
+    }).then(function(esito){
       inviando = false; allegato = null;
       if(!panel) return;
       t = panel.querySelector("#msg-txt"); if(t) t.value = ""; panel._bozza = "";
       disegnaPanel(); suono("ping");
+      if(esito === "no") errore("Messaggio inviato sul sito, ma non su Telegram: controlla il bot nella sezione Sessione di gioco.");
     }).catch(function(e){
       inviando = false;
       var st = e && e.status;
@@ -497,6 +502,26 @@
       var b = panel && panel.querySelector(".msg-invia"); if(b){ b.disabled = false; b.textContent = "Invia"; }
     });
   }
+  /* ---------- «Anche su Telegram»: il bot ripete nel gruppo il messaggio del Master ---------- */
+  var TG_TESTO = { rune: 1, ogham: 1, cuneiforme: 1, galattico: 1, marathi: 1, hindi: 1 };   /* lingue fatte di lettere normali, che Telegram sa mostrare */
+  function testoTelegram(m){
+    if(!m.x) return "";
+    if(!m.lingua || !window.LINGUE) return esc(m.x);
+    if(m.lingua === true) return "✒ <i>Un messaggio per ognuno nella sua lingua: leggetelo nella chat del sito.</i>";
+    var l = m.lingua, nome = LINGUE.nome(l);
+    if(TG_TESTO[l]){
+      var d = document.createElement("div"); d.innerHTML = (LINGUE.html(m.x, l, {}) || "").replace(/<br\s*\/?>/g, "\n").replace(/<\/p>/g, "\n\n");
+      return "✒ <i>" + esc(nome) + "</i>\n" + esc(d.textContent.trim());
+    }
+    return "✒ <i>Un messaggio in " + esc(nome) + ": leggetelo nella chat del sito.</i>";
+  }
+  function versoTelegram(m){
+    var t = testoTelegram(m), p = Promise.resolve();
+    if(m.img) p = p.then(function(){ return fetch(m.img).then(function(r){ return r.blob(); }).then(function(b){ return TCJTG.file ? TCJTG.foto(b, "") : null; }); });
+    if(t) p = p.then(function(){ return TCJTG.testo(t); });
+    return p;
+  }
+
   /* ---------- eliminare i messaggi ---------- */
   function conferma(o){ return typeof tcjConferma === "function" ? tcjConferma(o) : Promise.resolve(window.confirm(o.titolo)); }
   /* cambia la lista dei messaggi di una conversazione e la salva; fn(m) restituisce la lista nuova */
