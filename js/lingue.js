@@ -41,13 +41,12 @@
   }
 
   /* ---------------- lingua … ---------------- */
-  var OCC = { a: "ㅏ", b: "б", c: "c", d: "δ", e: "э", f: "φ", g: "γ", h: "ㅎ", i: "и", j: "ㅈ", k: "ㅋ", l: "λ", m: "ㅁ", n: "n", o: "ω",
-    p: "π", q: "ξ", r: "ㄹ", s: "σ", t: "t", u: "u", v: "v", w: "w", x: "x", y: "y", z: "з" };
+  var OCC = { a: "ㅏ", b: "б", c: "ц", d: "δ", e: "э", f: "φ", g: "γ", h: "ㅎ", i: "и", j: "ㅈ", k: "ㅋ", l: "λ", m: "ㅁ", n: "ㄴ", o: "ω",
+    p: "π", q: "ξ", r: "ㄹ", s: "σ", t: "τ", u: "ㅜ", v: "ㅂ", w: "ш", x: "ж", y: "ㅛ", z: "з" };   /* 27/11: ogni lettera ha il suo segno, niente S finale diversa */
   function ignota(t){
     var s = senzaAccenti(t).toLowerCase(), o = "";
     for(var i = 0; i < s.length; i++){
       var c = s[i];
-      if(c === "s" && !/[a-z]/.test(s[i + 1] || "") && /[a-z]/.test(s[i - 1] || "")){ o += "ς"; continue; }   /* «s» da sola resta σ, come nel traduttore */
       o += OCC[c] || c;
     }
     return o;
