@@ -25,13 +25,10 @@
 
   /* ---------------- rune anglosassoni (Futhorc) ---------------- */
   var RUNE = { a: "ᚪ", b: "ᛒ", c: "ᚳ", d: "ᛞ", e: "ᛖ", f: "ᚠ", g: "ᚷ", h: "ᚻ", i: "ᛁ", j: "ᛄ", k: "ᛣ", l: "ᛚ", m: "ᛗ", n: "ᚾ", o: "ᚩ",
-    p: "ᛈ", q: "ᛢ", r: "ᚱ", s: "ᛋ", t: "ᛏ", u: "ᚢ", v: "ᚠ", w: "ᚹ", x: "ᛉ", y: "ᚣ", z: "ᛋ" };
-  var RUNE2 = { th: "ᚦ", ng: "ᛝ", ea: "ᛠ", st: "ᛥ", ae: "ᚫ", oe: "ᛟ" };
+    p: "ᛈ", q: "ᛢ", r: "ᚱ", s: "ᛋ", t: "ᛏ", u: "ᚢ", v: "ᚦ", w: "ᚹ", x: "ᛉ", y: "ᚣ", z: "ᛝ" };   /* 27/11: lettera per lettera, ogni lettera ha la sua runa */
   function rune(t){
     var s = senzaAccenti(t).toLowerCase(), o = "";
     for(var i = 0; i < s.length; i++){
-      var d = s.substr(i, 2);
-      if(RUNE2[d]){ o += RUNE2[d]; i++; continue; }
       var c = s[i];
       o += RUNE[c] || (c === "'" || c === "’" ? "×" : c === "." || c === ":" ? "᛫" : c);
     }
