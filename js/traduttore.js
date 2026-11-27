@@ -1,7 +1,7 @@
 /* Traduttore delle lingue (27/11) — Area dello Slayer › «🗝 Traduttore».
    Usa SOLO LINGUE.html (js/lingue.js), la stessa funzione della chat e dei messaggi: i simboli sono identici per costruzione.
    - Master (Zona Master aperta): tutte le lingue + la tabella «chi conosce cosa» per ogni Slayer.
-   - Slayer (area aperta): solo le lingue che il Master gli ha fatto conoscere (js/sessioni.js › tcjConosce).
+   - Tutti gli altri (anche senza accesso): tutte le lingue, con i soli nomi della campagna. La tabella «chi conosce» serve solo alla chat (testo in chiaro).
    Due modi: «Scrivi» (testo → simboli) e «Leggi» (tastiera di simboli → testo). Più il foglio dell'alfabeto in PDF.
    Ai giocatori si mostra solo il nome della campagna (Isole Glaciali, Thornguard…), mai quello della scrittura reale. */
 (function(){
@@ -15,8 +15,7 @@
   function pgs(){ return typeof SC_CHARS !== "undefined" ? SC_CHARS : []; }
   function disponibili(me){
     var tutte = LINGUE.elenco();
-    if(me === "master") return tutte;
-    return tutte.filter(function(l){ return window.tcjConosce && window.tcjConosce(me, l.k); });
+    return tutte;   /* aperto a tutti (27/11): sono informazioni da biblioteca, chiunque può leggere e tradurre */
   }
   /* un simbolo singolo, come lo disegna la chat; per il Solcavuoto si inquadra solo la lettera sul cerchio */
   function simbolo(c, k){
@@ -30,7 +29,6 @@
   function chiudi(){ if(!ov || PAGINA) return; ov.parentNode.removeChild(ov); ov = null; document.documentElement.classList.remove("trd-aperto"); }
   function apri(){
     var me = io();
-    if(!me && !PAGINA){ alert("Apri prima la tua Area dello Slayer (o la Zona Master)."); return; }
     if(!ov && PAGINA){ ov = document.getElementById("trd-app"); ov.addEventListener("click", clic); ov.addEventListener("input", scrivi); ov.addEventListener("change", cambio); }
     if(!ov){
       ov = document.createElement("div"); ov.className = "trd-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Traduttore");
@@ -48,10 +46,8 @@
     if(L.length && !L.some(function(l){ return l.k === stato.k; })) stato.k = L[0].k;
     if(!L.length) stato.k = "";
     var h = '<div class="trd-box"><div class="trd-testa"><b>🗝 Traduttore</b>' + (PAGINA ? (window.tcjTrdChi ? window.tcjTrdChi() : "") : '<button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button>') + '</div>';
-    if(!me){
-      h += '<p class="trd-vuoto">Non hai ancora fatto l\'accesso su questo dispositivo.<br><small>Apri il sito della campagna, entra nella tua Area dello Slayer con la tua chiave, poi torna qui.</small></p>';
-    } else if(!L.length){
-      h += '<p class="trd-vuoto">Non conosci ancora nessuna lingua.<br><small>Quando ne imparerai una in gioco, il Master te la sbloccherà qui.</small></p>';
+    if(!L.length){
+      h += '<p class="trd-vuoto">Nessuna lingua disponibile.</p>';
     } else {
       h += '<label class="trd-sel">Lingua <select data-c="lingua">' + L.map(function(l){ return '<option value="' + l.k + '"' + (l.k === stato.k ? " selected" : "") + '>' + esc(me === "master" ? l.n : luogo(l.n)) + '</option>'; }).join("") + '</select></label>';
       h += '<div class="trd-tab"><button type="button" data-a="modo" data-v="scrivi" class="' + (stato.modo === "scrivi" ? "on" : "") + '">✒ Scrivi</button><button type="button" data-a="modo" data-v="leggi" class="' + (stato.modo === "leggi" ? "on" : "") + '">🔍 Leggi</button><button type="button" data-a="modo" data-v="alfabeto" class="' + (stato.modo === "alfabeto" ? "on" : "") + '">🔤 Alfabeto</button></div>';
@@ -119,7 +115,13 @@
   document.addEventListener("keydown", function(e){ if(ov && e.key === "Escape") chiudi(); });
   if(window.tcjConosciuteAscolta) window.tcjConosciuteAscolta(function(){ bozza = null; if(ov) disegna(); });
 
-  /* pulsante nella barra dell'Area dello Slayer, accanto al Diario di bordo */
+  /* pulsante nel menu in alto (per tutti, accanto a «Cerca») e nella barra dell'Area dello Slayer */
+  (function(){
+    var cerca = document.querySelector("nav .sk-btn"); if(!cerca) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "sk-btn"; b.id = "trd-nav"; b.textContent = "🗝 Traduttore"; b.title = "Traduttore delle lingue delle isole";
+    b.addEventListener("click", apri);
+    cerca.parentNode.insertBefore(b, cerca.nextSibling);
+  })();
   (function(){
     var bar = document.querySelector("#scheda .pa-bar"); if(!bar) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn"; b.id = "trd-btn"; b.textContent = "🗝 Traduttore";
