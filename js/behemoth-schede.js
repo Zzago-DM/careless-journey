@@ -27,11 +27,12 @@ function photo(b){var base=slug(b.n),names=[base,base.replace(/_/g,"-")].concat(
 /* scheda completa: dati, attacchi, speciali, parti con loot e rotture, bottino (js/beh-scheda-dati.js) */
 function riga(k,v){return v===""||v==null?"":'<div class="bs-dato"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
 /* scheda per i giocatori (27/11): niente statistiche, niente costi né dadi, niente rotture.
-   Solo taglia, abilità (nome e cosa fanno), parti con il loro bottino e cosa dà abbattendolo. La scheda completa resta nella Plancia del Master. */
+   Solo taglia, nomi delle abilità, parti con il loro bottino e cosa dà abbattendolo. La scheda completa resta nella Plancia del Master. */
 function scheda(S){var h="";
   if(S.taglia)h+='<div class="mae-sec"><div class="bs-dati">'+riga("Taglia",esc(S.taglia))+'</div></div>';
-  var ab=S.attacchi.map(function(a){return '<li><b>'+esc(a.n)+'</b>'+(a.es?'<div class="bs-n">'+esc(a.es)+'</div>':"")+'</li>';})
-    .concat(S.speciali.map(function(a){return '<li'+(a.finale?' class="fin"':'')+'><b>'+esc(a.n)+'</b>'+(a.finale?' <span class="bs-c">mossa finale</span>':"")+(a.nota?'<div class="bs-n">'+esc(a.nota)+'</div>':"")+'</li>';}));
+  /* solo i nomi: cosa fanno lo scoprono i giocatori combattendo */
+  var ab=S.attacchi.map(function(a){return '<li><b>'+esc(a.n)+'</b></li>';})
+    .concat(S.speciali.map(function(a){return '<li'+(a.finale?' class="fin"':'')+'><b>'+esc(a.n)+'</b></li>';}));
   if(ab.length)h+='<div class="mae-sec"><h4>Abilità</h4><ul class="bs-atk">'+ab.join("")+'</ul></div>';
   if(S.parti.length)h+='<div class="mae-sec"><h4>Parti e bottino</h4><ul class="beh-parts bs-parts">'+S.parti.map(function(x){return '<li><div class="bs-ph"><span class="pn">'+esc(x.l)+(x.q>1?'<span class="pq">×'+x.q+'</span>':'')+'</span><span class="pm">'+esc(x.loot)+(x.resa>1?" ×"+x.resa:"")+' · '+esc(x.rar)+'</span></div></li>';}).join("")+'</ul></div>';
   if(S.uccisione.length)h+='<div class="mae-sec"><h4>Abbattendolo si ottiene</h4><p>'+S.uccisione.map(function(x){return esc(x.m)+' <small>('+esc(x.r)+')</small>';}).join(" · ")+'</p></div>';
