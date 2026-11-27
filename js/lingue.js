@@ -112,7 +112,7 @@
   function parola(p){
     var S = lettere(p); if(!S.length) return null;
     var n = S.length, R = Math.max(26, n * 11), step = Math.PI * 2 / n;
-    var rc = Math.min(R * .36, R * Math.sin(step / 2) * .82), rv = Math.max(3, rc * .3);
+    var rc = n === 1 ? R * .36 : Math.min(R * .36, R * Math.sin(step / 2) * .82), rv = Math.max(3, rc * .3);   /* una lettera sola: sin(π)=0 la faceva sparire */
     var g = [], tagli = [];
     S.forEach(function(s, i){
       var th = Math.PI / 2 - i * step;                  /* dal basso, in senso antiorario */
