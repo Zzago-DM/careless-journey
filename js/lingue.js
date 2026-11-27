@@ -362,7 +362,7 @@
       box.innerHTML = testa + corpo; document.head.appendChild(st); document.body.appendChild(box);
       var pronti = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       return pronti.then(function(){ return new Promise(function(r){ setTimeout(r, 120); }); }).then(function(){
-        var H = Math.ceil(box.getBoundingClientRect().height) + 12;
+        var H = Math.ceil(box.getBoundingClientRect().height) + 1;
         document.body.removeChild(box); document.head.removeChild(st);
         var xs = new XMLSerializer().serializeToString(new DOMParser().parseFromString('<div xmlns="http://www.w3.org/1999/xhtml" class="tcj-foto">' + testa + corpo + '</div>', "text/html").body.firstChild);
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' + css.replace(/</g, "\\3c ") + '</style>' + xs + '</div></foreignObject></svg>';

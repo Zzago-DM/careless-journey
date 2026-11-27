@@ -25,7 +25,7 @@
   }
 
   var PAGINA = !!window.TCJ_TRD_PAGINA, BASE = window.TCJ_BASE || "";   /* PAGINA: sito separato tcj-traduttore, disegna dentro #trd-app */
-  var ov = null, stato = { k: "", modo: "scrivi", testo: "", letto: "" };
+  var ov = null, stato = { k: "", modo: "scrivi", testo: "", letto: "", vista: "trad" };
   function chiudi(){ if(!ov || PAGINA) return; ov.parentNode.removeChild(ov); ov = null; document.documentElement.classList.remove("trd-aperto"); }
   function apri(){
     var me = io();
@@ -38,13 +38,19 @@
     if(window.tcjConosciuteCarica) window.tcjConosciuteCarica().then(function(){ if(ov) disegna(); });
     disegna();
   }
-  window.tcjTraduttore = apri;
+  window.tcjTraduttore = function(){ stato.vista = "trad"; apri(); };
+  /* solo Master: la tabella «chi conosce quale lingua» (dal pannello Messaggi e dalla Zona Master), mai nel traduttore pubblico */
+  window.tcjLingueMaster = function(){ if(io() !== "master" || PAGINA) return; stato.vista = "lingue"; apri(); };
 
   function disegna(){
     if(!ov) return;
     var me = io(), L = disponibili(me);
     if(L.length && !L.some(function(l){ return l.k === stato.k; })) stato.k = L[0].k;
     if(!L.length) stato.k = "";
+    if(stato.vista === "lingue" && me === "master" && !PAGINA){
+      ov.innerHTML = '<div class="trd-box"><div class="trd-testa"><b>🗝 Chi conosce quale lingua</b><button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button></div>' + tabellaMaster() + '</div>';
+      return;
+    }
     var h = '<div class="trd-box"><div class="trd-testa"><b>🗝 Traduttore</b>' + (PAGINA ? (window.tcjTrdChi ? window.tcjTrdChi() : "") : '<button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button>') + '</div>';
     if(!L.length){
       h += '<p class="trd-vuoto">Nessuna lingua disponibile.</p>';
@@ -52,7 +58,8 @@
       h += '<label class="trd-sel">Lingua <select data-c="lingua">' + L.map(function(l){ return '<option value="' + l.k + '"' + (l.k === stato.k ? " selected" : "") + '>' + esc(me === "master" ? l.n : luogo(l.n)) + '</option>'; }).join("") + '</select></label>';
       h += '<div class="trd-tab"><button type="button" data-a="modo" data-v="scrivi" class="' + (stato.modo === "scrivi" ? "on" : "") + '">✒ Scrivi</button><button type="button" data-a="modo" data-v="leggi" class="' + (stato.modo === "leggi" ? "on" : "") + '">🔍 Leggi</button><button type="button" data-a="modo" data-v="alfabeto" class="' + (stato.modo === "alfabeto" ? "on" : "") + '">🔤 Alfabeto</button></div>';
       if(stato.modo === "scrivi"){
-        h += '<textarea class="trd-in" data-c="testo" rows="3" placeholder="Scrivi qui in italiano…">' + esc(stato.testo) + '</textarea><div class="trd-out" id="trd-out">' + (stato.testo ? LINGUE.html(stato.testo, stato.k, {}) : '<small>Qui compare la scritta, uguale a come la mostra la chat.</small>') + '</div>';
+        h += '<textarea class="trd-in" data-c="testo" rows="3" placeholder="Scrivi qui in italiano…">' + esc(stato.testo) + '</textarea><div class="trd-out" id="trd-out">' + (stato.testo ? LINGUE.html(stato.testo, stato.k, {}) : '<small>Qui compare la scritta, uguale a come la mostra la chat.</small>') + '</div>'
+          + (LINGUE.immagine ? '<p class="trd-foto"><button type="button" class="bk-btn" data-a="foto">💾 Salva come immagine</button> <span class="trd-esito" id="trd-foto-es"></span></p>' : "");
       } else if(stato.modo === "leggi"){
         h += '<p class="trd-aiuto">Clicca i simboli nell\'ordine in cui li vedi nel messaggio: sotto compare il testo.</p>'
           + '<div class="trd-letto"><div class="trd-letto-s">' + (stato.letto ? LINGUE.html(stato.letto, stato.k, {}) : "<small>—</small>") + '</div><div class="trd-letto-t">' + (esc(stato.letto) || "<small>il testo apparirà qui</small>") + '</div></div>'
@@ -64,7 +71,6 @@
           + (PDF[stato.k] ? '<p><a class="bk-btn" href="' + BASE + 'media/alfabeti/Alfabeto_' + PDF[stato.k] + '.pdf" target="_blank" rel="noopener">📄 Foglio dell\'alfabeto (PDF)</a></p>' : "");
       }
     }
-    if(me === "master") h += tabellaMaster();
     h += '</div>';
     ov.innerHTML = h;
   }
@@ -85,7 +91,7 @@
         return '<td><input type="checkbox" data-c="conosce" data-p="' + p.k + '" data-l="' + l.k + '"' + (on ? " checked" : "") + ' aria-label="' + esc(p.n + " conosce " + luogo(l.n)) + '"></td>';
       }).join("") + '</tr>';
     });
-    return h + '</table></div><p class="trd-nota">Chi conosce una lingua legge i messaggi in quella lingua già in chiaro, e la trova qui nel traduttore.</p><button type="button" class="bk-btn" data-a="salva">💾 Salva</button> <span class="trd-esito" id="trd-esito"></span></div>';
+    return h + '</table></div><p class="trd-nota">Chi conosce una lingua legge già in chiaro i messaggi scritti in quella lingua, anche quelli con «🔒 Senza Traduci». I giocatori non vedono questa tabella.</p><button type="button" class="bk-btn" data-a="salva">💾 Salva</button> <span class="trd-esito" id="trd-esito"></span></div>';
   }
 
   function clic(e){
@@ -96,6 +102,19 @@
     if(a === "lettera"){ stato.letto += b.getAttribute("data-v"); return disegna(); }
     if(a === "canc"){ stato.letto = stato.letto.slice(0, -1); return disegna(); }
     if(a === "svuota"){ stato.letto = ""; return disegna(); }
+    if(a === "foto"){
+      var ef = ov.querySelector("#trd-foto-es");
+      if(!stato.testo.trim()){ if(ef) ef.textContent = "Scrivi prima qualcosa"; return; }
+      if(ef) ef.textContent = "Preparo l'immagine…";
+      var nomeF = "Scritta_" + (PDF[stato.k] || stato.k) + "_" + stato.testo.trim().slice(0, 24).replace(/[^\w\u00C0-\u017F]+/g, "_").replace(/^_|_$/g, "") + ".png";
+      LINGUE.immagine(stato.testo, stato.k, {}).then(function(blob){
+        if(!blob) throw new Error("immagine vuota");
+        var u = URL.createObjectURL(blob), a2 = document.createElement("a"); a2.href = u; a2.download = nomeF;
+        document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+        if(ef) ef.textContent = "✓ Salvata: " + nomeF;
+      }).catch(function(err){ if(ef) ef.textContent = "Non riuscita: " + (err && err.message ? err.message : "riprova"); });
+      return;
+    }
     if(a === "salva"){
       var es = ov.querySelector("#trd-esito"); if(es) es.textContent = "Salvataggio…";
       window.tcjConosciuteSalva(bozza).then(function(){ if(es) es.textContent = "✓ Salvato"; disegna(); })

@@ -437,7 +437,7 @@
     if(!soloLista){
       var gr = k === "gruppo";
       var h = '<div class="msg-h"><div><div class="msg-sub">' + (gr ? "Tutti gli Slayer e il Master" : me === "master" ? "Messaggi privati" : "Solo tu e il Master") + '</div><div class="msg-t">' + (gr ? "✉ Chat di gruppo" : me === "master" ? "✉ Messaggi agli Slayer" : "✉ Messaggi con il Master") + '</div></div>'
-        + '<div class="msg-hb">' + (visibili(k, me).some(function(x){ return eliminabile(x, me); }) || selez ? '<button type="button" class="msg-selb" aria-pressed="' + !!selez + '">' + (selez ? "Fine" : "☑ Seleziona") + '</button>' : "") + '<button type="button" class="msg-x" aria-label="Chiudi">✕</button></div></div>';
+        + '<div class="msg-hb">' + (visibili(k, me).some(function(x){ return eliminabile(x, me); }) || selez ? '<button type="button" class="msg-selb" aria-pressed="' + !!selez + '">' + (selez ? "Fine" : "☑ Seleziona") + '</button>' : "") + '' + (me === "master" && window.tcjLingueMaster ? '<button type="button" class="msg-selb msg-lingueb" title="Chi conosce quale lingua (lo vedi solo tu)">🗝 Lingue</button>' : "") + '<button type="button" class="msg-x" aria-label="Chiudi">✕</button></div></div>';
       h += '<div class="msg-chs' + (me === "master" ? "" : " due") + '">' + L.map(function(c){
         var et = c === "gruppo" ? "👥 Gruppo" : me === "master" ? EMO[c] + " " + esc(CORTO[c]) : "🔒 Con il Master";
         return '<button type="button" class="msg-ch' + (c === k ? " on" : "") + '" data-k="' + c + '">' + et + '<span class="msg-chn"></span></button>'; }).join("") + '</div>';
@@ -472,6 +472,7 @@
   function clicPanel(e){
     if(e.target.closest("button.msg-x")){ chiudiPanel(); return; }
     var c = e.target.closest(".msg-ch"); if(c){ convSel = c.getAttribute("data-k"); allegato = null; selez = null; panel._bozza = ""; var tx = panel.querySelector("#msg-txt"); if(tx) tx.value = ""; disegnaPanel(); leggiConv(convSel); return; }
+    if(e.target.closest(".msg-lingueb")){ window.tcjLingueMaster(); return; }
     if(e.target.closest(".msg-selb")){ selez = selez ? null : {}; disegnaPanel(); return; }
     if(e.target.closest(".msg-annulla")){ selez = null; disegnaPanel(); return; }
     var sb = e.target.closest("[data-sel]"); if(sb && selez){ var sid = sb.getAttribute("data-sel"); if(selez[sid]) delete selez[sid]; else selez[sid] = true; disegnaPanel(); return; }
