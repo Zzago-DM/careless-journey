@@ -254,11 +254,12 @@
   }
 
   /* ---------------- Ogham ---------------- */
-  var OGH = { b: "ᚁ", l: "ᚂ", f: "ᚃ", v: "ᚃ", w: "ᚃ", s: "ᚄ", n: "ᚅ", h: "ᚆ", d: "ᚇ", t: "ᚈ", c: "ᚉ", k: "ᚉ", q: "ᚊ", m: "ᚋ", g: "ᚌ", z: "ᚎ", r: "ᚏ",
-    a: "ᚐ", o: "ᚑ", u: "ᚒ", e: "ᚓ", i: "ᚔ", j: "ᚔ", y: "ᚔ", p: "ᚚ", x: "ᚉᚄ" };
+  var OGH = { b: "ᚁ", l: "ᚂ", f: "ᚃ", s: "ᚄ", n: "ᚅ", h: "ᚆ", d: "ᚇ", t: "ᚈ", c: "ᚉ", q: "ᚊ", m: "ᚋ", g: "ᚌ", z: "ᚎ", r: "ᚏ",
+    a: "ᚐ", o: "ᚑ", u: "ᚒ", e: "ᚓ", i: "ᚔ", p: "ᚚ",
+    j: "ᚕ", k: "ᚖ", v: "ᚗ", w: "ᚘ", x: "ᚙ", y: "ᚍ" };   /* 27/11: un segno per lettera; J K V W X Y con i segni extra dell'Ogham */
   function ogham(t){
     return senzaAccenti(t).toLowerCase().split(/\n/).map(function(riga){
-      var s = riga.replace(/ng/g, "ᚍ").split("").map(function(c){ return OGH[c] || (c === " " ? " " : /[a-z]/.test(c) ? "" : c); }).join("");
+      var s = riga.split("").map(function(c){ return OGH[c] || (c === " " ? " " : /[a-z]/.test(c) ? "" : c); }).join("");
       return s.trim() ? "᚛" + s.trim() + "᚜" : "";
     }).join("<br>");
   }
