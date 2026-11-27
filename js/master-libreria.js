@@ -123,7 +123,7 @@
   /* ---------- la plancia di comando ---------- */
   function nn(t){ return String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   var GRUPPI = [
-    { id: "rapidi", t: "⚡ Strumenti rapidi", regole: [[/incontr/, "👥"], [/reliqui/, "🏺"], [/telegram/, "📤"]] },
+    { id: "rapidi", t: "⚡ Strumenti rapidi", regole: [[/incontr/, "👥"], [/reliqui/, "🏺"], [/telegram/, "📤"], [/tradutt/, "🗝"]] },
     { id: "tavolo", t: "🎲 Al tavolo", regole: [[/sessione/, "🎬"], [/aree dei giocatori|giocatori online|in diretta/, "🧾"], [/plancia/, "🐉"], [/stiva/, "📦"], [/omnicell/, "🔓"], [/generatore|statistiche/, "🎲"], [/combatt|iniziativ/, "⚔"]] },
     { id: "mondo", t: "🌍 Mondo e personaggi", regole: [[/\bmael\b/, "🌀"], [/maestr/, "🎓"], [/npc|png|personagg/, "🎭"], [/behemoth|bestiar|mostr/, "🐲"], [/fazion|gilda/, "⚜"], [/mapp|luogh|isol|contin/, "🗺"]] },
     { id: "appunti", t: "📝 Appunti e segreti", regole: [[/note|appunt/, "📝"], [/dossier/, "🗂"], [/tradiment|storia reale/, "🕯"], [/voidstar/, "🗡"], [/mediatore|identita nascost/, "🎭"], [/segret|nascost|twist|trama|lore|retroscen/, "🔒"], [/timeline|calendar|cronolog/, "📅"]] }
