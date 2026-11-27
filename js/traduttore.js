@@ -1,0 +1,125 @@
+/* Traduttore delle lingue (27/11) — Area dello Slayer › «🗝 Traduttore».
+   Usa SOLO LINGUE.html (js/lingue.js), la stessa funzione della chat e dei messaggi: i simboli sono identici per costruzione.
+   - Master (Zona Master aperta): tutte le lingue + la tabella «chi conosce cosa» per ogni Slayer.
+   - Slayer (area aperta): solo le lingue che il Master gli ha fatto conoscere (js/sessioni.js › tcjConosce).
+   Due modi: «Scrivi» (testo → simboli) e «Leggi» (tastiera di simboli → testo). Più il foglio dell'alfabeto in PDF.
+   Ai giocatori si mostra solo il nome della campagna (Isole Glaciali, Thornguard…), mai quello della scrittura reale. */
+(function(){
+  if(!window.LINGUE) return;
+  var LETTERE = "abcdefghijklmnopqrstuvwxyz".split("");
+  var PDF = { rune: "Isole_Glaciali", gallifreyano: "Solcavuoto", aurebesh: "Isole_Oscure", tengwar: "Maelstrom", matoran: "Tecnoslayer", ogham: "Pirati",
+    cuneiforme: "Primordiali", galattico: "Paradosso", marathi: "Amorlarien", hindi: "Gothzian", precursor: "Ostinguard", iokharic: "Slayer_di_Frontiera", sheikah: "Thornguard", ignota: "Occulti" };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function luogo(n){ return n.split(" · ").slice(1).join(" · ") || n; }
+  function io(){ return typeof window.tcjIo === "function" ? window.tcjIo() : ""; }
+  function pgs(){ return typeof SC_CHARS !== "undefined" ? SC_CHARS : []; }
+  function disponibili(me){
+    var tutte = LINGUE.elenco();
+    if(me === "master") return tutte;
+    return tutte.filter(function(l){ return window.tcjConosce && window.tcjConosce(me, l.k); });
+  }
+  /* un simbolo singolo, come lo disegna la chat; per il Solcavuoto si inquadra solo la lettera sul cerchio */
+  function simbolo(c, k){
+    var h = LINGUE.html(c, k, {}) || "";
+    if(k === "gallifreyano") h = h.replace(/<circle cx="0" cy="0" r="[\d.]+"\/><circle cx="0" cy="0" r="[\d.]+"[^>]*\/>/, "").replace(/viewBox="[^"]*"/, 'viewBox="-23 -4 46 44"');
+    return h;
+  }
+
+  var ov = null, stato = { k: "", modo: "scrivi", testo: "", letto: "" };
+  function chiudi(){ if(!ov) return; ov.parentNode.removeChild(ov); ov = null; document.documentElement.classList.remove("trd-aperto"); }
+  function apri(){
+    var me = io();
+    if(!me){ alert("Apri prima la tua Area dello Slayer (o la Zona Master)."); return; }
+    if(!ov){
+      ov = document.createElement("div"); ov.className = "trd-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Traduttore");
+      ov.addEventListener("click", clic); ov.addEventListener("input", scrivi); ov.addEventListener("change", cambio);
+      document.body.appendChild(ov); document.documentElement.classList.add("trd-aperto");
+    }
+    if(window.tcjConosciuteCarica) window.tcjConosciuteCarica().then(function(){ if(ov) disegna(); });
+    disegna();
+  }
+  window.tcjTraduttore = apri;
+
+  function disegna(){
+    if(!ov) return;
+    var me = io(), L = disponibili(me);
+    if(L.length && !L.some(function(l){ return l.k === stato.k; })) stato.k = L[0].k;
+    if(!L.length) stato.k = "";
+    var h = '<div class="trd-box"><div class="trd-testa"><b>🗝 Traduttore</b><button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button></div>';
+    if(!L.length){
+      h += '<p class="trd-vuoto">Non conosci ancora nessuna lingua.<br><small>Quando ne imparerai una in gioco, il Master te la sbloccherà qui.</small></p>';
+    } else {
+      h += '<label class="trd-sel">Lingua <select data-c="lingua">' + L.map(function(l){ return '<option value="' + l.k + '"' + (l.k === stato.k ? " selected" : "") + '>' + esc(me === "master" ? l.n : luogo(l.n)) + '</option>'; }).join("") + '</select></label>';
+      h += '<div class="trd-tab"><button type="button" data-a="modo" data-v="scrivi" class="' + (stato.modo === "scrivi" ? "on" : "") + '">✒ Scrivi</button><button type="button" data-a="modo" data-v="leggi" class="' + (stato.modo === "leggi" ? "on" : "") + '">🔍 Leggi</button><button type="button" data-a="modo" data-v="alfabeto" class="' + (stato.modo === "alfabeto" ? "on" : "") + '">🔤 Alfabeto</button></div>';
+      if(stato.modo === "scrivi"){
+        h += '<textarea class="trd-in" data-c="testo" rows="3" placeholder="Scrivi qui in italiano…">' + esc(stato.testo) + '</textarea><div class="trd-out" id="trd-out">' + (stato.testo ? LINGUE.html(stato.testo, stato.k, {}) : '<small>Qui compare la scritta, uguale a come la mostra la chat.</small>') + '</div>';
+      } else if(stato.modo === "leggi"){
+        h += '<p class="trd-aiuto">Clicca i simboli nell\'ordine in cui li vedi nel messaggio: sotto compare il testo.</p>'
+          + '<div class="trd-letto"><div class="trd-letto-s">' + (stato.letto ? LINGUE.html(stato.letto, stato.k, {}) : "<small>—</small>") + '</div><div class="trd-letto-t">' + (esc(stato.letto) || "<small>il testo apparirà qui</small>") + '</div></div>'
+          + '<div class="trd-tast">' + LETTERE.map(function(c){ return '<button type="button" data-a="lettera" data-v="' + c + '" title="' + c.toUpperCase() + '">' + simbolo(c, stato.k) + '</button>'; }).join("")
+          + '<button type="button" data-a="lettera" data-v=" " class="trd-sp">spazio</button><button type="button" data-a="canc" class="trd-sp">⌫</button><button type="button" data-a="svuota" class="trd-sp">svuota</button></div>';
+        if(stato.k === "gallifreyano") h += '<p class="trd-aiuto"><small>Nel Solcavuoto ogni parola è un cerchio: le lettere si leggono dal basso, girando in senso antiorario.</small></p>';
+      } else {
+        h += '<div class="trd-alf">' + LETTERE.map(function(c){ return '<div><span>' + simbolo(c, stato.k) + '</span><b>' + c.toUpperCase() + '</b></div>'; }).join("") + '</div>'
+          + (PDF[stato.k] ? '<p><a class="bk-btn" href="media/alfabeti/Alfabeto_' + PDF[stato.k] + '.pdf" target="_blank" rel="noopener">📄 Foglio dell\'alfabeto (PDF)</a></p>' : "");
+      }
+    }
+    if(me === "master") h += tabellaMaster();
+    h += '</div>';
+    ov.innerHTML = h;
+  }
+  function aggiornaUscita(){
+    var o = ov && ov.querySelector("#trd-out"); if(!o) return;
+    o.innerHTML = stato.testo ? LINGUE.html(stato.testo, stato.k, {}) : '<small>Qui compare la scritta, uguale a come la mostra la chat.</small>';
+  }
+
+  /* ---------- Master: chi conosce quale lingua ---------- */
+  var bozza = null;
+  function tabellaMaster(){
+    if(!bozza) bozza = window.tcjConosciuteTutte ? window.tcjConosciuteTutte() : {};
+    var P = pgs(), L = LINGUE.elenco();
+    var h = '<div class="trd-master"><h4>Chi conosce quale lingua <small>· solo tu vedi questa parte</small></h4><div class="trd-tab-wrap"><table class="trd-mt"><tr><th></th>' + P.map(function(p){ return '<th>' + esc(p.n) + '</th>'; }).join("") + '</tr>';
+    L.forEach(function(l){
+      h += '<tr><td>' + esc(luogo(l.n)) + ' <small>' + esc(l.n.split(" · ")[0]) + '</small></td>' + P.map(function(p){
+        var on = (bozza[p.k] || []).indexOf(l.k) >= 0;
+        return '<td><input type="checkbox" data-c="conosce" data-p="' + p.k + '" data-l="' + l.k + '"' + (on ? " checked" : "") + ' aria-label="' + esc(p.n + " conosce " + luogo(l.n)) + '"></td>';
+      }).join("") + '</tr>';
+    });
+    return h + '</table></div><p class="trd-nota">Chi conosce una lingua legge i messaggi in quella lingua già in chiaro, e la trova qui nel traduttore.</p><button type="button" class="bk-btn" data-a="salva">💾 Salva</button> <span class="trd-esito" id="trd-esito"></span></div>';
+  }
+
+  function clic(e){
+    var b = e.target.closest("[data-a]"); if(!b || !ov.contains(b)) { if(e.target === ov) chiudi(); return; }
+    var a = b.getAttribute("data-a");
+    if(a === "chiudi") return chiudi();
+    if(a === "modo"){ stato.modo = b.getAttribute("data-v"); return disegna(); }
+    if(a === "lettera"){ stato.letto += b.getAttribute("data-v"); return disegna(); }
+    if(a === "canc"){ stato.letto = stato.letto.slice(0, -1); return disegna(); }
+    if(a === "svuota"){ stato.letto = ""; return disegna(); }
+    if(a === "salva"){
+      var es = ov.querySelector("#trd-esito"); if(es) es.textContent = "Salvataggio…";
+      window.tcjConosciuteSalva(bozza).then(function(){ if(es) es.textContent = "✓ Salvato"; disegna(); })
+        .catch(function(err){ if(es) es.textContent = "Non salvato: " + (err && err.message ? err.message : "riprova"); });
+    }
+  }
+  function scrivi(e){ if(e.target.getAttribute("data-c") === "testo"){ stato.testo = e.target.value; aggiornaUscita(); } }
+  function cambio(e){
+    var c = e.target.getAttribute("data-c");
+    if(c === "lingua"){ stato.k = e.target.value; disegna(); }
+    if(c === "conosce"){
+      var p = e.target.getAttribute("data-p"), l = e.target.getAttribute("data-l"), a = (bozza[p] = bozza[p] || []), i = a.indexOf(l);
+      if(e.target.checked && i < 0) a.push(l); if(!e.target.checked && i >= 0) a.splice(i, 1);
+      var es = ov.querySelector("#trd-esito"); if(es) es.textContent = "Modifiche da salvare";
+    }
+  }
+  document.addEventListener("keydown", function(e){ if(ov && e.key === "Escape") chiudi(); });
+  if(window.tcjConosciuteAscolta) window.tcjConosciuteAscolta(function(){ bozza = null; if(ov) disegna(); });
+
+  /* pulsante nella barra dell'Area dello Slayer, accanto al Diario di bordo */
+  (function(){
+    var bar = document.querySelector("#scheda .pa-bar"); if(!bar) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn"; b.id = "trd-btn"; b.textContent = "🗝 Traduttore";
+    b.addEventListener("click", apri);
+    var am = document.getElementById("am-btn"); bar.insertBefore(b, am || null);
+  })();
+})();

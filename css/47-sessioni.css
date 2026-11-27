@@ -235,3 +235,44 @@ button.msg-b .msg-x{cursor:pointer}
 /* il Master vede sotto al messaggio come appare al giocatore */
 .msg-anteprima{margin-top:.45rem;padding:.45rem .6rem;border:1px dashed rgba(201,168,76,.35);border-radius:8px;background:rgba(0,0,0,.25)}
 .msg-anteprima small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);opacity:.75;margin-bottom:.25rem}
+
+/* ===== Traduttore delle lingue (js/traduttore.js) ===== */
+.trd-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,6,2,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 12px}
+html.trd-aperto{overflow:hidden}
+.trd-box{width:min(760px,100%);background:#f6eedb;color:#2b1d0e;border:3px double #8a6a35;border-radius:10px;padding:16px 18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.trd-testa{display:flex;justify-content:space-between;align-items:center;font-size:1.25em;border-bottom:1px solid #b89a62;padding-bottom:8px;margin-bottom:12px}
+.trd-x{background:none;border:0;font-size:1.2em;cursor:pointer;color:#7a1f12}
+.trd-sel{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:10px}
+.trd-sel select{flex:1;padding:6px;font:inherit}
+.trd-tab{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.trd-tab button{flex:1;padding:7px;border:1px solid #b89a62;background:#fbf6e9;border-radius:6px;cursor:pointer;font:inherit}
+.trd-tab button.on{background:#7a1f12;color:#fff4dc;border-color:#7a1f12}
+.trd-in{width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid #b89a62;border-radius:6px;background:#fffdf6}
+.trd-out,.trd-letto{margin-top:10px;padding:12px;border:1px dashed #b89a62;border-radius:6px;background:#fffaf0;min-height:60px;font-size:1.15em;overflow:auto}
+.trd-letto-t{margin-top:8px;padding-top:8px;border-top:1px solid #d8c49a;font-size:1.05em;word-break:break-word}
+.trd-aiuto{font-size:.9em;color:#5c4630;margin:4px 0}
+.trd-tast{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:10px}
+.trd-tast button{height:58px;border:1px solid #b89a62;background:#fbf6e9;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;color:#1d130a;padding:2px}
+.trd-tast button:hover{background:#f0e2bf}
+.trd-tast button svg{max-height:50px;max-width:100%}
+.trd-tast button *{margin:0!important}
+.trd-tast .trd-sp{font-size:.85em;grid-column:span 2}
+.trd-alf{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.trd-alf>div{border:1px solid #b89a62;border-radius:6px;background:#fbf6e9;display:flex;flex-direction:column;align-items:center;padding:4px;height:82px;justify-content:space-between;overflow:hidden}
+.trd-alf>div>span{flex:1;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;max-width:100%}
+.trd-alf>div>span svg{max-height:56px;max-width:100%}
+.trd-alf>div>span *{margin:0!important}
+.trd-alf b{color:#7a1f12}
+.trd-vuoto{text-align:center;padding:24px 8px}
+.trd-master{margin-top:18px;padding-top:12px;border-top:2px solid #b89a62}
+.trd-master h4{margin:0 0 8px}
+.trd-tab-wrap{overflow:auto}
+.trd-mt{border-collapse:collapse;width:100%;font-size:.92em}
+.trd-mt th,.trd-mt td{border-bottom:1px solid #e3d3ad;padding:4px 6px;text-align:center}
+.trd-mt td:first-child{text-align:left}
+.trd-mt td small{color:#8a6a50}
+.trd-nota{font-size:.88em;color:#5c4630}
+.trd-esito{font-size:.9em;color:#7a1f12}
+.trd-letto-s svg.gf{max-height:180px;width:auto}
+.trd-out svg.gf{max-height:220px;width:auto}
+.trd-master .bk-btn{background:#7a1f12;color:#fff4dc;border-color:#7a1f12;opacity:1}

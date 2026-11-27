@@ -78,6 +78,11 @@
       "È ancora una <b>prova</b>: alcune regole e alcuni testi possono cambiare. Finché non diventa ufficiale, al tavolo vale il manuale attuale, che trovate accanto con il pulsante <b>«📜 Manuale attuale»</b>.",
       "<small>Il file è pesante (circa 20 MB): sul telefono può metterci un po' ad aprirsi.</small>"
     ]}
+    ,{ id: "2026-11-traduttore-lingue", i: "🗝", t: "Il Traduttore delle lingue", p: [
+      "Nella vostra <b>Area dello Slayer</b> c'è un nuovo pulsante: <b>«🗝 Traduttore»</b>. Dentro trovate le lingue delle isole che il vostro Slayer <b>conosce</b>: all'inizio magari nessuna, poi il Master ve le sbloccherà man mano che le imparerete in gioco.",
+      "Per ogni lingua conosciuta potete <b>scrivere</b> un testo e vederlo nei suoi simboli, <b>leggere</b> un messaggio cliccando i simboli uno alla volta, e guardare l'<b>alfabeto</b> completo, con il foglio da scaricare in PDF.",
+      "E i messaggi in chat scritti in una lingua che conoscete li leggete <b>già in chiaro</b>, senza bisogno di tradurli."
+    ]}
   ];
   var KV = "tcj-novita-viste", KD = "tcj-dispositivo";
   var L = null; try { L = window.localStorage; L.setItem("tcj-prova", "1"); L.removeItem("tcj-prova"); } catch(e){ L = null; }

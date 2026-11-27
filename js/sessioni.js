@@ -175,12 +175,13 @@
     return IMG[path];
   }
   /* in che lingua lo vede questo Slayer: la sua (lingue: true) o quella scelta dal Master */
+  function nomeLuogo(l){ var n = window.LINGUE ? LINGUE.nome(l) : ""; return (n.split(" · ")[1] || n); }   /* ai giocatori solo il nome della campagna */
   function chiLingua(lingue, pg){ if(!lingue || !pg || !window.LINGUE) return ""; return LINGUE.di(lingue === true ? pg : lingue); }
   function inLingua(testo, o){
     var pg = o.pg != null ? o.pg : mioPg(), it = paragrafi(testo), l = chiLingua(o.lingue, pg);
     if(!l) return { html: it, lingua: false };
     var h = LINGUE.html(testo, l, { img: l === "gallifreyano" ? o.gf : "" }); if(!h) return { html: it, lingua: false };
-    var n = esc(LINGUE.nome(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
+    var n = esc(nomeLuogo(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
     return { lingua: true, nome: n, blocca: bl, html: '<div class="lg-box"><div class="lg-or">' + h + '</div><div class="lg-it" hidden>' + it + '</div>'
       + (o.senzaBottone ? "" : (bl ? '<p class="lg-nota">🔒 ' + n + ' · da decifrare</p>' : '<button type="button" class="lg-trad" data-l="' + n + '">Traduci</button>')) + '</div>' };
   }
@@ -298,6 +299,35 @@
     var am = document.getElementById("am-btn"); bar.insertBefore(b, am || null);
   })();
 
+
+  /* =================== Lingue conosciute (27/11) ===================
+     Il Master sceglie quali lingue conosce ogni Slayer (Area dello Slayer › 🗝 Traduttore).
+     Si salva in Zzago-DM/gruppo › lingue.json: { pg: { athena: ["rune", ...], ... } }.
+     Chi conosce una lingua legge i messaggi in quella lingua già in chiaro e la trova nel traduttore. */
+  var LGF = "lingue.json", CONOSCE = leggiJ("tcj-lingue-conosciute").pg || {}, lgEtag = null, lgAsc = [];
+  function caricaConosciute(){
+    var tok = tokLettura(); if(!tok) return Promise.resolve(CONOSCE);
+    return leggiFile(tok, GRUPPO, LGF, lgEtag).then(function(r){
+      if(r.uguale) return CONOSCE;
+      lgEtag = r.etag || null; CONOSCE = (r.j && r.j.pg) || {}; salvaJ("tcj-lingue-conosciute", { pg: CONOSCE });
+      lgAsc.forEach(function(f){ try { f(); } catch(e){} }); return CONOSCE;
+    }).catch(function(){ return CONOSCE; });
+  }
+  window.tcjIo = io;
+  window.tcjConosce = function(pg, l){ return !!(pg && l && (CONOSCE[pg] || []).indexOf(l) >= 0); };
+  window.tcjConosciute = function(pg){ return (CONOSCE[pg] || []).slice(); };
+  window.tcjConosciuteTutte = function(){ return JSON.parse(JSON.stringify(CONOSCE)); };
+  window.tcjConosciuteCarica = caricaConosciute;
+  window.tcjConosciuteAscolta = function(f){ lgAsc.push(f); };
+  window.tcjConosciuteSalva = function(nuove){
+    var tok = tokMaster(); if(!tok) return Promise.reject(new Error("Serve la Zona Master aperta"));
+    return modificaFile(tok, GRUPPO, LGF, function(d){ d.pg = nuove; }, "Lingue conosciute dagli Slayer").then(function(){
+      CONOSCE = JSON.parse(JSON.stringify(nuove)); salvaJ("tcj-lingue-conosciute", { pg: CONOSCE }); lgEtag = null;
+      lgAsc.forEach(function(f){ try { f(); } catch(e){} });
+    });
+  };
+  setTimeout(caricaConosciute, 1500); setInterval(function(){ if(!document.hidden) caricaConosciute(); }, 60000);
+
   /* =================== Messaggi privati Master ↔ Slayer =================== */
   var CONV = {};    /* k -> { m: [...], etag }  (k = personaggio, oppure "gruppo" per la chat di tutti) */
   CH.concat(["gruppo"]).forEach(function(k){ CONV[k] = { m: (leggiJ("tcjmsg_" + k).m || []), etag: null }; });
@@ -373,7 +403,12 @@
   /* testo di un messaggio: nella lingua del giocatore se il Master l'ha mandato così (per Asonnes l'immagine allegata fa da gallifreyano) */
   function testoMsg(x, me){
     var gfImg = !!(x.lingua && x.img && me !== "master" && chiLingua(x.lingua, me) === "gallifreyano");
-    if(x.lingua && me && me !== "master" && x.x) return { html: inLingua(x.x, { lingue: x.lingua, blocca: x.blocca, pg: me, gf: gfImg ? x.img : "" }).html, gfImg: gfImg };
+    if(x.lingua && me && me !== "master" && x.x){
+      var lgC = chiLingua(x.lingua, me);
+      if(lgC && window.tcjConosce(me, lgC))   /* lingua che lo Slayer conosce: la legge già in chiaro */
+        return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(nomeLuogo(lgC)) + ' · la conosci</span>', gfImg: false };
+      return { html: inLingua(x.x, { lingue: x.lingua, blocca: x.blocca, pg: me, gf: gfImg ? x.img : "" }).html, gfImg: gfImg };
+    }
     if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE){
       /* il Master vede il testo vero e, sotto, come appare al giocatore */
       var ognuno = x.lingua === true && x.dest === "gruppo", lgM = x.lingua === true ? x.dest : x.lingua, vista = ognuno ? "" : LINGUE.html(x.x, lgM, {});
@@ -395,6 +430,7 @@
     return '<div class="' + cls + '">' + testa + corpo
       + (x.del && me === "master" && !selez ? '<button type="button" class="msg-ok" data-ok="' + esc(x.id) + '" title="Il giocatore l\'ha eliminato: OK lo toglie anche a te">OK</button>' : "") + '</div>';
   }
+  lgAsc.push(function(){ if(panel) disegnaPanel(true); });   /* lingue conosciute cambiate: ridisegna i messaggi */
   function disegnaPanel(soloLista){
     if(!panel) return;
     var me = io(), L = conversazioni(), k = convSel;
