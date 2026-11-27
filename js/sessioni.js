@@ -182,6 +182,10 @@
     if(!l) return { html: it, lingua: false };
     var h = LINGUE.html(testo, l, { img: l === "gallifreyano" ? o.gf : "" }); if(!h) return { html: it, lingua: false };
     var n = esc(nomeLuogo(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
+    /* lingua che lo Slayer conosce: vede la scritta nei suoi simboli e, subito sotto, cosa dice (anche se «Senza Traduci») */
+    var sa = pg && pg !== "master" && window.tcjConosce && window.tcjConosce(pg, l);
+    if(sa && !o.senzaBottone) return { lingua: true, nome: n, blocca: false, conosce: true, html: '<div class="lg-box lg-sa"><div class="lg-or">' + h + '</div><div class="lg-it lg-it-sa">' + it + '</div><p class="lg-nota">✒ ' + n + ' · la conosci</p></div>' };
+    if(sa) bl = false;   /* a schermo: il pulsante «Traduci» resta sempre disponibile */
     return { lingua: true, nome: n, blocca: bl, html: '<div class="lg-box"><div class="lg-or">' + h + '</div><div class="lg-it" hidden>' + it + '</div>'
       + (o.senzaBottone ? "" : (bl ? '<p class="lg-nota">🔒 ' + n + ' · da decifrare</p>' : '<button type="button" class="lg-trad" data-l="' + n + '">Traduci</button>')) + '</div>' };
   }
@@ -404,9 +408,6 @@
   function testoMsg(x, me){
     var gfImg = !!(x.lingua && x.img && me !== "master" && chiLingua(x.lingua, me) === "gallifreyano");
     if(x.lingua && me && me !== "master" && x.x){
-      var lgC = chiLingua(x.lingua, me);
-      if(lgC && window.tcjConosce(me, lgC))   /* lingua che lo Slayer conosce: la legge già in chiaro */
-        return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(nomeLuogo(lgC)) + ' · la conosci</span>', gfImg: false };
       return { html: inLingua(x.x, { lingue: x.lingua, blocca: x.blocca, pg: me, gf: gfImg ? x.img : "" }).html, gfImg: gfImg };
     }
     if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE){

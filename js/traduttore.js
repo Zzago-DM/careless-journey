@@ -91,7 +91,7 @@
         return '<td><input type="checkbox" data-c="conosce" data-p="' + p.k + '" data-l="' + l.k + '"' + (on ? " checked" : "") + ' aria-label="' + esc(p.n + " conosce " + luogo(l.n)) + '"></td>';
       }).join("") + '</tr>';
     });
-    return h + '</table></div><p class="trd-nota">Chi conosce una lingua legge già in chiaro i messaggi scritti in quella lingua, anche quelli con «🔒 Senza Traduci». I giocatori non vedono questa tabella.</p><button type="button" class="bk-btn" data-a="salva">💾 Salva</button> <span class="trd-esito" id="trd-esito"></span></div>';
+    return h + '</table></div><p class="trd-nota">Chi conosce una lingua vede i messaggi nei loro simboli e, subito sotto, cosa dicono, anche quelli con «🔒 Senza Traduci». I giocatori non vedono questa tabella.</p><button type="button" class="bk-btn" data-a="salva">💾 Salva</button> <span class="trd-esito" id="trd-esito"></span></div>';
   }
 
   function clic(e){
