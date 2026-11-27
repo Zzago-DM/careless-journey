@@ -26,18 +26,14 @@ function photo(b){var base=slug(b.n),names=[base,base.replace(/_/g,"-")].concat(
   img.src=c[0];}
 /* scheda completa: dati, attacchi, speciali, parti con loot e rotture, bottino (js/beh-scheda-dati.js) */
 function riga(k,v){return v===""||v==null?"":'<div class="bs-dato"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
-function scheda(S){var h="",sg=function(n){return (n>=0?"+":"−")+Math.abs(n);};
-  h+='<div class="mae-sec"><div class="bs-dati">'+riga("Taglia",esc(S.taglia))+riga("Punti azione",S.pa!=null?S.pa:"")+riga("Movimento",S.mov!=null?S.mov+(S.movFuria?" (+"+S.movFuria+" infuriato)":""):"")+riga("PV",S.pv&&S.pv["1.2"]?S.pv["1.2"]+"–"+S.pv["1.5"]+(S.pv["2.0"]?" (fino a "+S.pv["2.0"]+")":""):"")
-    +S.stats.map(function(x){return riga(x.k,x.v+' <small>('+sg(x.b)+')</small>');}).join("")+riga("Cariche",esc(S.cariche))+'</div>'
-    +(S.stati||S.frenesia||S.sangue?'<p class="bs-stati">'+esc(S.stati)+(S.frenesia?" Può dare Frenesia.":"")+(S.sangue?" Può dare Sanguinamento.":"")+'</p>':"")+'</div>';
-  if(S.attacchi.length)h+='<div class="mae-sec"><h4>Attacchi base</h4><ul class="bs-atk">'+S.attacchi.map(function(a){return '<li><b>'+esc(a.n)+'</b> <span class="bs-c">'+a.punti+(a.punti===1?" punto":" punti")+'</span> <span class="bs-d">'+esc(a.dadi)+(a.colpi?" · "+esc(a.colpi):"")+'</span>'+(a.es?'<div class="bs-n">'+esc(a.es)+'</div>':"")+'</li>';}).join("")+'</ul></div>';
-  if(S.speciali.length)h+='<div class="mae-sec"><h4>Abilità</h4><ul class="bs-atk">'+S.speciali.map(function(a){var c=[];
-      if(a.punti!=null)c.push(a.punti+(a.punti===1?" punto":" punti"));if(a.finale)c.push("mossa finale");else if(a.cariche)c.push(a.cariche+(a.cariche===1?" carica":" cariche"));else if(a.punti==null)c.push("collegata");if(a.quando)c.push(a.quando);
-      return '<li'+(a.finale?' class="fin"':'')+'><b>'+esc(a.n)+'</b> '+c.map(function(x){return '<span class="bs-c">'+esc(x)+'</span>';}).join(" ")+(a.dadi||a.colpi?' <span class="bs-d">'+esc([a.dadi,a.colpi].filter(Boolean).join(" · "))+'</span>':"")
-        +(a.nota?'<div class="bs-n">'+esc(a.nota)+'</div>':"")+(a.perde?'<div class="bs-p">⚒ '+esc(a.perde)+'</div>':"")+'</li>';}).join("")+'</ul></div>';
-  if(S.regole.length)h+='<div class="mae-sec"><h4>Da sapere</h4><ul class="bs-reg">'+S.regole.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>';
-  if(S.evocazioni.length)h+='<div class="mae-sec"><h4>Evocazioni</h4><ul class="bs-reg">'+S.evocazioni.map(function(e){return '<li><b>'+esc(e.n)+'</b>'+(e.pv?" · "+esc(e.pv):"")+(e.crea?" · quante: "+esc(e.crea):"")+(e.nota?" — "+esc(e.nota):"")+'</li>';}).join("")+'</ul></div>';
-  if(S.parti.length)h+='<div class="mae-sec"><h4>Parti, bottino e rotture</h4><ul class="beh-parts bs-parts">'+S.parti.map(function(x){return '<li><div class="bs-ph"><span class="pn">'+esc(x.l)+(x.q>1?'<span class="pq">×'+x.q+'</span>':'')+(x.rig?' <span class="pq" title="si rigenera">♻</span>':'')+'</span><span class="pm">'+esc(x.loot)+(x.resa>1?" ×"+x.resa:"")+' · '+esc(x.rar)+'</span></div>'+(x.rottura?'<div class="bs-rot">Se si rompe: '+esc(x.rottura)+'</div>':'')+'</li>';}).join("")+'</ul></div>';
+/* scheda per i giocatori (27/11): niente statistiche, niente costi né dadi, niente rotture.
+   Solo taglia, abilità (nome e cosa fanno), parti con il loro bottino e cosa dà abbattendolo. La scheda completa resta nella Plancia del Master. */
+function scheda(S){var h="";
+  if(S.taglia)h+='<div class="mae-sec"><div class="bs-dati">'+riga("Taglia",esc(S.taglia))+'</div></div>';
+  var ab=S.attacchi.map(function(a){return '<li><b>'+esc(a.n)+'</b>'+(a.es?'<div class="bs-n">'+esc(a.es)+'</div>':"")+'</li>';})
+    .concat(S.speciali.map(function(a){return '<li'+(a.finale?' class="fin"':'')+'><b>'+esc(a.n)+'</b>'+(a.finale?' <span class="bs-c">mossa finale</span>':"")+(a.nota?'<div class="bs-n">'+esc(a.nota)+'</div>':"")+'</li>';}));
+  if(ab.length)h+='<div class="mae-sec"><h4>Abilità</h4><ul class="bs-atk">'+ab.join("")+'</ul></div>';
+  if(S.parti.length)h+='<div class="mae-sec"><h4>Parti e bottino</h4><ul class="beh-parts bs-parts">'+S.parti.map(function(x){return '<li><div class="bs-ph"><span class="pn">'+esc(x.l)+(x.q>1?'<span class="pq">×'+x.q+'</span>':'')+'</span><span class="pm">'+esc(x.loot)+(x.resa>1?" ×"+x.resa:"")+' · '+esc(x.rar)+'</span></div></li>';}).join("")+'</ul></div>';
   if(S.uccisione.length)h+='<div class="mae-sec"><h4>Abbattendolo si ottiene</h4><p>'+S.uccisione.map(function(x){return esc(x.m)+' <small>('+esc(x.r)+')</small>';}).join(" · ")+'</p></div>';
   return h;}
 function passa(d){fill(cur+d);entra(box,d);}
