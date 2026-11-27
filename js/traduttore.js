@@ -25,11 +25,13 @@
     return h;
   }
 
+  var PAGINA = !!window.TCJ_TRD_PAGINA, BASE = window.TCJ_BASE || "";   /* PAGINA: sito separato tcj-traduttore, disegna dentro #trd-app */
   var ov = null, stato = { k: "", modo: "scrivi", testo: "", letto: "" };
-  function chiudi(){ if(!ov) return; ov.parentNode.removeChild(ov); ov = null; document.documentElement.classList.remove("trd-aperto"); }
+  function chiudi(){ if(!ov || PAGINA) return; ov.parentNode.removeChild(ov); ov = null; document.documentElement.classList.remove("trd-aperto"); }
   function apri(){
     var me = io();
-    if(!me){ alert("Apri prima la tua Area dello Slayer (o la Zona Master)."); return; }
+    if(!me && !PAGINA){ alert("Apri prima la tua Area dello Slayer (o la Zona Master)."); return; }
+    if(!ov && PAGINA){ ov = document.getElementById("trd-app"); ov.addEventListener("click", clic); ov.addEventListener("input", scrivi); ov.addEventListener("change", cambio); }
     if(!ov){
       ov = document.createElement("div"); ov.className = "trd-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Traduttore");
       ov.addEventListener("click", clic); ov.addEventListener("input", scrivi); ov.addEventListener("change", cambio);
@@ -45,8 +47,10 @@
     var me = io(), L = disponibili(me);
     if(L.length && !L.some(function(l){ return l.k === stato.k; })) stato.k = L[0].k;
     if(!L.length) stato.k = "";
-    var h = '<div class="trd-box"><div class="trd-testa"><b>🗝 Traduttore</b><button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button></div>';
-    if(!L.length){
+    var h = '<div class="trd-box"><div class="trd-testa"><b>🗝 Traduttore</b>' + (PAGINA ? (window.tcjTrdChi ? window.tcjTrdChi() : "") : '<button type="button" class="trd-x" data-a="chiudi" aria-label="Chiudi">✕</button>') + '</div>';
+    if(!me){
+      h += '<p class="trd-vuoto">Non hai ancora fatto l\'accesso su questo dispositivo.<br><small>Apri il sito della campagna, entra nella tua Area dello Slayer con la tua chiave, poi torna qui.</small></p>';
+    } else if(!L.length){
       h += '<p class="trd-vuoto">Non conosci ancora nessuna lingua.<br><small>Quando ne imparerai una in gioco, il Master te la sbloccherà qui.</small></p>';
     } else {
       h += '<label class="trd-sel">Lingua <select data-c="lingua">' + L.map(function(l){ return '<option value="' + l.k + '"' + (l.k === stato.k ? " selected" : "") + '>' + esc(me === "master" ? l.n : luogo(l.n)) + '</option>'; }).join("") + '</select></label>';
@@ -61,7 +65,7 @@
         if(stato.k === "gallifreyano") h += '<p class="trd-aiuto"><small>Nel Solcavuoto ogni parola è un cerchio: le lettere si leggono dal basso, girando in senso antiorario.</small></p>';
       } else {
         h += '<div class="trd-alf">' + LETTERE.map(function(c){ return '<div><span>' + simbolo(c, stato.k) + '</span><b>' + c.toUpperCase() + '</b></div>'; }).join("") + '</div>'
-          + (PDF[stato.k] ? '<p><a class="bk-btn" href="media/alfabeti/Alfabeto_' + PDF[stato.k] + '.pdf" target="_blank" rel="noopener">📄 Foglio dell\'alfabeto (PDF)</a></p>' : "");
+          + (PDF[stato.k] ? '<p><a class="bk-btn" href="' + BASE + 'media/alfabeti/Alfabeto_' + PDF[stato.k] + '.pdf" target="_blank" rel="noopener">📄 Foglio dell\'alfabeto (PDF)</a></p>' : "");
       }
     }
     if(me === "master") h += tabellaMaster();

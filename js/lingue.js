@@ -11,6 +11,7 @@
         «chi» è uno Slayer (athena, asonnes, panlan: la sua lingua madre) oppure una lingua (rune, gallifreyano, aurebesh, ignota).
    Il testo italiano resta sempre quello originale: il pulsante «Traduci» lo mostra (lo gestisce chi usa questo file). */
 (function(){
+  var BASE = window.TCJ_BASE || "";   /* il sito del traduttore (tcj-traduttore) carica i font dal sito della campagna */
   "use strict";
   var LINGUA = { athena: "rune", asonnes: "gallifreyano", panlan: "aurebesh" };
   /* ogni lingua con il suo posto (26/11): l'etichetta compare nel menu del Master */
@@ -57,7 +58,7 @@
   function caricaFontAur(){
     if(fontAur) return; fontAur = true;
     var st = document.createElement("style");
-    st.textContent = '@font-face{font-family:"TCJ Aurebesh";src:url("media/font/aurebesh.woff2") format("woff2");font-display:swap}';
+    st.textContent = '@font-face{font-family:"TCJ Aurebesh";src:url("' + BASE + 'media/font/aurebesh.woff2") format("woff2");font-display:swap}';
     document.head.appendChild(st);
   }
   function aurebesh(t){ return senzaAccenti(t).toLowerCase().replace(/’/g, "'"); }
@@ -191,7 +192,7 @@
   function font(nome, file, formato){
     if(fontFatti[nome]) return; fontFatti[nome] = true;
     var st = document.createElement("style");
-    st.textContent = '@font-face{font-family:"' + nome + '";src:url("media/font/' + file + '") format("' + (formato || "woff2") + '");font-display:swap}';
+    st.textContent = '@font-face{font-family:"' + nome + '";src:url("' + BASE + 'media/font/' + file + '") format("' + (formato || "woff2") + '");font-display:swap}';
     document.head.appendChild(st);
   }
   function paragrafi(t, fn, cls, extra){
@@ -325,9 +326,9 @@
   }
 
   /* ---------------- foto della scritta (per Telegram): la lingua disegnata su pergamena, come PNG ---------------- */
-  var FONT_L = { aurebesh: ["TCJ Aurebesh", "media/font/aurebesh.woff2"], tengwar: ["TCJ Tengwar", "media/font/tengwar-annatar.woff"], ogham: ["TCJ Ogham", "media/font/noto-ogham.woff2"],
-    cuneiforme: ["TCJ Ugaritico", "media/font/noto-ugaritic.woff2"],
-    precursor: ["TCJ Precursor", "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap"] };
+  var FONT_L = { aurebesh: ["TCJ Aurebesh", BASE + "media/font/aurebesh.woff2"], tengwar: ["TCJ Tengwar", BASE + "media/font/tengwar-annatar.woff"], ogham: ["TCJ Ogham", BASE + "media/font/noto-ogham.woff2"],
+    cuneiforme: ["TCJ Ugaritico", BASE + "media/font/noto-ugaritic.woff2"],
+    precursor: ["TCJ Precursor", BASE + "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap"] };
   var datiFont = {};
   function aDati(b){ return new Promise(function(ok, ko){ var fr = new FileReader(); fr.onload = function(){ ok(fr.result); }; fr.onerror = ko; fr.readAsDataURL(b); }); }
   function fontDati(l){
