@@ -8,7 +8,9 @@ Il file `worker.js` è il bot Telegram della campagna. Gira gratis su **Cloudfla
 - **Percentuali**: `/tira 3d8+4 +50% +50%`. Prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.
 - **`/d20 +5`**: con i pulsanti Vantaggio, Svantaggio e Normale.
 - **`/sono Athena`**: collega l'account Telegram al personaggio (una volta sola).
-- **`/colpo`**: legge la scheda (arma, livello, FOR/DES, celle) e mostra i pulsanti: tipo di attacco, testa, colpo potenziato, elemento opposto, celle, bonus dei compagni. Poi «🎲 Tira».
+- **`/atb`** (contro un Behemoth): legge la scheda e tira **per colpire e i danni**, con il modificatore dell'arma, le celle e le cariche. Si possono aggiungere parole: `mir`, `lac`, `sto`, `testa`, `pot`, `el`, `stordito`, `furioso`, `aether`, `+2`, `+50%`. I pulsanti sotto il risultato cambiano le scelte e ricalcolano **con gli stessi dadi**; «🎲 Ritira» tira di nuovo.
+- **`/atp`** (contro un umano o un player): DES senza il modificatore dell'arma contro CD 13, danni con FOR, niente celle e niente cariche. `/atp supporto` usa pistola o arco.
+- **`/add +2`**, **`/add +50%`**, **`/add azzera`**: aggiunge un bonus dimenticato all'ultimo attacco e lo ricalcola con gli stessi dadi.
 - **`/incontri`, `/parti`, `/monete`, `/risorse`, `/riepilogo`, `/help`**: come prima.
 
 ## Come si accende (una volta sola)
@@ -32,4 +34,4 @@ Da quel momento il sito smette di ascoltare i comandi da solo (li gestisce il bo
 
 ## Aggiornare il bot
 
-Quando `worker.js` cambia: Cloudflare › il Worker › Edit code › incolla la versione nuova › Deploy.
+Quando `worker.js` cambia: Cloudflare › il Worker › Edit code › incolla la versione nuova › Deploy. Se sono cambiati i comandi, riapri anche `/setup?k=<SECRET>` per aggiornare il menu «/».
