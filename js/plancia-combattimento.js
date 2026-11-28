@@ -616,7 +616,7 @@ function plcPartiHTML(id, s, cb, sc){
       var btn = function(tipo, nomeT, tit){ return "<button class='plc-hit " + tipo + "' title='" + tit + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
       var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
         + (p.rotta ? "" : btn("mir", "M", "Mirato") + (conLac ? btn("lac", "L", "Lacerante") : ""))
-        + btn("sto", "S", testa ? "Stordente (sulla testa conta ×1,5)" : "Stordente")
+        + btn("sto", "S", testa ? "Stordente (sulla testa conta +50%)" : "Stordente")
         + "<button class='plc-fix' title='Riporta la parte integra' onclick=\"plcRipara('" + id + "'," + i + "," + k + ")\">↺</button></div>";
       var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
       var cella = pos.r + "-" + pos.c;
