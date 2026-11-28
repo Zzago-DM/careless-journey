@@ -207,7 +207,7 @@ function datiColpo(sc){
     const c = CELLE.find((x) => nome.indexOf(x.n.toLowerCase()) === 0 || x.n.toLowerCase().indexOf(nome) === 0);
     return c ? { n: c.n, p: c.p[lv === 6 ? 1 : 0], tipo: c.tipo, quando: c.quando, lv: lv } : null;
   }).filter(Boolean);
-  return { arma: arma, lvl: lvl, n: n, bFOR: bonus(FOR), bDES: bonus(DES), bDESbase: bonus(DESb), celle: celle };
+  return { arma: arma, lvl: lvl, n: n, bFOR: bonus(FOR), bFORfre: bonus(FOR == null ? null : FOR + 8), bDES: bonus(DES), bDESbase: bonus(DESb), celle: celle };
 }
 
 /* ================= /attbeh (contro un Behemoth) e /attply (contro umani o player) ================= */
@@ -228,6 +228,7 @@ function opzioni(S, testo){
   String(testo || "").toLowerCase().split(/\s+/).filter(Boolean).forEach((w) => {
     if(/^mir/.test(w)) S.tipo = "mir"; else if(/^lac/.test(w)) S.tipo = "lac"; else if(/^sto(r|$)/.test(w) && !/^stordit/.test(w)) S.tipo = "sto";
     else if(/^test/.test(w)) S.testa = true; else if(/^pot/.test(w)) S.pot = true; else if(/^el/.test(w)) S.el = true;
+    else if(/^fren?$|^frenesia/.test(w)) S.fre = true;
     else if(/^(supp|pist|arco)/.test(w)) S.arma = "supp"; else if(/^princ/.test(w)) S.arma = "princ";
     else if(/^stordit/.test(w) || /^furi/.test(w) || /^aeth/.test(w)){
       const quale = /^stordit/.test(w) ? "stordito" : /^furi/.test(w) ? "infuriato" : "aethercaricato";
@@ -257,8 +258,9 @@ function percentuali(S){
 function perEccesso(x){ return Math.ceil(x - 1e-9); }
 function testoAtb(S){
   const D = S.d, A = ARMI[D.arma], T = TIPI[S.tipo];
-  const bon = T.st === "FOR" ? D.bFOR : D.bDES;
-  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>\n";
+  const bFor = S.fre ? D.bFORfre : D.bFOR;   /* Frenesia: +8 al valore di FOR */
+  const bon = T.st === "FOR" ? bFor : D.bDES;
+  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>" + (S.fre ? " · 🔥 <b>in Frenesia</b> (FOR +8)" : "") + "\n";
   t += "🎯 Per colpire: 1D20 [" + S.hit + "] " + segno(bon) + " " + T.st + " = <b>" + (S.hit + bon) + "</b>" + (S.hit === 20 ? " ✨ 20 naturale" : S.hit === 1 ? " 💀 1 naturale" : "") + "\n";
   const critico = S.hit === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
@@ -313,9 +315,10 @@ function tastieraAtt(S, chiave){
   if(S.mod === "b"){
     R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     R.push([b(v(S.testa) + "Sulla testa", "testa"), b(v(S.pot) + "Potenziato +50%", "pot"), b(v(S.el) + "Elemento +2", "el")]);
+    R.push([b(v(S.fre) + "🔥 Frenesia (FOR +8)", "fre")]);
     const cond = S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
     for(let j = 0; j < cond.length; j += 2) R.push(cond.slice(j, j + 2).map((x) => b(v(S.cel.indexOf(x.j) >= 0) + x.c.n + " +" + x.c.p + "%", "cel-" + x.j)));
-  } else {
+  } else if(S.mod === "p"){
     R.push([b(v(S.arma !== "supp") + "Arma principale", "princ"), b(v(S.arma === "supp") + S.sup.n.split(" ")[0], "supp")]);
   }
   R.push([b("🎲 Ritira", "ritira"), b("✖ Chiudi", "chiudi")]);
@@ -326,7 +329,16 @@ function nuoviDadi(S){
   if(S.mod === "b" || S.arma !== "supp"){ S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
   if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ hit: d(20), dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
 }
-function testoAtt(S){ return S.mod === "b" ? testoAtb(S) : testoAtp(S); }
+function testoSolo(S){
+  const D = S.d, A = ARMI[D.arma];
+  const critico = S.hit === 20 || S.L.some((x) => x === A.f);
+  const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
+  let t = "🎲 <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>solo l'arma, senza modificatori</i>\n";
+  t += "🎯 Per colpire: 1D20 [" + S.hit + "]" + (S.hit === 20 ? " ✨ 20 naturale" : S.hit === 1 ? " 💀 1 naturale" : "") + "\n";
+  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b>" : "") + " = <b>" + dadi + " danni</b>";
+  return t + fuori(S, dadi);
+}
+function testoAtt(S){ return S.mod === "s" ? testoSolo(S) : S.mod === "b" ? testoAtb(S) : testoAtp(S); }
 async function attacco(env, m, mod, arg){
   const io = await kvGet(env, "chi:" + m.from.id);
   if(!io) return rispondi(env, m, "Prima dimmi chi sei: scrivi /sono e il nome del tuo personaggio (" + PG.map((p) => p.n).join(", ") + ").");
@@ -373,6 +385,7 @@ async function premuto(env, q){
   else if(a === "testa") S.testa = !S.testa;
   else if(a === "pot") S.pot = !S.pot;
   else if(a === "el") S.el = !S.el;
+  else if(a === "fre") S.fre = !S.fre;
   else if(a === "princ" || a === "supp") S.arma = a;
   else if(a.indexOf("cel-") === 0){ const j = parseInt(a.slice(4), 10), p = S.cel.indexOf(j); if(p >= 0) S.cel.splice(p, 1); else S.cel.push(j); }
   await kvPut(env, k, S, 60 * 60 * 12);
@@ -414,6 +427,8 @@ async function premutoD20(env, q){
 const COMANDI = [
   ["attbeh", "Attacco contro un Behemoth: /attbeh sto testa pot"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
+  ["attfre", "Attacco contro un Behemoth mentre sei in Frenesia (FOR +8)"],
+  ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["add", "Bonus dato da un compagno all'ultimo attacco: /add +2 o /add +50%"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
@@ -430,7 +445,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8)\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
@@ -496,6 +511,8 @@ async function messaggio(env, m){
     }
     if(cmd === "attbeh" || cmd === "attb" || cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
     if(cmd === "attply" || cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
+    if(cmd === "attfre") return attacco(env, m, "b", "fre " + arg);
+    if(cmd === "att") return attacco(env, m, "s", arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
