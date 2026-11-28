@@ -194,7 +194,7 @@ async function scheda(env, k){
 }
 /* stati alterati che toccano l'attacco: li prende dalla diretta del gruppo (gruppo/stato.json), se no dalla scheda */
 const STATI_ATT = {
-  frenesia:      { n: "💢 Frenesia", fx: "FOR +8", FOR: 8 },
+  frenesia:      { n: "💢 Frenesia", fx: "FOR +8, celle spente", FOR: 8 },
   ghiacciato:    { n: "❄️ Ghiacciato", fx: "DES −3", DES: -3 },
   ibernato:      { n: "❄️ Ibernato", fx: "DES −5", DES: -5 },
   sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
@@ -280,7 +280,8 @@ function eff(S){
 }
 function rigaStati(S){
   const st = (S.st || []).slice(); if(S.fre && st.indexOf("frenesia") < 0) st.push("frenesia");
-  return st.length ? "🩹 Stati: " + st.map((id) => STATI_ATT[id].n + " (" + STATI_ATT[id].fx + ")").join(", ") + "\n" : "";
+  return st.length ? "🩹 Stati: " + st.map((id) => STATI_ATT[id].n + " (" + STATI_ATT[id].fx + ")").join(", ") + "\n" +
+    (st.indexOf("frenesia") >= 0 && S.mod === "b" && S.d.celle.length ? "🚫 In Frenesia le celle non funzionano.\n" : "") : "";
 }
 /* tiro per colpire: con lo svantaggio (Sovraesposto, tiri di DES) si tirano due D20 e si tiene il più basso */
 function tiroColpire(S, usaDES){
@@ -292,7 +293,8 @@ function percentuali(S){
   const L = []; let tot = 0;
   if(S.mod === "b"){
     if(S.pot){ L.push("colpo potenziato +50%"); tot += 50; }
-    S.d.celle.forEach((c, j) => { const on = c.tipo ? c.tipo === S.tipo : S.cel.indexOf(j) >= 0; if(on){ L.push(c.n + " +" + c.p + "%"); tot += c.p; } });
+    /* in Frenesia le celle non funzionano */
+    if(!eff(S).fre) S.d.celle.forEach((c, j) => { const on = c.tipo ? c.tipo === S.tipo : S.cel.indexOf(j) >= 0; if(on){ L.push(c.n + " +" + c.p + "%"); tot += c.p; } });
   }
   if(S.pct){ L.push("altri " + segno(S.pct) + "%"); tot += S.pct; }
   return { L: L, tot: tot };
@@ -363,8 +365,8 @@ function tastieraAtt(S, chiave){
   if(S.mod === "b"){
     R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     R.push([b(v(S.testa) + "Sulla testa", "testa"), b(v(S.pot) + "Potenziato +50%", "pot"), b(v(S.el) + "Elemento +2", "el")]);
-    if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8)", "fre")]);
-    const cond = S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
+    if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8, niente celle)", "fre")]);
+    const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
     for(let j = 0; j < cond.length; j += 2) R.push(cond.slice(j, j + 2).map((x) => b(v(S.cel.indexOf(x.j) >= 0) + x.c.n + " +" + x.c.p + "%", "cel-" + x.j)));
   } else if(S.mod === "p"){
     R.push([b(v(S.arma !== "supp") + "Arma principale", "princ"), b(v(S.arma === "supp") + S.sup.n.split(" ")[0], "supp")]);
@@ -476,7 +478,7 @@ async function premutoD20(env, q){
 const COMANDI = [
   ["attbeh", "Attacco contro un Behemoth: /attbeh sto testa pot"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
-  ["attfre", "Attacco contro un Behemoth mentre sei in Frenesia (FOR +8)"],
+  ["attfre", "Attacco contro un Behemoth in Frenesia (FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["add", "Bonus dato da un compagno all'ultimo attacco: /add +2 o /add +50%"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
@@ -494,7 +496,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8)\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
