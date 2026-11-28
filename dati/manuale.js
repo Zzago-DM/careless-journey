@@ -2,27 +2,27 @@
 /* Armi. sp = attacchi speciali: r = righe [etichetta, testo]; bm = mossa bonus (solo per le armi leggere) */
 const WD=[
   {n:"Spada",t:"Bilanciata · Mirato",tr:["1D6","2D6","3D6","4D6","6D6"],ch:"4–5 → 1 carica · 6 → 2 cariche",sp:[
-    {n:"Onda Lama",r:[["In prossimità","Tiri un dado di danno in più e aggiungi +4."],["A distanza","Puoi attaccare anche se non sei vicino al Behemoth, con un dado di danno in più."]]},
-    {n:"Parata",r:[["In prossimità","Annulli il danno appena subito, poi contrattacchi con i tuoi dadi più un dado extra e +4."],["A distanza","Ignori gli attacchi a distanza."]]},
-    {n:"Eco della Forgia",r:[["Effetto","Crei una zona di 3×3 quadretti: se il Behemoth ci entra, subisce il tuo dado di danno +4."]]}]},
+    {n:"Onda Lama",r:[["Vicino","Colpo potenziato (dadi dell'arma ×1,5)."],["Lontano","Colpisci anche senza essere vicino al Behemoth, con i normali dadi dell'arma."]]},
+    {n:"Parata",r:[["Vicino","Annulli il danno appena subito e colpisci il mostro con un colpo potenziato."],["Lontano","Ignori l'attacco a distanza, come se non ti avesse colpito."]]},
+    {n:"Eco della Forgia",r:[["Effetto","Crei una zona di 3×3 quadretti che dura 3 round. Se all'inizio del suo round il Behemoth è nella zona, subisce i dadi della tua arma."]]}]},
   {n:"Lancia",t:"Bilanciata · Lacerante",tr:["1D6","2D6","3D6","4D6","6D6"],ch:"4–5 → 1 carica · 6 → 2 cariche",sp:[
-    {n:"Proiettile Aetherico",r:[["In prossimità","Tiri un dado di danno in più e aggiungi +4."],["A distanza","Puoi attaccare ignorando la distanza, con un dado di danno in più."]]},
-    {n:"Balzo Spericolato",r:[["In prossimità","Annulli il danno appena subito e ti allontani di 6 quadretti."],["A distanza","Ti avvicini al Behemoth fino al doppio del tuo spostamento e attacchi con 2 dadi +4."]]},
-    {n:"Carica Rivalsa",r:[["Effetto","Ti lanci sul Behemoth ignorando la distanza: 1 dado +4, più +1 ogni 2 quadretti percorsi."]]}]},
+    {n:"Proiettile Aetherico",r:[["Vicino","Colpo potenziato."],["Lontano","Colpisci da qualsiasi distanza, con i normali dadi dell'arma."]]},
+    {n:"Balzo Spericolato",r:[["Da vicino","Annulli il danno appena subito e ti allontani di 6 quadretti."],["Da lontano","Ti lanci sul Behemoth: non subisci il danno e colpisci con un colpo potenziato."]]},
+    {n:"Carica Rivalsa",r:[["Effetto","Ti lanci sul mostro e rinunci al movimento del turno: dadi dell'arma più 1 dado in più per ogni quadretto percorso, fino a 6 dadi in più."]]}]},
   {n:"Martello",t:"Pesante · Stordente",tr:["1D8","2D8","3D8","4D8","6D8"],ch:"6–7 → 1 carica · 8 → 2 cariche",sp:[
-    {n:"Squarciaterra Rovinoso",r:[["A qualsiasi distanza","Un'esplosione aetherica: danno base più un dado extra e +4, come danno stordente."]]},
-    {n:"Cannone Aetherico",r:[["Effetto","Infliggi danni stordenti pari al tuo Bonus FOR +8, senza usare l'azione di attacco."]]}]},
+    {n:"Squarciaterra Rovinoso",r:[["A qualsiasi distanza","Un'esplosione aetherica, purché il Behemoth sia in vista: colpo potenziato, tutto stordente."]]},
+    {n:"Cannone Aetherico",r:[["Vicino","Dadi dell'arma più il tuo bonus FOR, stordente. Non usa l'attacco del turno; al massimo una volta per turno."]]}]},
   {n:"Ascia",t:"Pesante · Stordente + Lacerante",tr:["1D8","2D8","3D8","4D8","6D8"],ch:"6–7 → 1 carica · 8 → 2 cariche",sp:[
-    {n:"Mietitura Aetherica",tp:"stordente",r:[["Lancio","Lanci l'ascia: un dado extra +2, danno stordente."],["Ripresa","Tiro salvezza di DES per riprenderla: se riesce, +4 al tuo attacco successivo."]]},
-    {n:"Lancio Rovinoso",tp:"lacerante",r:[["Lancio","Lanci l'ascia: un dado extra +2, danno lacerante."],["Ripresa","Tiro salvezza di DES per riprenderla: se riesce, +4 lacerante nel turno successivo."]]}]},
-  {n:"Pugni Aetherici",t:"Leggera · Mirato + Stordente",tr:["1D4","2D4","3D4","4D4","6D4"],ch:"3 → 1 carica · 4 → 2 cariche",
+    {n:"Mietitura Aetherica",tp:"stordente",r:[["Lancio","Lanci l'ascia con un colpo potenziato, stordente."],["Ripresa","Tiro salvezza di DES con CD 13: se la riprendi al volo, il tuo attacco successivo fa +6 danni stordenti. Se fallisci, spendi l'azione bonus per recuperarla."]]},
+    {n:"Lancio Rovinoso",tp:"lacerante",r:[["Lancio","Lanci l'ascia con un colpo potenziato, lacerante."],["Ripresa","Tiro salvezza di DES con CD 13: se la riprendi al volo, il tuo attacco successivo fa +6 danni laceranti. Se fallisci, spendi l'azione bonus per recuperarla."]]}]},
+  {n:"Pugni Aetherici",t:"Leggera · Mirato + Stordente",tr:["1D4","2D4","3D4","4D4","6D4"],ch:"3–4 → 1 carica",
     bm:{d:"Si usa solo quando c'è un Behemoth, stando vicino a lui. L'effetto dipende dalle cariche che hai:",r:[["0 cariche","Teletrasporto."],["1 carica","+2 al tipo di attacco."],["2 cariche","−4 alla COST del Behemoth."]]},sp:[
-    {n:"Schianto Titanico",tp:"stordente",r:[["In prossimità","2 dadi extra e +4, come danno stordente."]]},
-    {n:"Laser Aetherico",tp:"mirato",r:[["Effetto","Un dado extra e +6, come danno mirato. Più sei lontano, più è alta la CD per colpire."]]}]},
+    {n:"Schianto Titanico",tp:"stordente",r:[["Vicino","Colpo potenziato, stordente."]]},
+    {n:"Laser Aetherico",tp:"mirato",r:[["Effetto","Colpo potenziato, mirato. La CD per colpire sale di 2 ogni 5 quadretti di distanza."]]}]},
   {n:"Lame a Catena",t:"Leggera · Lacerante + Mirato",tr:["1D4","2D4","3D4","4D4","6D4"],ch:"3–4 → 1 carica",
-    bm:{d:"Un teletrasporto, utilizzabile solo quando c'è un Behemoth. Puoi scegliere:",r:[["In prossimità","Ti sposti sul lato opposto del Behemoth."],["Oppure","Accorci la distanza di uno spostamento completo e hai vantaggio al tiro successivo."]]},sp:[
-    {n:"Schianto Rovinoso",tp:"mirato",r:[["A un movimento","Un dado extra sulla parte che scegli, con −4 alle altre parti vicine."]]},
-    {n:"Slancio Rovinoso",tp:"lacerante",r:[["A un movimento","Un dado extra e +4, come danno lacerante; poi ti sposti sul lato opposto a quello dell'attacco."]]}]}
+    bm:{d:"Un teletrasporto, utilizzabile solo quando c'è un Behemoth. Puoi scegliere:",r:[["Vicino","Ti sposti sul lato opposto del Behemoth."],["Oppure","Accorci la distanza di un movimento intero e hai vantaggio al tiro successivo."]]},sp:[
+    {n:"Schianto Rovinoso",tp:"mirato",r:[["A un movimento","Colpo potenziato sulla parte che scegli. Poi scegli 3 parti vicine, tutte diverse: ognuna prende lo stesso danno −4, solo mirato."]]},
+    {n:"Slancio Rovinoso",tp:"lacerante",r:[["A un movimento","Colpo potenziato, lacerante; poi finisci sul lato opposto del mostro."]]}]}
 ];
 /* Celle: per ogni famiglia una breve spiegazione (CDD) e le celle con l'effetto al +3 e al +6 */
 const CDD={"Celle di Forza — Offensiva":"Aumentano il danno e premiano chi legge lo stato del Behemoth: stordito, aethercaricato o infuriato.","Celle di Vigore — Sopravvivenza":"Proteggono dagli stati alterati dei Behemoth: al +3 di solito dalla forma lieve, al +6 da quella grave.","Celle di Tecnica — Stile di gioco":"Cambiano movimento, risorse e azioni che non sono attacchi. Ideali per chi fa supporto o controlla il campo."};
