@@ -8,7 +8,7 @@ const WD=[
   {n:"Lancia",t:"Bilanciata · Lacerante",tr:["1D6","2D6","3D6","4D6","6D6"],ch:"4–5 → 1 carica · 6 → 2 cariche",sp:[
     {n:"Proiettile Aetherico",r:[["Vicino","Colpo potenziato."],["Lontano","Colpisci da qualsiasi distanza, con i normali dadi dell'arma."]]},
     {n:"Balzo Spericolato",r:[["Da vicino","Annulli il danno appena subito e ti allontani di 6 quadretti."],["Da lontano","Ti lanci sul Behemoth: non subisci il danno e colpisci con un colpo potenziato."]]},
-    {n:"Carica Rivalsa",r:[["Effetto","Ti lanci sul mostro e rinunci al movimento del turno: dadi dell'arma più 1 dado in più per ogni quadretto percorso, fino a 6 dadi in più."]]}]},
+    {n:"Carica Rivalsa",r:[["Effetto","Ti lanci sul mostro e rinunci al movimento del turno: colpo potenziato, più 1 danno per ogni quadretto percorso, fino a +6."]]}]},
   {n:"Martello",t:"Pesante · Stordente",tr:["1D8","2D8","3D8","4D8","6D8"],ch:"6–7 → 1 carica · 8 → 2 cariche",sp:[
     {n:"Squarciaterra Rovinoso",r:[["A qualsiasi distanza","Un'esplosione aetherica, purché il Behemoth sia in vista: colpo potenziato, tutto stordente."]]},
     {n:"Cannone Aetherico",r:[["Vicino","Dadi dell'arma più il tuo bonus FOR, stordente. Non usa l'attacco del turno; al massimo una volta per turno."]]}]},
