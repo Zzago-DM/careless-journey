@@ -31,6 +31,42 @@ const ARMI = {
 };
 /* c = caratteristica per colpire, st = caratteristica dei danni (manuale, «I tre tipi di attacco») */
 const TIPI = { mir: { n: "Mirato", c: "DES", st: "DES" }, lac: { n: "Lacerante", c: "DES", st: "FOR" }, sto: { n: "Stordente", c: "FOR", st: "FOR" } };
+/* abilità speciali delle armi (manuale, cap. 5). pot = colpo potenziato; nodmg = niente danni; solo = solo i dadi dell'arma;
+   quad = +1 danno per quadretto (max +6); rip = tiro per riprendere l'ascia (+6 al prossimo attacco); vicine = 3 parti vicine con −4 */
+const ABIL = {
+  "Spada": [
+    { id: "ondav", n: "Onda Lama · da vicino", tipo: "mir", pot: 1 },
+    { id: "ondal", n: "Onda Lama · da lontano", tipo: "mir", pot: 0, nota: "Colpisci anche senza essere vicino al Behemoth." },
+    { id: "parv", n: "Parata · da vicino", tipo: "mir", pot: 1, nota: "Annulli il danno appena subito e contrattacchi." },
+    { id: "parl", n: "Parata · da lontano", nodmg: 1, nota: "Ignori l'attacco a distanza, come se non ti avesse colpito." },
+    { id: "eco", n: "Eco della Forgia", solo: 1, nota: "Zona 3×3 per 3 round: se all'inizio del suo round il Behemoth è nella zona, subisce questi danni." }
+  ],
+  "Lancia": [
+    { id: "proiv", n: "Proiettile Aetherico · da vicino", tipo: "lac", pot: 1 },
+    { id: "proil", n: "Proiettile Aetherico · da lontano", tipo: "lac", pot: 0, nota: "Colpisci da qualsiasi distanza." },
+    { id: "balzv", n: "Balzo Spericolato · da vicino", nodmg: 1, nota: "Annulli il danno appena subito e ti allontani di 6 quadretti." },
+    { id: "balzl", n: "Balzo Spericolato · da lontano", tipo: "lac", pot: 1, nota: "Ti lanci sul Behemoth e non subisci il danno." },
+    { id: "carica", n: "Carica Rivalsa", tipo: "lac", pot: 1, quad: 1, nota: "Rinunci al movimento del turno." }
+  ],
+  "Martello": [
+    { id: "squarcia", n: "Squarciaterra Rovinoso", tipo: "sto", pot: 1, nota: "Da qualsiasi distanza, purché il Behemoth sia in vista." },
+    { id: "cannone", n: "Cannone Aetherico", tipo: "sto", pot: 0, nota: "Da vicino. Non usa l'attacco del turno (al massimo una volta per turno)." }
+  ],
+  "Ascia": [
+    { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1, rip: "sto" },
+    { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1, rip: "lac" }
+  ],
+  "Pugni Aetherici": [
+    { id: "schianto", n: "Schianto Titanico", tipo: "sto", pot: 1, nota: "Da vicino." },
+    { id: "laser", n: "Laser Aetherico", tipo: "mir", pot: 1, nota: "La CD per colpire sale di 2 ogni 5 quadretti di distanza." }
+  ],
+  "Lame a Catena": [
+    { id: "schiantor", n: "Schianto Rovinoso", tipo: "mir", pot: 1, vicine: 1, nota: "A distanza di un movimento, sulla parte che scegli." },
+    { id: "slancio", n: "Slancio Rovinoso", tipo: "lac", pot: 1, nota: "A distanza di un movimento; poi finisci sul lato opposto del mostro." }
+  ]
+};
+function abilDi(S){ return S.abil ? (ABIL[S.d.arma] || []).find((x) => x.id === S.abil) : null; }
+
 /* celle che cambiano i danni: a livello +3 e +6 */
 const CELLE = [
   { n: "Re del Knockout",     p: [50, 100], quando: "contro un Behemoth stordito" },
@@ -306,25 +342,45 @@ function testoAtb(S){
   const bon = T.st === "FOR" ? E.bFOR : E.bDES;           /* danni */
   const bonC = T.c === "FOR" ? E.bFOR : E.bDES;           /* per colpire */
   const tc = tiroColpire(S, T.c === "DES");
+  const AB = abilDi(S);
   let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>\n" + rigaStati(S);
+  if(AB){
+    t += "✨ <b>" + h(AB.n) + "</b> · −3 cariche" + (S.carDopoSpesa != null ? " → " + S.carDopoSpesa + "/6" : "") + "\n";
+    if(AB.nota) t += "<i>" + h(AB.nota) + "</i>\n";
+    if(AB.nodmg) return t;
+    if(AB.solo){
+      const crit0 = S.L.some((x) => x === A.f), dd = crit0 ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
+      return t + "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (crit0 ? " → <b>CRITICO</b>" : "") + " = <b>" + dd + " danni</b>" + fuori(S, dd);
+    }
+  }
   if((S.st || []).indexOf("stordito") >= 0) t += "⚠ Sei stordito: controlla di poter agire in questo turno.\n";
   t += "🎯 Per colpire: " + tc.txt + " " + segno(bonC) + " " + T.c + " = <b>" + (tc.v + bonC) + "</b>" + (tc.v === 20 ? " ✨ 20 naturale" : tc.v === 1 ? " 💀 1 naturale" : "") + "\n";
   const critico = tc.v === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
-  const fissi = bon + (S.el ? 2 : 0) + S.flat;
+  const quad = AB && AB.quad ? Math.min(6, S.quad == null ? 6 : S.quad) : 0;
+  const fissi = bon + (S.el ? 2 : 0) + S.flat + (S.prox || 0) + quad;
   const base = dadi + fissi;
   const P = percentuali(S);
   const tot = perEccesso(base * (1 + P.tot / 100));
   t += "💥 " + T.n + (S.testa ? " sulla testa" : "") + ": " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi);
   const pz = [T.st + " " + segno(bon)]; if(S.el) pz.push("elemento +2"); if(S.flat) pz.push("bonus tuo " + segno(S.flat));
+  if(S.prox) pz.push("ascia ripresa " + segno(S.prox)); if(quad) pz.push("rincorsa +" + quad + " (" + quad + " quadretti)");
   t += " · " + pz.join(", ") + " = " + base + "\n";
   t += P.tot ? "➕ " + P.L.join(", ") + " = +" + P.tot + "% → <b>" + tot + " danni</b>" : "<b>" + tot + " danni</b>";
   t += fuori(S, tot);
   if(S.tipo === "sto" && S.testa) t += "\n🌀 Allo stordimento (testa +50%): <b>" + (perEccesso(base * (1 + (P.tot + 50) / 100)) + (S.ext || 0)) + "</b>";
-  const mx = Math.max.apply(null, S.L), car = mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0;
-  t += "\n⚡ Cariche: " + (car ? "+" + car : "nessuna");
+  if(AB && AB.vicine) t += "\n🔗 3 parti vicine, tutte diverse: <b>" + Math.max(0, tot - 4) + "</b> ciascuna, solo mirato · servono a rompere le parti, non tolgono PV al Behemoth";
+  if(AB && AB.rip){
+    const E2 = eff(S), tsv = S.rip + E2.bDES, ok = S.rip === 20 || (S.rip !== 1 && tsv >= 13);
+    t += "\n🪓 Ripresa al volo (TS DES, CD 13): [" + S.rip + "] " + segno(E2.bDES) + " = " + tsv + (ok ? " ✅ la riprendi: il prossimo attacco fa <b>+6 " + (AB.rip === "sto" ? "stordenti" : "laceranti") + "</b>" : " ❌ non la riprendi: spendi l'azione bonus per recuperarla");
+  }
+  const car = caricheDi(S);
+  if(tc.v === 1) t += "\n⚡ 1 naturale: nessuna carica";
+  else if(S.conf) t += "\n⚡ <b>+" + S.carAgg + (S.carAgg === 1 ? " carica" : " cariche") + "</b> → ora <b>" + S.carTot + "/6</b>. Segnale sulla scheda.";
+  else t += "\n⚡ " + (car ? "Se va a segno: <b>+" + car + (car === 1 ? " carica" : " cariche") + "</b>. Tocca «✅ A segno» per segnarle." : "Nessuna carica con questo tiro.");
   return t;
 }
+function caricheDi(S){ const A = ARMI[S.d.arma], mx = Math.max.apply(null, S.L); return mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; }
 function testoAtp(S){
   const D = S.d;
   const E = eff(S);
@@ -362,9 +418,19 @@ function tastieraAtt(S, chiave){
   const b = (testo, a) => ({ text: testo, callback_data: "c:" + chiave + ":" + a });
   const v = (on) => on ? "✅ " : "";
   const R = [];
+  if(S.mod === "menu"){
+    (ABIL[S.d.arma] || []).forEach((x) => R.push([b("✨ " + x.n, "ab-" + x.id)]));
+    R.push([b("✖ Chiudi", "chiudi")]);
+    return { inline_keyboard: R };
+  }
+  const AB = abilDi(S);
+  if(S.mod === "b" && AB && AB.nodmg){ R.push([b("✖ Chiudi", "chiudi")]); return { inline_keyboard: R }; }
   if(S.mod === "b"){
-    R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
-    R.push([b(v(S.testa) + "Sulla testa", "testa"), b(v(S.pot) + "Potenziato +50%", "pot"), b(v(S.el) + "Elemento +2", "el")]);
+    const car = caricheDi(S);
+    if(!S.conf && car && S.hit !== 1) R.push([b("✅ A segno: +" + car + (car === 1 ? " carica" : " cariche"), "segno")]);
+    if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
+    R.push([b(v(S.testa) + "Sulla testa", "testa")].concat(AB ? [] : [b(v(S.pot) + "Potenziato +50%", "pot")]).concat([b(v(S.el) + "Elemento +2", "el")]));
+    if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
     if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8, niente celle)", "fre")]);
     const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
     for(let j = 0; j < cond.length; j += 2) R.push(cond.slice(j, j + 2).map((x) => b(v(S.cel.indexOf(x.j) >= 0) + x.c.n + " +" + x.c.p + "%", "cel-" + x.j)));
@@ -397,15 +463,58 @@ async function attacco(env, m, mod, arg){
   const D = datiColpo(sc);
   if(!D.arma) return rispondi(env, m, "Nella scheda di " + h(nomePg(io)) + " non è scelta la categoria dell'arma principale. Sceglila nell'Area dello Slayer e riprova.");
   const st = await statiAttuali(env, io, sc);
-  const S = { st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: false, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
+  const S = { k: io, st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: false, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
   opzioni(S, arg);
-  nuoviDadi(S);
   const chiave = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  if(mod === "menu"){
+    const car = (await kvGet(env, "car:" + io)) || 0;
+    const r0 = await rispondi(env, m, "✨ <b>Abilità di " + h(S.nome) + "</b> · " + h(D.arma) + "\n⚡ Cariche: <b>" + car + "/6</b>" + (car < 3 ? " · ne servono 3 per un'abilità" : "") + "\nScegli quale usare:", { reply_markup: tastieraAtt(S, chiave) });
+    S.chat = m.chat.id; S.msg = r0 && r0.result ? r0.result.message_id : null;
+    await kvPut(env, "att:" + chiave, S, 60 * 60 * 12);
+    return;
+  }
+  if(mod === "b"){ const px = await kvGet(env, "prox:" + io); if(px){ S.prox = px.v; await env.TCJ.delete("prox:" + io); } }
+  nuoviDadi(S);
+  if(mod === "b" && S.hit === 20) await segnaCariche(env, S);
   const r = await rispondi(env, m, testoAtt(S), { reply_markup: tastieraAtt(S, chiave) });
   S.chat = m.chat.id; S.msg = r && r.result ? r.result.message_id : null;
   await kvPut(env, "att:" + chiave, S, 60 * 60 * 12);
   await kvPut(env, "ult:" + m.from.id, chiave, 60 * 60 * 12);
   await contaTiro(env, m);
+}
+/* contatore delle cariche (KV car:<personaggio>), massimo 6 */
+async function segnaCariche(env, S){
+  const car = caricheDi(S); if(!car || S.conf) return;
+  const ora = (await kvGet(env, "car:" + S.k)) || 0, tot = Math.min(6, ora + car);
+  S.carAgg = tot - ora; S.carTot = tot; S.conf = true;
+  await kvPut(env, "car:" + S.k, tot, 60 * 60 * 24 * 3);
+}
+async function togliCariche(env, S){
+  if(!S.conf) return;
+  const ora = (await kvGet(env, "car:" + S.k)) || 0;
+  await kvPut(env, "car:" + S.k, Math.max(0, ora - (S.carAgg || 0)), 60 * 60 * 24 * 3);
+  S.conf = false; S.carAgg = 0;
+}
+async function salvaProssimo(env, S){
+  const AB = abilDi(S); if(!AB || !AB.rip) return;
+  const E = eff(S), ok = S.rip === 20 || (S.rip !== 1 && S.rip + E.bDES >= 13);
+  if(ok) await kvPut(env, "prox:" + S.k, { v: 6, tipo: AB.rip }, 60 * 60 * 6); else if(env.TCJ) await env.TCJ.delete("prox:" + S.k);
+}
+async function cariche(env, m, arg){
+  const io = await kvGet(env, "chi:" + m.from.id);
+  if(!io) return rispondi(env, m, "Prima dimmi chi sei: scrivi /sono e il nome del tuo personaggio.");
+  let ora = (await kvGet(env, "car:" + io)) || 0;
+  const w = String(arg || "").trim().toLowerCase();
+  if(w){
+    let mm;
+    if(/^(azzera|reset|fine)$/.test(w)) ora = 0;
+    else if((mm = /^([+-])\s*(\d)$/.exec(w))) ora = ora + (mm[1] === "+" ? 1 : -1) * parseInt(mm[2], 10);
+    else if((mm = /^(\d)$/.exec(w))) ora = parseInt(mm[1], 10);
+    else return rispondi(env, m, "Esempi: /cariche · /cariche 4 · /cariche +1 · /cariche -3 · /cariche azzera");
+    ora = Math.max(0, Math.min(6, ora));
+    await kvPut(env, "car:" + io, ora, 60 * 60 * 24 * 3);
+  }
+  return rispondi(env, m, "⚡ <b>" + h(nomePg(io)) + "</b>: <b>" + ora + "/6</b> cariche" + (ora >= 3 ? " · puoi usare un'abilità con /attabb" : ""));
 }
 async function aggiungiUltimo(env, m, arg){
   const chiave = await kvGet(env, "ult:" + m.from.id);
@@ -431,7 +540,21 @@ async function premuto(env, q){
     await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
     return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   }
-  if(a === "ritira"){ nuoviDadi(S); S.ext = 0; await contaTiro(env, { chat: msg.chat, from: q.from }); }
+  if(a.indexOf("ab-") === 0){
+    const ora = (await kvGet(env, "car:" + S.k)) || 0;
+    if(ora < 3) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Hai " + ora + "/6 cariche: ne servono 3. Se le hai segnate a mano, scrivi /cariche e il numero.", show_alert: true });
+    await kvPut(env, "car:" + S.k, ora - 3, 60 * 60 * 24 * 3);
+    S.carDopoSpesa = ora - 3;
+    S.abil = a.slice(3); S.mod = "b"; const AB = abilDi(S); if(AB.tipo) S.tipo = AB.tipo; S.pot = !!AB.pot;
+    const px = await kvGet(env, "prox:" + S.k); if(px){ S.prox = px.v; await env.TCJ.delete("prox:" + S.k); }
+    nuoviDadi(S); S.rip = d(20);
+    if(S.hit === 20) await segnaCariche(env, S);
+    await salvaProssimo(env, S);
+    await contaTiro(env, { chat: msg.chat, from: q.from });
+  }
+  else if(a === "segno"){ await segnaCariche(env, S); }
+  else if(a.indexOf("q-") === 0) S.quad = parseInt(a.slice(2), 10);
+  else if(a === "ritira"){ await togliCariche(env, S); nuoviDadi(S); if(S.abil){ S.rip = d(20); await salvaProssimo(env, S); } S.ext = 0; if(S.mod === "b" && S.hit === 20) await segnaCariche(env, S); await contaTiro(env, { chat: msg.chat, from: q.from }); }
   else if(a.indexOf("t-") === 0) S.tipo = a.slice(2);
   else if(a === "testa") S.testa = !S.testa;
   else if(a === "pot") S.pot = !S.pot;
@@ -442,7 +565,7 @@ async function premuto(env, q){
   await kvPut(env, k, S, 60 * 60 * 12);
   await kvPut(env, "ult:" + q.from.id, chiave, 60 * 60 * 12);
   await tg(env, "editMessageText", { chat_id: msg.chat.id, message_id: msg.message_id, text: testoAtt(S), parse_mode: "HTML", reply_markup: tastieraAtt(S, chiave) });
-  return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: a === "ritira" ? "Ritirato!" : "Ricalcolato con gli stessi dadi" });
+  return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: a === "ritira" ? "Ritirato!" : a === "segno" ? "Cariche segnate" : a.indexOf("ab-") === 0 ? "Abilità usata: −3 cariche" : "Ricalcolato con gli stessi dadi" });
 }
 
 /* ================= /d20 con vantaggio e svantaggio ================= */
@@ -480,6 +603,8 @@ const COMANDI = [
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
   ["attfre", "Attacco contro un Behemoth in Frenesia (FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
+  ["attabb", "Usa un'abilità dell'arma (costa 3 cariche)"],
+  ["cariche", "Le tue cariche: /cariche, /cariche 4, /cariche azzera"],
   ["add", "Bonus dato da un compagno all'ultimo attacco: /add +2 o /add +50%"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
@@ -496,7 +621,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/attabb · le abilità della tua arma: scegli dal menu, costano 3 cariche\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
@@ -564,6 +689,8 @@ async function messaggio(env, m){
     if(cmd === "attply" || cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
     if(cmd === "attfre") return attacco(env, m, "b", "fre " + arg);
     if(cmd === "att") return attacco(env, m, "s", arg);
+    if(cmd === "attabb" || cmd === "abb") return attacco(env, m, "menu", arg);
+    if(cmd === "cariche") return cariche(env, m, arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
