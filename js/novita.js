@@ -73,7 +73,7 @@
       "Nella linguetta <b>✉ Messaggi</b>, sul lato destro, adesso ci sono due chat: <b>🔒 Con il Master</b>, la vostra chat privata come prima, e <b>👥 Gruppo</b>, dove scrivete tutti insieme, Master compreso.",
       "Con <b>☑ Seleziona</b> potete scegliere i vostri messaggi ed eliminarli con <b>🗑 Elimina</b>: spariscono per tutti."
     ]}
-    ,{ id: "2026-11-nuovo-manuale-prova", i: "📖", t: "Il nuovo Manuale dello Slayer (prova)", p: [
+    ,{ id: "2026-11-nuovo-manuale-regole", i: "📖", t: "Il nuovo Manuale dello Slayer (prova)", p: [
       "Nella sezione <b>Manuale dello Slayer</b> trovate il pulsante <b>«📖 Nuovo Manuale · versione di prova»</b>: è il manuale riscritto da capo, impaginato come un vero libro, con <b>112 pagine</b> divise in cinque Parti, esempi al tavolo, appendici e la scheda dello Slayer da stampare.",
       "Da adesso <b>al tavolo valgono le regole del nuovo manuale</b>. Resta «in prova» solo per sistemare la forma: qualche frase, qualche refuso e i nomi nuovi di alcune cose.",
       "<small>Il file è pesante (circa 46 MB): sul telefono può metterci un po' ad aprirsi.</small>"

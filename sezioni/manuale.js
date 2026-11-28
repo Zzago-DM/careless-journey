@@ -115,13 +115,15 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">Vantaggio e svantaggio</h3>
       <p class="mn-p">Con il <b>vantaggio</b> tiri due D20 e tieni il risultato più alto; con lo <b>svantaggio</b> tieni il più basso. Non si sommano: se hai sia vantaggio sia svantaggio, si annullano e tiri normalmente.</p>
 
-      <h3 class="mn-h">A 0 PV: atterrato</h3>
-      <p class="mn-p">Quando arrivi a 0 Punti Vita non muori: vieni <b>atterrato</b>. Nel tuo turno, da atterrato:</p>
+      <h3 class="mn-h">A 0 PV: a terra</h3>
+      <p class="mn-p">Quando arrivi a 0 Punti Vita non muori: vai <b>a terra</b>. Sei fuori combattimento finché non ti rialzi, e il Behemoth non colpisce chi è a terra.</p>
       <ul class="mn-list">
-        <li>puoi <b>rialzarti</b> rinunciando all'azione principale: torni in piedi con <b>5 PV</b>;</li>
-        <li>puoi comunque usare le <b>azioni bonus</b>.</li>
+        <li>Nel tuo turno puoi provare a <b>rialzarti</b> spendendo l'azione principale: tiri <b>1D20 puro</b> contro una CD che sale a ogni tentativo: <b>7</b>, poi <b>13</b>, <b>15</b> e <b>19</b>. Se ci riesci torni in piedi con <b>1D6 PV</b>.</li>
+        <li>La CD non riparte da capo durante lo scontro: se cadi di nuovo, riprendi da dove eri arrivato.</li>
+        <li><b>Al terzo tiro fallito svieni</b>: sei fuori dallo scontro, i compagni non possono più rialzarti e la tua sorte è nelle mani del Master.</li>
+        <li>Un compagno può <b>rianimarti</b> spendendo la sua azione: torni in piedi con 1D6 PV.</li>
       </ul>
-      <p class="mn-p">Per tornare <b>pienamente in assetto</b> devi superare un tiro di <b>1D20 puro</b> contro una CD crescente, che parte da <b>5</b>. Se tutta la squadra resta a terra per un intero round senza che nessuno superi la CD, il gruppo <b>perde i sensi</b>.</p>
+      <p class="mn-p">Se tutta la squadra è a terra nello stesso momento, il gruppo <b>perde i sensi</b>, e cosa succede dopo lo decide il Master.</p>
 
       <h3 class="mn-h">Stanchezza</h3>
       <p class="mn-p">La stanchezza non arriva da sola a fine round. Si prende un livello <b>ogni volta che si cade nel primo round</b>, oppure <b>al termine di due round di fila senza recuperare</b>.</p>
