@@ -5,7 +5,7 @@
    - I dadi come il vecchio DiceRollerBot: /d20, /3d4, /d6+5, /4d6h3, /4d6l2, /2d20h1+5, /6x4d6h3,
      /(7x4d6h3)h6, /2xd20+5, /d20+5x3l1, /(6+4d20l2)x4, espressioni con + - * / ( ), /keyboard /custom /hide, /stats.
    - In più le percentuali della Careless: /tira 3d8+4 +50% +50%  (prima i dadi e i bonus, poi le percentuali sommate, per eccesso).
-   - /atb (contro un Behemoth) e /atp (contro umani o player): leggono la scheda e tirano per colpire e i danni; /add aggiunge un bonus all'ultimo attacco con gli stessi dadi.
+   - /attb (contro un Behemoth) e /attp (contro umani o player): leggono la scheda e tirano per colpire e i danni; /add aggiunge un bonus all'ultimo attacco con gli stessi dadi.
    - /sono Nome: collega il proprio account Telegram al personaggio.
    - /incontri, /parti, /monete, /risorse, /riepilogo, /help: come prima, ma sempre accesi.
 
@@ -210,7 +210,7 @@ function datiColpo(sc){
   return { arma: arma, lvl: lvl, n: n, bFOR: bonus(FOR), bDES: bonus(DES), bDESbase: bonus(DESb), celle: celle };
 }
 
-/* ================= /atb (contro un Behemoth) e /atp (contro umani o player) ================= */
+/* ================= /attb (contro un Behemoth) e /attp (contro umani o player) ================= */
 /* Il bot legge la scheda e tira tutto: tiro per colpire e danni.
    I pulsanti sotto il risultato cambiano le scelte e RICALCOLANO con gli stessi dadi; «🎲 Ritira» tira di nuovo.
    /add +2, /add +50%, /add azzera: aggiunge un bonus dimenticato all'ultimo attacco, con gli stessi dadi. */
@@ -223,7 +223,7 @@ function supporto(sc, lvl){
   const c = lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1;
   return { n: "Pistola aetherica", colpi: c, f: 4 };
 }
-/* legge le parole scritte dopo il comando: /atb sto testa pot el stordito +2 +50% */
+/* legge le parole scritte dopo il comando: /attb sto testa pot el stordito +2 +50% */
 function opzioni(S, testo){
   String(testo || "").toLowerCase().split(/\s+/).filter(Boolean).forEach((w) => {
     if(/^mir/.test(w)) S.tipo = "mir"; else if(/^lac/.test(w)) S.tipo = "lac"; else if(/^sto(r|$)/.test(w) && !/^stordit/.test(w)) S.tipo = "sto";
@@ -343,7 +343,7 @@ async function attacco(env, m, mod, arg){
 async function aggiungiUltimo(env, m, arg){
   const chiave = await kvGet(env, "ult:" + m.from.id);
   const S = chiave ? await kvGet(env, "att:" + chiave) : null;
-  if(!S) return rispondi(env, m, "Non trovo un tuo attacco recente: prima tira con /atb o /atp.");
+  if(!S) return rispondi(env, m, "Non trovo un tuo attacco recente: prima tira con /attb o /attp.");
   const parti = String(arg || "").toLowerCase().split(/\s+/).filter(Boolean);
   if(!parti.length) return rispondi(env, m, "Scrivi cosa aggiungere: /add +2, /add +50%, /add -1, oppure /add azzera.");
   let ok = false; parti.forEach((w) => { if(aggiungi(S, w)) ok = true; });
@@ -357,7 +357,7 @@ async function premuto(env, q){
   if(!mm) return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   const chiave = mm[1], a = mm[2], k = "att:" + chiave;
   const S = await kvGet(env, k);
-  if(!S) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo attacco è scaduto: tira di nuovo con /atb o /atp.", show_alert: true });
+  if(!S) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo attacco è scaduto: tira di nuovo con /attb o /attp.", show_alert: true });
   if(q.from.id !== S.u) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo è l'attacco di " + S.nome + "." });
   const msg = q.message;
   if(a === "chiudi"){
@@ -408,8 +408,8 @@ async function premutoD20(env, q){
 
 /* ================= Sessioni e incontri (come faceva il sito) ================= */
 const COMANDI = [
-  ["atb", "Attacco contro un Behemoth: /atb sto testa pot"],
-  ["atp", "Attacco contro un umano o un player: /atp (o /atp supporto)"],
+  ["attb", "Attacco contro un Behemoth: /attb sto testa pot"],
+  ["attp", "Attacco contro un umano o un player: /attp (o /attp supporto)"],
   ["add", "Aggiungi un bonus all'ultimo attacco: /add +2 o /add +50%"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
@@ -426,7 +426,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/atb · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/atp · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /atp supporto per pistola o arco\n/add +2 · /add +50% · /add azzera → ricalcola il tuo ultimo attacco con gli stessi dadi\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attb · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attp · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attp supporto per pistola o arco\n/add +2 · /add +50% · /add azzera → ricalcola il tuo ultimo attacco con gli stessi dadi\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
@@ -488,10 +488,10 @@ async function messaggio(env, m){
       const q = nn(arg), p = PG.find((x) => nn(x.n) === q || x.k === q.replace(/\s/g, "") || nn(x.n).split(" ")[0] === q);
       if(!p) return rispondi(env, m, "Scrivi /sono e il nome del tuo personaggio: " + PG.map((x) => x.n).join(", ") + ".");
       await kvPut(env, "chi:" + m.from.id, p.k);
-      return rispondi(env, m, "Fatto: per me ora sei <b>" + h(p.n) + "</b>. Ora puoi attaccare con /atb (contro un Behemoth) o /atp (contro un umano).");
+      return rispondi(env, m, "Fatto: per me ora sei <b>" + h(p.n) + "</b>. Ora puoi attaccare con /attb (contro un Behemoth) o /attp (contro un umano).");
     }
-    if(cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
-    if(cmd === "atp") return attacco(env, m, "p", arg);
+    if(cmd === "attb" || cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
+    if(cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
