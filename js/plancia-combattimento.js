@@ -2,7 +2,7 @@
    - pulsanti laterali Infuriato / Aethercaricato, con le conseguenze di ogni stato;
    - attacchi del Behemoth (costo, dadi, quando si possono usare; + bonus FOR da infuriato);
    - PV di ogni parte su due barre (mirato e lacerante) e scudo da aethercaricato;
-   - stordimento sulla testa, con la soglia (3 × COST) che sale del 5% a ogni stordimento.
+   - stordimento: un'unica barra per tutto il mostro (sulla testa ×1,5), soglia 3 × COST che sale del 5% a ogni stordimento.
    Dati in dati/behemoth-combattimento.js. Stato salvato dentro plState[id] (cb), come il resto della Plancia. */
 
 function plcCb(s){
@@ -153,8 +153,9 @@ function plcColpo(id, i, k, tipo){
   }
 
   if(tipo === "sto"){
-    /* stordente: va alla soglia di stordimento della testa */
-    cb.st.d += passa;
+    /* stordente (28/11): vale su qualsiasi parte e va in un'unica barra; sulla testa conta ×1,5 (per eccesso) */
+    var scS = plcScheda(s), suTesta = plcIsTesta(label, s) || (scS && scS.cornaTesta === label);
+    cb.st.d += suTesta ? Math.ceil(passa * 1.5) : passa;
     var stordito = false;
     while(cb.st.d >= plcSoglia(s, cb.st.n)){ cb.st.d -= plcSoglia(s, cb.st.n); cb.st.n++; stordito = true; }
     plcTogliPv(s, passa);
@@ -610,12 +611,12 @@ function plcPartiHTML(id, s, cb, sc){
       var barre = plcBarra(p.mir, plcMaxParte(s, part.l, "mir"), C.mir, "Mir.")
                 + (conLac ? plcBarra(p.lac, plcMaxParte(s, part.l, "lac"), C.lac, "Lac.") : "");
       if(plcScudoOn(cb, sc) && plcHaScudo(sc, part.l) && !p.rotta) barre = plcBarra(p.sc || 0, PL_SCUDO, C.scudo, "Scudo") + barre;
-      if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stord.");
+      if(testa) barre += plcBarra(cb.st.d, plcSoglia(s, cb.st.n), C.sto, "Stord. (tutto il mostro)");
       var idIn = "plc-in-" + id + "-" + i + "-" + k;
       var btn = function(tipo, nomeT, tit){ return "<button class='plc-hit " + tipo + "' title='" + tit + "' onclick=\"plcColpo('" + id + "'," + i + "," + k + ",'" + tipo + "')\">" + nomeT + "</button>"; };
       var comandi = "<div class='plc-cmd'><input id='" + idIn + "' type='text' inputmode='numeric' placeholder='Danni' aria-label='Danni a " + plEsc(nome) + "' onkeydown=\"if(event.key==='Enter'){event.preventDefault();plcColpo('" + id + "'," + i + "," + k + ",'mir')}\">"
         + (p.rotta ? "" : btn("mir", "M", "Mirato") + (conLac ? btn("lac", "L", "Lacerante") : ""))
-        + (testa ? btn("sto", "S", "Stordente") : "")
+        + btn("sto", "S", testa ? "Stordente (sulla testa conta ×1,5)" : "Stordente")
         + "<button class='plc-fix' title='Riporta la parte integra' onclick=\"plcRipara('" + id + "'," + i + "," + k + ")\">↺</button></div>";
       var stord = (testa && cb.st.n) ? "<div class='plc-stn'>Stordito " + cb.st.n + (cb.st.n === 1 ? " volta" : " volte") + " · soglia " + plcSoglia(s, cb.st.n) + " <button onclick=\"plcStordReset('" + id + "')\">azzera</button></div>" : "";
       var cella = pos.r + "-" + pos.c;
