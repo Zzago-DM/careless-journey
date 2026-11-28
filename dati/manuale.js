@@ -21,7 +21,7 @@ const WD=[
     {n:"Laser Aetherico",tp:"mirato",r:[["Effetto","Colpo potenziato, mirato. La CD per colpire sale di 2 ogni 5 quadretti di distanza."]]}]},
   {n:"Lame a Catena",t:"Leggera · Lacerante + Mirato",tr:["1D4","2D4","3D4","4D4","6D4"],ch:"3–4 → 1 carica",
     bm:{d:"Un teletrasporto, utilizzabile solo quando c'è un Behemoth. Puoi scegliere:",r:[["Vicino","Ti sposti sul lato opposto del Behemoth."],["Oppure","Accorci la distanza di un movimento intero e hai vantaggio al tiro successivo."]]},sp:[
-    {n:"Schianto Rovinoso",tp:"mirato",r:[["A un movimento","Colpo potenziato sulla parte che scegli. Poi scegli 3 parti vicine, tutte diverse: ognuna prende lo stesso danno −4, solo mirato."]]},
+    {n:"Schianto Rovinoso",tp:"mirato",r:[["A un movimento","Colpo potenziato sulla parte che scegli. Poi scegli 3 parti vicine, tutte diverse: ognuna prende lo stesso danno −4, solo mirato. Serve solo a rompere quelle parti: non toglie PV al Behemoth."]]},
     {n:"Slancio Rovinoso",tp:"lacerante",r:[["A un movimento","Colpo potenziato, lacerante; poi finisci sul lato opposto del mostro."]]}]}
 ];
 /* Celle: per ogni famiglia una breve spiegazione (CDD) e le celle con l'effetto al +3 e al +6 */
