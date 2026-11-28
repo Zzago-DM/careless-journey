@@ -206,22 +206,22 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">I sei nuclei</h3>
       <div class="mn-grid">
         <div class="mn-c el" style="--c:var(--fire)"><div class="ct">🔥 Fiammeggiante</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth glaciali. Può infliggere <b>Bruciato</b>, ma non ai Behemoth di fuoco.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth glaciali, −25% contro quelli del suo stesso elemento. Può infliggere <b>Bruciato</b>, ma non ai Behemoth di fuoco.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth infuocati, ¼ in più da quelli glaciali.</span></div></div>
         <div class="mn-c el" style="--c:var(--ice)"><div class="ct">❄️ Glaciale</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth infuocati. Può infliggere <b>Ibernato</b>, ma non ai Behemoth di ghiaccio.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth infuocati, −25% contro quelli del suo stesso elemento. Può infliggere <b>Ibernato</b>, ma non ai Behemoth di ghiaccio.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth glaciali, ¼ in più da quelli infuocati.</span></div></div>
         <div class="mn-c el" style="--c:var(--earth)"><div class="ct">🌍 Terrestre</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth elettrici. Può infliggere <b>Avvelenato</b>, ma non ai Behemoth di terra.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth elettrici, −25% contro quelli del suo stesso elemento. Può infliggere <b>Avvelenato</b>, ma non ai Behemoth di terra.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth terrestri, ¼ in più da quelli elettrici.</span></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Elettrico</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth terrestri. Può infliggere <b>Fulminato</b>, ma non ai Behemoth elettrici.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth terrestri, −25% contro quelli del suo stesso elemento. Può infliggere <b>Fulminato</b>, ma non ai Behemoth elettrici.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth elettrici, ¼ in più da quelli terrestri.</span></div></div>
         <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Oscuro</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth radianti. Può infliggere <b>Corrotto</b>, ma non ai Behemoth oscuri.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth radianti, −25% contro quelli del suo stesso elemento. Può infliggere <b>Corrotto</b>, ma non ai Behemoth oscuri.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth oscuri, ¼ in più da quelli radianti.</span></div></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Radiante</div>
-          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+2 danni contro i Behemoth oscuri. Può infliggere <b>Sovraesposto</b>, ma non ai Behemoth radianti.</span></div>
+          <div class="mn-row"><span class="mn-k">Sull'arma</span><span>+25% di danni (un quarto in più) contro i Behemoth oscuri, −25% contro quelli del suo stesso elemento. Può infliggere <b>Sovraesposto</b>, ma non ai Behemoth radianti.</span></div>
           <div class="mn-row"><span class="mn-k">Sull'armatura</span><span>¼ di danni in meno dai Behemoth radianti, ¼ in più da quelli oscuri.</span></div></div>
       </div>
     </div>

@@ -280,7 +280,7 @@ function supporto(sc, lvl){
 function opzioni(S, testo){
   String(testo || "").toLowerCase().split(/\s+/).filter(Boolean).forEach((w) => {
     if(/^mir/.test(w)) S.tipo = "mir"; else if(/^lac/.test(w)) S.tipo = "lac"; else if(/^sto(r|$)/.test(w) && !/^stordit/.test(w)) S.tipo = "sto";
-    else if(/^test/.test(w)) S.testa = true; else if(/^pot/.test(w)) S.pot = true; else if(/^el/.test(w)) S.el = true;
+    else if(/^test/.test(w)) S.testa = true; else if(/^pot/.test(w)) S.pot = true; else if(/^(el|opp)/.test(w)) S.el = 1; else if(/^(stess|same)/.test(w)) S.el = -1;
     else if(/^fren?$|^frenesia/.test(w)) S.fre = true;
     else if(/^(supp|pist|arco)/.test(w)) S.arma = "supp"; else if(/^princ/.test(w)) S.arma = "princ";
     else if(/^stordit/.test(w) || /^furi/.test(w) || /^aeth/.test(w)){
@@ -299,7 +299,8 @@ function aggiungi(S, w, daFuori){
   return false;
 }
 /* ORDINE DEI CONTI (28/11): dadi + caratteristica → percentuali → TUTTI gli altri numeri alla fine
-   (bonus scritti nell'attacco come il +6 dell'ascia, elemento opposto, rincorsa, bonus da fuori con /add) */
+   (bonus scritti nell'attacco come il +6 dell'ascia, rincorsa, bonus da fuori con /add).
+   L'elemento è una percentuale: +25% contro l'elemento opposto, −25% contro lo stesso elemento. */
 function fuori(S, tot){ return S.ext ? "\n🤝 Bonus da fuori " + segno(S.ext) + " → <b>" + (tot + S.ext) + " danni</b>" : ""; }
 function dopo(S, voci){
   const L = (voci || []).slice();
@@ -340,6 +341,8 @@ function percentuali(S){
     /* in Frenesia le celle non funzionano */
     if(!eff(S).fre) S.d.celle.forEach((c, j) => { const on = c.tipo ? c.tipo === S.tipo : S.cel.indexOf(j) >= 0; if(on){ L.push(c.n + " +" + c.p + "%"); tot += c.p; } });
   }
+  if(S.mod === "b" && S.el === 1){ L.push("elemento opposto +25%"); tot += 25; }
+  if(S.mod === "b" && S.el === -1){ L.push("stesso elemento −25%"); tot -= 25; }
   if(S.pct){ L.push("altri " + segno(S.pct) + "%"); tot += S.pct; }
   return { L: L, tot: tot };
 }
@@ -367,7 +370,7 @@ function testoAtb(S){
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
   const quad = AB && AB.quad ? Math.min(6, S.quad == null ? 6 : S.quad) : 0;
   const base = dadi + bon;
-  const DP = dopo(S, [].concat(S.el ? [["elemento", 2]] : [], quad ? [["rincorsa (" + quad + " quadretti)", quad]] : []));
+  const DP = dopo(S, [].concat(quad ? [["rincorsa (" + quad + " quadretti)", quad]] : []));
   const P = percentuali(S);
   const tot = perEccesso(base * (1 + P.tot / 100));
   t += "💥 " + T.n + (S.testa ? " sulla testa" : "") + ": " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi);
@@ -441,7 +444,8 @@ function tastieraAtt(S, chiave){
     const car = caricheDi(S);
     if(!S.conf && car && S.hit !== 1) R.push([b("✅ A segno: +" + car + (car === 1 ? " carica" : " cariche"), "segno")]);
     if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
-    R.push([b(v(S.testa) + "Sulla testa", "testa")].concat(AB ? [] : [b(v(S.pot) + "Potenziato +50%", "pot")]).concat([b(v(S.el) + "Elemento +2", "el")]));
+    R.push([b(v(S.testa) + "Sulla testa", "testa")].concat(AB ? [] : [b(v(S.pot) + "Potenziato +50%", "pot")]));
+    R.push([b(v(S.el === 1) + "Elemento opposto +25%", "el"), b(v(S.el === -1) + "Stesso elemento −25%", "els")]);
     if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
     if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8, niente celle)", "fre")]);
     const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
@@ -569,7 +573,8 @@ async function premuto(env, q){
   else if(a.indexOf("t-") === 0) S.tipo = a.slice(2);
   else if(a === "testa") S.testa = !S.testa;
   else if(a === "pot") S.pot = !S.pot;
-  else if(a === "el") S.el = !S.el;
+  else if(a === "el") S.el = S.el === 1 ? 0 : 1;
+  else if(a === "els") S.el = S.el === -1 ? 0 : -1;
   else if(a === "fre") S.fre = !S.fre;
   else if(a === "princ" || a === "supp") S.arma = a;
   else if(a.indexOf("cel-") === 0){ const j = parseInt(a.slice(4), 10), p = S.cel.indexOf(j); if(p >= 0) S.cel.splice(p, 1); else S.cel.push(j); }
@@ -616,6 +621,7 @@ const COMANDI = [
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
   ["cariche", "Le tue cariche: /cariche, /cariche 4, /cariche azzera"],
+  ["sub", "Toglie dall'ultimo attacco: /sub 25% (stesso elemento) o /sub 2"],
   ["add", "Bonus dato da un compagno all'ultimo attacco: /add +2 o /add +50%"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
@@ -632,7 +638,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → aggiunge un bonus all'ultimo attacco, con gli stessi dadi · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa, l'elemento opposto…). Esempio: /attbeh +6\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge all'ultimo attacco, con gli stessi dadi · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
@@ -703,6 +709,7 @@ async function messaggio(env, m){
     if(cmd === "abb" || cmd === "attabb") return attacco(env, m, "menu", arg);
     if(cmd === "cariche") return cariche(env, m, arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
+    if(cmd === "sub") return aggiungiUltimo(env, m, String(arg || "").split(/\s+/).filter(Boolean).map((w) => /^azzer|^reset/.test(w) ? w : "-" + w.replace(/^[+-]/, "")).join(" "));
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
     if(cmd === "incontri") return incontri(env, m, arg);
