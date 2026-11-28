@@ -298,7 +298,15 @@ function aggiungi(S, w, daFuori){
   m = /^([+-]?\d+)$/.exec(w); if(m){ if(daFuori) S.ext = (S.ext || 0) + parseInt(m[1], 10); else S.flat += parseInt(m[1], 10); return true; }
   return false;
 }
+/* ORDINE DEI CONTI (28/11): dadi + caratteristica → percentuali → TUTTI gli altri numeri alla fine
+   (bonus scritti nell'attacco come il +6 dell'ascia, elemento opposto, rincorsa, bonus da fuori con /add) */
 function fuori(S, tot){ return S.ext ? "\n🤝 Bonus da fuori " + segno(S.ext) + " → <b>" + (tot + S.ext) + " danni</b>" : ""; }
+function dopo(S, voci){
+  const L = (voci || []).slice();
+  if(S.flat) L.push(["bonus", S.flat]);
+  if(S.ext) L.push(["da fuori", S.ext]);
+  return { somma: L.reduce((a, x) => a + x[1], 0), txt: L.map((x) => x[0] + " " + segno(x[1])).join(", ") };
+}
 /* bonus effettivi con gli stati: FOR e DES cambiano il valore, poi si rifà il bonus */
 function bonusVal(v){ return v == null ? 0 : Math.floor((v - 10) / 2); }
 function eff(S){
@@ -358,18 +366,18 @@ function testoAtb(S){
   const critico = tc.v === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
   const quad = AB && AB.quad ? Math.min(6, S.quad == null ? 6 : S.quad) : 0;
-  const fissi = bon + (S.el ? 2 : 0) + S.flat + quad;
-  const base = dadi + fissi;
+  const base = dadi + bon;
+  const DP = dopo(S, [].concat(S.el ? [["elemento", 2]] : [], quad ? [["rincorsa (" + quad + " quadretti)", quad]] : []));
   const P = percentuali(S);
   const tot = perEccesso(base * (1 + P.tot / 100));
   t += "💥 " + T.n + (S.testa ? " sulla testa" : "") + ": " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi);
-  const pz = [T.st + " " + segno(bon)]; if(S.el) pz.push("elemento +2"); if(S.flat) pz.push("bonus tuo " + segno(S.flat));
-  if(quad) pz.push("rincorsa +" + quad + " (" + quad + " quadretti)");
-  t += " · " + pz.join(", ") + " = " + base + "\n";
-  t += P.tot ? "➕ " + P.L.join(", ") + " = +" + P.tot + "% → <b>" + tot + " danni</b>" : "<b>" + tot + " danni</b>";
-  t += fuori(S, tot);
-  if(S.tipo === "sto" && S.testa) t += "\n🌀 Allo stordimento (testa +50%): <b>" + (perEccesso(base * (1 + (P.tot + 50) / 100)) + (S.ext || 0)) + "</b>";
-  if(AB && AB.vicine) t += "\n🔗 3 parti vicine, tutte diverse: <b>" + Math.max(0, tot - 4) + "</b> ciascuna, solo mirato · servono a rompere le parti, non tolgono PV al Behemoth";
+  const fin = tot + DP.somma;
+  t += " · " + T.st + " " + segno(bon) + " = " + base + "\n";
+  if(P.tot) t += "✖ " + P.L.join(", ") + " = +" + P.tot + "% → " + tot + "\n";
+  if(DP.txt) t += "➕ " + DP.txt + "\n";
+  t += "= <b>" + fin + " danni</b>";
+  if(S.tipo === "sto" && S.testa) t += "\n🌀 Allo stordimento (testa +50%): <b>" + (perEccesso(base * (1 + (P.tot + 50) / 100)) + DP.somma) + "</b>";
+  if(AB && AB.vicine) t += "\n🔗 3 parti vicine, tutte diverse: <b>" + Math.max(0, fin - 4) + "</b> ciascuna, solo mirato · servono a rompere le parti, non tolgono PV al Behemoth";
   const car = caricheDi(S);
   if(tc.v === 1) t += "\n⚡ 1 naturale: nessuna carica";
   else if(S.conf) t += "\n⚡ <b>+" + S.carAgg + (S.carAgg === 1 ? " carica" : " cariche") + "</b> → ora <b>" + S.carTot + "/6</b>. Segnale sulla scheda.";
@@ -393,9 +401,10 @@ function testoAtp(S){
       if(va) somma += dn;
     });
     const P = percentuali(S);
-    const tot = perEccesso((somma + (somma ? S.flat : 0)) * (1 + (somma ? P.tot : 0) / 100));
-    if(S.flat || S.pct) t += "➕ " + [S.flat ? "bonus tuo " + segno(S.flat) : "", S.pct ? "altri " + segno(S.pct) + "%" : ""].filter(Boolean).join(", ") + "\n";
-    t += "Danni a segno: <b>" + tot + "</b>  <i>(CD 13)</i>" + (somma ? fuori(S, tot) : "");
+    const DPs = dopo(S, []);
+    const tot = somma ? perEccesso(somma * (1 + P.tot / 100)) + DPs.somma : 0;
+    if(somma && (P.tot || DPs.txt)) t += "➕ " + [P.tot ? "+" + P.tot + "%" : "", DPs.txt].filter(Boolean).join(", ") + "\n";
+    t += "Danni a segno: <b>" + tot + "</b>  <i>(CD 13)</i>";
     return t;
   }
   const A = ARMI[D.arma];
@@ -404,10 +413,12 @@ function testoAtp(S){
   t += "🎯 Per colpire: " + T0.txt + " " + segno(E.bDESbase) + " DES = <b>" + tc + "</b> contro CD 13 " + (va ? "✅ a segno" : "❌ mancato") + "\n";
   const critico = T0.v === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
-  const base = dadi + E.bFOR + S.flat;
-  const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100));
-  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + (S.flat ? ", bonus tuo " + segno(S.flat) : "") + " = " + base + "\n";
-  t += (P.tot ? "➕ " + P.L.join(", ") + " → " : "") + "<b>" + tot + " danni</b>" + (va ? "" : " <i>(solo se colpisce)</i>") + fuori(S, tot);
+  const base = dadi + E.bFOR;
+  const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100)), DP = dopo(S, []);
+  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base + "\n";
+  if(P.tot) t += "✖ " + P.L.join(", ") + " = +" + P.tot + "% → " + tot + "\n";
+  if(DP.txt) t += "➕ " + DP.txt + "\n";
+  t += "= <b>" + (tot + DP.somma) + " danni</b>" + (va ? "" : " <i>(solo se colpisce)</i>");
   return t;
 }
 function tastieraAtt(S, chiave){
@@ -621,7 +632,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → bonus dati da un compagno, sull'ultimo attacco e con gli stessi dadi (i numeri si sommano alla fine, le percentuali con le altre) · /add azzera toglie tutti i bonus\nI bonus tuoi scrivili insieme all'attacco: /attbeh +2\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add +50% → aggiunge un bonus all'ultimo attacco, con gli stessi dadi · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa, l'elemento opposto…). Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
