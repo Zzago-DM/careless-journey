@@ -1,0 +1,35 @@
+# Il bot della Careless (sempre acceso)
+
+Il file `worker.js` è il bot Telegram della campagna. Gira gratis su **Cloudflare Workers** e risponde sempre, anche a sito chiuso. Il sito non lo carica mai: non lo rende più pesante.
+
+## Cosa fa
+
+- **Dadi come il vecchio DiceRollerBot**: `/d20`, `/3d4`, `/d6+5`, `/4d6h3`, `/4d6l2`, `/2d20h1+5`, `/6x4d6h3`, `/(7x4d6h3)h6`, `/2xd20+5`, `/d20+5x3l1`, espressioni con `+ - * / ( )`, `/keyboard`, `/custom`, `/hide`, `/stats`.
+- **Percentuali**: `/tira 3d8+4 +50% +50%`. Prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.
+- **`/d20 +5`**: con i pulsanti Vantaggio, Svantaggio e Normale.
+- **`/sono Athena`**: collega l'account Telegram al personaggio (una volta sola).
+- **`/colpo`**: legge la scheda (arma, livello, FOR/DES, celle) e mostra i pulsanti: tipo di attacco, testa, colpo potenziato, elemento opposto, celle, bonus dei compagni. Poi «🎲 Tira».
+- **`/incontri`, `/parti`, `/monete`, `/risorse`, `/riepilogo`, `/help`**: come prima.
+
+## Come si accende (una volta sola)
+
+1. **Chiave GitHub di sola lettura**: github.com › Settings › Developer settings › Fine-grained tokens › Generate new token.
+   - Resource owner: **Zzago-DM**. Scadenza: 1 anno.
+   - Repository access: **Only select repositories** › `tcj-athena`, `tcj-panlan`, `tcj-asonnes`, `gruppo`.
+   - Permissions › Repository permissions › **Contents: Read-only**. Nient'altro.
+2. **Cloudflare** (dash.cloudflare.com, account gratuito) › Workers & Pages › Create › Create Worker › nome `careless-bot` › Deploy.
+3. **Edit code**: cancella tutto, incolla il contenuto di `worker.js` › Deploy.
+4. **KV**: Storage & Databases › KV › Create › nome `tcj`. Poi nel Worker › Settings › Bindings › Add › KV namespace › Variable name **`TCJ`** › namespace `tcj`.
+5. **Variabili** (Worker › Settings › Variables and Secrets › Add), tutte di tipo *Secret* tranne l'ultima:
+   - `BOT_TOKEN`: il token del bot della Careless (lo stesso che c'è nel sito).
+   - `GH_TOKEN`: la chiave del punto 1.
+   - `SECRET`: una parola a piacere, senza spazi.
+   - `BOT_NAME` (*Text*): il nome del bot senza la @.
+6. Apri una volta `https://careless-bot.<tuo-nome>.workers.dev/setup?k=<SECRET>`: deve dire «Webhook: attivo».
+7. Togli dal gruppo il vecchio DiceRollerBot. Ogni giocatore scrive una volta `/sono <nome>`.
+
+Da quel momento il sito smette di ascoltare i comandi da solo (li gestisce il bot). Gli avvisi che il sito manda nel gruppo continuano come prima.
+
+## Aggiornare il bot
+
+Quando `worker.js` cambia: Cloudflare › il Worker › Edit code › incolla la versione nuova › Deploy.

@@ -92,7 +92,7 @@
   var COMANDI = [["parti", "Parti di mostro ottenute nell'ultima sessione"], ["monete", "Monete guadagnate e spese nell'ultima sessione"],
     ["risorse", "Risorse comprate e usate nell'ultima sessione"], ["riepilogo", "Tutto il riepilogo dell'ultima sessione"],
     ["incontri", "Foto di un personaggio incontrato: /incontri Nome"], ["help", "I comandi che potete usare"]];
-  var cmdStato = "", inAscolto = false, tCmd = null;
+  var cmdStato = "", inAscolto = false, tCmd = null, botSempre = false;   /* botSempre: i comandi li gestisce il bot su Cloudflare (bot/worker.js) */
   function ultimaChiusa(){ var L = S.doc().diario.filter(function(c){ return c.fine && c.fine.blocchi; }); return L.length ? L[L.length - 1] : null; }
   function bloccoTesto(b){ return "<b>" + h(b.i + " " + b.t) + "</b>\n" + (b.righe && b.righe.length ? b.righe.map(function(r){ return "• " + h(r); }).join("\n") : h(b.vuoto || "Niente da segnalare.")); }
   function risposta(cmd){
@@ -151,6 +151,7 @@
     clearTimeout(tCmd);
     var t = tg();
     if(!t.token || !t.chat || t.cmd === false){ scriviStatoCmd(""); return; }
+    if(botSempre){ scriviStatoCmd("I comandi li gestisce il bot sempre acceso: rispondono anche a sito chiuso."); return; }
     if(inAscolto) return; inAscolto = true;
     tgApi("getUpdates", { offset: String(int(t.off) || 0), timeout: "0", allowed_updates: '["message"]' }).then(function(L){
       var t2 = tg(), ora = Date.now() / 1000, coda = [];
@@ -165,15 +166,20 @@
       salvaTg(t2);
       return coda.reduce(function(p, x){ return p.then(function(){ if(x.inc != null) return rispostaIncontri(x.inc, x.a, t2.chat); return tgApi("sendMessage", { chat_id: t2.chat, text: x.testo, parse_mode: "HTML", reply_to_message_id: String(x.a), allow_sending_without_reply: "true" }); }); }, Promise.resolve())
         .then(function(){ scriviStatoCmd("In ascolto: rispondo ai comandi finché questa pagina resta aperta" + (coda.length ? " · ultima risposta alle " + S.oraIt(Date.now()) : "") + "."); });
-    }).catch(function(e){ scriviStatoCmd("Non riesco a leggere i comandi da Telegram" + (e && e.description ? " (" + e.description + ")" : "") + ". Riprovo tra poco."); })
-      .then(function(){ inAscolto = false; tCmd = setTimeout(ascolta, document.hidden ? 15000 : 4000); });
+    }).catch(function(e){ if(e && e.error_code === 409){ botSempre = true; scriviStatoCmd("I comandi li gestisce il bot sempre acceso: rispondono anche a sito chiuso."); return; } scriviStatoCmd("Non riesco a leggere i comandi da Telegram" + (e && e.description ? " (" + e.description + ")" : "") + ". Riprovo tra poco."); })
+      .then(function(){ inAscolto = false; if(!botSempre) tCmd = setTimeout(ascolta, document.hidden ? 15000 : 4000); });
   }
   /* i comandi nel menu «/» di Telegram: una volta per token */
   function registraComandi(){
-    var t = tg(); if(!t.token || t.reg === t.token.slice(-6) + "-2") return;
+    var t = tg(); if(botSempre || !t.token || t.reg === t.token.slice(-6) + "-2") return;
     tgApi("setMyCommands", { commands: JSON.stringify(COMANDI.map(function(c){ return { command: c[0], description: c[1] }; })) }).then(function(){ var t2 = tg(); t2.reg = t2.token.slice(-6) + "-2"; salvaTg(t2); }).catch(function(){});
   }
-  setTimeout(function(){ registraComandi(); ascolta(); }, 2500);
+  /* se il bot ha un webhook (Cloudflare), i comandi li gestisce lui: il sito non li ascolta e non riscrive il menu «/» */
+  setTimeout(function(){
+    var t = tg(); if(!t.token){ return; }
+    tgApi("getWebhookInfo", {}).then(function(w){ botSempre = !!(w && w.url); }).catch(function(){})
+      .then(function(){ registraComandi(); ascolta(); });
+  }, 2500);
 
   /* ---------- la foto della situazione ---------- */
   var IT = (window.STV && STV.IT) || [], EL = (window.STV && STV.EL) || [];
