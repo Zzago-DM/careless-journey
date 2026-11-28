@@ -1,6 +1,6 @@
 /* Plancia Behemoth: combattimento.
    - pulsanti laterali Infuriato / Aethercaricato, con le conseguenze di ogni stato;
-   - attacchi del Behemoth (costo, dadi, quando si possono usare; + bonus FOR da infuriato o aethercaricato);
+   - attacchi del Behemoth (costo, dadi, quando si possono usare; + bonus FOR da infuriato);
    - PV di ogni parte su due barre (mirato e lacerante) e scudo da aethercaricato;
    - stordimento sulla testa, con la soglia che sale del 50% a ogni stordimento.
    Dati in dati/behemoth-combattimento.js. Stato salvato dentro plState[id] (cb), come il resto della Plancia. */
@@ -275,7 +275,7 @@ function plcStatiHTML(id, s, cb, sc, v){
   plcFuriaPV(s, cb);
   var bs = plcSegno(v.bFOR);
   var righe = [];
-  if(cb.furia || cb.aether) righe.push("Ogni attacco fa i suoi dadi <b>" + bs + "</b> (bonus FOR).");
+  if(cb.furia) righe.push("Ogni attacco fa i suoi dadi <b>" + bs + "</b> (bonus FOR).");
   if(cb.furia) righe.push("<b>Infuriato:</b> dura 3 round. La furia si sblocca al 75% e al 30% dei PV.");
   if(cb.aether){
     righe.push("<b>Aethercaricato:</b> dura 3 round. Dà <b>2 token</b> elementali agli Slayer a ogni colpo.");
@@ -349,12 +349,12 @@ function plcDadi(a, lv, facce, tg){
 /* dado scelto a mano dal Master per un attacco (cb.dado[k] = facce) */
 var PLC_FACCE = [4, 6, 8, 10, 12, 20];
 function plcSetDado(id, k, f){ var cb = plcCb(plState[id]); f = parseInt(f, 10); if(f) cb.dado[k] = f; else delete cb.dado[k]; plRender(); }
-/* modificatori dell'attacco: bonus FOR (infuriato o aethercaricato), metà danno o malus per le parti rotte */
+/* modificatori dell'attacco: bonus FOR (solo da infuriato), metà danno o malus per le parti rotte */
 /* nd = quanti dadi tira l'attacco: i malus delle parti rotte valgono per dado (25/11) */
 function plcModAtk(s, cb, a, v, nd){
   nd = nd || 1;
   var r = { fl: 0, meta: false, q34: false, note: [] };
-  if(cb.furia || cb.aether){ r.fl += v.bFOR; r.note.push(plcSegno(v.bFOR) + " FOR"); }
+  if(cb.furia){ r.fl += v.bFOR; r.note.push(plcSegno(v.bFOR) + " FOR"); }   /* 28/11: il bonus FOR solo da infuriato; l'aethercarica dà 2 token */
   if(a.rot) for(var parte in a.rot){
     if(!plcRotta(s, parte)) continue;
     var e = a.rot[parte];
