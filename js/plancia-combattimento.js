@@ -2,7 +2,7 @@
    - pulsanti laterali Infuriato / Aethercaricato, con le conseguenze di ogni stato;
    - attacchi del Behemoth (costo, dadi, quando si possono usare; + bonus FOR da infuriato);
    - PV di ogni parte su due barre (mirato e lacerante) e scudo da aethercaricato;
-   - stordimento sulla testa, con la soglia che sale del 50% a ogni stordimento.
+   - stordimento sulla testa, con la soglia (3 × COST) che sale del 5% a ogni stordimento.
    Dati in dati/behemoth-combattimento.js. Stato salvato dentro plState[id] (cb), come il resto della Plancia. */
 
 function plcCb(s){
@@ -77,10 +77,10 @@ function plcCornaNascono(s, cb){
 function plcMaxParte(s, label, tipo){
   var scF = plcScheda(s); if(scF && scF.pvFissi && scF.pvFissi[label]) return scF.pvFissi[label][tipo] || 0;   /* PV fissi (es. 20 per aculeo del Quillshot) */ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
 
-/* soglie di stordimento: COST, poi +50% dell'ultima, per eccesso */
+/* soglie di stordimento (28/11): 3 × COST, poi +5% dell'ultima a ogni stordimento, per difetto */
 function plcSoglia(s, n){
-  var t = plcBeh(s).stats.COST;
-  for(var i = 0; i < n; i++) t = Math.ceil(t * 1.5);
+  var t = plcBeh(s).stats.COST * 3;
+  for(var i = 0; i < n; i++) t = Math.floor(t * 1.05);
   return t;
 }
 

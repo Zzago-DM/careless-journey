@@ -156,7 +156,7 @@ tcjSezione(`<section id="manuale">
         </div>
         <div class="mn-c"><div class="ct">💫 Stordente</div>
           <p class="mn-sub">Forza bruta per sopraffare il mostro. Rende di più sulla testa.</p>
-          <div class="mn-row"><span class="mn-k">Serve a</span><span>Stordire: il Behemoth crolla ed è <b>inerme</b>. Il suo prossimo turno lo <b>salta</b>, e finché non si rialza <b>si colpisce senza tirare</b>. Al turno dopo si rialza e agisce normalmente. Ogni stordimento successivo è più difficile da ottenere.</span></div>
+          <div class="mn-row"><span class="mn-k">Serve a</span><span>Stordire: il Behemoth crolla ed è <b>inerme</b>. Il suo prossimo turno lo <b>salta</b>, e finché non si rialza <b>si colpisce senza tirare</b>. Al turno dopo si rialza e agisce normalmente. La prima soglia è 3 volte la COST del Behemoth; ogni stordimento la fa salire del 5%.</span></div>
           <div class="mn-row"><span class="mn-k">Per colpire</span><span>FOR</span></div>
           <div class="mn-row"><span class="mn-k">Danni</span><span>FOR</span></div>
         </div>
