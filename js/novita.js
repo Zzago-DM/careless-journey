@@ -74,9 +74,9 @@
       "Con <b>☑ Seleziona</b> potete scegliere i vostri messaggi ed eliminarli con <b>🗑 Elimina</b>: spariscono per tutti."
     ]}
     ,{ id: "2026-11-nuovo-manuale-prova", i: "📖", t: "Il nuovo Manuale dello Slayer (prova)", p: [
-      "Nella sezione <b>Manuale dello Slayer</b> trovate il pulsante <b>«📖 Nuovo Manuale · versione di prova»</b>: è il manuale riscritto da capo, impaginato come un vero libro, con <b>65 pagine</b> divise in cinque Parti, esempi al tavolo, appendici e la scheda dello Slayer da stampare.",
-      "È ancora una <b>prova</b>: alcune regole e alcuni testi possono cambiare. Finché non diventa ufficiale, al tavolo vale il manuale attuale, che trovate accanto con il pulsante <b>«📜 Manuale attuale»</b>.",
-      "<small>Il file è pesante (circa 20 MB): sul telefono può metterci un po' ad aprirsi.</small>"
+      "Nella sezione <b>Manuale dello Slayer</b> trovate il pulsante <b>«📖 Nuovo Manuale · versione di prova»</b>: è il manuale riscritto da capo, impaginato come un vero libro, con <b>112 pagine</b> divise in cinque Parti, esempi al tavolo, appendici e la scheda dello Slayer da stampare.",
+      "Da adesso <b>al tavolo valgono le regole del nuovo manuale</b>. Resta «in prova» solo per sistemare la forma: qualche frase, qualche refuso e i nomi nuovi di alcune cose.",
+      "<small>Il file è pesante (circa 46 MB): sul telefono può metterci un po' ad aprirsi.</small>"
     ]}
     ,{ id: "2026-11-traduttore-per-tutti", i: "🗝", t: "Il Traduttore delle lingue", p: [
       "Nel menu in alto, accanto a «Cerca», c'è un nuovo pulsante: <b>«🗝 Traduttore»</b> (lo trovate anche nella vostra <b>Area dello Slayer</b>). Dentro ci sono le lingue scritte delle isole, aperte a tutti: è sapere che si trova in qualsiasi biblioteca.",
