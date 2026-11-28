@@ -9,6 +9,7 @@ Il file `worker.js` è il bot Telegram della campagna. Gira gratis su **Cloudfla
 - **`/d20 +5`**: con i pulsanti Vantaggio, Svantaggio e Normale.
 - **`/sono Athena`**: collega l'account Telegram al personaggio (una volta sola).
 - **`/attbeh`** (contro un Behemoth): legge la scheda e tira **per colpire e i danni**, con il modificatore dell'arma, le celle e le cariche. Si possono aggiungere parole: `mir`, `lac`, `sto`, `testa`, `pot`, `el`, `stordito`, `furioso`, `aether`, `+2`, `+50%`. I pulsanti sotto il risultato cambiano le scelte e ricalcolano **con gli stessi dadi**; «🎲 Ritira» tira di nuovo.
+- **Stati alterati**: `/attbeh` e `/attply` leggono gli stati che il gruppo vede sul sito (Frenesia FOR +8, Ghiacciato DES −3, Ibernato DES −5, Sovraesposto svantaggio ai tiri di DES, Elettrificato/Fulminato niente azioni bonus, Stordito avviso) e li mettono nel conto da soli. `/att` invece resta senza nessun modificatore.
 - **`/attply`** (contro un umano o un player): DES senza il modificatore dell'arma contro CD 13, danni con FOR, niente celle e niente cariche. `/attply supporto` usa pistola o arco.
 - **`/add +2`**, **`/add +50%`**: bonus dati **da un compagno** all'ultimo attacco, con gli stessi dadi. I numeri si sommano alla fine, dopo le percentuali; le percentuali si sommano alle altre. **`/add azzera`** toglie tutti i bonus. I bonus del giocatore stesso si scrivono insieme all'attacco (`/attbeh +2`) e vanno prima delle percentuali.
 - **`/incontri`, `/parti`, `/monete`, `/risorse`, `/riepilogo`, `/help`**: come prima.

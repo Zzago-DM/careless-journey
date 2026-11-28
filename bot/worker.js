@@ -29,7 +29,8 @@ const ARMI = {
   "Pugni Aetherici": { f: 4, c: [3, 99], cat: "Leggera",    des: 2,  tipi: ["mir", "sto"] },
   "Lame a Catena":   { f: 4, c: [3, 99], cat: "Leggera",    des: 2,  tipi: ["lac", "mir"] }
 };
-const TIPI = { mir: { n: "Mirato", st: "DES" }, lac: { n: "Lacerante", st: "FOR" }, sto: { n: "Stordente", st: "FOR" } };
+/* c = caratteristica per colpire, st = caratteristica dei danni (manuale, «I tre tipi di attacco») */
+const TIPI = { mir: { n: "Mirato", c: "DES", st: "DES" }, lac: { n: "Lacerante", c: "DES", st: "FOR" }, sto: { n: "Stordente", c: "FOR", st: "FOR" } };
 /* celle che cambiano i danni: a livello +3 e +6 */
 const CELLE = [
   { n: "Re del Knockout",     p: [50, 100], quando: "contro un Behemoth stordito" },
@@ -191,6 +192,22 @@ async function scheda(env, k){
   if(!raw) throw new Error("scheda vuota");
   return JSON.parse(raw);
 }
+/* stati alterati che toccano l'attacco: li prende dalla diretta del gruppo (gruppo/stato.json), se no dalla scheda */
+const STATI_ATT = {
+  frenesia:      { n: "💢 Frenesia", fx: "FOR +8", FOR: 8 },
+  ghiacciato:    { n: "❄️ Ghiacciato", fx: "DES −3", DES: -3 },
+  ibernato:      { n: "❄️ Ibernato", fx: "DES −5", DES: -5 },
+  sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
+  elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni bonus", noBonus: true },
+  fulminato:     { n: "⚡ Fulminato", fx: "niente azioni bonus", noBonus: true },
+  stordito:      { n: "💫 Stordito", fx: "al primo turno non puoi agire, al secondo non puoi muoverti", avviso: true }
+};
+async function statiAttuali(env, k, sc){
+  let L = null;
+  try { const g = await ghRaw(env, OWNER + "/gruppo", "stato.json"); const r = g && g.pg && g.pg[k]; if(r && Array.isArray(r.st)) L = r.st; } catch(e){}
+  if(!L){ try { L = typeof sc.stati === "string" ? JSON.parse(sc.stati || "[]") : (sc.stati || []); } catch(e){ L = []; } }
+  return (L || []).map((x) => x && (x.id || x)).filter((id) => STATI_ATT[id]);
+}
 function intero(x){ const v = parseInt(x, 10); return isNaN(v) ? null : v; }
 function datiColpo(sc){
   const arma = ARMI[sc.wcat] ? sc.wcat : null;
@@ -207,7 +224,7 @@ function datiColpo(sc){
     const c = CELLE.find((x) => nome.indexOf(x.n.toLowerCase()) === 0 || x.n.toLowerCase().indexOf(nome) === 0);
     return c ? { n: c.n, p: c.p[lv === 6 ? 1 : 0], tipo: c.tipo, quando: c.quando, lv: lv } : null;
   }).filter(Boolean);
-  return { arma: arma, lvl: lvl, n: n, bFOR: bonus(FOR), bFORfre: bonus(FOR == null ? null : FOR + 8), bDES: bonus(DES), bDESbase: bonus(DESb), celle: celle };
+  return { arma: arma, lvl: lvl, n: n, bFOR: bonus(FOR), bFORfre: bonus(FOR == null ? null : FOR + 8), bDES: bonus(DES), bDESbase: bonus(DESb), vFOR: FOR, vDES: DES, vDESb: DESb, celle: celle };
 }
 
 /* ================= /attbeh (contro un Behemoth) e /attply (contro umani o player) ================= */
@@ -246,6 +263,31 @@ function aggiungi(S, w, daFuori){
   return false;
 }
 function fuori(S, tot){ return S.ext ? "\n🤝 Bonus da fuori " + segno(S.ext) + " → <b>" + (tot + S.ext) + " danni</b>" : ""; }
+/* bonus effettivi con gli stati: FOR e DES cambiano il valore, poi si rifà il bonus */
+function bonusVal(v){ return v == null ? 0 : Math.floor((v - 10) / 2); }
+function eff(S){
+  const D = S.d, st = S.st || [];
+  let dFOR = st.reduce((a, id) => a + (STATI_ATT[id].FOR || 0), 0), dDES = st.reduce((a, id) => a + (STATI_ATT[id].DES || 0), 0);
+  if(S.fre && st.indexOf("frenesia") < 0) dFOR += 8;
+  return {
+    bFOR: D.vFOR == null ? D.bFOR : bonusVal(D.vFOR + dFOR),
+    bDES: D.vDES == null ? D.bDES : bonusVal(D.vDES + dDES),
+    bDESbase: D.vDESb == null ? D.bDESbase : bonusVal(D.vDESb + dDES),
+    svDES: st.some((id) => STATI_ATT[id].svDES),
+    noBonus: st.some((id) => STATI_ATT[id].noBonus),
+    fre: S.fre || st.indexOf("frenesia") >= 0
+  };
+}
+function rigaStati(S){
+  const st = (S.st || []).slice(); if(S.fre && st.indexOf("frenesia") < 0) st.push("frenesia");
+  return st.length ? "🩹 Stati: " + st.map((id) => STATI_ATT[id].n + " (" + STATI_ATT[id].fx + ")").join(", ") + "\n" : "";
+}
+/* tiro per colpire: con lo svantaggio (Sovraesposto, tiri di DES) si tirano due D20 e si tiene il più basso */
+function tiroColpire(S, usaDES){
+  const E = eff(S);
+  if(usaDES && E.svDES){ const a = S.hit, b = S.hit2 || S.hit, t = Math.min(a, b); return { v: t, txt: "2D20 [" + t + ", <s>" + (t === a ? b : a) + "</s>] (svantaggio)" }; }
+  return { v: S.hit, txt: "1D20 [" + S.hit + "]" };
+}
 function percentuali(S){
   const L = []; let tot = 0;
   if(S.mod === "b"){
@@ -258,11 +300,14 @@ function percentuali(S){
 function perEccesso(x){ return Math.ceil(x - 1e-9); }
 function testoAtb(S){
   const D = S.d, A = ARMI[D.arma], T = TIPI[S.tipo];
-  const bFor = S.fre ? D.bFORfre : D.bFOR;   /* Frenesia: +8 al valore di FOR */
-  const bon = T.st === "FOR" ? bFor : D.bDES;
-  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>" + (S.fre ? " · 🔥 <b>in Frenesia</b> (FOR +8)" : "") + "\n";
-  t += "🎯 Per colpire: 1D20 [" + S.hit + "] " + segno(bon) + " " + T.st + " = <b>" + (S.hit + bon) + "</b>" + (S.hit === 20 ? " ✨ 20 naturale" : S.hit === 1 ? " 💀 1 naturale" : "") + "\n";
-  const critico = S.hit === 20 || S.L.some((x) => x === A.f);
+  const E = eff(S);
+  const bon = T.st === "FOR" ? E.bFOR : E.bDES;           /* danni */
+  const bonC = T.c === "FOR" ? E.bFOR : E.bDES;           /* per colpire */
+  const tc = tiroColpire(S, T.c === "DES");
+  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>\n" + rigaStati(S);
+  if((S.st || []).indexOf("stordito") >= 0) t += "⚠ Sei stordito: controlla di poter agire in questo turno.\n";
+  t += "🎯 Per colpire: " + tc.txt + " " + segno(bonC) + " " + T.c + " = <b>" + (tc.v + bonC) + "</b>" + (tc.v === 20 ? " ✨ 20 naturale" : tc.v === 1 ? " 💀 1 naturale" : "") + "\n";
+  const critico = tc.v === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
   const fissi = bon + (S.el ? 2 : 0) + S.flat;
   const base = dadi + fissi;
@@ -280,14 +325,17 @@ function testoAtb(S){
 }
 function testoAtp(S){
   const D = S.d;
-  let t = "🗡 <b>" + h(S.nome) + "</b> · <i>contro un umano</i>\n";
+  const E = eff(S);
+  let t = "🗡 <b>" + h(S.nome) + "</b> · <i>contro un umano</i>\n" + rigaStati(S);
   if(S.arma === "supp"){
     const W = S.sup; let somma = 0;
     t += h(W.n) + " liv. " + D.lvl + " · " + W.colpi + (W.colpi > 1 ? " colpi" : (W.n.indexOf("Arco") === 0 ? " freccia" : " colpo")) + "\n";
+    if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni bonus, e la pistola usa l'azione bonus.\n";
     S.colpi.forEach((c, j) => {
-      const tc = c.hit + D.bDESbase, va = c.hit === 20 || (c.hit !== 1 && tc >= 13);
+      const h1 = E.svDES ? Math.min(c.hit, c.hit2 || c.hit) : c.hit;
+      const tc = h1 + E.bDESbase, va = h1 === 20 || (h1 !== 1 && tc >= 13);
       const crit = c.hit === 20 || c.dado === W.f, dn = crit ? W.f : c.dado;
-      t += (W.colpi > 1 ? (j + 1) + ") " : "") + "🎯 [" + c.hit + "] " + segno(D.bDESbase) + " DES = " + tc + (va ? " ✅" : " ❌") + " · 💥 1D" + W.f + " [" + c.dado + "]" + (crit ? " CRITICO " + dn : "") + "\n";
+      t += (W.colpi > 1 ? (j + 1) + ") " : "") + "🎯 [" + (E.svDES ? h1 + ", <s>" + (h1 === c.hit ? (c.hit2 || c.hit) : c.hit) + "</s>" : c.hit) + "] " + segno(E.bDESbase) + " DES = " + tc + (va ? " ✅" : " ❌") + " · 💥 1D" + W.f + " [" + c.dado + "]" + (crit ? " CRITICO " + dn : "") + "\n";
       if(va) somma += dn;
     });
     const P = percentuali(S);
@@ -297,14 +345,14 @@ function testoAtp(S){
     return t;
   }
   const A = ARMI[D.arma];
-  const tc = S.hit + D.bDESbase, va = S.hit === 20 || (S.hit !== 1 && tc >= 13);
+  const T0 = tiroColpire(S, true), tc = T0.v + E.bDESbase, va = T0.v === 20 || (T0.v !== 1 && tc >= 13);
   t += h(D.arma) + " liv. " + D.lvl + "\n";
-  t += "🎯 Per colpire: 1D20 [" + S.hit + "] " + segno(D.bDESbase) + " DES = <b>" + tc + "</b> contro CD 13 " + (va ? "✅ a segno" : "❌ mancato") + "\n";
-  const critico = S.hit === 20 || S.L.some((x) => x === A.f);
+  t += "🎯 Per colpire: " + T0.txt + " " + segno(E.bDESbase) + " DES = <b>" + tc + "</b> contro CD 13 " + (va ? "✅ a segno" : "❌ mancato") + "\n";
+  const critico = T0.v === 20 || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
-  const base = dadi + D.bFOR + S.flat;
+  const base = dadi + E.bFOR + S.flat;
   const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100));
-  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(D.bFOR) + (S.flat ? ", bonus tuo " + segno(S.flat) : "") + " = " + base + "\n";
+  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + (S.flat ? ", bonus tuo " + segno(S.flat) : "") + " = " + base + "\n";
   t += (P.tot ? "➕ " + P.L.join(", ") + " → " : "") + "<b>" + tot + " danni</b>" + (va ? "" : " <i>(solo se colpisce)</i>") + fuori(S, tot);
   return t;
 }
@@ -315,7 +363,7 @@ function tastieraAtt(S, chiave){
   if(S.mod === "b"){
     R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     R.push([b(v(S.testa) + "Sulla testa", "testa"), b(v(S.pot) + "Potenziato +50%", "pot"), b(v(S.el) + "Elemento +2", "el")]);
-    R.push([b(v(S.fre) + "🔥 Frenesia (FOR +8)", "fre")]);
+    if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8)", "fre")]);
     const cond = S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
     for(let j = 0; j < cond.length; j += 2) R.push(cond.slice(j, j + 2).map((x) => b(v(S.cel.indexOf(x.j) >= 0) + x.c.n + " +" + x.c.p + "%", "cel-" + x.j)));
   } else if(S.mod === "p"){
@@ -325,9 +373,9 @@ function tastieraAtt(S, chiave){
   return { inline_keyboard: R };
 }
 function nuoviDadi(S){
-  S.hit = d(20);
+  S.hit = d(20); S.hit2 = d(20);
   if(S.mod === "b" || S.arma !== "supp"){ S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
-  if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ hit: d(20), dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
+  if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ hit: d(20), hit2: d(20), dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
 }
 function testoSolo(S){
   const D = S.d, A = ARMI[D.arma];
@@ -346,7 +394,8 @@ async function attacco(env, m, mod, arg){
   try { sc = await scheda(env, io); } catch(e){ return rispondi(env, m, "Non riesco a leggere la scheda di " + h(nomePg(io)) + " in questo momento. Riprova tra poco."); }
   const D = datiColpo(sc);
   if(!D.arma) return rispondi(env, m, "Nella scheda di " + h(nomePg(io)) + " non è scelta la categoria dell'arma principale. Sceglila nell'Area dello Slayer e riprova.");
-  const S = { ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: false, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
+  const st = await statiAttuali(env, io, sc);
+  const S = { st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: false, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
   opzioni(S, arg);
   nuoviDadi(S);
   const chiave = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
@@ -534,7 +583,7 @@ async function messaggio(env, m){
   }
 }
 
-export const _prova = { analizza, valuta, tiraTesto, datiColpo, testoAtb, testoAtp, tastieraAtt, nuoviDadi, opzioni, aggiungi, supporto, percentuali, tiraD20, aiuto };
+export const _prova = { eff, statiAttuali, analizza, valuta, tiraTesto, datiColpo, testoAtb, testoAtp, tastieraAtt, nuoviDadi, opzioni, aggiungi, supporto, percentuali, tiraD20, aiuto };
 
 export default {
   async fetch(req, env){
