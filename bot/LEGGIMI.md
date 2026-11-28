@@ -8,9 +8,9 @@ Il file `worker.js` è il bot Telegram della campagna. Gira gratis su **Cloudfla
 - **Percentuali**: `/tira 3d8+4 +50% +50%`. Prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.
 - **`/d20 +5`**: con i pulsanti Vantaggio, Svantaggio e Normale.
 - **`/sono Athena`**: collega l'account Telegram al personaggio (una volta sola).
-- **`/attb`** (contro un Behemoth): legge la scheda e tira **per colpire e i danni**, con il modificatore dell'arma, le celle e le cariche. Si possono aggiungere parole: `mir`, `lac`, `sto`, `testa`, `pot`, `el`, `stordito`, `furioso`, `aether`, `+2`, `+50%`. I pulsanti sotto il risultato cambiano le scelte e ricalcolano **con gli stessi dadi**; «🎲 Ritira» tira di nuovo.
-- **`/attp`** (contro un umano o un player): DES senza il modificatore dell'arma contro CD 13, danni con FOR, niente celle e niente cariche. `/attp supporto` usa pistola o arco.
-- **`/add +2`**, **`/add +50%`**, **`/add azzera`**: aggiunge un bonus dimenticato all'ultimo attacco e lo ricalcola con gli stessi dadi.
+- **`/attbeh`** (contro un Behemoth): legge la scheda e tira **per colpire e i danni**, con il modificatore dell'arma, le celle e le cariche. Si possono aggiungere parole: `mir`, `lac`, `sto`, `testa`, `pot`, `el`, `stordito`, `furioso`, `aether`, `+2`, `+50%`. I pulsanti sotto il risultato cambiano le scelte e ricalcolano **con gli stessi dadi**; «🎲 Ritira» tira di nuovo.
+- **`/attply`** (contro un umano o un player): DES senza il modificatore dell'arma contro CD 13, danni con FOR, niente celle e niente cariche. `/attply supporto` usa pistola o arco.
+- **`/add +2`**, **`/add +50%`**: bonus dati **da un compagno** all'ultimo attacco, con gli stessi dadi. I numeri si sommano alla fine, dopo le percentuali; le percentuali si sommano alle altre. **`/add azzera`** toglie tutti i bonus. I bonus del giocatore stesso si scrivono insieme all'attacco (`/attbeh +2`) e vanno prima delle percentuali.
 - **`/incontri`, `/parti`, `/monete`, `/risorse`, `/riepilogo`, `/help`**: come prima.
 
 ## Come si accende (una volta sola)
