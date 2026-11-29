@@ -622,7 +622,7 @@ const COMANDI = [
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
   ["cariche", "Le tue cariche: /cariche, /cariche 4, /cariche azzera"],
   ["sub", "Toglie dall'ultimo attacco: /sub 25% (stesso elemento) o /sub 2"],
-  ["add", "Bonus dato da un compagno all'ultimo attacco: /add +2 o /add +50%"],
+  ["add", "Aggiunge all'ultimo attacco (tonici, bonus dei compagni): /add +4"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
   ["sono", "Dimmi chi sei: /sono Athena"],
@@ -638,7 +638,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge all'ultimo attacco, con gli stessi dadi · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge all'ultimo attacco, con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
