@@ -172,6 +172,13 @@ function valuta(nodo, info){
     }
   }
 }
+/* se l'espressione è solo una somma di gruppi di dadi e numeri (3d8+1d4+3), la scompone in pezzi con il loro segno */
+function pezziSomma(n, segnoP, L){
+  if(n.t === "op" && (n.op === "+" || n.op === "-")){ pezziSomma(n.a, segnoP, L); pezziSomma(n.b, n.op === "-" ? -segnoP : segnoP, L); return L; }
+  if(n.t === "neg"){ return pezziSomma(n.e, -segnoP, L); }
+  if(n.t === "dadi" || n.t === "num"){ L.push({ n: n, s: segnoP }); return L; }
+  L.ok = false; return L;
+}
 function numBello(v){ return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100).replace(".", ","); }
 /* tira un'espressione con eventuali percentuali (+50% …) alla fine; restituisce testo HTML */
 function tiraTesto(espr, nome){
@@ -182,6 +189,23 @@ function tiraTesto(espr, nome){
   const r = valuta(albero, { dadi: [] });
   let testa = "🎲 " + nome + " · <code>" + h(pulita) + (pcts.length ? " " + pcts.join(" ") : "") + "</code>\n";
   let corpo;
+  const P = pezziSomma(albero, 1, []);
+  if(!r.rep && P.ok !== false){
+    /* in colonna: un gruppo di dadi per riga, poi i modificatori, poi il risultato */
+    const info = { dadi: [] }; let tot = 0, mod = 0; const righe = [];
+    P.forEach((x) => {
+      if(x.n.t === "num"){ mod += x.s * x.n.v; return; }
+      const v = valuta(x.n, info); tot += x.s * v.v;
+      const kp = x.n.keep ? (x.n.keep.alto ? "h" : "l") + x.n.keep.k : "";
+      righe.push((x.s < 0 ? "− " : "") + x.n.n + "D" + x.n.f + kp + ": " + v.txt + " = " + v.v);
+    });
+    tot += mod;
+    corpo = righe.join("\n") + (mod ? "\nModificatori: " + (mod > 0 ? "+" : "") + mod : "") + "\n──────────\n";
+    let fin = tot;
+    if(pcts.length){ fin = Math.ceil(tot * (1 + pct / 100) - 1e-9); corpo += "Somma: " + tot + "\nPercentuali: " + (pct >= 0 ? "+" : "") + numBello(pct) + "%\n"; }
+    corpo += "Risultato: <b>" + fin + "</b>";
+    return { testo: testa + corpo, v: fin, base: tot, pct: pct, espr: pulita + (pcts.length ? " " + pcts.join(" ") : "") };
+  }
   if(r.rep){
     corpo = r.righe.map((x) => { const riga = x.r.txt + " = " + numBello(x.r.v); return x.tenuto || !r.keep ? riga : "<s>" + riga + "</s>"; }).join("\n");
     corpo += "\nTotale: <b>" + numBello(r.v) + "</b>";
