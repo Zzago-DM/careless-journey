@@ -14,7 +14,8 @@ Il file `worker.js` è il bot Telegram della campagna. Gira gratis su **Cloudfla
 - **Cariche**: dopo ogni `/attbeh` il bot dice quante cariche dà il colpo; con «✅ A segno» le segna nel suo contatore (massimo 6) e dice il totale da riportare sulla scheda. Con un 20 naturale le segna da solo. `/cariche` mostra il totale, `/cariche 4` lo corregge, `/cariche azzera` a fine scontro.
 - **`/abb`**: menu con le abilità della propria arma; si tocca quella che si usa e il bot tira con il conto giusto (colpo potenziato, quadretti della Carica Rivalsa, parti vicine dello Schianto Rovinoso…). Si possono usare sempre: il contatore scende di 3 se ci sono cariche. Gli effetti dopo il colpo, come il +6 dell'ascia ripresa al volo, li scrive il bot come promemoria e li aggiunge il giocatore (per esempio `/attbeh +6`).
 - **`/add +2`**, **`/add +50%`**: bonus dati **da un compagno** all'ultimo attacco, con gli stessi dadi. I numeri si sommano alla fine, dopo le percentuali; le percentuali si sommano alle altre. **`/add azzera`** toglie tutti i bonus. I bonus del giocatore stesso si scrivono insieme all'attacco (`/attbeh +2`) e vanno prima delle percentuali.
-- **`/incontri`, `/parti`, `/monete`, `/risorse`, `/riepilogo`, `/help`**: come prima.
+- **`/incontri`, `/parti`, `/guadagni` (monete della sessione), `/risorse`, `/riepilogo`, `/help`**: come prima.
+- **`/monete`**: le monete della cassa del gruppo, come sul sito.
 
 ## Come si accende (una volta sola)
 

@@ -7,7 +7,7 @@
    - In più le percentuali della Careless: /tira 3d8+4 +50% +50%  (prima i dadi e i bonus, poi le percentuali sommate, per eccesso).
    - /attbeh (contro un Behemoth) e /attply (contro umani o player): leggono la scheda e tirano per colpire e i danni; /add aggiunge un bonus all'ultimo attacco con gli stessi dadi.
    - /sono Nome: collega il proprio account Telegram al personaggio.
-   - /incontri, /parti, /monete, /risorse, /riepilogo, /help: come prima, ma sempre accesi.
+   - /incontri, /parti, /guadagni, /risorse, /riepilogo, /help: come prima, ma sempre accesi; /monete: la cassa del gruppo.
 
    Impostazioni (Cloudflare › il Worker › Settings › Variables and Secrets):
      BOT_TOKEN  token del bot (segreto)
@@ -678,7 +678,8 @@ const COMANDI = [
   ["sono", "Dimmi chi sei: /sono Athena"],
   ["incontri", "Foto di un personaggio incontrato: /incontri Nome"],
   ["parti", "Parti di mostro ottenute nell'ultima sessione"],
-  ["monete", "Monete guadagnate e spese nell'ultima sessione"],
+  ["guadagni", "Monete guadagnate e spese nell'ultima sessione"],
+  ["monete", "Le monete della cassa del gruppo"],
   ["risorse", "Risorse comprate e usate nell'ultima sessione"],
   ["riepilogo", "Tutto il riepilogo dell'ultima sessione"],
   ["keyboard", "Tastiera con i dadi"],
@@ -692,7 +693,7 @@ function aiuto(){
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
-  const map = { parti: /parti/i, monete: /monete/i, risorse: /risorse/i };
+  const map = { parti: /parti/i, guadagni: /monete/i, risorse: /risorse/i };
   const doc = await ghRaw(env, OWNER + "/gruppo", "sessioni.json");
   const L = ((doc && doc.diario) || []).filter((c) => c.fine && c.fine.blocchi);
   const c = L[L.length - 1];
@@ -702,6 +703,15 @@ async function sessione(env, cmd){
   if(!bl.length) return testa + "Niente da segnalare.";
   const blocco = (b) => "<b>" + h(b.i + " " + b.t) + "</b>\n" + (b.righe && b.righe.length ? b.righe.map((r) => "• " + h(r)).join("\n") : h(b.vuoto || "Niente da segnalare."));
   return testa + bl.map(blocco).join("\n\n") + (cmd === "riepilogo" && c.fine.note ? "\n\n📜 " + h(c.fine.note) : "");
+}
+/* cassa del gruppo: gruppo/stato.json › cassa = { val: [{ n, q }], mov: [...] } (la stessa del sito) */
+async function cassa(env){
+  const g = await ghRaw(env, OWNER + "/gruppo", "stato.json");
+  const c = g && g.cassa, L = (c && c.val) || [];
+  if(!L.length) return "💰 La cassa del gruppo è vuota.";
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const tot = L.reduce((a, v) => a + (parseInt(v.q, 10) || 0), 0);
+  return "💰 <b>Cassa del gruppo</b>\n" + L.map((v) => h(v.n) + ": <b>" + fmt(v.q || 0) + "</b>").join("\n") + (L.length > 1 ? "\n──────────\nIn tutto: <b>" + fmt(tot) + "</b>" : "");
 }
 function nn(s){ return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function distanza(a, b){
@@ -763,7 +773,8 @@ async function messaggio(env, m){
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); await ricorda(env, m.from.id, { k: "tiro", base: r.base, pct: r.pct, pct0: r.pct, espr: r.espr, ext: 0 }); return rispondi(env, m, r.testo); }
     if(cmd === "incontri") return incontri(env, m, arg);
-    if(["parti", "monete", "risorse", "riepilogo"].indexOf(cmd) >= 0) return rispondi(env, m, await sessione(env, cmd));
+    if(["parti", "guadagni", "risorse", "riepilogo"].indexOf(cmd) >= 0) return rispondi(env, m, await sessione(env, cmd));
+    if(cmd === "monete") return rispondi(env, m, await cassa(env));
     if(cmd === "stats") return rispondi(env, m, await statistiche(env, m));
     if(cmd === "keyboard" || cmd === "k") return rispondi(env, m, "🎲 Tastiera dei dadi", { reply_markup: tastieraDadi(["/d3", "/d4", "/d6", "/d8", "/d10", "/d12", "/d20", "/d100"]) });
     if(cmd === "custom" || cmd === "c"){
