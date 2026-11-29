@@ -195,7 +195,7 @@ function tiraTesto(espr, nome){
   } else if(!r.rep){
     corpo = corpo.replace(/= ([-\d,]+)$/, "= <b>$1</b>");
   }
-  return { testo: testa + corpo, v: finale };
+  return { testo: testa + corpo, v: finale, base: r.v, pct: pct, espr: pulita + (pcts.length ? " " + pcts.join(" ") : "") };
 }
 
 /* ================= KV (stato dei /colpo, chi è chi, statistiche) ================= */
@@ -495,6 +495,7 @@ async function attacco(env, m, mod, arg){
   S.chat = m.chat.id; S.msg = r && r.result ? r.result.message_id : null;
   await kvPut(env, "att:" + chiave, S, 60 * 60 * 12);
   await kvPut(env, "ult:" + m.from.id, chiave, 60 * 60 * 12);
+  await ricorda(env, m.from.id, { k: "att", chiave: chiave });
   await contaTiro(env, m);
 }
 /* contatore delle cariche (KV car:<personaggio>), massimo 6 */
@@ -527,10 +528,29 @@ async function cariche(env, m, arg){
   return rispondi(env, m, "⚡ <b>" + h(nomePg(io)) + "</b>: <b>" + ora + "/6</b> cariche" + (ora >= 3 ? " · puoi usare un'abilità con /abb" : ""));
 }
 async function aggiungiUltimo(env, m, arg){
-  const chiave = await kvGet(env, "ult:" + m.from.id);
-  const S = chiave ? await kvGet(env, "att:" + chiave) : null;
-  if(!S) return rispondi(env, m, "Non trovo un tuo attacco recente: prima tira con /attbeh o /attply.");
+  const U = await kvGet(env, "ultimo:" + m.from.id);
   const parti = String(arg || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if(U && U.k !== "att"){
+    if(!parti.length) return rispondi(env, m, "Scrivi cosa aggiungere: /add +2, /add 25%, /sub 1, oppure /add azzera.");
+    let ok = false, nopct = false;
+    parti.forEach((w) => {
+      if(/^azzer|^reset/.test(w)){ U.ext = 0; if(U.k === "tiro") U.pct = U.pct0; ok = true; return; }
+      let mm = /^([+-]?\d+(?:[.,]\d+)?)%$/.exec(w);
+      if(mm){ if(U.k === "tiro"){ U.pct += parseFloat(mm[1].replace(",", ".")); ok = true; } else nopct = true; return; }
+      mm = /^([+-]?\d+)$/.exec(w); if(mm){ U.ext += parseInt(mm[1], 10); ok = true; }
+    });
+    if(!ok) return rispondi(env, m, nopct ? "Al D20 si aggiungono solo numeri, non percentuali: per esempio /add +2." : "Non ho capito cosa aggiungere. Esempi: /add +2 · /add 25% · /add azzera");
+    await ricorda(env, m.from.id, U);
+    if(U.k === "d20"){
+      const tot = U.tot + U.ext;
+      return rispondi(env, m, "🔁 <b>" + chi(m.from) + "</b> · stesso D20 [" + U.nat + "]" + (U.b ? " " + segno(U.b) : "") + " = " + U.tot + (U.ext ? " · aggiunto " + segno(U.ext) : "") + " → <b>" + tot + "</b>");
+    }
+    const conPct = Math.ceil(U.base * (1 + U.pct / 100) - 1e-9), tot = conPct + U.ext;
+    return rispondi(env, m, "🔁 <b>" + chi(m.from) + "</b> · stesso tiro <code>" + h(U.espr) + "</code>\n" + numBello(U.base) + (U.pct ? " " + (U.pct >= 0 ? "+" : "") + numBello(U.pct) + "% = " + conPct : "") + (U.ext ? " · aggiunto " + segno(U.ext) : "") + " → <b>" + tot + "</b>");
+  }
+  const chiave = U && U.k === "att" ? U.chiave : await kvGet(env, "ult:" + m.from.id);
+  const S = chiave ? await kvGet(env, "att:" + chiave) : null;
+  if(!S) return rispondi(env, m, "Non trovo un tuo tiro recente: prima tira (per esempio /d20 +3, /3d6+2 o /attbeh).");
   if(!parti.length) return rispondi(env, m, "Scrivi cosa aggiungere: /add +2, /add +50%, /add -1, oppure /add azzera.");
   let ok = false; parti.forEach((w) => { if(aggiungi(S, w, true)) ok = true; });
   if(!ok) return rispondi(env, m, "Non ho capito cosa aggiungere. Esempi: /add +2 · /add +50% · /add azzera");
@@ -580,6 +600,7 @@ async function premuto(env, q){
   else if(a.indexOf("cel-") === 0){ const j = parseInt(a.slice(4), 10), p = S.cel.indexOf(j); if(p >= 0) S.cel.splice(p, 1); else S.cel.push(j); }
   await kvPut(env, k, S, 60 * 60 * 12);
   await kvPut(env, "ult:" + q.from.id, chiave, 60 * 60 * 12);
+  if(a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0 || a === "ritira") await ricorda(env, q.from.id, { k: "att", chiave: chiave });
   await tg(env, "editMessageText", { chat_id: msg.chat.id, message_id: msg.message_id, text: testoAtt(S), parse_mode: "HTML", reply_markup: tastieraAtt(S, chiave) });
   return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: a === "ritira" ? "Ritirato!" : a === "segno" ? "Cariche segnate" : (a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0) ? "Tirato!" : "Ricalcolato con gli stessi dadi" });
 }
@@ -587,14 +608,16 @@ async function premuto(env, q){
 /* ================= /d20 con vantaggio e svantaggio ================= */
 async function d20(env, m, arg){
   const b = /^[+-]\s*\d+$/.test(arg || "") ? parseInt(arg.replace(/\s/g, ""), 10) : 0;
-  const t = tiraD20(chi(m.from), b, "n");
+  const R = tiraD20n(chi(m.from), b, "n");
   await contaTiro(env, m);
-  return rispondi(env, m, t, { reply_markup: tastieraD20(b) });
+  await ricorda(env, m.from.id, { k: "d20", tot: R.tot, nat: R.nat, b: b, modo: "n", ext: 0 });
+  return rispondi(env, m, R.t, { reply_markup: tastieraD20(b) });
 }
 function tastieraD20(b){
   return { inline_keyboard: [[{ text: "⬆ Vantaggio", callback_data: "v:" + b + ":a" }, { text: "⬇ Svantaggio", callback_data: "v:" + b + ":s" }, { text: "🎲 Normale", callback_data: "v:" + b + ":n" }]] };
 }
-function tiraD20(nome, b, modo){
+function tiraD20(nome, b, modo){ return tiraD20n(nome, b, modo).t; }
+function tiraD20n(nome, b, modo){
   const x = d(20), y = d(20);
   let t = "🎲 " + nome + " · D20" + (b ? " " + segno(b) : "") + (modo === "a" ? " con vantaggio" : modo === "s" ? " con svantaggio" : "") + "\n";
   let r;
@@ -603,11 +626,14 @@ function tiraD20(nome, b, modo){
   const tot = r + b;
   t += (b ? " " + segno(b) : "") + " = <b>" + tot + "</b>";
   if(r === 20) t += "\n✨ <b>20 naturale!</b>"; else if(r === 1) t += "\n💀 <b>1 naturale</b>";
-  return t;
+  return { t: t, tot: tot, nat: r, b: b, modo: modo };
 }
+/* ultimo tiro di ogni persona (per /add e /sub): attacco, tiro libero o D20 */
+async function ricorda(env, uid, o){ await kvPut(env, "ultimo:" + uid, o, 60 * 60 * 12); }
 async function premutoD20(env, q){
   const mm = /^v:(-?\d+):([asn])$/.exec(q.data || ""); if(!mm) return;
-  const t = tiraD20(chi(q.from), parseInt(mm[1], 10), mm[2]);
+  const R = tiraD20n(chi(q.from), parseInt(mm[1], 10), mm[2]), t = R.t;
+  await ricorda(env, q.from.id, { k: "d20", tot: R.tot, nat: R.nat, b: R.b, modo: R.modo, ext: 0 });
   await tg(env, "sendMessage", { chat_id: q.message.chat.id, text: t, parse_mode: "HTML", reply_to_message_id: q.message.message_id, allow_sending_without_reply: true, reply_markup: tastieraD20(parseInt(mm[1], 10)) });
   await contaTiro(env, { chat: q.message.chat, from: q.from });
   return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
@@ -621,8 +647,8 @@ const COMANDI = [
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
   ["cariche", "Le tue cariche: /cariche, /cariche 4, /cariche azzera"],
-  ["sub", "Toglie dall'ultimo attacco: /sub 25% (stesso elemento) o /sub 2"],
-  ["add", "Aggiunge all'ultimo attacco (tonici, bonus dei compagni): /add +4"],
+  ["sub", "Toglie dal tuo ultimo tiro: /sub 25% o /sub 2"],
+  ["add", "Aggiunge al tuo ultimo tiro (tonici, bonus): /add +4"],
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
   ["sono", "Dimmi chi sei: /sono Athena"],
@@ -638,7 +664,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge all'ultimo attacco, con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira per colpire e i danni.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa, pot (potenziato), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/cariche · quante ne hai; /cariche 4 per correggere, /cariche azzera a fine scontro\n/att · solo l'arma: 1D20 puro e dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 async function sessione(env, cmd){
@@ -711,7 +737,7 @@ async function messaggio(env, m){
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
     if(cmd === "sub") return aggiungiUltimo(env, m, String(arg || "").split(/\s+/).filter(Boolean).map((w) => /^azzer|^reset/.test(w) ? w : "-" + w.replace(/^[+-]/, "")).join(" "));
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
-    if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
+    if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); await ricorda(env, m.from.id, { k: "tiro", base: r.base, pct: r.pct, pct0: r.pct, espr: r.espr, ext: 0 }); return rispondi(env, m, r.testo); }
     if(cmd === "incontri") return incontri(env, m, arg);
     if(["parti", "monete", "risorse", "riepilogo"].indexOf(cmd) >= 0) return rispondi(env, m, await sessione(env, cmd));
     if(cmd === "stats") return rispondi(env, m, await statistiche(env, m));
@@ -724,7 +750,7 @@ async function messaggio(env, m){
     if(cmd === "hide" || cmd === "h") return rispondi(env, m, "Tastiera nascosta.", { reply_markup: { remove_keyboard: true, selective: true } });
     /* altrimenti è un tiro: /3d6+2, /2xd20+5, /(7x4d6h3)h6 … (tutto quello che c'è dopo la barra) */
     const espr = t.slice(1).replace(/@\w+/, "");
-    if(/^[\d(]|^d\d/i.test(espr)){ const r = tiraTesto(espr, chi(m.from)); await contaTiro(env, m); return rispondi(env, m, r.testo); }
+    if(/^[\d(]|^d\d/i.test(espr)){ const r = tiraTesto(espr, chi(m.from)); await contaTiro(env, m); await ricorda(env, m.from.id, { k: "tiro", base: r.base, pct: r.pct, pct0: r.pct, espr: r.espr, ext: 0 }); return rispondi(env, m, r.testo); }
   } catch(e){
     return rispondi(env, m, "⚠ " + h(e.message || "Qualcosa è andato storto."));
   }
