@@ -98,9 +98,10 @@
   function prossimo(){
     clearTimeout(timer);
     if(!aperta || document.hidden || !tokLettura()) return;
-    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 20000 : 5000);
+    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 60000 : (window.tcjLento || function(x){ return x; })(20000));   /* alleggerito 29/11 */
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && aperta) leggi().then(prossimo); else clearTimeout(timer); });
+  window.addEventListener("tcj-sveglia", function(){ if(aperta) leggi().then(prossimo); });
 
   /* legge oggetti.json, lo cambia con fn(d) e lo salva; se intanto qualcun altro l'ha salvato, riprova */
   function modifica(tok, fn, tent){

@@ -130,8 +130,12 @@
     return modificaFile(tok, GRUPPO, FILE, function(d){ norm(d); return fn(d); }, msg).then(function(d){ etagS = null; ricevi(d); return d; });
   }
   var tS = null;
-  function giroS(){ clearTimeout(tS); if(document.hidden || !tokLettura()) return; leggiSessioni().then(function(){ tS = setTimeout(giroS, 8000); }); }
+/* alleggerimento (29/11): se nessuno tocca la pagina da 10 minuti, i ricontrolli rallentano ×3 */
+  if(!window.tcjLento){ var _ult = Date.now(); ["pointerdown","keydown","scroll","touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ var eraFermo = Date.now() - _ult > 600000; _ult = Date.now(); if(eraFermo) window.dispatchEvent(new Event("tcj-sveglia")); }, { passive: true }); });
+    window.tcjLento = function(ms){ return Date.now() - _ult > 600000 ? ms * 3 : ms; }; }
+  function giroS(){ clearTimeout(tS); if(document.hidden || !tokLettura()) return; leggiSessioni().then(function(){ tS = setTimeout(giroS, window.tcjLento(20000)); }); }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ giroS(); giroM(); } else { clearTimeout(tS); clearTimeout(tM); } });
+  window.addEventListener("tcj-sveglia", function(){ giroS(); giroM(); });
 
   /* =================== la scena: dissolvenza nel nero =================== */
   function viste(){ var v = leggiJ("tcjses_viste"); return v && typeof v === "object" ? v : {}; }
@@ -330,7 +334,7 @@
       lgAsc.forEach(function(f){ try { f(); } catch(e){} });
     });
   };
-  setTimeout(caricaConosciute, 1500); setInterval(function(){ if(!document.hidden) caricaConosciute(); }, 60000);
+  setTimeout(caricaConosciute, 1500); setInterval(function(){ if(!document.hidden) caricaConosciute(); }, 180000);
 
   /* =================== Messaggi privati Master ↔ Slayer =================== */
   var CONV = {};    /* k -> { m: [...], etag }  (k = personaggio, oppure "gruppo" per la chat di tutti) */
@@ -371,9 +375,9 @@
   function giroM(){
     clearTimeout(tM); if(document.hidden) return;
     var L = conversazioni(); disegnaTab();
-    if(!L.length){ tM = setTimeout(giroM, 15000); return; }
+    if(!L.length){ tM = setTimeout(giroM, 30000); return; }
     var aperto = !!panel;
-    Promise.all(L.map(leggiConv)).then(function(){ tM = setTimeout(giroM, aperto ? 5000 : (io() === "master" ? 25000 : 15000)); });
+    Promise.all(L.map(leggiConv)).then(function(){ tM = setTimeout(giroM, window.tcjLento(aperto ? 8000 : (io() === "master" ? 45000 : 30000))); });
   }
   function disegnaTab(){
     var L = conversazioni();

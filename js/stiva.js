@@ -178,7 +178,7 @@
   function prossimo(){
     clearTimeout(timer);
     if(!qualcunoGuarda() || document.hidden || !tokLettura()) return;
-    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 20000 : (guardie.stanza ? 4000 : 6000));
+    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 60000 : (window.tcjLento || function(x){ return x; })(guardie.stanza ? 10000 : 20000));   /* alleggerito 29/11 */
   }
   function guarda(chi, on){
     var prima = qualcunoGuarda(); guardie[chi] = !!on;
@@ -186,6 +186,7 @@
     else if(!qualcunoGuarda()) clearTimeout(timer);
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && qualcunoGuarda()) leggi().then(prossimo); else clearTimeout(timer); });
+  window.addEventListener("tcj-sveglia", function(){ if(qualcunoGuarda()) leggi().then(prossimo); });
 
   /* legge stiva.json, lo cambia con fn(d) e lo salva; fn restituisce il messaggio della modifica, oppure false per non salvare */
   function modifica(tok, fn, tent){
@@ -231,7 +232,7 @@
     if(!tokScrittura(chi)){ avviso(SENZA_TOKEN, true); return false; }
     coda.push({ chi: chi, fn: fn, msg: msg });
     fn(doc); avvisaTutti();
-    clearTimeout(tCoda); tCoda = setTimeout(svuota, 800);
+    clearTimeout(tCoda); tCoda = setTimeout(svuota, 2000);   /* più modifiche ravvicinate partono insieme */
     return true;
   }
   function svuota(){
