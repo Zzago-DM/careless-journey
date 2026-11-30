@@ -236,8 +236,8 @@ tcjSezione(`<section id="manuale">
           <div><b>Scottato</b><span>−2 PV a turno</span><i>3 turni</i></div><div class="arr">→</div>
           <div><b>Bruciato</b><span>−5 PV a turno</span><i>3 turni</i></div></div></div>
         <div class="mn-c el" style="--c:var(--ice)"><div class="ct">❄️ Ghiaccio</div><div class="mn-pair">
-          <div><b>Ghiacciato</b><span>−3 DES</span><i>3 turni</i></div><div class="arr">→</div>
-          <div><b>Ibernato</b><span>−5 DES</span><i>3 turni</i></div></div></div>
+          <div><b>Ghiacciato</b><span>−3 mod. DES</span><i>3 turni</i></div><div class="arr">→</div>
+          <div><b>Ibernato</b><span>−5 mod. DES</span><i>3 turni</i></div></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Elettricità</div><div class="mn-pair">
           <div><b>Elettrificato</b><span>−1 PV a turno, niente azioni bonus</span><i>3 turni</i></div><div class="arr">→</div>
           <div><b>Fulminato</b><span>−3 PV a turno, niente azioni bonus</span><i>3 turni</i></div></div></div>
@@ -255,7 +255,7 @@ tcjSezione(`<section id="manuale">
         <div class="mn-c"><div class="ct">Sanguinante</div><p>Per <b>3 turni</b> perdi <b>2 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
         <div class="mn-c"><div class="ct">Emorragia</div><p>Per <b>5 turni</b> perdi <b>5 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
         <div class="mn-c"><div class="ct">Stordito</div><p>Perdi il <b>primo turno</b>; nel <b>secondo</b> non puoi muoverti.</p></div>
-        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 turno</b> i tuoi attacchi fanno <b>+8 danni</b>, sommati alla fine del conto; le celle non funzionano. Quando finisce, nel turno successivo non puoi agire.</p></div>
+        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 turno</b> ottieni <b>+8 al modificatore di FOR</b>; le celle non funzionano. Quando finisce, nel turno successivo non puoi agire.</p></div>
       </div>
     </div>
 

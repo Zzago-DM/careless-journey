@@ -24,7 +24,7 @@
   /* ---------- stati alterati (dal Manuale dello Slayer) ---------- */
   var AE = [
     { f:"fuoco",    n:"Fuoco",       i:"🔥", c:"#ff6a2a", forme:[{id:"scottato", n:"Scottato", fx:"−2 PV a turno", t:3, dot:2}, {id:"bruciato", n:"Bruciato", fx:"−5 PV a turno", t:3, dot:5}] },
-    { f:"ghiaccio", n:"Ghiaccio",    i:"❄️", c:"#7ec8e3", forme:[{id:"ghiacciato", n:"Ghiacciato", fx:"−3 DES", t:3}, {id:"ibernato", n:"Ibernato", fx:"−5 DES", t:3}] },
+    { f:"ghiaccio", n:"Ghiaccio",    i:"❄️", c:"#7ec8e3", forme:[{id:"ghiacciato", n:"Ghiacciato", fx:"−3 al modificatore di DES", t:3}, {id:"ibernato", n:"Ibernato", fx:"−5 al modificatore di DES", t:3}] },
     { f:"fulmine",  n:"Elettricità", i:"⚡", c:"#f0d020", forme:[{id:"elettrificato", n:"Elettrificato", fx:"−1 PV a turno · niente azioni bonus", t:3, dot:1}, {id:"fulminato", n:"Fulminato", fx:"−3 PV a turno · niente azioni bonus", t:3, dot:3}] },
     { f:"terra",    n:"Terra",       i:"🌍", c:"#5fae50", forme:[{id:"interrato", n:"Drenato", fx:"Movimento dimezzato · −1D6 PV a round (tiralo e toglili da solo)", t:3}, {id:"drenato", n:"Avvelenato", fx:"Movimento a ⅓ · −2D8 PV a round (tiralo e toglili da solo)", t:3}] },
     { f:"oscurita", n:"Oscurità",    i:"🌑", c:"#a57cf0", forme:[{id:"corrotto", n:"Corrotto", fx:"−5 PV a turno · svantaggio ai tiri di COST", t:5, dot:5}] },
@@ -34,7 +34,7 @@
     { f:"sanguinante", n:"Sanguinante", i:"🩸", c:"#e0533f", forme:[{id:"sanguinante", n:"Sanguinante", fx:"−2 PV quando ti muovi o agisci · si toglie rinunciando al turno", t:3}] },
     { f:"emorragia",   n:"Emorragia",   i:"🩸", c:"#b3203a", forme:[{id:"emorragia", n:"Emorragia", fx:"−5 PV quando ti muovi o agisci · si toglie rinunciando al turno", t:5}] },
     { f:"stordito",    n:"Stordito",    i:"💫", c:"#e8c870", forme:[{id:"stordito", n:"Stordito", fx:"Perdi il primo turno; nel secondo non puoi muoverti", t:2}] },
-    { f:"frenesia",    n:"Frenesia",    i:"💢", c:"#ff7a4a", forme:[{id:"frenesia", n:"Frenesia", fx:"+8 ai danni (alla fine del conto) · celle spente · nel turno dopo non puoi agire", t:1}] }
+    { f:"frenesia",    n:"Frenesia",    i:"💢", c:"#ff7a4a", forme:[{id:"frenesia", n:"Frenesia", fx:"+8 al modificatore di FOR · celle spente · nel turno dopo non puoi agire", t:1}] }
   ];
   var FAM = AE.concat(DI), FORMA = {}, FAMI = {};
   FAM.forEach(function(fa){ FAMI[fa.f] = fa; fa.forme.forEach(function(fo, i){ FORMA[fo.id] = { fa: fa, fo: fo, grave: i > 0 }; }); });

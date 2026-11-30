@@ -254,9 +254,9 @@ async function scheda(env, k){
 }
 /* stati alterati che toccano l'attacco: li prende dalla diretta del gruppo (gruppo/stato.json), se no dalla scheda */
 const STATI_ATT = {
-  frenesia:      { n: "💢 Frenesia", fx: "+8 ai danni alla fine, celle spente" },
-  ghiacciato:    { n: "❄️ Ghiacciato", fx: "DES −3", DES: -3 },
-  ibernato:      { n: "❄️ Ibernato", fx: "DES −5", DES: -5 },
+  frenesia:      { n: "💢 Frenesia", fx: "modificatore FOR +8, celle spente", FOR: 8 },
+  ghiacciato:    { n: "❄️ Ghiacciato", fx: "modificatore DES −3", DES: -3 },
+  ibernato:      { n: "❄️ Ibernato", fx: "modificatore DES −5", DES: -5 },
   sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
   elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni bonus", noBonus: true },
   fulminato:     { n: "⚡ Fulminato", fx: "niente azioni bonus", noBonus: true },
@@ -332,15 +332,16 @@ function dopo(S, voci){
   if(S.ext) L.push(["da fuori", S.ext]);
   return { somma: L.reduce((a, x) => a + x[1], 0), txt: L.map((x) => x[0] + " " + segno(x[1])).join(", ") };
 }
-/* bonus effettivi con gli stati: FOR e DES cambiano il valore, poi si rifà il bonus */
+/* bonus effettivi con gli stati: gli stati cambiano il MODIFICATORE di FOR e DES (non il punteggio) */
 function bonusVal(v){ return v == null ? 0 : Math.floor((v - 10) / 2); }
 function eff(S){
   const D = S.d, st = S.st || [];
   let dFOR = st.reduce((a, id) => a + (STATI_ATT[id].FOR || 0), 0), dDES = st.reduce((a, id) => a + (STATI_ATT[id].DES || 0), 0);
+  if(S.fre && st.indexOf("frenesia") < 0) dFOR += 8;
   return {
-    bFOR: D.vFOR == null ? D.bFOR : bonusVal(D.vFOR + dFOR),
-    bDES: D.vDES == null ? D.bDES : bonusVal(D.vDES + dDES),
-    bDESbase: D.vDESb == null ? D.bDESbase : bonusVal(D.vDESb + dDES),
+    bFOR: D.bFOR + dFOR,
+    bDES: D.bDES + dDES,
+    bDESbase: D.bDESbase + dDES,
     svDES: st.some((id) => STATI_ATT[id].svDES),
     noBonus: st.some((id) => STATI_ATT[id].noBonus),
     fre: S.fre || st.indexOf("frenesia") >= 0
@@ -385,7 +386,7 @@ function testoAtb(S){
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
   const quad = AB && AB.quad ? Math.min(6, S.quad == null ? 6 : S.quad) : 0;
   const base = dadi + bon;
-  const DP = dopo(S, [].concat(quad ? [["rincorsa (" + quad + " quadretti)", quad]] : [], E.fre ? [["Frenesia", 8]] : []));
+  const DP = dopo(S, [].concat(quad ? [["rincorsa (" + quad + " quadretti)", quad]] : []));
   const P = percentuali(S);
   const tot = perEccesso(base * (1 + P.tot / 100));
   t += "💥 " + T.n + (S.testa ? " sulla testa" : "") + ": " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi);
@@ -428,7 +429,7 @@ function testoAtp(S){
   const critico = S.crit || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
   const base = dadi + E.bFOR;
-  const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100)), DP = dopo(S, E.fre ? [["Frenesia", 8]] : []);
+  const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100)), DP = dopo(S, []);
   t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base + "\n";
   if(P.tot) t += "✖ " + P.L.join(", ") + " = +" + P.tot + "% → " + tot + "\n";
   if(DP.txt) t += "➕ " + DP.txt + "\n";
@@ -456,7 +457,7 @@ function tastieraAtt(S, chiave){
     if(S.tipo === "sto") R.push([b(v(S.testa) + "Sulla testa (stordimento +50%)", "testa")]);
     R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el !== 1 && S.el !== -1) + "Neutro ±0%", "neu"), b(v(S.el === -1) + "Stesso −25%", "els")]);
     if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
-    if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (+8 ai danni, niente celle)", "fre")]);
+    if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (modificatore FOR +8, niente celle)", "fre")]);
     const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
     for(let j = 0; j < cond.length; j += 2) R.push(cond.slice(j, j + 2).map((x) => b(v(S.cel.indexOf(x.j) >= 0) + x.c.n + " +" + x.c.p + "%", "cel-" + x.j)));
   } else if(S.mod === "p"){
@@ -647,7 +648,7 @@ const COMANDI = [
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
   ["attsup", "Danni con pistola o arco contro un umano o un player"],
-  ["attfre", "Attacco contro un Behemoth in Frenesia (+8 ai danni, niente celle)"],
+  ["attfre", "Attacco contro un Behemoth in Frenesia (modificatore FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
   ["sub", "Toglie dal tuo ultimo tiro: /sub 25% o /sub 2"],
@@ -666,7 +667,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira solo i danni: il tiro per colpire lo fai tu col D20, poi chiedi i danni al bot. 💥 CRITICO mette i dadi al massimo. ⚔ Tira il secondo colpo (armi bilanciate e leggere): il secondo attacco va a segno da solo, tira solo i danni. 🎲 Ritira rifà lo stesso colpo. Il bot dice quante cariche dà il colpo: segnatele sulla scheda.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa (solo stordente), el (elemento opposto +25%), stesso (stesso elemento −25%); di base è Neutro ±0%, stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (+8 ai danni, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/att · solo l'arma: dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira solo i danni: il tiro per colpire lo fai tu col D20, poi chiedi i danni al bot. 💥 CRITICO mette i dadi al massimo. ⚔ Tira il secondo colpo (armi bilanciate e leggere): il secondo attacco va a segno da solo, tira solo i danni. 🎲 Ritira rifà lo stesso colpo. Il bot dice quante cariche dà il colpo: segnatele sulla scheda.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa (solo stordente), el (elemento opposto +25%), stesso (stesso elemento −25%); di base è Neutro ±0%, stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (modificatore FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/att · solo l'arma: dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 /* nomi degli oggetti della stiva (come js/stiva.js) */
