@@ -1,0 +1,12 @@
+// Impostazioni per Cloudflare: con il Worker collegato a GitHub (Impostazioni › Compilazione, Root directory «bot»)
+// ogni modifica a bot/worker.js va online da sola. I segreti (BOT_TOKEN, GH_TOKEN, SECRET) restano su Cloudflare.
+{
+  "name": "careless-bot",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "kv_namespaces": [
+    { "binding": "TCJ", "id": "165c19388a874969be6cf9c8dd6a5e16" }
+  ],
+  // tiene le variabili scritte a mano nella dashboard (per esempio BOT_NAME)
+  "keep_vars": true
+}
