@@ -455,7 +455,7 @@ function tastieraAtt(S, chiave){
   if(S.mod === "b"){
     if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     if(S.tipo === "sto") R.push([b(v(S.testa) + "Sulla testa (stordimento +50%)", "testa")]);
-    R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el === -1) + "Stesso −25%", "els")]);
+    R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el !== 1 && S.el !== -1) + "Neutro ±0%", "neu"), b(v(S.el === -1) + "Stesso −25%", "els")]);
     if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
     if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8, niente celle)", "fre")]);
     const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
@@ -495,7 +495,7 @@ async function attacco(env, m, mod, arg){
   const D = datiColpo(sc);
   if(!D.arma) return rispondi(env, m, "Nella scheda di " + h(nomePg(io)) + " non è scelta la categoria dell'arma principale. Sceglila nell'Area dello Slayer e riprova.");
   const st = await statiAttuali(env, io, sc);
-  const S = { k: io, st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: false, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
+  const S = { k: io, st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: 0, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
   opzioni(S, arg);
   const chiave = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   if(mod === "menu"){
@@ -596,8 +596,9 @@ async function premuto(env, q){
   else if(a.indexOf("t-") === 0){ S.tipo = a.slice(2); if(S.tipo !== "sto") S.testa = false; }
   else if(a === "testa") S.testa = !S.testa;
   else if(a === "pot") S.pot = !S.pot;
-  else if(a === "el") S.el = S.el === 1 ? 0 : 1;
-  else if(a === "els") S.el = S.el === -1 ? 0 : -1;
+  else if(a === "el") S.el = 1;
+  else if(a === "els") S.el = -1;
+  else if(a === "neu") S.el = 0;
   else if(a === "fre") S.fre = !S.fre;
   else if(a === "princ" || a === "supp") S.arma = a;
   else if(a.indexOf("cel-") === 0){ const j = parseInt(a.slice(4), 10), p = S.cel.indexOf(j); if(p >= 0) S.cel.splice(p, 1); else S.cel.push(j); }
@@ -665,7 +666,7 @@ const COMANDI = [
 function aiuto(){
   return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map((c) => "/" + c[0] + " · " + h(c[1])).join("\n") +
     "\n\n🎲 <b>Dadi</b>: scrivete il tiro dopo la barra\n/d20 · /3d4 · /d6+5 · /4d6h3 (i 3 più alti) · /4d6l2 (i 2 più bassi)\n/2d20h1+5 · /6x4d6h3 (6 volte) · /(7x4d6h3)h6 · /2xd20+5 · /d20+5x3l1\n/d6+2d8*3d12/(6+4d20l2) · si possono usare + - * / e le parentesi\n/keyboard o /k · /custom /2d6 /2d6+1 (o /c) · /hide o /h\n\n" +
-    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira solo i danni: il tiro per colpire lo fai tu col D20, poi chiedi i danni al bot. 💥 CRITICO mette i dadi al massimo. ⚔ Tira il secondo colpo (armi bilanciate e leggere): il secondo attacco va a segno da solo, tira solo i danni. 🎲 Ritira rifà lo stesso colpo. Il bot dice quante cariche dà il colpo: segnatele sulla scheda.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa (solo stordente), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/att · solo l'arma: dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
+    "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira solo i danni: il tiro per colpire lo fai tu col D20, poi chiedi i danni al bot. 💥 CRITICO mette i dadi al massimo. ⚔ Tira il secondo colpo (armi bilanciate e leggere): il secondo attacco va a segno da solo, tira solo i danni. 🎲 Ritira rifà lo stesso colpo. Il bot dice quante cariche dà il colpo: segnatele sulla scheda.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa (solo stordente), el (elemento opposto +25%), stesso (stesso elemento −25%); di base è Neutro ±0%, stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/att · solo l'arma: dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
 /* nomi degli oggetti della stiva (come js/stiva.js) */
