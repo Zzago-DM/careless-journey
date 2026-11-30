@@ -469,7 +469,7 @@ function tastieraAtt(S, chiave){
     if(!S.conf && car && S.hit !== 1) R.push([b("✅ A segno: +" + car + (car === 1 ? " carica" : " cariche"), "segno")]);
     if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     R.push([b(v(S.testa) + "Sulla testa", "testa")].concat(AB ? [] : [b(v(S.pot) + "Potenziato +50%", "pot")]));
-    R.push([b(v(S.el === 1) + "Elemento opposto +25%", "el"), b(v(S.el === -1) + "Stesso elemento −25%", "els")]);
+    R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el === -1) + "Stesso −25%", "els")]);
     if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
     if((S.st || []).indexOf("frenesia") < 0) R.push([b(v(S.fre) + "💢 Frenesia (FOR +8, niente celle)", "fre")]);
     const cond = eff(S).fre ? [] : S.d.celle.map((c, j) => ({ c: c, j: j })).filter((x) => !x.c.tipo);
