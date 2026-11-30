@@ -39,3 +39,5 @@ Da quel momento il sito smette di ascoltare i comandi da solo (li gestisce il bo
 ## Aggiornare il bot
 
 Il Worker è collegato a GitHub (Impostazioni › Compilazioni, percorso «bot»): quando `worker.js` cambia, Cloudflare lo rimette online da solo. A mano, in caso di bisogno: Cloudflare › il Worker › Edit code › incolla la versione nuova › Deploy. Se sono cambiati i comandi, riapri anche `/setup?k=<SECRET>` per aggiornare il menu «/».
+
+<!-- controllo collegamento Cloudflare: 2026-11-30 09:05 -->
