@@ -647,6 +647,7 @@ async function premutoD20(env, q){
 const COMANDI = [
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
+  ["attsup", "Danni con pistola o arco contro un umano o un player"],
   ["attfre", "Attacco contro un Behemoth in Frenesia (FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
@@ -772,6 +773,7 @@ async function messaggio(env, m){
     if(cmd === "attbeh" || cmd === "attb" || cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
     if(cmd === "attply" || cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
     if(cmd === "attfre") return attacco(env, m, "b", "fre " + arg);
+    if(cmd === "attsup") return attacco(env, m, "p", "supp " + arg);
     if(cmd === "att") return attacco(env, m, "s", arg);
     if(cmd === "abb" || cmd === "attabb") return attacco(env, m, "menu", arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
