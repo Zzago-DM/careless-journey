@@ -42,6 +42,8 @@ html[data-tema=dauntless] .hero-cta{font-family:"Cinzel",serif;letter-spacing:.1
 html[data-tema=dauntless] .hero-cta-gold{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.08em;color:#2a1a04;background:linear-gradient(#f6d77a,#c9962a);box-shadow:none}
 html[data-tema=dauntless] .hero-cta:hover{color:#fff;background:#24406a}
 html[data-tema=dauntless] .hero-cta-gold:hover{color:#2a1a04;background:linear-gradient(#ffe39a,#d8a43a)}
+html[data-tema=dauntless] .hero-cta-ice{color:#06202c;background:linear-gradient(#bfe9f7,#5fb3d4)}
+html[data-tema=dauntless] .hero-cta-ice:hover{color:#06202c;background:linear-gradient(#d8f3fc,#7cc6e2)}
 html[data-tema=dauntless] .hero-scroll{color:#fff;text-shadow:0 1px 4px #000}
 html[data-tema=dauntless] section:not(#hero)>.si{position:relative;background:rgba(10,18,34,.92);border:1px solid #7f9bb8;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 18px 50px rgba(0,20,50,.45);padding:0 2rem 2.4rem}
 html[data-tema=dauntless] section:not(#hero)>.si::before,html[data-tema=dauntless] section:not(#hero)>.si::after{content:"";position:absolute;top:-2px;width:70px;height:26px;background:#7f9bb8;clip-path:polygon(0 0,100% 0,62% 22%,50% 100%,36% 30%,0 45%);opacity:.95;pointer-events:none}

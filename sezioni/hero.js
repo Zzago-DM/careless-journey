@@ -8,7 +8,7 @@ tcjSezione(`<section id="hero">
     <div class="hero-sub">Un gioco di ruolo cooperativo</div>
     <div class="hero-div"></div>
     <p class="hero-tag">Isole Frantumate. Behemoth senza fine. Slayer che scelgono di affrontare l'ignoto — non per gloria, ma perché non esiste un'altra strada.</p>
-    <div class="hero-cta-row"><a href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener noreferrer" class="hero-cta">📖 Nuovo Manuale · prova</a><a href="https://zzago-dm.github.io/tcj-traduttore/" target="_blank" rel="noopener noreferrer" class="hero-cta">🗝 Traduttore delle lingue</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-gold">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
+    <div class="hero-cta-row"><a href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener noreferrer" class="hero-cta">📖 Nuovo Manuale · prova</a><a href="https://zzago-dm.github.io/tcj-traduttore/" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-ice">🗝 Traduttore delle lingue</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-gold">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
   </div>
   <div class="hero-scroll">Scorri</div>
 </section>`);
