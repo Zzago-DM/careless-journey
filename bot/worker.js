@@ -7,7 +7,7 @@
    - In più le percentuali della Careless: /tira 3d8+4 +50% +50%  (prima i dadi e i bonus, poi le percentuali sommate, per eccesso).
    - /attbeh (contro un Behemoth) e /attply (contro umani o player): leggono la scheda e tirano SOLO i danni (il tiro per colpire lo fanno i player); pulsanti CRITICO e «secondo colpo»; /add aggiunge un bonus all'ultimo attacco con gli stessi dadi.
    - /sono Nome: collega il proprio account Telegram al personaggio.
-   - /incontri, /parti, /guadagni, /risorse, /riepilogo, /help: come prima, ma sempre accesi; /monete: la cassa del gruppo.
+   - /parti (parti nella stiva), /guadagni e /riepilogo (sessione in corso), /monete (cassa per tipo e totale), /help.
 
    Impostazioni (Cloudflare › il Worker › Settings › Variables and Secrets):
      BOT_TOKEN  token del bot (segreto)
@@ -642,7 +642,7 @@ async function premutoD20(env, q){
   return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
 }
 
-/* ================= Sessioni e incontri (come faceva il sito) ================= */
+/* ================= Stiva, sessione in corso e cassa ================= */
 const COMANDI = [
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
@@ -654,12 +654,10 @@ const COMANDI = [
   ["d20", "Tira un D20, anche con vantaggio o svantaggio: /d20 +5"],
   ["tira", "Tira e somma: /tira 3d8+4 +50% +50%"],
   ["sono", "Dimmi chi sei: /sono Athena"],
-  ["incontri", "Foto di un personaggio incontrato: /incontri Nome"],
-  ["parti", "Parti di mostro ottenute nell'ultima sessione"],
-  ["guadagni", "Monete guadagnate e spese nell'ultima sessione"],
-  ["monete", "Le monete della cassa del gruppo"],
-  ["risorse", "Risorse comprate e usate nell'ultima sessione"],
-  ["riepilogo", "Tutto il riepilogo dell'ultima sessione"],
+  ["parti", "Tutte le parti di mostro nella stiva"],
+  ["guadagni", "Monete guadagnate e spese nella sessione in corso"],
+  ["monete", "La cassa del gruppo, per tipo e in totale"],
+  ["riepilogo", "Cosa è entrato nella stiva nella sessione in corso"],
   ["keyboard", "Tastiera con i dadi"],
   ["stats", "Quanti tiri oggi e negli ultimi 7 giorni"],
   ["help", "I comandi che potete usare"]
@@ -670,17 +668,59 @@ function aiuto(){
     "⚔ <b>Attacchi</b>: il bot legge la tua scheda e tira solo i danni: il tiro per colpire lo fai tu col D20, poi chiedi i danni al bot. 💥 CRITICO mette i dadi al massimo. ⚔ Tira il secondo colpo (armi bilanciate e leggere): il secondo attacco va a segno da solo, tira solo i danni. 🎲 Ritira rifà lo stesso colpo. Il bot dice quante cariche dà il colpo: segnatele sulla scheda.\n/attbeh · contro un Behemoth. Puoi aggiungere parole: mir, lac, sto, testa (solo stordente), el (elemento opposto +25%), stesso (stesso elemento −25%), stordito, furioso, aether (accendono le celle giuste), +2, +50%\n/attply · contro un umano o un player: niente celle, niente cariche, DES senza il modificatore dell'arma. /attply supporto per pistola o arco\n/attfre · come /attbeh, ma in Frenesia (FOR +8, celle spente)\n/abb · le abilità della tua arma: tocca quella che usi e il bot tira (ognuna costa 3 cariche)\n/att · solo l'arma: dadi puri, senza bonus né celle\n/add +2 · /add 25% → aggiunge al TUO ultimo tiro (attacco, /d20 o tiro libero), con gli stessi dadi (anche i tonici: /add +4) · /sub 25% o /sub 2 → toglie · /add azzera toglie tutti i bonus\nCome conta: dadi + la tua caratteristica → poi le percentuali → poi tutti gli altri numeri (il +6 dell'ascia, la rincorsa…). L'elemento è una percentuale: opposto +25%, stesso −25%. Esempio: /attbeh +6\n\n" +
     "➗ <b>Percentuali</b>: /tira 3d8+4 +50% +50% → prima i dadi e i bonus, poi le percentuali sommate, arrotondando per eccesso.";
 }
-async function sessione(env, cmd){
-  const map = { parti: /parti/i, guadagni: /monete/i, risorse: /risorse/i };
+/* nomi degli oggetti della stiva (come js/stiva.js) */
+const NOMI_STV = { salute: "Tonico di Salute", resistenza: "Tonico di Resistenza", stamina: "Tonico di Stamina", assalto: "Tonico d'Assalto",
+  aether: "Tonico d'Aether", frenesia: "Tonico di Frenesia", antidoto: "Antidoto", rubavita: "Tonico Rubavita",
+  ripulente: "Pilone Ripulente", inamovibile: "Pilone Inamovibile", ispirazione: "Pilone d'Ispirazione", accogliente: "Pilone Accogliente" };
+function nomeStv(id){ if(NOMI_STV[id]) return NOMI_STV[id]; const m = /^n-(.+)$/.exec(id); return m ? "Nucleo " + m[1].charAt(0).toUpperCase() + m[1].slice(1) : id; }
+function fmtN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function nomeParte(b, m, r){ return m + (b ? " di " + b : "") + (r && r !== "Comune" ? " (" + r + ")" : ""); }
+/* /parti: tutte le parti di mostro che ci sono adesso nella stiva (gruppo/stiva.json › parti) */
+async function partiStiva(env){
+  const st = await ghRaw(env, OWNER + "/gruppo", "stiva.json");
+  const L = ((st && st.parti) || []).filter((p) => p && p.m && parseInt(p.q, 10) > 0);
+  if(!L.length) return "🦴 Nella stiva non ci sono parti di mostro.";
+  const per = {}; L.forEach((p) => { const b = p.b || "Altro"; (per[b] = per[b] || []).push(p); });
+  const tot = L.reduce((a, p) => a + parseInt(p.q, 10), 0);
+  return "🦴 <b>Parti di mostro nella stiva</b> · " + tot + " in tutto\n" + Object.keys(per).sort((a, b) => a.localeCompare(b, "it")).map((b) =>
+    "\n<b>" + h(b) + "</b>\n" + per[b].map((p) => "• " + h(p.m) + (p.r && p.r !== "Comune" ? " <i>(" + h(p.r) + ")</i>" : "") + " ×" + p.q).join("\n")).join("\n");
+}
+/* la sessione in corso: gruppo/sessioni.json › corrente.foto (la foto fatta dal sito a «Inizia sessione») */
+async function inCorso(env){
   const doc = await ghRaw(env, OWNER + "/gruppo", "sessioni.json");
-  const L = ((doc && doc.diario) || []).filter((c) => c.fine && c.fine.blocchi);
-  const c = L[L.length - 1];
-  if(!c) return "Non c'è ancora una sessione chiusa: il riepilogo arriva dopo la prima «Fine sessione».";
-  const testa = "📼 <b>Sessione " + (parseInt(c.n, 10) || 0) + "</b>" + (c.titolo ? " · " + h(c.titolo) : "") + "\n\n";
-  const bl = c.fine.blocchi.filter((b) => cmd === "riepilogo" || map[cmd].test(b.t));
-  if(!bl.length) return testa + "Niente da segnalare.";
-  const blocco = (b) => "<b>" + h(b.i + " " + b.t) + "</b>\n" + (b.righe && b.righe.length ? b.righe.map((r) => "• " + h(r)).join("\n") : h(b.vuoto || "Niente da segnalare."));
-  return testa + bl.map(blocco).join("\n\n") + (cmd === "riepilogo" && c.fine.note ? "\n\n📜 " + h(c.fine.note) : "");
+  const c = doc && doc.corrente;
+  return c && c.foto ? c : null;
+}
+const NO_SESS = "Non c'è una sessione in corso: il conto parte quando il Master preme «Inizia sessione» sul sito.";
+/* /guadagni: monete guadagnate e spese da inizio sessione, per tipo */
+async function guadagni(env){
+  const c = await inCorso(env); if(!c) return "🪙 " + NO_SESS;
+  const g = await ghRaw(env, OWNER + "/gruppo", "stato.json");
+  const ora = {}; (((g && g.cassa) || {}).val || []).forEach((v) => { if(v && v.n) ora[v.n] = (ora[v.n] || 0) + (parseInt(v.q, 10) || 0); });
+  const pr = c.foto.cassa || {};
+  const R = []; let tot = 0;
+  Object.keys(Object.assign({}, pr, ora)).forEach((n) => { const d = (ora[n] || 0) - (parseInt(pr[n], 10) || 0); if(!d) return; tot += d; R.push((d > 0 ? "➕ Guadagnate " : "➖ Spese ") + "<b>" + fmtN(Math.abs(d)) + "</b> " + h(n)); });
+  const testa = "🪙 <b>Monete della sessione " + (parseInt(c.n, 10) || "") + "</b>\n";
+  if(!R.length) return testa + "Ancora nessun movimento nella cassa.";
+  return testa + R.join("\n") + (R.length > 1 ? "\n──────────\nIn tutto: <b>" + (tot >= 0 ? "+" : "−") + fmtN(Math.abs(tot)) + "</b>" : "");
+}
+/* /riepilogo: cosa è entrato (e uscito) dalla stiva da inizio sessione: tonici, piloni, nuclei, parti, viveri */
+async function riepilogoStiva(env){
+  const c = await inCorso(env); if(!c) return "📦 " + NO_SESS;
+  const st = await ghRaw(env, OWNER + "/gruppo", "stiva.json"), f = c.foto;
+  const piu = [], meno = [];
+  const str = (st && st.str) || {}, a = f.str || {};
+  Object.keys(Object.assign({}, a, str)).forEach((k) => { const d = (parseInt(str[k], 10) || 0) - (parseInt(a[k], 10) || 0); if(d) (d > 0 ? piu : meno).push(h(nomeStv(k)) + " ×" + Math.abs(d)); });
+  const pa = f.parti || {}, pb = {};
+  ((st && st.parti) || []).forEach((p) => { if(!p || !p.m) return; const k = [p.b || "", p.m, p.r || "Comune"].join("|"); pb[k] = (pb[k] || 0) + (parseInt(p.q, 10) || 0); });
+  Object.keys(Object.assign({}, pa, pb)).forEach((k) => { const d = (pb[k] || 0) - (parseInt(pa[k], 10) || 0); if(!d) return; const x = k.split("|"); (d > 0 ? piu : meno).push("🦴 " + h(nomeParte(x[0], x[1], x[2])) + " ×" + Math.abs(d)); });
+  const dd = (parseInt(st && st.disp, 10) || 0) - (parseInt(f.disp, 10) || 0);
+  if(dd) (dd > 0 ? piu : meno).push("Viveri: " + Math.abs(dd) + (Math.abs(dd) === 1 ? " giorno" : " giorni"));
+  let t = "📦 <b>Stiva · sessione " + (parseInt(c.n, 10) || "") + "</b>\n";
+  if(!piu.length && !meno.length) return t + "Dall'inizio della sessione nella stiva non è entrato né uscito niente.";
+  if(piu.length) t += "\n<b>Ottenuto</b>\n" + piu.map((x) => "• " + x).join("\n") + "\n";
+  if(meno.length) t += "\n<b>Uscito dalla stiva</b> <i>(usato, venduto o preso negli zaini)</i>\n" + meno.map((x) => "• " + x).join("\n");
+  return t.trim();
 }
 /* cassa del gruppo: gruppo/stato.json › cassa = { val: [{ n, q }], mov: [...] } (la stessa del sito) */
 async function cassa(env){
@@ -689,7 +729,7 @@ async function cassa(env){
   if(!L.length) return "💰 La cassa del gruppo è vuota.";
   const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const tot = L.reduce((a, v) => a + (parseInt(v.q, 10) || 0), 0);
-  return "💰 <b>Cassa del gruppo</b>\n" + L.map((v) => h(v.n) + ": <b>" + fmt(v.q || 0) + "</b>").join("\n") + (L.length > 1 ? "\n──────────\nIn tutto: <b>" + fmt(tot) + "</b>" : "");
+  return "💰 <b>Cassa del gruppo</b>\n" + L.map((v) => "• " + h(v.n) + ": <b>" + fmt(v.q || 0) + "</b>").join("\n") + "\n──────────\nTotale: <b>" + fmt(tot) + "</b> monete";
 }
 function nn(s){ return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function distanza(a, b){
@@ -699,25 +739,6 @@ function distanza(a, b){
     for(let k = 1; k <= b.length; k++){ const tmp = r[k]; r[k] = Math.min(r[k] + 1, r[k - 1] + 1, pr + (a[i - 1] === b[k - 1] ? 0 : 1)); pr = tmp; } }
   return r[b.length];
 }
-async function incontri(env, m, arg){
-  const r0 = await fetch(SITO + "dati/incontri.json?t=" + Date.now(), { cf: { cacheTtl: 0 } });
-  const L = (((await r0.json()) || {}).personaggi || []).filter((p) => p && p.nome).sort((x, y) => x.nome.localeCompare(y.nome, "it"));
-  const nq = nn(arg);
-  if(!nq) return rispondi(env, m, L.length ? "👥 <b>Personaggi incontrati</b>\n" + L.map((p) => h(p.nome)).join(" · ") + "\n\nScrivete /incontri e il nome per vedere la foto." : "Non avete ancora incontrato nessuno.");
-  let p = L.find((x) => nn(x.nome) === nq);
-  if(!p){ const par = L.filter((x) => (" " + nn(x.nome) + " ").indexOf(" " + nq + " ") >= 0); if(par.length === 1) p = par[0]; else if(par.length > 1) return rispondi(env, m, "Forse intendevi: " + par.slice(0, 6).map((x) => "<b>" + h(x.nome) + "</b>").join(", ") + "?"); }
-  if(!p){
-    const lim = nq.length > 5 ? 2 : 1;
-    const vic = L.filter((x) => { const n = nn(x.nome); return distanza(n, nq) <= lim || n.split(" ").some((w) => distanza(w, nq) <= lim); });
-    return rispondi(env, m, vic.length ? "Non conosco nessuno che si chiami così. Forse intendevi: " + vic.slice(0, 6).map((x) => "<b>" + h(x.nome) + "</b>").join(", ") + "?" : "Non conosco nessuno che si chiami così. Scrivete /incontri per la lista.");
-  }
-  const src = (p.foti && p.foti[0]) || p.foto;
-  if(!src) return rispondi(env, m, "Di <b>" + h(p.nome) + "</b> non avete ancora una foto.");
-  const url = /^https?:/.test(src) ? src : SITO + src.replace(/^\.?\//, "");
-  const r = await tg(env, "sendPhoto", { chat_id: m.chat.id, photo: url, caption: "<b>" + h(p.nome) + "</b>", parse_mode: "HTML", reply_to_message_id: m.message_id, allow_sending_without_reply: true });
-  if(!r.ok) return rispondi(env, m, "Non riesco a mandare la foto di <b>" + h(p.nome) + "</b> in questo momento: riprovate tra poco.");
-}
-
 /* ================= Tastiere dei dadi (come il vecchio bot) ================= */
 function tastieraDadi(L){
   const righe = []; for(let j = 0; j < L.length; j += 4) righe.push(L.slice(j, j + 4).map((x) => ({ text: x })));
@@ -756,8 +777,9 @@ async function messaggio(env, m){
     if(cmd === "sub") return aggiungiUltimo(env, m, String(arg || "").split(/\s+/).filter(Boolean).map((w) => /^azzer|^reset/.test(w) ? w : "-" + w.replace(/^[+-]/, "")).join(" "));
     if(cmd === "d20" && (!arg || /^[+-]\s*\d+$/.test(arg))) return d20(env, m, arg);
     if(cmd === "tira" || cmd === "r" || cmd === "roll"){ const r = tiraTesto(arg, chi(m.from)); await contaTiro(env, m); await ricorda(env, m.from.id, { k: "tiro", base: r.base, pct: r.pct, pct0: r.pct, espr: r.espr, ext: 0 }); return rispondi(env, m, r.testo); }
-    if(cmd === "incontri") return incontri(env, m, arg);
-    if(["parti", "guadagni", "risorse", "riepilogo"].indexOf(cmd) >= 0) return rispondi(env, m, await sessione(env, cmd));
+    if(cmd === "parti") return rispondi(env, m, await partiStiva(env));
+    if(cmd === "guadagni") return rispondi(env, m, await guadagni(env));
+    if(cmd === "riepilogo") return rispondi(env, m, await riepilogoStiva(env));
     if(cmd === "monete") return rispondi(env, m, await cassa(env));
     if(cmd === "stats") return rispondi(env, m, await statistiche(env, m));
     if(cmd === "keyboard" || cmd === "k") return rispondi(env, m, "🎲 Tastiera dei dadi", { reply_markup: tastieraDadi(["/d3", "/d4", "/d6", "/d8", "/d10", "/d12", "/d20", "/d100"]) });
@@ -792,6 +814,9 @@ export default {
       if(req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.SECRET) return new Response("no", { status: 403 });
       const u = await req.json();
       try {
+        /* se l'elenco dei comandi è cambiato, lo riregistra da solo su Telegram */
+        const firma = COMANDI.map((x) => x.join("=")).join("|");
+        if((await kvGet(env, "cmdfirma")) !== firma){ const c = await tg(env, "setMyCommands", { commands: COMANDI.map((x) => ({ command: x[0], description: x[1] })) }); if(c.ok) await kvPut(env, "cmdfirma", firma); }
         if(u.message) await messaggio(env, u.message);
         else if(u.callback_query){ const q = u.callback_query; if(/^v:/.test(q.data || "")) await premutoD20(env, q); else await premuto(env, q); }
       } catch(e){ /* Telegram non deve mai ricevere un errore, altrimenti ripete il messaggio */ }
