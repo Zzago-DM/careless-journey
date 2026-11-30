@@ -57,7 +57,7 @@ function npcDadoSup(d){
 function npcStatoAttivo(d, chiave){ return (d.st || []).some(function(s){ var x = NPC_STATO[s.id]; return x && x.f[chiave]; }); }
 function npcDesMod(d){ var m = 0; (d.st || []).forEach(function(s){ var x = NPC_STATO[s.id]; if(x && x.f.des) m += x.f.des; }); return m; }
 
-function npcLog(d, testo){ d.log.unshift(testo); d.log = d.log.slice(0, 5); }
+function npcLog(d, testo){ d.log = [testo]; }   /* solo l'ultimo tiro */
 function npcRidisegna(d){
   var c = document.querySelector('.npc-card[data-id="' + d.id + '"]');
   if(c){ var tmp = document.createElement("div"); tmp.innerHTML = npcCard(d); c.replaceWith(tmp.firstElementChild); }

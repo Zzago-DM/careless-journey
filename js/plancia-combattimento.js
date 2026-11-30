@@ -498,7 +498,7 @@ function plcElemColore(el){ var x = (typeof PL_ELEMENTS !== "undefined" ? PL_ELE
 
 /* ---------- zona dei dadi ---------- */
 function plcLancia(n, f){ var r = []; for(var i = 0; i < n; i++) r.push(1 + Math.floor(Math.random() * f)); return r; }
-function plcLog(cb, voce){ cb.log.unshift(voce); if(cb.log.length > 8) cb.log.length = 8; }
+function plcLog(cb, voce){ cb.log = [voce]; }   /* si vede solo l'ultimo tiro, non quelli prima */
 function plcTira(id, k){
   var s = plState[id], cb = plcCb(s), lista = plcAttacchi(s); if(!lista[k]) return;
   var a = lista[k], v = plcValori(s), d = plcDadi(a, cb.lv, cb.dado[k], plcTaglia(s)); if(!d) return;
