@@ -354,7 +354,7 @@ function rigaStati(S){
 }
 function percentuali(S){
   const L = []; let tot = 0;
-  if(S.mod === "b"){
+  if(S.mod === "b" && S.arma !== "supp"){
     if(S.pot){ L.push("colpo potenziato +50%"); tot += 50; }
     /* in Frenesia le celle non funzionano */
     if(!eff(S).fre) S.d.celle.forEach((c, j) => { const on = c.tipo ? c.tipo === S.tipo : S.cel.indexOf(j) >= 0; if(on){ L.push(c.n + " +" + c.p + "%"); tot += c.p; } });
@@ -370,6 +370,7 @@ function testoAtb(S){
   const E = eff(S);
   const bon = T.st === "FOR" ? E.bFOR : E.bDES;           /* danni */
   const AB = abilDi(S);
+  if(S.arma === "supp") return "⚔ <b>" + h(S.nome) + "</b> · <i>contro un Behemoth</i>\n" + rigaStati(S) + testoSupp(S, E);
   let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>\n" + rigaStati(S);
   if(AB){
     t += "✨ <b>" + h(AB.n) + "</b> · costa 3 cariche\n";
@@ -401,28 +402,29 @@ function testoAtb(S){
   t += "\n⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") + " (segnale sulla scheda)" : "Nessuna carica con questo tiro.");
   return t;
 }
+function testoSupp(S, E){
+  const W = S.sup; let somma = 0;
+  let t = h(W.n) + " liv. " + S.d.lvl + " · " + W.colpi + (W.colpi > 1 ? " colpi" : (W.n.indexOf("Arco") === 0 ? " freccia" : " colpo")) + "\n";
+  if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni bonus, e la pistola usa l'azione bonus.\n";
+  S.colpi.forEach((c, j) => {
+    const crit = S.crit || c.dado === W.f, dn = crit ? W.f : c.dado;
+    t += (W.colpi > 1 ? (j + 1) + ") " : "") + "💥 1D" + W.f + " [" + c.dado + "]" + (crit ? " CRITICO " + dn : "") + "\n";
+    somma += dn;
+  });
+  if(W.colpi > 1) t += "<i>Se qualche colpo è andato a vuoto, togli i suoi danni (/sub).</i>\n";
+  const P = percentuali(S);
+  const DPs = dopo(S, []);
+  const tot = somma ? perEccesso(somma * (1 + P.tot / 100)) + DPs.somma : 0;
+  if(somma && (P.tot || DPs.txt)) t += "➕ " + [P.tot ? "+" + P.tot + "%" : "", DPs.txt].filter(Boolean).join(", ") + "\n";
+  t += "= <b>" + tot + " danni</b>";
+  return t;
+}
 function caricheDi(S){ const A = ARMI[S.d.arma], mx = S.crit ? A.f : Math.max.apply(null, S.L); return mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; }
 function testoAtp(S){
   const D = S.d;
   const E = eff(S);
   let t = "🗡 <b>" + h(S.nome) + "</b> · <i>contro un umano</i>\n" + rigaStati(S);
-  if(S.arma === "supp"){
-    const W = S.sup; let somma = 0;
-    t += h(W.n) + " liv. " + D.lvl + " · " + W.colpi + (W.colpi > 1 ? " colpi" : (W.n.indexOf("Arco") === 0 ? " freccia" : " colpo")) + "\n";
-    if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni bonus, e la pistola usa l'azione bonus.\n";
-    S.colpi.forEach((c, j) => {
-      const crit = S.crit || c.dado === W.f, dn = crit ? W.f : c.dado;
-      t += (W.colpi > 1 ? (j + 1) + ") " : "") + "💥 1D" + W.f + " [" + c.dado + "]" + (crit ? " CRITICO " + dn : "") + "\n";
-      somma += dn;
-    });
-    if(W.colpi > 1) t += "<i>Se qualche colpo è andato a vuoto, togli i suoi danni (/sub).</i>\n";
-    const P = percentuali(S);
-    const DPs = dopo(S, []);
-    const tot = somma ? perEccesso(somma * (1 + P.tot / 100)) + DPs.somma : 0;
-    if(somma && (P.tot || DPs.txt)) t += "➕ " + [P.tot ? "+" + P.tot + "%" : "", DPs.txt].filter(Boolean).join(", ") + "\n";
-    t += "= <b>" + tot + " danni</b>";
-    return t;
-  }
+  if(S.arma === "supp") return t + testoSupp(S, E);
   const A = ARMI[D.arma];
   t += h(D.arma) + " liv. " + D.lvl + "\n";
   if(S.secondo) t += "⚔ <b>Secondo colpo</b> (a segno in automatico)\n";
@@ -452,7 +454,11 @@ function tastieraAtt(S, chiave){
   }
   const AB = abilDi(S);
   if(S.mod === "b" && AB && AB.nodmg){ R.push([b("✖ Chiudi", "chiudi")]); return { inline_keyboard: R }; }
-  if(S.mod === "b"){
+  if(S.mod === "b" && S.arma === "supp"){
+    R.push([b("Arma principale", "princ"), b("✅ " + S.sup.n.split(" ")[0], "supp")]);
+    R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el !== 1 && S.el !== -1) + "Neutro ±0%", "neu"), b(v(S.el === -1) + "Stesso −25%", "els")]);
+  } else if(S.mod === "b"){
+    if(!AB) R.push([b("✅ Arma principale", "princ"), b(S.sup.n.split(" ")[0], "supp")]);
     if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     if(S.tipo === "sto") R.push([b(v(S.testa) + "Sulla testa (stordimento +50%)", "testa")]);
     R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el !== 1 && S.el !== -1) + "Neutro ±0%", "neu"), b(v(S.el === -1) + "Stesso −25%", "els")]);
@@ -470,12 +476,12 @@ function tastieraAtt(S, chiave){
 }
 /* armi bilanciate e leggere: se il primo colpo va a segno, il secondo è automatico (niente nuovo tiro per colpire) */
 function puoSecondo(S){
-  if(S.secondo || S.fatto2 || abilDi(S) || (S.mod === "p" && S.arma === "supp")) return false;
+  if(S.secondo || S.fatto2 || abilDi(S) || S.arma === "supp") return false;
   const A = ARMI[S.d.arma]; return !!A && (A.cat === "Bilanciata" || A.cat === "Leggera");
 }
 function nuoviDadi(S){
   if(S.mod === "b" || S.arma !== "supp"){ S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
-  if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
+  if(S.sup){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
 }
 function testoSolo(S){
   const D = S.d, A = ARMI[D.arma];
@@ -647,6 +653,7 @@ async function premutoD20(env, q){
 const COMANDI = [
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
+  ["attsup", "Danni con pistola o arco contro un Behemoth"],
   ["attfre", "Attacco contro un Behemoth in Frenesia (FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
   ["abb", "Le abilità della tua arma: tocca quella che usi"],
@@ -772,6 +779,7 @@ async function messaggio(env, m){
     if(cmd === "attbeh" || cmd === "attb" || cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
     if(cmd === "attply" || cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
     if(cmd === "attfre") return attacco(env, m, "b", "fre " + arg);
+    if(cmd === "attsup") return attacco(env, m, "b", "supp " + arg);
     if(cmd === "att") return attacco(env, m, "s", arg);
     if(cmd === "abb" || cmd === "attabb") return attacco(env, m, "menu", arg);
     if(cmd === "add") return aggiungiUltimo(env, m, arg);
