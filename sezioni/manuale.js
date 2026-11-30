@@ -255,7 +255,7 @@ tcjSezione(`<section id="manuale">
         <div class="mn-c"><div class="ct">Sanguinante</div><p>Per <b>3 turni</b> perdi <b>2 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
         <div class="mn-c"><div class="ct">Emorragia</div><p>Per <b>5 turni</b> perdi <b>5 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
         <div class="mn-c"><div class="ct">Stordito</div><p>Perdi il <b>primo turno</b>; nel <b>secondo</b> non puoi muoverti.</p></div>
-        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 turno</b> ottieni <b>+8 FOR</b>. Quando finisce, nel turno successivo non puoi agire.</p></div>
+        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 turno</b> i tuoi attacchi fanno <b>+8 danni</b>, sommati alla fine del conto; le celle non funzionano. Quando finisce, nel turno successivo non puoi agire.</p></div>
       </div>
     </div>
 

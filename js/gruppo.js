@@ -34,7 +34,7 @@
     { f:"sanguinante", n:"Sanguinante", i:"🩸", c:"#e0533f", forme:[{id:"sanguinante", n:"Sanguinante", fx:"−2 PV quando ti muovi o agisci · si toglie rinunciando al turno", t:3}] },
     { f:"emorragia",   n:"Emorragia",   i:"🩸", c:"#b3203a", forme:[{id:"emorragia", n:"Emorragia", fx:"−5 PV quando ti muovi o agisci · si toglie rinunciando al turno", t:5}] },
     { f:"stordito",    n:"Stordito",    i:"💫", c:"#e8c870", forme:[{id:"stordito", n:"Stordito", fx:"Perdi il primo turno; nel secondo non puoi muoverti", t:2}] },
-    { f:"frenesia",    n:"Frenesia",    i:"💢", c:"#ff7a4a", forme:[{id:"frenesia", n:"Frenesia", fx:"+8 FOR · celle spente · nel turno dopo non puoi agire", t:1}] }
+    { f:"frenesia",    n:"Frenesia",    i:"💢", c:"#ff7a4a", forme:[{id:"frenesia", n:"Frenesia", fx:"+8 ai danni (alla fine del conto) · celle spente · nel turno dopo non puoi agire", t:1}] }
   ];
   var FAM = AE.concat(DI), FORMA = {}, FAMI = {};
   FAM.forEach(function(fa){ FAMI[fa.f] = fa; fa.forme.forEach(function(fo, i){ FORMA[fo.id] = { fa: fa, fo: fo, grave: i > 0 }; }); });
