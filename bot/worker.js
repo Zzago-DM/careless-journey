@@ -543,13 +543,18 @@ async function aggiungiUltimo(env, m, arg){
   if(S.msg) await tg(env, "editMessageText", { chat_id: S.chat, message_id: S.msg, text: testoAtt(S), parse_mode: "HTML", reply_markup: tastieraAtt(S, chiave) });
   return rispondi(env, m, "🔁 <b>Ricalcolato con gli stessi dadi</b>\n" + testoAtt(S));
 }
+/* il Master (KV «master» = id Telegram, oppure la variabile MASTER_ID) può toccare i pulsanti di tutti */
+async function eMaster(env, uid){
+  if(env.MASTER_ID && String(env.MASTER_ID) === String(uid)) return true;
+  const m = await kvGet(env, "master"); return m != null && String(m) === String(uid);
+}
 async function premuto(env, q){
   const mm = /^c:([a-z0-9]+):(.+)$/.exec(q.data || "");
   if(!mm) return tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   const chiave = mm[1], a = mm[2], k = "att:" + chiave;
   const S = await kvGet(env, k);
   if(!S) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo attacco è scaduto: tira di nuovo con /attbeh o /attply.", show_alert: true });
-  if(q.from.id !== S.u) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo è l'attacco di " + S.nome + "." });
+  if(q.from.id !== S.u && !(await eMaster(env, q.from.id))) return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Questo è l'attacco di " + S.nome + "." });
   const msg = q.message;
   if(a === "chiudi"){
     await tg(env, "editMessageReplyMarkup", { chat_id: msg.chat.id, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
@@ -581,8 +586,8 @@ async function premuto(env, q){
     const r2 = await tg(env, "sendMessage", { chat_id: msg.chat.id, text: testoAtt(S2), parse_mode: "HTML", reply_markup: tastieraAtt(S2, ch2) });
     S2.chat = msg.chat.id; S2.msg = r2 && r2.result ? r2.result.message_id : null;
     await kvPut(env, "att:" + ch2, S2, 60 * 60 * 12);
-    await kvPut(env, "ult:" + q.from.id, ch2, 60 * 60 * 12);
-    await ricorda(env, q.from.id, { k: "att", chiave: ch2 });
+    await kvPut(env, "ult:" + S.u, ch2, 60 * 60 * 12);
+    await ricorda(env, S.u, { k: "att", chiave: ch2 });
     await contaTiro(env, { chat: msg.chat, from: q.from });
     return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: "Secondo colpo tirato!" });
   }
@@ -597,8 +602,8 @@ async function premuto(env, q){
   else if(a === "princ" || a === "supp") S.arma = a;
   else if(a.indexOf("cel-") === 0){ const j = parseInt(a.slice(4), 10), p = S.cel.indexOf(j); if(p >= 0) S.cel.splice(p, 1); else S.cel.push(j); }
   await kvPut(env, k, S, 60 * 60 * 12);
-  await kvPut(env, "ult:" + q.from.id, chiave, 60 * 60 * 12);
-  if(a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0 || a === "ritira") await ricorda(env, q.from.id, { k: "att", chiave: chiave });
+  await kvPut(env, "ult:" + S.u, chiave, 60 * 60 * 12);
+  if(a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0 || a === "ritira") await ricorda(env, S.u, { k: "att", chiave: chiave });
   await tg(env, "editMessageText", { chat_id: msg.chat.id, message_id: msg.message_id, text: testoAtt(S), parse_mode: "HTML", reply_markup: tastieraAtt(S, chiave) });
   return tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: a === "ritira" ? "Ritirato!" : a === "crit" ? (S.crit ? "Critico: dadi al massimo" : "Critico tolto") : (a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0) ? "Tirato!" : "Ricalcolato con gli stessi dadi" });
 }
@@ -729,6 +734,13 @@ async function messaggio(env, m){
   const cmd = mm[1].toLowerCase(), arg = (mm[3] || "").trim();
   try {
     if(cmd === "start" || cmd === "help" || cmd === "aiuto") return rispondi(env, m, aiuto());
+    if(cmd === "sono" && /^(il\s+)?master$/i.test(arg)){
+      const ora = await kvGet(env, "master");
+      if(ora != null && String(ora) !== String(m.from.id) && !(env.MASTER_ID && String(env.MASTER_ID) === String(m.from.id)))
+        return rispondi(env, m, "Il Master è già stato scelto: solo lui può cambiarlo.");
+      await kvPut(env, "master", m.from.id);
+      return rispondi(env, m, "👑 Fatto: per me ora sei <b>il Master</b>. Puoi toccare i pulsanti degli attacchi di tutti i player.");
+    }
     if(cmd === "sono"){
       const q = nn(arg), p = PG.find((x) => nn(x.n) === q || x.k === q.replace(/\s/g, "") || nn(x.n).split(" ")[0] === q);
       if(!p) return rispondi(env, m, "Scrivi /sono e il nome del tuo personaggio: " + PG.map((x) => x.n).join(", ") + ".");
