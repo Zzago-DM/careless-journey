@@ -392,16 +392,17 @@
     var o=x.createRadialGradient(n*0.3,n*0.28,n*0.2,n*0.45,n*0.45,n*0.62);o.addColorStop(0,'rgba(0,0,0,0)');o.addColorStop(1,'rgba(0,0,10,0.7)');
     x.fillStyle=o;x.fillRect(0,0,n,n);x.restore();LU.txt=c;
   }
-  function luSfera(x,y,r,a,tinta){if(a<=0.01||r<1){return;}if(!LU.txt){luTex();}
+  function luSfera(x,y,r,a,tinta,scuro){if(a<=0.01||r<1){return;}if(!LU.txt){luTex();}
     ctx.save();ctx.globalAlpha=a;ctx.drawImage(LU.txt,x-r,y-r,r*2,r*2);
     if(tinta){ctx.globalCompositeOperation='color';ctx.fillStyle=tinta;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();}
+    if(scuro){ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgba(70,40,110,'+scuro+')';ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();}
     ctx.globalCompositeOperation='lighter';var al=ctx.createRadialGradient(x,y,r*0.95,x,y,r*1.35);al.addColorStop(0,'rgba(200,210,235,0.22)');al.addColorStop(1,'rgba(200,210,235,0)');
     ctx.fillStyle=al;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.2832);ctx.fill();ctx.restore();}
   /* la Luna gira attorno alla Terra molto più piano di quanto la Terra gira su se stessa */
   function luPos(a){var s=Math.sin(a);return {x:cx+Math.cos(a)*LU.d,y:cy+s*LU.d*0.26-Math.cos(a)*LU.d*0.06,front:s>0,k:0.88+0.12*s};}
   function luLuna(t,front){if(!LU.r){luMisure();}var p=luPos(LU.a0+t*LU.w);if(p.front!==front){return;}luSfera(p.x,p.y,LU.r*p.k,1,null);}
   /* le due lune dopo: girano attorno alle isole, più lente, né troppo lontane né attaccate */
-  var DUE=[{a0:0.7,w:0.045,f:1.32,tl:0.95,rr:0.05,tinta:'rgba(170,200,255,0.35)'},{a0:3.9,w:-0.032,f:1.48,tl:1.1,rr:0.036,tinta:'rgba(255,205,160,0.3)'}];
+  var DUE=[{a0:0.7,w:0.045,f:1.32,tl:0.95,rr:0.05,tinta:'rgba(170,200,255,0.35)'},{a0:3.9,w:-0.032,f:1.48,tl:1.1,rr:0.036,tinta:'rgba(120,60,200,0.8)',scuro:0.4}];
   function dueR(){return MAP&&MAP.R&&MAP.sc?MAP.R*MAP.sc:Math.min(W,H)*0.4;}
   function duePos(k,te){var L=DUE[k],R=dueR()*L.f,rx=Math.min(R,W*0.46),ry=Math.min(R*TILT*L.tl,H*0.44),a=L.a0+L.w*te,s=Math.sin(a);return {x:cx+Math.cos(a)*rx,y:cy+s*ry,front:s>0,r:Math.max(6,dueR()*L.rr)*(0.88+0.12*s)};}
   function luScoppio(t){ /* la Luna esplode insieme alla Terra: i frammenti si raccolgono nelle due lune */
@@ -412,7 +413,7 @@
   function luDopo(te,front){
     if(!LU.mf){return;}
     var nasc=ease((te-tExpEnd-T.settle*0.45)/(T.settle*0.7));
-    for(var k=0;k<2;k++){var q=duePos(k,te);if(q.front===front){luSfera(q.x,q.y,q.r,nasc,DUE[k].tinta);}}
+    for(var k=0;k<2;k++){var q=duePos(k,te);if(q.front===front){luSfera(q.x,q.y,q.r,nasc,DUE[k].tinta,DUE[k].scuro);}}
     if(!front){return;}
     /* la Luna che si spacca, il lampo e i frammenti */
     var ma=1-easeOut(te/0.45);if(ma>0.01){luSfera(LU.mf.x,LU.mf.y,LU.r*LU.mf.k*(1+0.15*(1-ma)),ma,null);}
