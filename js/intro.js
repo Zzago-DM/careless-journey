@@ -392,12 +392,21 @@
     var o=x.createRadialGradient(n*0.3,n*0.28,n*0.2,n*0.45,n*0.45,n*0.62);o.addColorStop(0,'rgba(0,0,0,0)');o.addColorStop(1,'rgba(0,0,10,0.7)');
     x.fillStyle=o;x.fillRect(0,0,n,n);x.restore();LU.txt=c;
   }
-  function luSfera(x,y,r,a,tinta,scuro){if(a<=0.01||r<1){return;}if(!LU.txt){luTex();}
-    ctx.save();ctx.globalAlpha=a;ctx.drawImage(LU.txt,x-r,y-r,r*2,r*2);
-    if(tinta){ctx.globalCompositeOperation='color';ctx.fillStyle=tinta;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();}
-    if(scuro){ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgba(70,40,110,'+scuro+')';ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();}
-    ctx.globalCompositeOperation='lighter';var al=ctx.createRadialGradient(x,y,r*0.95,x,y,r*1.35);al.addColorStop(0,'rgba(200,210,235,0.22)');al.addColorStop(1,'rgba(200,210,235,0)');
-    ctx.fillStyle=al;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.2832);ctx.fill();ctx.restore();}
+  /* la luna già pronta (colore e alone) in un'immagine sola: a ogni fotogramma si copia e basta */
+  var LU_SPR={};
+  function luSprite(tinta,scuro){
+    var k=(tinta||'')+'|'+(scuro||0);if(LU_SPR[k]){return LU_SPR[k];}if(!LU.txt){luTex();}
+    var n=128,m=Math.round(n*1.4),c=document.createElement('canvas');c.width=c.height=m;var x=c.getContext('2d'),o=(m-n)/2;
+    var al=x.createRadialGradient(m/2,m/2,n*0.47,m/2,m/2,m/2);al.addColorStop(0,'rgba(200,210,235,0.22)');al.addColorStop(1,'rgba(200,210,235,0)');
+    x.fillStyle=al;x.fillRect(0,0,m,m);
+    var t=document.createElement('canvas');t.width=t.height=n;var y=t.getContext('2d');y.drawImage(LU.txt,0,0);
+    if(tinta){y.globalCompositeOperation='color';y.fillStyle=tinta;y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();}
+    if(scuro){y.globalCompositeOperation='multiply';y.fillStyle='rgba(70,40,110,'+scuro+')';y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();}
+    y.globalCompositeOperation='destination-in';y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();
+    x.drawImage(t,o,o);LU_SPR[k]=c;return c;
+  }
+  function luSfera(x,y,r,a,tinta,scuro){if(a<=0.01||r<1){return;}
+    var c=luSprite(tinta,scuro),R=r*1.4;ctx.globalAlpha=a;ctx.drawImage(c,x-R,y-R,R*2,R*2);ctx.globalAlpha=1;}
   /* la Luna gira attorno alla Terra molto più piano di quanto la Terra gira su se stessa */
   function luPos(a){var s=Math.sin(a);return {x:cx+Math.cos(a)*LU.d,y:cy+s*LU.d*0.26-Math.cos(a)*LU.d*0.06,front:s>0,k:0.88+0.12*s};}
   function luLuna(t,front){if(!LU.r){luMisure();}var p=luPos(LU.a0+t*LU.w);if(p.front!==front){return;}luSfera(p.x,p.y,LU.r*p.k,1,null);}
