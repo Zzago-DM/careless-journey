@@ -5,7 +5,7 @@
   if(!intro||!cv){return;}
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var ctx=cv.getContext('2d'),DPR=Math.min(window.devicePixelRatio||1,2),W=0,H=0,cx=0,cy=0;
-  function resize(){W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cx=W/2;cy=H/2;}
+  function resize(){if(typeof LU!=='undefined'){LU.r=0;}W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cx=W/2;cy=H/2;}
   resize();window.addEventListener('resize',resize);
   document.body.style.overflow='hidden';
   var ROT=0.32;
@@ -123,7 +123,7 @@
   }
   function mapXform(){if(!MAP){return;}
     if(!MAP.R){var R=0;MAP.list.forEach(function(m){var d=Math.hypot(m.bb.x+m.bb.width/2-MAP.c.x,m.bb.y+m.bb.height/2-MAP.c.y)+Math.hypot(m.bb.width,m.bb.height)/2*SHR*0.85;if(d>R){R=d;}});MAP.R=R||1000;}
-    var sc=Math.min(W*0.48/MAP.R,H*0.47/(MAP.R*TILT));if(sc!==MAP.sc){MAP.sc=sc;MAP.list.forEach(function(m){m.img=null;});}}
+    var sc=Math.min(W*0.4/MAP.R,H*0.4/(MAP.R*TILT));   /* un po' più piccola: attorno girano le due lune */if(sc!==MAP.sc){MAP.sc=sc;MAP.list.forEach(function(m){m.img=null;});}}
   function islandImage(m){
     var sc=MAP.sc*SHR,pad=26,w=Math.ceil(m.bb.width*sc+pad*2),h=Math.ceil(m.bb.height*sc+pad*2),q=Math.min(DPR,1.5);
     var c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);var x=c.getContext('2d');
@@ -378,6 +378,55 @@
       if(al<=0){VX.bolt=-1;}else{var p1=vxPt(m,g,VX.ba[0],VX.ba[1]),p2=vxPt(m,g,VX.bb[0],VX.bb[1]);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
         bolt(p1[0],p1[1],p2[0],p2[1],'127,230,240',7,0.3*al*a);bolt(p1[0],p1[1],p2[0],p2[1],'230,248,255',1.8,al*a);ctx.globalCompositeOperation='source-over';}}
   }
+  /* ---------- La Luna (prima) e le due lune (dopo l'esplosione) ---------- */
+  var LU={a0:2.2,w:0.05,d:0,r:0,txt:null,fr:[],mf:null,fl:0};
+  function luMisure(){LU.r=Math.max(16,GLOBE*0.26);LU.d=Math.min(GLOBE*2.35,Math.min(W,H)*0.46);}
+  function luTex(){ /* la superficie con i crateri, disegnata una volta */
+    var n=128,c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d');
+    var g=x.createRadialGradient(n*0.36,n*0.34,n*0.05,n/2,n/2,n/2);g.addColorStop(0,'#e9e6df');g.addColorStop(0.6,'#a9a7a2');g.addColorStop(1,'#4d4c4c');
+    x.fillStyle=g;x.beginPath();x.arc(n/2,n/2,n/2,0,6.2832);x.fill();
+    x.save();x.beginPath();x.arc(n/2,n/2,n/2,0,6.2832);x.clip();
+    for(var i=0;i<26;i++){var a=Math.random()*6.2832,rr=Math.sqrt(Math.random())*n*0.44,cr=n*(0.025+Math.random()*0.07),px=n/2+Math.cos(a)*rr,py=n/2+Math.sin(a)*rr;
+      x.fillStyle='rgba(60,58,58,'+(0.18+Math.random()*0.22)+')';x.beginPath();x.arc(px,py,cr,0,6.2832);x.fill();
+      x.strokeStyle='rgba(255,255,255,0.12)';x.lineWidth=1;x.beginPath();x.arc(px-cr*0.15,py-cr*0.15,cr,3.4,5.6);x.stroke();}
+    var o=x.createRadialGradient(n*0.3,n*0.28,n*0.2,n*0.45,n*0.45,n*0.62);o.addColorStop(0,'rgba(0,0,0,0)');o.addColorStop(1,'rgba(0,0,10,0.7)');
+    x.fillStyle=o;x.fillRect(0,0,n,n);x.restore();LU.txt=c;
+  }
+  function luSfera(x,y,r,a,tinta){if(a<=0.01||r<1){return;}if(!LU.txt){luTex();}
+    ctx.save();ctx.globalAlpha=a;ctx.drawImage(LU.txt,x-r,y-r,r*2,r*2);
+    if(tinta){ctx.globalCompositeOperation='color';ctx.fillStyle=tinta;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();}
+    ctx.globalCompositeOperation='lighter';var al=ctx.createRadialGradient(x,y,r*0.95,x,y,r*1.35);al.addColorStop(0,'rgba(200,210,235,0.22)');al.addColorStop(1,'rgba(200,210,235,0)');
+    ctx.fillStyle=al;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.2832);ctx.fill();ctx.restore();}
+  /* la Luna gira attorno alla Terra molto più piano di quanto la Terra gira su se stessa */
+  function luPos(a){var s=Math.sin(a);return {x:cx+Math.cos(a)*LU.d,y:cy+s*LU.d*0.26-Math.cos(a)*LU.d*0.06,front:s>0,k:0.88+0.12*s};}
+  function luLuna(t,front){if(!LU.r){luMisure();}var p=luPos(LU.a0+t*LU.w);if(p.front!==front){return;}luSfera(p.x,p.y,LU.r*p.k,1,null);}
+  /* le due lune dopo: girano attorno alle isole, più lente, né troppo lontane né attaccate */
+  var DUE=[{a0:0.7,w:0.045,f:1.32,tl:0.95,rr:0.05,tinta:'rgba(170,200,255,0.35)'},{a0:3.9,w:-0.032,f:1.48,tl:1.1,rr:0.036,tinta:'rgba(255,205,160,0.3)'}];
+  function dueR(){return MAP&&MAP.R&&MAP.sc?MAP.R*MAP.sc:Math.min(W,H)*0.4;}
+  function duePos(k,te){var L=DUE[k],R=dueR()*L.f,rx=Math.min(R,W*0.46),ry=Math.min(R*TILT*L.tl,H*0.44),a=L.a0+L.w*te,s=Math.sin(a);return {x:cx+Math.cos(a)*rx,y:cy+s*ry,front:s>0,r:Math.max(6,dueR()*L.rr)*(0.88+0.12*s)};}
+  function luScoppio(t){ /* la Luna esplode insieme alla Terra: i frammenti si raccolgono nelle due lune */
+    if(!LU.r){luMisure();}var p=luPos(LU.a0+t*LU.w);LU.mf=p;LU.fl=1;LU.fr=[];
+    for(var i=0;i<46;i++){var a=Math.random()*6.2832,v=LU.r*(1.6+Math.random()*2.6),vs=[];for(var j=0;j<5;j++){var an=j/5*6.2832+Math.random()*0.6;vs.push([Math.cos(an)*(0.7+Math.random()*0.5),Math.sin(an)*(0.7+Math.random()*0.5)]);}
+      LU.fr.push({x0:p.x,y0:p.y,ex:p.x+Math.cos(a)*v,ey:p.y+Math.sin(a)*v*0.8,k:i%2,ox:(Math.random()-0.5)*1.6,oy:(Math.random()-0.5)*1.6,sz:2+Math.random()*3.5,rot:Math.random()*6.28,vr:(Math.random()-0.5)*3,sh:vs,g:150+(Math.random()*70|0)});}
+  }
+  function luDopo(te,front){
+    if(!LU.mf){return;}
+    var nasc=ease((te-tExpEnd-T.settle*0.45)/(T.settle*0.7));
+    for(var k=0;k<2;k++){var q=duePos(k,te);if(q.front===front){luSfera(q.x,q.y,q.r,nasc,DUE[k].tinta);}}
+    if(!front){return;}
+    /* la Luna che si spacca, il lampo e i frammenti */
+    var ma=1-easeOut(te/0.45);if(ma>0.01){luSfera(LU.mf.x,LU.mf.y,LU.r*LU.mf.k*(1+0.15*(1-ma)),ma,null);}
+    if(te<0.9){ctx.save();ctx.globalCompositeOperation='lighter';var fa=Math.max(0,1-te/0.9),g=ctx.createRadialGradient(LU.mf.x,LU.mf.y,0,LU.mf.x,LU.mf.y,LU.r*2.3);
+      g.addColorStop(0,'rgba(235,240,255,'+(0.6*fa*fa)+')');g.addColorStop(1,'rgba(235,240,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(LU.mf.x,LU.mf.y,LU.r*2.3,0,6.2832);ctx.fill();ctx.restore();}
+    var fa2=1-ease((te-tExpEnd-T.settle*0.6)/(T.settle*0.6));if(fa2<=0.01){return;}
+    for(var i=0;i<LU.fr.length;i++){var f=LU.fr[i],X,Y,sc=1;
+      if(te<tExpEnd){var pp=easeOut(te/T.exp);X=lerp(f.x0,f.ex,pp);Y=lerp(f.y0,f.ey,pp);}
+      else{var qq=ease((te-tExpEnd)/T.settle),d=duePos(f.k,te);X=lerp(f.ex,d.x+f.ox*d.r,qq);Y=lerp(f.ey,d.y+f.oy*d.r,qq);sc=1-0.5*qq;}
+      var ro=f.rot+f.vr*te,c=Math.cos(ro),s2=Math.sin(ro),z=f.sz*sc;
+      ctx.fillStyle='rgba('+f.g+','+f.g+','+(f.g+8)+','+(0.95*fa2)+')';ctx.beginPath();
+      for(var v=0;v<f.sh.length;v++){var px=X+z*(f.sh[v][0]*c-f.sh[v][1]*s2),py=Y+z*(f.sh[v][0]*s2+f.sh[v][1]*c);if(v===0){ctx.moveTo(px,py);}else{ctx.lineTo(px,py);}}
+      ctx.closePath();ctx.fill();}
+  }
   function drawPlanet(planetA){
     var pg=ctx.createRadialGradient(cx-GLOBE*0.34,cy-GLOBE*0.36,GLOBE*0.08,cx,cy,GLOBE*1.04);
     pg.addColorStop(0,'rgba(70,130,200,'+(0.96*planetA)+')');
@@ -445,7 +494,7 @@
     if(start===null){start=ts;}
     var t=(ts-start)/1000;
     if(cracking&&cStart===null){cStart=t;aFreeze=t*ROT;}
-    if(triggered&&tTrig===null){tTrig=t;if(!CR.length){aFreeze=t*ROT;}}
+    if(triggered&&tTrig===null){tTrig=t;if(!CR.length){aFreeze=t*ROT;}try{luScoppio(t);}catch(e){}}
     var te=triggered?(t-tTrig):-1;
     var dt=Math.min(0.05,Math.max(0,t-lastT));lastT=t;
     ctx.globalCompositeOperation='source-over';
@@ -458,9 +507,10 @@
     var ang=(triggered||cracking)?aFreeze:t*ROT,ca=Math.cos(ang),sa=Math.sin(ang);
     var planetA=!triggered?1:(te<tExpEnd?1-easeOut(te/T.exp):0);
     if(!triggered&&!cracking){drawInvite(t);}
+    if(!triggered){luLuna(t,false);}
     if(planetA>0.02){drawGlobe(ang,planetA,t);}
     ORBT=triggered?Math.max(0,te-tExpEnd):0;TH=OMEGA*ORBT;
-    if(triggered){mapXform();infall(te,dt);drawIslands(t,ease((te-tExpEnd-0.6)/(T.settle*0.75)));}
+    if(triggered){mapXform();luDopo(te,false);infall(te,dt);drawIslands(t,ease((te-tExpEnd-0.6)/(T.settle*0.75)));}
     var morph=triggered?ease((te-T.exp*0.25)/(T.exp*0.75+T.settle*0.7)):0;
     var pY0=triggered?aFreeze:ang;
     var on=0;
@@ -507,6 +557,7 @@
       ctx.closePath();ctx.fill();
     }
     if(planetA>0.02){drawAtmosphere(planetA*(triggered?1:0.85+0.3*Math.sin(t*1.7)));}
+    if(!triggered){luLuna(t,true);}else{luDopo(te,true);}
     if(cracking){var tc=t-cStart;drawCracks(tc,1);drawSparks(dt);crShake(tc);if(tc>=T_CRACK){endCrack();}}
     else if(triggered&&CR.length&&te<0.45){drawCracks(T_CRACK,1-te/0.45);}
     if(triggered){drawArcs(t,te);vortexFront(te,dt,t);drawSparks(dt);drawBlast(te);}
