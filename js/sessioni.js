@@ -323,7 +323,6 @@
   }
   window.tcjIo = io;
   window.tcjConosce = function(pg, l){ return !!(pg && l && (CONOSCE[pg] || []).indexOf(l) >= 0); };
-  window.tcjConosciute = function(pg){ return (CONOSCE[pg] || []).slice(); };
   window.tcjConosciuteTutte = function(){ return JSON.parse(JSON.stringify(CONOSCE)); };
   window.tcjConosciuteCarica = caricaConosciute;
   window.tcjConosciuteAscolta = function(f){ lgAsc.push(f); };

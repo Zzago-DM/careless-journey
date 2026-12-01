@@ -23,10 +23,6 @@
     p("M" + (x - d) + "," + (y - d) + " L" + (x + R * .08) + "," + (y - R * .08) + " L" + (x + d) + "," + (y + d) + " L" + (x - R * .08) + "," + (y + R * .08) + " Z", ORO + ".25)");
     p("M" + (x + d) + "," + (y - d) + " L" + (x + R * .08) + "," + (y + R * .08) + " L" + (x - d) + "," + (y + d) + " L" + (x - R * .08) + "," + (y - R * .08) + " Z", ORO + ".25)");
   }
-  function costellazione(punti){
-    for(var i = 1; i < punti.length; i++) l(punti[i - 1][0], punti[i - 1][1], punti[i][0], punti[i][1], ORO + ".35)", 1, 'stroke-dasharray="3 4"');
-    punti.forEach(function(q, i){ c(q[0], q[1], i % 2 ? 2 : 3, ORO + ".75)"); });
-  }
   function seduta(x, y, rot){
     g.push('<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')">');
     r(-11, -10, 22, 20, "#5a3d22", "#3a2614", 1.5, 5); r(-11, 7, 22, 6, "#4a2c13", "", 0, 3);

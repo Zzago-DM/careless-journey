@@ -127,7 +127,6 @@
     if(m){ h.style.scrollBehavior = "auto"; ORIG.call(m, { block: "start" }); h.style.scrollBehavior = ""; }
     if(typeof window.updNav === "function") window.updNav();
   }
-  window.tcjModulare = function(){ return attivo; };
   window.tcjModulareSet = function(v){
     attivo = v === "moduli" || v === true;
     try { if(attivo) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch(e){}

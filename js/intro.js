@@ -18,7 +18,6 @@
   var DEG=Math.PI/180;
   var CC=[[8,20,0.55],[48,95,0.55],[50,-100,0.5],[-18,-62,0.48],[-28,134,0.4],[-82,8,0.5]];
   function hsl2rgb(h,s,l){var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];}
-  function angDist(la1,lo1,la2,lo2){return Math.acos(Math.max(-1,Math.min(1,Math.sin(la1)*Math.sin(la2)+Math.cos(la1)*Math.cos(la2)*Math.cos(lo1-lo2))));}
   /* ---------- La Terra: colori, nuvole e luci delle città su una mappa 256×128 ---------- */
   var EW=512,EH=256,LAND=new Uint8Array(EW*EH),EARTH=new Uint8Array(EW*EH*3),CITY=new Uint8Array(EW*EH),OCEAN=new Uint8Array(EW*EH);
   var QW=128,QH=64,CLOUDQ=new Float32Array(QW*QH),CLOUD=new Float32Array(EW*EH);   /* nuvole e rumore a un quarto della risoluzione: bastano e costano poco */
@@ -436,14 +435,6 @@
       ctx.fillStyle='rgba('+f.g+','+f.g+','+(f.g+8)+','+(0.95*fa2)+')';ctx.beginPath();
       for(var v=0;v<f.sh.length;v++){var px=X+z*(f.sh[v][0]*c-f.sh[v][1]*s2),py=Y+z*(f.sh[v][0]*s2+f.sh[v][1]*c);if(v===0){ctx.moveTo(px,py);}else{ctx.lineTo(px,py);}}
       ctx.closePath();ctx.fill();}
-  }
-  function drawPlanet(planetA){
-    var pg=ctx.createRadialGradient(cx-GLOBE*0.34,cy-GLOBE*0.36,GLOBE*0.08,cx,cy,GLOBE*1.04);
-    pg.addColorStop(0,'rgba(70,130,200,'+(0.96*planetA)+')');
-    pg.addColorStop(0.5,'rgba(34,80,150,'+(0.95*planetA)+')');
-    pg.addColorStop(0.85,'rgba(14,40,90,'+(0.9*planetA)+')');
-    pg.addColorStop(1,'rgba(8,20,50,0)');
-    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(cx,cy,GLOBE*1.04,0,6.2832);ctx.fill();
   }
   function drawAtmosphere(planetA){   /* alone sottile e netto, adatto al globo disegnato */
     ctx.globalCompositeOperation='lighter';

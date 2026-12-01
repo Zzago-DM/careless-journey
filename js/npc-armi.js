@@ -55,7 +55,6 @@ function npcDadoSup(d){
   return {n: 1, f: f, t: "1D" + f, nota: "1 freccia"};
 }
 function npcStatoAttivo(d, chiave){ return (d.st || []).some(function(s){ var x = NPC_STATO[s.id]; return x && x.f[chiave]; }); }
-function npcDesMod(d){ var m = 0; (d.st || []).forEach(function(s){ var x = NPC_STATO[s.id]; if(x && x.f.des) m += x.f.des; }); return m; }
 
 function npcLog(d, testo){ d.log = [testo]; }   /* solo l'ultimo tiro */
 function npcRidisegna(d){

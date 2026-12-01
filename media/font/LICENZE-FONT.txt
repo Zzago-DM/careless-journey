@@ -1,6 +1,6 @@
 Font usati dal sito per le lingue degli Slayer:
 - aurebesh.woff2 — «Aurebesh» di SilvinoR, SIL Open Font License (vedi aurebesh-LICENSE.md)
-- noto-ogham.woff2, noto-ugaritic.woff2, noto-devanagari.woff2 — Noto Sans (Google), SIL Open Font License 1.1 (https://openfontlicense.org)
+- noto-ogham.woff2, noto-ugaritic.woff2 — Noto Sans (Google), SIL Open Font License 1.1 (https://openfontlicense.org)
 - tengwar-annatar.woff — Tengwar Annatar di Johan Winge, freeware, distribuito con tengwarjs di Kris Kowal (licenza MIT)
 I glifi Matoran sono generati con «matoran-alphabet» di JrMasterModelBuilder (Mozilla Public License 2.0).
 - precursor-alpha.woff2 — «Precursor Alpha» di Sarah Combs, font amatoriale gratuito per uso non commerciale; alfabeto Precursor © Naughty Dog (Jak and Daxter). Usato solo su questo sito personale, senza scopo di lucro.

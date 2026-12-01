@@ -112,7 +112,6 @@
     if(panAperto()) return aggiornaPannello();
     mostra();
   };
-  window.wmSetRoute = function(){ mostra(); };
 
   /* ---------------- pannello ---------------- */
   var box = null, pan = null, tog = null, sel = { da: null, a: "", c: null };

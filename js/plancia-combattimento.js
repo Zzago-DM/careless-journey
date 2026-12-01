@@ -204,11 +204,6 @@ function plcLeggendario(s){ return typeof PL_TAGLIA !== "undefined" && PL_TAGLIA
 function plcCaMax(s){ var sc = plcScheda(s); return sc.caMax || (plcLeggendario(s) ? 10 : PLC_CA_MAX); }
 /* tutti i Behemoth partono con 1 carica (25/11); i leggendari con 3 */
 function plcCaInizio(s){ var sc = plcScheda(s); return sc.caInizio != null ? sc.caInizio : (plcLeggendario(s) ? 3 : 1); }
-function plcCarica(id, d){
-  var s = plState[id], cb = plcCb(s); cb.ca = Math.max(0, Math.min(plcCaMax(s), (cb.ca || 0) + d));
-  if(typeof sfxPlay === "function") sfxPlay(d > 0 ? "on" : "off");
-  plRender();
-}
 function plcEntraAether(id){
   var s = plState[id], cb = plcCb(s); if(cb.ca < PLC_CA_AETHER) return;
   cb.ca -= PLC_CA_AETHER; cb.aether = true;
@@ -666,7 +661,6 @@ function plcDestra(id){
   var s = plState[id]; if(!s) return "";
   return plcEvCampoHTML(id, s, plcCb(s), plcScheda(s)) + plcPartiHTML(id, s, plcCb(s), plcScheda(s));
 }
-function plcHTML(id){ return plcSinistra(id) + plcDestra(id); }
 
 /* pulsanti laterali della scheda */
 function plcLato(id){

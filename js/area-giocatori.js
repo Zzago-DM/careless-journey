@@ -7,7 +7,6 @@ const SC_COMPS=[{id:"acro",nm:"Acrobatica",st:"DES"},{id:"amm",nm:"Ammaestrare c
 function scBennyCnt(d){const e=document.getElementById("sc-benny");e.value=Math.max(0,(parseInt(e.value)||0)+d);}
 function scInspCnt(d){const e=document.getElementById("sc-ispirazione");e.value=Math.max(0,(parseInt(e.value)||0)+d);}
 function scTogDot(id){const el=document.getElementById("scd-"+id);const on=el.classList.contains("on");el.classList.toggle("on",!on);el.classList.toggle("off",on);el.textContent=on?"○":"●";sfxPlay(on?"off":"on");scRecalc();}
-function scEqCnt(i,delta){const el=document.getElementById("sc-eq-cnt-"+i);el.value=Math.max(0,(parseInt(el.value)||0)+delta);}
 function scCoinRow(amount,currency){const div=document.createElement("div");div.className="sc-coin-row";div.innerHTML='<input class="sc-in sc-coin-amt" type="text" inputmode="numeric" placeholder="Somma..." style="flex:1"><input class="sc-in sc-coin-cur" type="text" placeholder="Valuta" style="width:96px"><button class="sc-coin-del" type="button" title="Rimuovi valuta" onclick="scCoinDel(this)">×</button>';div.querySelector(".sc-coin-amt").value=amount||"";div.querySelector(".sc-coin-cur").value=currency||"";return div;}
 function scCoinAdd(amount,currency){const c=document.getElementById("sc-coin-rows");if(c)c.appendChild(scCoinRow(amount,currency));}
 function scCoinDel(btn){const r=btn.closest(".sc-coin-row");if(!r)return;tcjConferma({titolo:"Eliminare questa riga?",testo:"La riga verrà tolta dalla scheda, con il suo valore.",si:"Sì, elimina",attesa:0}).then(function(ok){if(!ok)return;sfxPlay("drop");r.remove();try{paAuto()}catch(e){}});}
@@ -360,7 +359,6 @@ function pgWeaponHTML(k){const w=(typeof PG_WP!=="undefined")&&PG_WP[k];
  if(!w){const c=SC_CHARS.find(x=>x.k===k);return '<div class="pgun-ph">'+(c?c.e:"✦")+'</div>';}
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+w.vb+'" aria-hidden="true"><g transform="'+w.tr+'">'+w.L.map(l=>'<path fill="'+l[0]+'" d="'+l[1]+'"/>').join("")+'</g></svg>';}
 function pgEase(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
-function pgR(a,b){return a+Math.random()*(b-a)}
 function pgPlay(k){
  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const ov=document.getElementById("pgun"),cv=document.getElementById("pgun-cv"),wp=document.getElementById("pgun-wp");if(!ov||!cv||!wp)return;
@@ -645,7 +643,6 @@ const NV_ROTTA=null; /* rotta visibile a tutti: es. "glaciale". Il Master può i
 const WM_CAP={ardente:[358,345],radiante:[1142,273],folgorante:[1761,579],ramsgate:[759,699],terrestre:[397,904],oscuro:[832,1177],glaciale:[1754,1289]};
 const WM_NAME={ardente:"Continente Ardente",radiante:"Continente Radiante",folgorante:"Continente Folgorante",terrestre:"Continente Terrestre",oscuro:"Continente Oscuro",glaciale:"Continente Glaciale"};
 function wmRouteDest(){let v=null;try{v=localStorage.getItem("tcj_rotta")}catch(e){}if(v==="none")return null;return (v&&WM_CAP[v])?v:(NV_ROTTA&&WM_CAP[NV_ROTTA]?NV_ROTTA:null);}
-function wmSetRoute(v){if(v)sfxPlay("wave");try{if(v)localStorage.setItem("tcj_rotta",v);else localStorage.removeItem("tcj_rotta")}catch(e){}wmRoute();slRender();}
 function wmRoute(hov){const g=document.getElementById("wm-route"),lb=document.getElementById("wm-route-lbl");if(!g)return;const d=hov||wmRouteDest();
  if(!d){g.innerHTML="";if(lb)lb.innerHTML="";return;}
  const a=WM_CAP.ramsgate,b=WM_CAP[d],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),k=.22;const cx=mx-dy/L*L*k,cy=my+dx/L*L*k;
@@ -977,7 +974,6 @@ function scSwitch(k){paThemeOn=true;if(k===scCur){paTheme();slRender();return;}s
 function scGv(id){const e=document.getElementById(id);return e?e.value:""}
 function scNucleo(w){const v=document.getElementById("sc-n"+w+"-s").value;const d=document.getElementById("sc-n"+w+"-d");if(!v){d.textContent="";d.style.cssText="padding:.3rem .55rem;border:1px solid var(--border);font-family:'Cinzel',serif;font-size:.7rem;margin-bottom:.3rem;min-height:28px";return;}const n=SC_NC[v];d.textContent=n.tx;d.style.cssText=`padding:.3rem .55rem;border:1px solid ${n.br};background:${n.bg};font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.08em;margin-bottom:.3rem;min-height:28px;color:var(--text)`;}
 
-function scTogCh(i){const b=document.getElementById("sc-chb-"+i);b.classList.toggle("on");if(b.classList.contains("on"))sfxPlay("charge");}
 function scFmt(n){return n>=0?"+"+n:""+n;}
 function scStatMod(id){const v=parseInt(scGv("scv-"+id),10);return isNaN(v)?null:Math.floor((v-10)/2);}
 function scRecalc(){const mods={};SC_STATS.forEach(s=>{const m=scStatMod(s.id);mods[s.id]=m;const el=document.getElementById("scm-"+s.id);if(el)el.value=m===null?"":scFmt(m);});const b=parseInt(scGv("sc-comp-bonus"),10);const bonus=isNaN(b)?0:b;SC_COMPS.forEach(cp=>{const el=document.getElementById("scmod-"+cp.id);if(!el)return;const dot=document.getElementById("scd-"+cp.id);const on=dot&&dot.classList.contains("on");const m=mods[cp.st];if(m===null&&!on){el.value="";return;}el.value=scFmt((m||0)+(on?bonus:0));});}

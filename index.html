@@ -14,7 +14,7 @@ if(lg){h.setAttribute("data-leggero","");
  if(L.getItem("tcj-modulare")==="1")h.classList.add("tcj-mod"); /* navigazione a moduli: js/modulare.js */
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
-function tcjLeggero(){return !!window.TCJ_LEGGERO;}</script>
+</script>
 <script>try{(function(){var L=localStorage,k=L.getItem("tcj-pa-theme"),last=parseInt(L.getItem("tcj-pa-seen")||"0",10),o=JSON.parse(L.getItem("tcj-pa-open")||"[]");if(!k||k!==L.getItem("tcj-sc-cur")||o.indexOf(k)<0||(last&&Date.now()-last>259200000))return;var d={athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k],b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");document.documentElement.setAttribute("data-pg",k);if(window.TCJ_LEGGERO){}else if(b&&["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(b.t)>=0)document.documentElement.setAttribute("data-tema",b.t);else if(b&&b.t==="attuale")document.documentElement.removeAttribute("data-tema");var c=(b&&b.c)||d;if(c!=="neutro"&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el",c);})()}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,7 +25,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="49800b40";
+var TCJ_VERSIONE="c1401b7e";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -114,7 +114,7 @@ var TCJ_VERSIONE="49800b40";
 </div>
 <script src="js/novita.js?v=66f5ef5b"></script>
 <script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno */
-if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/script>');</script>
+if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=4f06dc10"><\/script>');</script>
 
 <div class="stars"></div>
 <div class="pwo" id="pwo">
@@ -179,7 +179,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=5cfa80fd"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=43204678"></script>
+<script src="js/area-giocatori.js?v=b8f7f028"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/sblocco-zone.js?v=c8c202a6"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
@@ -197,9 +197,9 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=562fae85">
 
-<script src="js/contenuti-e-master.js?v=cb24801a"></script>
-<script src="js/npc-armi.js?v=fce2d748"></script>
-<script src="js/plancia-combattimento.js?v=fdedf93e"></script>
+<script src="js/contenuti-e-master.js?v=433f0696"></script>
+<script src="js/npc-armi.js?v=8ce835de"></script>
+<script src="js/plancia-combattimento.js?v=3eddda58"></script>
 <script src="js/suoni.js?v=635448fa"></script>
 
 <!-- ===== Viste dettagliate dei continenti, Maelstrom e isola sconosciuta =====
@@ -291,7 +291,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <script src="js/nave-mensa.js?v=b66a1150"></script>
 <script src="js/nave-macchine.js?v=364a958d"></script>
 <script src="js/nave-ponte.js?v=e5b290a2"></script>
-<script src="js/nave-mappe.js?v=d7d068d2"></script>
+<script src="js/nave-mappe.js?v=e5efc04b"></script>
 <script src="js/nave-esterno.js?v=ad378afb"></script>
 <script src="js/nave-stiva.js?v=4d67db9f"></script>
 <link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">
@@ -300,7 +300,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <script src="js/area-modifica.js?v=1fc94017"></script>
 <script src="dati/viaggi.js?v=6260533e"></script>
 <link rel="stylesheet" href="css/26-viaggi.css?v=07e8bfa7">
-<script src="js/viaggi.js?v=310696f0"></script>
+<script src="js/viaggi.js?v=53324ab9"></script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/24-master-mael.css?v=68231070">')</script>
 <script>tcjSoloMaster('<script src="js/master-mael.js?v=c0c8cd60"><\/script>')</script>
 <script src="js/master-accesso.js?v=0167c6d5"></script>
@@ -309,7 +309,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <script>tcjSoloMaster('<script src="js/master-stiva.js?v=e95231a2"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script src="js/lingue.js?v=d5186924"></script>
-<script src="js/sessioni.js?v=dd15922a"></script>
+<script src="js/sessioni.js?v=4cbb0a8f"></script>
 <script src="js/traduttore.js?v=976c3f29"></script>
 <script>tcjSoloMaster('<script src="js/master-sessioni.js?v=a65a7612"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
@@ -322,7 +322,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=35e6e76e"><\/s
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <link rel="stylesheet" href="css/23-reliquie.css?v=d1c98a28">
 <script src="js/reliquie.js?v=29927894"></script>
-<script src="js/reliquie-bacheca.js?v=9be6b9af"></script>
+<script src="js/reliquie-bacheca.js?v=91f5337b"></script>
 <script src="js/nave-reliquie.js?v=808b76f7"></script>
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script>tcjSoloMaster('<script src="js/master-incontri.js?v=434307da"><\/script>')</script>
@@ -336,7 +336,7 @@ var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=c7692494","css/37-cara
 <script src="js/tema-sito.js?v=a11ffaef"></script>
 <script src="js/tema-creature.js?v=06c7e8f1"></script>
 <script src="js/tema-arena.js?v=d5ead527"></script>
-<script src="js/modulare.js?v=72acedc6"></script>
+<script src="js/modulare.js?v=ec7fa630"></script>
 <link rel="stylesheet" href="css/33-area-aspetto.css?v=b5644c6e">
 <script src="js/area-aspetto.js?v=e5f43eb7"></script>
 </body>

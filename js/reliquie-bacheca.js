@@ -24,7 +24,6 @@
   function testo(t){ return esc(t).replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>"); }
   function leggiJ(key){ try { return JSON.parse(localStorage.getItem(key) || "null") || {}; } catch(e){ return {}; } }
   function suono(n){ try { if(typeof sfxPlay === "function") sfxPlay(n); } catch(e){} }
-  function nomeDi(k){ if(k === "master") return "il Master"; return (typeof PA_FULL !== "undefined" && PA_FULL[k]) || k; }
   function breve(k){ if(k === "master") return "Master"; var p = PG.filter(function(c){ return c.k === k; })[0]; return p ? p.n : k; }
   function quando(iso){
     var d = new Date(iso); if(!iso || isNaN(d)) return "";
