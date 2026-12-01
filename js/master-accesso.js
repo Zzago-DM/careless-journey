@@ -91,8 +91,14 @@
   /* ---------- all'avvio ---------- */
   if(TCJ_MASTER && token()){
     var primo = localStorage.getItem("tcjgh_mfirst") === "1";
-    if(primo){ try{ localStorage.removeItem("tcjgh_mfirst"); }catch(_){} setTimeout(function(){ tcjMasterApri(true); }, 900); }
-    else if(localStorage.getItem("tcjgh_mlock") !== "1") tcjMasterApri(false);
+    /* la Zona Master (col suo sfondo, gli effetti e il gong) si apre solo quando l'animazione d'apertura del sito
+       (#intro, js/intro.js) è finita e tolta: insieme si rubavano la scena e l'intro restava bloccata qualche secondo */
+    var dopoIntro = function(fn){
+      if(!document.getElementById("intro")) return fn();
+      var iv = setInterval(function(){ if(!document.getElementById("intro")){ clearInterval(iv); setTimeout(fn, 250); } }, 300);
+    };
+    if(primo){ try{ localStorage.removeItem("tcjgh_mfirst"); }catch(_){} dopoIntro(function(){ setTimeout(function(){ tcjMasterApri(true); }, 900); }); }
+    else if(localStorage.getItem("tcjgh_mlock") !== "1") dopoIntro(function(){ tcjMasterApri(false); });
     /* c'è una versione più recente su tcj-master? */
     scaricaTutto(token()).then(function(c){
       var v = TCJ_MASTER.sha || {};
