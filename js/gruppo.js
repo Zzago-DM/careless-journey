@@ -164,7 +164,7 @@
   function prossimo(){
     clearTimeout(timer);
     if(document.hidden) return;
-    var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 60000 : window.tcjLento(inVista ? 8000 : 20000);
+    var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 20000 : window.tcjLento(inVista ? 3000 : 6000);
     timer = setTimeout(function(){ leggi().then(prossimo); }, ms);
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ leggi().then(prossimo); } else clearTimeout(timer); });
@@ -173,7 +173,7 @@
 
   /* ---------- invio ---------- */
   var coda = {}, invioT = null, inviando = false;
-  function accoda(k){ coda[k] = 1; clearTimeout(invioT); invioT = setTimeout(invia, 2500); condivisione("attesa"); }   /* più modifiche ravvicinate partono insieme */
+  function accoda(k){ coda[k] = 1; clearTimeout(invioT); invioT = setTimeout(invia, 500); condivisione("attesa"); }   /* più modifiche ravvicinate partono insieme */
   function applicato(k){ var v = parseInt(localStorage.getItem("tcjgr_tb_" + k) || "", 10); return isNaN(v) ? -1 : v; }
   function segnaApplicato(k, n){ try { localStorage.setItem("tcjgr_tb_" + k, String(n)); } catch(e){} }
   function turnoN(d){ return (d && d.turno && d.turno.n) || 0; }

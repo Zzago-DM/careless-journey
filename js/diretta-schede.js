@@ -335,7 +335,7 @@
     if(document.hidden || !(inVista || pieno) || !tokMaster()) return;
     if(leggendo){ ciclo = setTimeout(giro, 1000); return; }
     leggendo = true;
-    Promise.all(CH.map(leggi)).then(function(){ leggendo = false; ciclo = setTimeout(giro, (window.tcjLento || function(x){ return x; })(8000)); }, function(){ leggendo = false; ciclo = setTimeout(giro, 15000); });
+    Promise.all(CH.map(leggi)).then(function(){ leggendo = false; ciclo = setTimeout(giro, (window.tcjLento || function(x){ return x; })(3000)); }, function(){ leggendo = false; ciclo = setTimeout(giro, 6000); });
   }
 
   /* ---------- barra in cima: i tre Slayer e lo schermo intero ---------- */

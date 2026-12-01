@@ -178,7 +178,7 @@
   function prossimo(){
     clearTimeout(timer);
     if(!qualcunoGuarda() || document.hidden || !tokLettura()) return;
-    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 60000 : (window.tcjLento || function(x){ return x; })(guardie.stanza ? 10000 : 20000));   /* alleggerito 29/11 */
+    timer = setTimeout(function(){ leggi().then(prossimo); }, (stato === "noaccesso" || stato === "tokenko") ? 20000 : (window.tcjLento || function(x){ return x; })(guardie.stanza ? 4000 : 6000));   /* alleggerito 29/11 */
   }
   function guarda(chi, on){
     var prima = qualcunoGuarda(); guardie[chi] = !!on;
@@ -232,7 +232,7 @@
     if(!tokScrittura(chi)){ avviso(SENZA_TOKEN, true); return false; }
     coda.push({ chi: chi, fn: fn, msg: msg });
     fn(doc); avvisaTutti();
-    clearTimeout(tCoda); tCoda = setTimeout(svuota, 2000);   /* più modifiche ravvicinate partono insieme */
+    clearTimeout(tCoda); tCoda = setTimeout(svuota, 800);   /* più modifiche ravvicinate partono insieme */
     return true;
   }
   function svuota(){
