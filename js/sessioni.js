@@ -179,10 +179,16 @@
     return IMG[path];
   }
   /* in che lingua lo vede questo Slayer: la sua (lingue: true) o quella scelta dal Master */
+  /* le lingue (js/lingue.js) non arrivano più all'apertura del sito: si scaricano la prima volta che servono
+     (scena di inizio sessione, diario, messaggi, Telegram). Fino ad allora un testo in lingua non si mostra mai in italiano. */
+  var lgProvate = false;
+  function servonoLingue(){ return !window.LINGUE && !lgProvate && typeof window.tcjCarica === "function"; }
+  function conLingue(fn){ if(!servonoLingue()) return fn(); return tcjCarica("lingue").then(function(){ lgProvate = true; return fn(); }); }
   function nomeLuogo(l){ var n = window.LINGUE ? LINGUE.nome(l) : ""; return (n.split(" · ")[1] || n); }   /* ai giocatori solo il nome della campagna */
   function chiLingua(lingue, pg){ if(!lingue || !pg || !window.LINGUE) return ""; return LINGUE.di(lingue === true ? pg : lingue); }
   function inLingua(testo, o){
     var pg = o.pg != null ? o.pg : mioPg(), it = paragrafi(testo), l = chiLingua(o.lingue, pg);
+    if(o.lingue && pg && pg !== "master" && servonoLingue()){ conLingue(function(){}); return { html: '<p class="lg-attesa">…</p>', lingua: false }; }
     if(!l) return { html: it, lingua: false };
     var h = LINGUE.html(testo, l, { img: l === "gallifreyano" ? o.gf : "" }); if(!h) return { html: it, lingua: false };
     var n = esc(nomeLuogo(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
@@ -207,6 +213,7 @@
   }
 
   function mostraScena(s, come){
+    if(s.lingue && servonoLingue()){ conLingue(function(){ mostraScena(s, come); }); return; }
     if(ov) chiudiScena();
     ov = document.createElement("div"); ov.className = "ses-ov ses-" + (s.tipo === "fine" ? "fine" : "inizio"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-label", s.tipo === "fine" ? "Fine della sessione" : "Riassunto della sessione precedente");
@@ -283,6 +290,7 @@
     st.textContent = tokLettura() ? "" : "Collega il salvataggio online nella tua Area dello Slayer per vedere le cassette più recenti. Qui c'è l'ultima copia salvata su questo dispositivo.";
   }
   window.sesDiario = function(){
+    if(servonoLingue()){ conLingue(window.sesDiario); return; }
     if(dia){ disegnaDiario(); return; }
     dia = document.createElement("div"); dia.className = "dia-ov"; dia.setAttribute("role", "dialog"); dia.setAttribute("aria-modal", "true"); dia.setAttribute("aria-label", "Diario di bordo");
     dia.innerHTML = '<div class="dia-box"><div class="dia-h"><div><div class="dia-sub">La Careless · registrazioni</div><div class="dia-t">📼 Diario di bordo</div></div><button type="button" class="dia-x" aria-label="Chiudi">✕</button></div>'
@@ -393,6 +401,7 @@
     if(panel) [].forEach.call(panel.querySelectorAll(".msg-ch"), function(b){ var k = b.getAttribute("data-k"), x = nonLetti(k); var s = b.querySelector(".msg-chn"); if(s) s.textContent = x ? x : ""; });
   }
   function apriPanel(k){
+    if(servonoLingue()){ conLingue(function(){ apriPanel(k); }); return; }
     var L = conversazioni(); if(!L.length) return;
     convSel = k && L.indexOf(k) >= 0 ? k : (convSel && L.indexOf(convSel) >= 0 ? convSel : L[0]); selez = null;
     if(!panel){
@@ -549,6 +558,7 @@
     return LINGUE.immagine(testo, l, { titolo: titolo }).then(function(b){ return b ? TCJTG.foto(b, "") : null; });
   }
   function versoTelegram(m){
+    if(m.lingua && m.x && servonoLingue()) return conLingue(function(){ return versoTelegram(m); });
     var p = Promise.resolve();
     if(m.img) p = p.then(function(){ return fetch(m.img).then(function(r){ return r.blob(); }).then(function(b){ return TCJTG.foto(b, ""); }); });
     if(!m.x) return p;
@@ -600,6 +610,7 @@
 
   /* «Il Master ti mostra»: immagine o messaggio in grande, si chiude quando si vuole */
   function mostraASchermo(x, rivedi){
+    if(x.lingua && servonoLingue()){ conLingue(function(){ mostraASchermo(x, rivedi); }); return; }
     var o = document.createElement("div"); o.className = "msg-show"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Il Master ti mostra");
     o.innerHTML = '<div class="msg-show-box"><div class="msg-show-h">' + (x.da === "master" ? (rivedi ? "Immagine" : "Il Master ti mostra") : "Da " + esc(CORTO[x.da] || x.da)) + '</div>'
       + (function(){ var me = io(), T = testoMsg(x, me); return (x.img && !T.gfImg ? '<img src="' + x.img + '" alt="Immagine mandata dal Master">' : "") + (T.html ? '<div class="msg-show-x">' + T.html + '</div>' : ""); })()

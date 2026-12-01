@@ -46,9 +46,11 @@
      - «mappe»: appena il mouse o il dito arriva sulla Mappa del Mondo (o al primo tocco su una terra, vedi sotto).
        Sul computer, dopo qualche secondo di calma, i file vengono già scaricati (senza costruire nulla), così poi
        la mappa si apre subito;
+     - «lingue»: le lingue e il traduttore (js/lingue.js, js/traduttore.js), solo quando servono: scena di inizio sessione,
+       diario di bordo, messaggi, traduttore (js/sessioni.js, js/master-traduttore.js);
      - «ritratti»: solo quando servono (animazione di sblocco di un personaggio, js/area-giocatori.js);
      - gli altri gruppi: appena la pagina è aperta, come prima. */
-  var SU_RICHIESTA = { ritratti: true, mappe: true };
+  var SU_RICHIESTA = { ritratti: true, mappe: true, lingue: true };
   function prescarica(g){   /* solo download nella cache del browser: niente viene eseguito o costruito */
     if(!g || g.promessa) return;
     g.file.forEach(function(src){ var l = document.createElement("link"); l.rel = "prefetch"; l.as = "script"; l.href = src; document.head.appendChild(l); });

@@ -36,6 +36,7 @@ Si può lanciare quante volte si vuole: se non è cambiato niente, non tocca nie
 Le parti pesanti che non servono nei primi secondi arrivano in sottofondo appena la pagina è aperta, nello stesso ordine e nello stesso punto di prima:
 
 - `tcjGruppo("mappe", [...])` in `index.html`: le mappe ingrandite (`sezioni/mappe/`), il Maelstrom, l'isola sconosciuta e i loro script. Se qualcuno tocca una terra prima che siano arrivate, vengono scaricate subito e la mappa si apre da sola.
+- `tcjGruppo("lingue", [...])`: le lingue e il traduttore (`js/lingue.js`, `js/traduttore.js`). Arrivano solo la prima volta che servono: scena di inizio sessione, diario di bordo, messaggi, traduttore della Zona Master. Finché non sono arrivate, un testo in lingua non viene mai mostrato in italiano.
 - `tcjGruppo("ritratti", [...])`: i ritratti delle armi dei personaggi (`dati/ritratti-giocatori.js`), usati solo nell'animazione di sblocco.
 - La scena animata del Maelstrom si accende solo alla prima apertura; il simbolo dei Mael e le Corone si caricano quando si arriva a vederli.
 

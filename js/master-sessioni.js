@@ -316,6 +316,7 @@
   }
   S.on(function(){ if(!box.contains(document.activeElement) || document.activeElement.tagName === "BUTTON") disegna(); });
   disegna(); S.leggi();
+  if(!window.LINGUE && window.tcjCarica) tcjCarica("lingue").then(function(){ disegna(); });   /* l'elenco delle lingue arriva con il gruppo «lingue» */
   function stato(t){ lavoro = t || ""; var p = box.querySelector(".mses-lav"); if(p){ p.textContent = lavoro; p.hidden = !lavoro; } else disegna(); }
   function errore(e){ console.error(e); stato("Qualcosa non è andato: " + (e && e.status === 401 ? "il token GitHub del Master non è valido." : e && e.description ? "Telegram dice: " + e.description : "controlla la connessione e riprova.")); }
   function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }

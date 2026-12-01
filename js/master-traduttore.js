@@ -11,8 +11,10 @@
     + '<p class="mtr-p">Scrivi un testo in una delle lingue, leggi un messaggio cliccando i simboli oppure scegli quali lingue conosce ogni Slayer (si fa anche dal pannello Messaggi, con «🗝 Lingue»). '
     + 'Gli alfabeti sono gli stessi della chat: quello che scrivi qui è identico a quello che vedono i giocatori.</p>'
     + '<button type="button" class="bk-btn mtr-btn">🗝 Apri il traduttore</button> <button type="button" class="bk-btn mtr-lingue">Chi conosce quale lingua</button>';
-  sec.querySelector(".mtr-btn").addEventListener("click", function(){ if(window.tcjTraduttore) window.tcjTraduttore(); });
-  sec.querySelector(".mtr-lingue").addEventListener("click", function(){ if(window.tcjLingueMaster) window.tcjLingueMaster(); });
+  sec.querySelector(".mtr-btn").addEventListener("click", function(){ apriCon("tcjTraduttore"); });
+  sec.querySelector(".mtr-lingue").addEventListener("click", function(){ apriCon("tcjLingueMaster"); });
+  /* il traduttore e le lingue si scaricano la prima volta che servono (js/caricamento.js, gruppo «lingue») */
+  function apriCon(f){ var p = window.tcjCarica ? tcjCarica("lingue") : Promise.resolve(); p.then(function(){ if(window[f]) window[f](); }); }
   var dopo = document.getElementById("m-telegram") || document.getElementById("m-sessione"), tutte = ms.querySelectorAll(".msec");
   (dopo || tutte[tutte.length - 1]).insertAdjacentElement("afterend", sec);
   var nav = ms.querySelector(".msnav");

@@ -21,11 +21,11 @@ if(lg){h.setAttribute("data-leggero","");
 <title>The Careless Journey — Manuale del Mondo</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
 function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
-<script src="js/caricamento.js?v=1c00a398"></script>
+<script src="js/caricamento.js?v=a7626247"></script>
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="c1401b7e";
+var TCJ_VERSIONE="69ad59d2";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -308,13 +308,12 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=4f06dc10"><\/s
 <script>tcjSoloMaster('<script src="js/master-reliquie.js?v=9c43ed4e"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-stiva.js?v=e95231a2"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
-<script src="js/lingue.js?v=d5186924"></script>
-<script src="js/sessioni.js?v=4cbb0a8f"></script>
-<script src="js/traduttore.js?v=976c3f29"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=a65a7612"><\/script>')</script>
+<script>tcjGruppo("lingue", ["js/lingue.js?v=d5186924", "js/traduttore.js?v=976c3f29"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
+<script src="js/sessioni.js?v=1953c85a"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-libreria.css?v=56880799">')</script>
-<script>tcjSoloMaster('<script src="js/master-traduttore.js?v=eb7b6a2c"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-traduttore.js?v=d294e2ea"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-libreria.js?v=ff4e0529"><\/script>')</script>
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=9662033c">
 <link rel="stylesheet" href="css/30-tema-oro.css?v=7f2d2bcb">
