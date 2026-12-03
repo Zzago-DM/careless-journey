@@ -21,6 +21,7 @@
    coin:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;tn(ac,t,1568,"square",.08,.016);tn(ac,t+.07,2093,"square",.4,.02);tn(ac,t+.07,4186,"sine",.3,.007);},
    drop:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;tn(ac,t,520,"triangle",.14,.05,230);nz(ac,t,.1,.05,"lowpass",600,.7,2);},
    dice:function(){var ac=AC();if(!ac)return;var t=ac.currentTime,i;for(i=0;i<6;i++)nz(ac,t+i*.06+Math.random()*.025,.035,.07,"bandpass",1500+Math.random()*2200,2.5,1);tn(ac,t+.42,1760,"triangle",.09,.03);},
+   battito:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;tn(ac,t,64,"sine",.2,.24,38);tn(ac,t,128,"sine",.09,.05,70);nz(ac,t,.06,.04,"lowpass",220,.7,2);tn(ac,t+.17,58,"sine",.16,.15,36);},
    crack:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;nz(ac,t,.1,.14,"bandpass",3200,.6,.5);tn(ac,t,170,"sine",.22,.12,55);nz(ac,t+.05,.22,.05,"lowpass",700,.7,2);},
    mend:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;tn(ac,t,880,"triangle",.12,.03);tn(ac,t+.08,1320,"triangle",.22,.03);tn(ac,t+.08,2640,"sine",.15,.008);},
    spawn:function(){var ac=AC();if(!ac)return;var t=ac.currentTime;tf(ac,t,95,"sawtooth",.6,.07,46,380);tf(ac,t+.06,142,"sawtooth",.5,.04,68,320);nz(ac,t,.6,.05,"lowpass",240,.6,1);},
