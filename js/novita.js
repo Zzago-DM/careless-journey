@@ -14,78 +14,9 @@
    Nella versione leggera l'animazione d'apertura non c'è proprio. */
 (function(){
   var NOVITA = [
-    { id: "2026-10-nave-interattiva", i: "⛵", t: "Nave interattiva", p: [
-      "Adesso potete entrare in ogni stanza della <b>Careless</b>. Nella sezione <b>Nave</b> toccate una stanza sulla mappa: a sinistra la vedete dall'alto, a destra trovate cosa ci potete fare.",
-      "Per spostarvi c'è l'<b>elenco di tutte le stanze</b>, nella colonna di sinistra (sul telefono in una fila sopra il disegno): toccatene una e ci siete. Oppure muovetevi «a piedi» con i pulsanti sopra <b>porte</b>, <b>scale</b> e <b>ascensore</b> del disegno. La piccola nave in alto vi mostra dove siete.",
-      "La <b>Stiva Primaria</b> è pronta per preparare le missioni: dentro c'è la stiva comune del gruppo (strumenti, parti di mostro, oggetti vari e dispensa), e i magazzini dei viveri si riempiono man mano che caricate la dispensa. C'è posto per <b>60 giorni</b> di viveri: per portarne di più allestite una <b>Stiva aggiuntiva</b> nella <b>Stiva Modulare</b> (piccola +10, media +20, grande +40). A stiva piena il + si ferma.",
-      "Nella <b>Stiva Modulare</b> allestite gli spazi come vi servono, e nella <b>Sala Mappe</b> toccate il globo sul tavolo per aprire la Mappa del Mondo.",
-      "<small>Per cambiare la stiva serve il salvataggio online collegato nella vostra Area dello Slayer.</small>"
-    ]},
-    { id: "2026-10-nuclei", i: "🔮", t: "Nuclei d'attacco e di difesa", p: [
-      "Nell'Area dello Slayer è cambiato l'<b>Equipaggiamento</b>. C'è uno slot fisso con i <b>5 tonici di Salute</b>, gratis a ogni spedizione, e poi <b>3 slot</b>: in ognuno 5 tonici oppure 2 piloni, di un solo tipo. Toccate <b>«Equipaggia»</b>, scegliete l'oggetto e da dove arriva: <b>Dalla stiva</b> lo prende dalla nave (e lì ne resta uno in meno), <b>Negozio</b> lo aggiunge senza toccare la stiva.",
-      "Nella scheda restano il <b>Nucleo d'attacco</b> e il <b>Nucleo di difesa</b> che avete montati. Sotto gli slot, in più, ci sono i <b>nuclei di ricambio</b>: potete portarne fino a <b>3</b>, d'attacco o di difesa, di qualsiasi elemento.",
-      "I ricambi sono usa e getta: quando ne montate uno, il nucleo che avevate prima si consuma e sparisce. Il sito ve lo chiede prima di farlo. «Riponi» rimette nella stiva quello che non usate.",
-      "Prima di partire scegliete bene quali elementi portarvi: contro il Behemoth sbagliato, un nucleo di ricambio può fare la differenza.",
-      "<small>Quello che avevate scritto a mano nelle vecchie righe dell'Equipaggiamento lo ritrovate in fondo, sotto «Scritto a mano prima del cambio».</small>"
-    ]},
-    { id: "2026-11-zaino-nuclei", i: "⇄", t: "Nuclei nello zaino e «Scambia»", p: [
-      "I nuclei di ricambio non stanno più nell'<b>Equipaggiamento</b>. Adesso, nella vostra Area dello Slayer, sotto il <b>Nucleo d'attacco</b> e il <b>Nucleo di difesa</b> c'è il pulsante <b>«⇄ Scambia»</b>.",
-      "Toccandolo vedete in alto i due nuclei <b>equipaggiati</b>, con il loro effetto, e sotto il vostro <b>zaino</b>: <b>6 nuclei</b> di qualsiasi elemento, oltre ai due montati. Sul pulsante vedete sempre quanti ne avete dietro.",
-      "Nello zaino un nucleo non è né d'attacco né di difesa. Quando toccate <b>«Monta»</b>, il sito vi chiede se montarlo <b>in attacco</b> o <b>in difesa</b> e vi spiega cosa farebbe in ognuno dei due casi. Il nucleo montato non si toglie più, e quello che avevate prima si consuma e sparisce.",
-      "Anche nella <b>stiva</b> della nave i nuclei sono ora su un solo ripiano, <b>Nuclei elementali</b>: quelli che c'erano si sono sommati. Finché siete sulla nave, «Riponi» rimette nella stiva un nucleo dello zaino.",
-      "Per riconoscerli al volo, sul nucleo d'attacco montato c'è una <b>spada</b> in trasparenza e su quello di difesa uno <b>scudo</b>.",
-      "<small>I ricambi che avevate già li ritrovate nello zaino.</small>"
-    ]},
-    { id: "2026-11-stiva-50", i: "🧪", t: "Stiva: massimo 50 per tipo", p: [
-      "Nella <b>stiva</b> della nave adesso c'è posto per al massimo <b>50 pezzi di ogni tonico e di ogni pilone</b>: accanto a ogni numero vedete «/50».",
-      "Quando un tipo arriva a 50 il <b>+</b> si ferma, e non si può più riporre in stiva quell'oggetto finché non ne usate qualcuno. I nuclei elementali e i viveri seguono le loro regole di sempre."
-    ]},
-    { id: "2026-11-cornici", i: "🖼", t: "Cornici del ritratto", p: [
-      "Nell'<b>Area dello Slayer</b> la cornice del vostro ritratto è cambiata: adesso è disegnata come un vero oggetto, fatto con i materiali del vostro <b>continente d'origine</b>.",
-      "Glaciale: argento brinato con schegge di ghiaccio e ghiaccioli. Ardente: ferro battuto con crepe di brace e fiamme. Folgorante: ottone con rivetti e fulmini. Terrestre: legno intagliato con rampicanti e fiori. Radiante: madreperla e oro con raggi di luce. Oscuro: ossidiana con rune e spine. Ramsgate: bronzo con la cima da nave, la rosa dei venti e l'ancora.",
-      "La cornice segue il continente che avete scelto nella scheda: se lo cambiate, cambia anche lei."
-    ]},
-    { id: "2026-11-dispensa-nuclei", i: "🍞", t: "Dispensa e nuclei nella stiva", p: [
-      "Nella <b>stiva</b> la <b>Dispensa</b> adesso sta in cima agli Strumenti, prima dei tonici base, con il suo − e + come tutto il resto. Accanto al numero vedete quanti giorni di viveri ci stanno: <b>/60</b>, di più se avete allestito una Stiva aggiuntiva. Quando è piena il + si ferma.",
-      "I <b>nuclei elementali</b> hanno un massimo di <b>20 per elemento</b>: accanto a ogni numero vedete «/20». Ora sono disposti su tre righe da due, così si vedono tutti senza scorrere di lato.",
-      "In tutto il sito le <b>barre per scorrere</b> sono più spesse e sempre visibili, anche quelle in basso dei riquadri piccoli."
-    ]},
-    { id: "2026-11-modulare", i: "▭", t: "Navigazione a moduli", p: [
-      "Adesso potete scegliere come muovervi nel sito. Aprite il menu <b>⚔ Slayer</b> in alto a destra e, nel riquadro <b>Aspetto del sito</b>, alla voce <b>Navigazione</b> scegliete tra <b>«↕ A scorrimento»</b>, com'è sempre stato, e <b>«▭ A moduli»</b>.",
-      "<b>A moduli</b> vedete <b>una sezione alla volta</b>: toccando i pulsanti in alto si passa all'altra con una breve animazione, come una diapositiva. Se una sezione è lunga si scorre, ma finisce lì, senza sconfinare nella successiva.",
-      "In fondo a ogni sezione trovate i pulsanti <b>◀ precedente</b> e <b>successiva ▶</b>. Ricaricando la pagina restate sulla sezione in cui eravate.",
-      "<small>La scelta vale solo per il dispositivo su cui la fate: potete tenere lo scorrimento sul telefono e i moduli sul computer, o il contrario.</small>"
-    ]},
-    { id: "2026-11-messaggi", i: "✉", t: "Messaggi privati con il Master", p: [
-      "Sul lato destro dello schermo adesso c'è la linguetta <b>✉ Messaggi</b>: apre una chat <b>solo tra voi e il Master</b>. Gli altri giocatori non la vedono e non possono leggerla.",
-      "Potete scrivere al Master quando volete, anche durante la sessione, e mandargli un'<b>immagine</b> con il pulsante 🖼. Quando arriva un messaggio nuovo, sulla linguetta compare un <b>pallino</b> con il numero dei messaggi da leggere.",
-      "A volte il Master potrebbe mostrarvi qualcosa <b>in grande sullo schermo</b>, come un'immagine o un messaggio: lo chiudete quando volete e resta comunque nella chat.",
-      "<small>La linguetta compare quando avete aperto la vostra Area dello Slayer e collegato il salvataggio online, lo stesso che serve per la stiva. I messaggi arrivano dopo qualche secondo, non all'istante.</small>"
-    ]}
-    ,{ id: "2026-11-mod-arma", i: "⚔", t: "Il modificatore dell'arma", p: [
-      "Nella vostra Area dello Slayer, accanto a <b>Destrezza</b> e <b>Costituzione</b>, adesso compare quanto la vostra arma principale alza o abbassa il modificatore, come scritto nel Manuale.",
-      "<b>Armi pesanti</b> (martello, ascia): -1 DES, +2 COST. <b>Armi leggere</b> (pugni aetherici, lame a catena): +2 DES, -1 COST. <b>Armi bilanciate</b> (spada, lancia): +1 DES, +1 COST.",
-      "Il numero si aggiorna da solo quando scegliete la categoria dell'arma principale: verde se aumenta, rosso se diminuisce."
-    ]}
-    ,{ id: "2026-11-ritratti", i: "🎨", t: "Nuovi ritratti", p: [
-      "Per avvicinarsi di più allo <b>stile originale di Dauntless</b>, i disegni dei personaggi che avete incontrato sono stati <b>rifatti</b>: adesso seguono lo stesso stile del videogioco.",
-      "Li trovate nella sezione <b>Incontri</b>."
-    ]}
-    ,{ id: "2026-11-chat-gruppo", i: "👥", t: "Chat di gruppo", p: [
-      "Nella linguetta <b>✉ Messaggi</b>, sul lato destro, adesso ci sono due chat: <b>🔒 Con il Master</b>, la vostra chat privata come prima, e <b>👥 Gruppo</b>, dove scrivete tutti insieme, Master compreso.",
-      "Con <b>☑ Seleziona</b> potete scegliere i vostri messaggi ed eliminarli con <b>🗑 Elimina</b>: spariscono per tutti."
-    ]}
-    ,{ id: "2026-11-nuovo-manuale-regole", i: "📖", t: "Il nuovo Manuale dello Slayer (prova)", p: [
-      "Nella sezione <b>Manuale dello Slayer</b> trovate il pulsante <b>«📖 Nuovo Manuale · versione di prova»</b>: è il manuale riscritto da capo, impaginato come un vero libro, con <b>112 pagine</b> divise in cinque Parti, esempi al tavolo, appendici e la scheda dello Slayer da stampare.",
-      "Da adesso <b>al tavolo valgono le regole del nuovo manuale</b>. Resta «in prova» solo per sistemare la forma: qualche frase, qualche refuso e i nomi nuovi di alcune cose.",
-      "<small>Il file è pesante (circa 46 MB): sul telefono può metterci un po' ad aprirsi.</small>"
-    ]}
-    ,{ id: "2026-11-traduttore-per-tutti", i: "🗝", t: "Il Traduttore delle lingue", p: [
-      "Nel menu in alto, accanto a «Cerca», c'è un nuovo pulsante: <b>«🗝 Traduttore»</b> (lo trovate anche nella vostra <b>Area dello Slayer</b>). Dentro ci sono le lingue scritte delle isole, aperte a tutti: è sapere che si trova in qualsiasi biblioteca.",
-      "Per ogni lingua potete <b>scrivere</b> un testo e vederlo nei suoi simboli, <b>leggere</b> un messaggio cliccando i simboli uno alla volta, e guardare l'<b>alfabeto</b> completo, con il foglio da scaricare in PDF.",
-      "E i messaggi in chat scritti in una lingua che conoscete li leggete <b>già in chiaro</b>, senza bisogno di tradurli."
-    ]}
+    /* vuoto: le novità precedenti sono state tolte il 3/12/2026 (copia in cronologia git) */
   ];
+
   var KV = "tcj-novita-viste", KD = "tcj-dispositivo";
   var L = null; try { L = window.localStorage; L.setItem("tcj-prova", "1"); L.removeItem("tcj-prova"); } catch(e){ L = null; }
   function leggi(k){ try { return L ? L.getItem(k) : null; } catch(e){ return null; } }
