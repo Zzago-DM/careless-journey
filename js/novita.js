@@ -14,7 +14,27 @@
    Nella versione leggera l'animazione d'apertura non c'è proprio. */
 (function(){
   var NOVITA = [
-    /* vuoto: le novità precedenti sono state tolte il 3/12/2026 (copia in cronologia git) */
+    /* le novità precedenti sono state tolte il 3/12/2026 (copia in cronologia git) */
+    { id: "2026-12-animazione", i: "🌍", t: "Nuova animazione iniziale", p: [
+      "L'animazione d'apertura del sito è cambiata. Godetevela!"
+    ]},
+    { id: "2026-12-lingue", i: "ᚠ", t: "Il traduttore e le lingue", p: [
+      "Ogni continente e ogni gruppo di Slayer ha la sua <b>lingua</b>, con il suo alfabeto.",
+      "Il <b>Traduttore delle lingue</b> lo trovate nel menu in alto e nella vostra Area dello Slayer: scrivete una frase e la vedete nella lingua scelta, oppure decifrate una scritta. Potete anche salvarla come immagine.",
+      "Le lingue che il vostro personaggio conosce le leggete già tradotte, sotto i simboli."
+    ]},
+    { id: "2026-12-chat-gruppo", i: "💬", t: "Chat di gruppo espansa", p: [
+      "Nei <b>Messaggi</b>, oltre alla chat con il Master, c'è la <b>chat di gruppo</b> con tutti.",
+      "Potete selezionare ed eliminare i vostri messaggi, e scrivere nelle lingue del mondo. L'italiano lì si chiama <b>Lingua comune</b>."
+    ]},
+    { id: "2026-12-bot", i: "🤖", t: "Nuovo bot sul gruppo Telegram", p: [
+      "Sul gruppo Telegram c'è il bot della Careless, <b>@CarelessJourneyBot</b>, sempre acceso.",
+      "Tira i dadi come il vecchio bot, calcola i danni degli attacchi con i pulsanti e vi dice parti, guadagni e monete del gruppo. Scrivete <b>/help</b> per vedere tutti i comandi."
+    ]},
+    { id: "2026-12-manuale", i: "📖", t: "Nuovo Manuale dello Slayer", p: [
+      "È uscito il <b>nuovo Manuale dello Slayer</b>, con alcune regole aggiornate e alcune correzioni. Al tavolo valgono le sue regole.",
+      "Lo aprite dal pulsante nella pagina iniziale o nella sezione Manuale."
+    ]}
   ];
 
   var KV = "tcj-novita-viste", KD = "tcj-dispositivo";
