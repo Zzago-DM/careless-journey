@@ -26,3 +26,21 @@
 #nov-ov .nov-opt small{font-size:.92rem;line-height:1.35;color:var(--text2)}
 #nov-ov .nov-opt em{font-style:normal;font-family:'Cinzel',serif;font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8ef0b0;margin-top:.15rem}
 @media (max-width:480px){#nov-ov{padding:10px}#nov-ov .nov-box{max-height:calc(100dvh - 20px)}#nov-ov .nov-corpo{padding:.3rem 1rem .5rem;font-size:1.02rem}#nov-ov .nov-t{font-size:1.12rem}#nov-ov .nov-pie{padding:.6rem 1rem .85rem}}
+
+/* riquadro a lato «Ci sono novità» */
+#nov-avv{position:fixed;right:14px;top:86px;z-index:9000;display:flex;align-items:stretch;max-width:min(330px,calc(100vw - 28px));background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid rgba(var(--gold-rgb),.5);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(var(--gold-rgb),.12);color:var(--text);font-family:'EB Garamond',Georgia,serif;overflow:hidden;opacity:0;transform:translateX(30px);transition:opacity .4s ease,transform .4s ease}
+#nov-avv.on{opacity:1;transform:none}
+#nov-avv .nov-avv-apri{flex:1;display:flex;align-items:center;gap:.7rem;padding:.75rem .5rem .8rem .85rem;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#nov-avv .nov-avv-apri:hover .nov-avv-ic{transform:scale(1.15)}
+#nov-avv .nov-avv-ic{font-size:1.35rem;color:var(--gold);text-shadow:0 0 10px rgba(var(--gold-rgb),.6);transition:transform .2s;animation:nov-avv-pulsa 2.4s ease-in-out infinite}
+#nov-avv .nov-avv-tx{display:flex;flex-direction:column;line-height:1.25}
+#nov-avv .nov-avv-tx b{font-family:'Cinzel',serif;font-size:.86rem;letter-spacing:.06em;color:var(--gold)}
+#nov-avv .nov-avv-tx small{font-size:.86rem;opacity:.8}
+#nov-avv .nov-avv-x{align-self:flex-start;padding:.45rem .65rem;background:none;border:0;color:var(--text);opacity:.6;font-size:.95rem;cursor:pointer}
+#nov-avv .nov-avv-x:hover{opacity:1;color:var(--gold)}
+#nov-avv .nov-avv-t{position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(var(--gold-rgb),.55);transform-origin:left;animation:nov-avv-tempo 15s linear forwards}
+#nov-avv.fermo .nov-avv-t{animation-play-state:paused}
+@keyframes nov-avv-tempo{to{transform:scaleX(0)}}
+@keyframes nov-avv-pulsa{50%{opacity:.6}}
+@media(max-width:600px){#nov-avv{top:auto;bottom:14px;right:10px;left:10px;max-width:none}}
+@media(prefers-reduced-motion:reduce){#nov-avv{transition:none}#nov-avv .nov-avv-ic{animation:none}}

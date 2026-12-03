@@ -1,14 +1,16 @@
 /* Schermate iniziali: le novità del sito e la scelta del dispositivo.
 
-   1. NOVITÀ — una schermata per ogni aggiornamento, una alla volta («Novità · 1 di 6», «Ho capito →», «← Indietro»).
-      Ogni novità si vede una volta sola per dispositivo: quelle già lette stanno in tcj-novita-viste.
+   1. NOVITÀ — non si aprono più da sole: finita l'animazione d'apertura compare per 15 secondi, sul lato destro,
+      il riquadro «Ci sono novità». Toccandolo si aprono una alla volta («Novità · 1 di 6», «Ho capito →», «← Indietro»);
+      con la ✕ si ignorano. Ogni novità letta o ignorata non torna più su quel dispositivo (tcj-novita-viste);
+      se il riquadro sparisce da solo, ricompare alla prossima apertura.
       Per annunciarne una nuova basta aggiungerla in fondo all'elenco NOVITA con un id mai usato.
       ATTENZIONE: qui va solo ciò che i giocatori possono sapere. Mai Zona Master, segreti, lore nascosta
       o sorprese (per esempio le animazioni di sblocco delle zone).
    2. DISPOSITIVO — «Telefono · versione leggera» oppure «Computer · versione completa», chiesto una volta sola
       per dispositivo (chiave tcj-dispositivo), con già segnata quella adatta. Si cambia quando si vuole dal menu
       ⚔ Slayer → «Dispositivo».
-   Le schermate compaiono prima di tutto il resto: l'animazione d'apertura (js/intro.js) aspetta che siano chiuse.
+   La scelta del dispositivo compare prima di tutto il resto: l'animazione d'apertura (js/intro.js) aspetta che sia chiusa.
    Nella versione leggera l'animazione d'apertura non c'è proprio. */
 (function(){
   var NOVITA = [
@@ -142,22 +144,26 @@
 
   var gia = viste(), daMostrare = L ? NOVITA.filter(function(n){ return gia.indexOf(n.id) < 0; }) : [];
   var chiediDisp = !!L && !leggi(KD);
-  if(!daMostrare.length && !chiediDisp){ fine(); return; }
-
-  var ov = document.createElement("div");
-  ov.id = "nov-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "nov-tit");
-  ov.innerHTML = '<div class="nov-box"><div class="nov-cap" id="nov-cap"></div><div class="nov-corpo" id="nov-corpo"></div><div class="nov-pie" id="nov-pie"></div></div>';
-  document.body.appendChild(ov);
-  var prima = document.body.style.overflow; document.body.style.overflow = "hidden";
-  var pos = 0, totale = daMostrare.length, scelta = tcjDispositivo();
+  var ov = null, prima = "", pos = 0, totale = daMostrare.length, scelta = tcjDispositivo(), modo = "";
   function $(id){ return document.getElementById(id); }
+  function apri(m){
+    modo = m; pos = 0;
+    ov = document.createElement("div");
+    ov.id = "nov-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "nov-tit");
+    ov.innerHTML = '<div class="nov-box"><div class="nov-cap" id="nov-cap"></div><div class="nov-corpo" id="nov-corpo"></div><div class="nov-pie" id="nov-pie"></div></div>';
+    document.body.appendChild(ov);
+    prima = document.body.style.overflow; document.body.style.overflow = "hidden";
+    ov.addEventListener("click", clic);
+    ov.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.preventDefault(); if(modo === "novita") chiudi(); } });
+    if(modo === "novita") mostraNovita(); else mostraDisp();
+  }
 
   function mostraNovita(){
     var n = daMostrare[pos];
     $("nov-cap").innerHTML = '<span>Novità · ' + (pos + 1) + ' di ' + totale + '</span>' + (totale > 1 ? '<span class="nov-pt">' + daMostrare.map(function(_, j){ return '<i' + (j === pos ? ' class="on"' : '') + '></i>'; }).join("") + '</span>' : '');
     $("nov-corpo").innerHTML = '<div class="nov-ic" aria-hidden="true">' + n.i + '</div><h2 class="nov-t" id="nov-tit">' + n.t + '</h2>' + n.p.map(function(x){ return '<p>' + x + '</p>'; }).join("");
-    $("nov-pie").innerHTML = (pos > 0 ? '<button type="button" class="nov-b nov-ind" data-a="ind">← Indietro</button>' : '<span></span>') +
-      '<button type="button" class="nov-b nov-ok" data-a="ok">Ho capito →</button>';
+    $("nov-pie").innerHTML = (pos > 0 ? '<button type="button" class="nov-b nov-ind" data-a="ind">← Indietro</button>' : '<button type="button" class="nov-b nov-ind" data-a="chiudi">Chiudi</button>') +
+      '<button type="button" class="nov-b nov-ok" data-a="ok">' + (pos < totale - 1 ? 'Ho capito →' : 'Ho capito ✓') + '</button>';
     $("nov-corpo").scrollTop = 0; fuoco();
   }
   function mostraDisp(){
@@ -172,30 +178,63 @@
       opz("telefono", "📱", "Telefono — versione leggera", "Senza animazioni, temi, effetti e suoni: più veloce. Tutti i contenuti restano.") +
       opz("computer", "💻", "Computer — versione completa", "Con l'animazione d'apertura, i temi del sito, gli effetti e i suoni.") +
       '</div><p><small>Potete cambiarla quando volete dal menu ⚔ Slayer → «Dispositivo».</small></p>';
-    $("nov-pie").innerHTML = (totale ? '<button type="button" class="nov-b nov-ind" data-a="ind">← Indietro</button>' : '<span></span>') +
+    $("nov-pie").innerHTML = '<span></span>' +
       '<button type="button" class="nov-b nov-ok" data-a="entra">Entra →</button>';
     $("nov-corpo").scrollTop = 0; fuoco();
   }
   function fuoco(){ setTimeout(function(){ var b = ov.querySelector(".nov-ok"); if(b) try { b.focus({ preventScroll: true }); } catch(e){ b.focus(); } }, 30); }
   function chiudi(){
-    ov.remove(); document.body.style.overflow = prima;
-    fine();
+    if(!ov) return;
+    ov.remove(); ov = null; document.body.style.overflow = prima;
+    if(modo === "disp") fine();
   }
   function avanti(){
-    if(pos < totale){ segna(daMostrare[pos].id); pos++; }
-    if(pos < totale) mostraNovita();
-    else if(chiediDisp) mostraDisp();
-    else chiudi();
+    if(modo === "novita"){
+      segna(daMostrare[pos].id); pos++;
+      if(pos < totale) mostraNovita(); else { chiudi(); daMostrare = []; totale = 0; }
+    }
   }
-  ov.addEventListener("click", function(e){
+  function clic(e){
     var op = e.target.closest(".nov-op");
     if(op){ scelta = op.getAttribute("data-v"); ov.querySelectorAll(".nov-op").forEach(function(b){ var on = b === op; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }); return; }
     var b = e.target.closest("button[data-a]"); if(!b) return;
     var a = b.getAttribute("data-a");
     if(a === "ok") avanti();
+    else if(a === "chiudi") chiudi();
     else if(a === "ind"){ if(pos > 0){ pos--; mostraNovita(); } }
     else if(a === "entra"){ if(tcjDispositivoSet(scelta)) return; chiudi(); }
-  });
-  ov.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.preventDefault(); } });
-  if(totale) mostraNovita(); else mostraDisp();
+  }
+
+  /* ---------- l'avviso a lato: «Ci sono novità» ----------
+     Niente più schermate all'apertura: finita l'animazione iniziale compare per un po' un riquadro sul lato destro.
+     Toccandolo si aprono le novità una alla volta (ognuna, letta, non torna più); la ✕ le ignora tutte (segnate come viste).
+     Se il riquadro sparisce da solo senza essere toccato, alla prossima apertura del sito ricompare. */
+  var DURATA = 15000;
+  function avviso(){
+    if(!totale || $("nov-avv")) return;
+    var d = document.createElement("div");
+    d.id = "nov-avv"; d.setAttribute("role", "status");
+    d.innerHTML = '<button type="button" class="nov-avv-apri" aria-label="Apri le novità"><span class="nov-avv-ic" aria-hidden="true">✦</span>' +
+      '<span class="nov-avv-tx"><b>Ci sono novità</b><small>' + (totale === 1 ? '1 aggiornamento del sito' : totale + ' aggiornamenti del sito') + ' · tocca per vederle</small></span></button>' +
+      '<button type="button" class="nov-avv-x" aria-label="Ignora le novità" title="Ignora">✕</button><i class="nov-avv-t" aria-hidden="true"></i>';
+    document.body.appendChild(d);
+    var tm = null, t0 = Date.now(), resta = DURATA;
+    function via(){ clearTimeout(tm); d.classList.remove("on"); setTimeout(function(){ d.remove(); }, 450); }
+    d.querySelector(".nov-avv-apri").addEventListener("click", function(){ via(); apri("novita"); });
+    d.querySelector(".nov-avv-x").addEventListener("click", function(){ daMostrare.forEach(function(n){ segna(n.id); }); daMostrare = []; totale = 0; via(); });
+    d.addEventListener("mouseenter", function(){ clearTimeout(tm); resta -= Date.now() - t0; d.classList.add("fermo"); });
+    d.addEventListener("mouseleave", function(){ d.classList.remove("fermo"); t0 = Date.now(); tm = setTimeout(via, Math.max(1500, resta)); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.classList.add("on"); }); });
+    tm = setTimeout(via, DURATA);
+  }
+  function dopoIntro(){
+    var go = function(){ setTimeout(avviso, 1200); };
+    if(!document.getElementById("intro")) return go();
+    var iv = setInterval(function(){ if(!document.getElementById("intro")){ clearInterval(iv); go(); } }, 300);
+  }
+  if(totale){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", dopoIntro); else dopoIntro(); }
+
+  /* la scelta del dispositivo resta all'apertura, solo la prima volta */
+  if(chiediDisp){ var parti = function(){ apri("disp"); }; if(document.body) parti(); else document.addEventListener("DOMContentLoaded", parti); }
+  else fine();
 })();
