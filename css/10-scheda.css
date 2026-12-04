@@ -201,3 +201,9 @@
 .sc-wmod.su{color:#7fd08a;border-color:rgba(127,208,138,.35);background:rgba(127,208,138,.08)}
 .sc-wmod.giu{color:#e07a6a;border-color:rgba(224,122,106,.35);background:rgba(224,122,106,.08)}
 .sc-wmod.vuoto{color:var(--text2);border-color:var(--border);opacity:.6}
+
+/* Area dello Slayer: Traduttore col colore del pulsante in alto (Glaciale), Scheda completa in viola (Oscuro) */
+#trd-btn.bk-btn{color:var(--ice);border-color:rgba(126,200,227,.5)}
+#trd-btn.bk-btn:hover{background:var(--ice);color:var(--bg);border-color:var(--ice);box-shadow:0 0 22px rgba(126,200,227,.35)}
+a#scheda-btn.bk-btn{display:inline-flex;align-items:center;text-decoration:none;color:#c9b3ff;border-color:rgba(136,96,208,.6)}
+a#scheda-btn.bk-btn:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box-shadow:0 0 22px rgba(136,96,208,.4)}

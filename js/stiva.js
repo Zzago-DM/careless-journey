@@ -63,7 +63,8 @@
   var RIC_MAX = 6;   /* nuclei nello zaino, oltre ai due montati (8 in tutto) */
   /* in stiva ci stanno al massimo 50 pezzi di ogni tonico e di ogni pilone, e 20 nuclei per elemento */
   var STIVA_MAX = 50, NUC_MAX = 20;
-  /* proiettili e frecce elementali: i colpi normali non finiscono mai, questi si contano (chiavi pr-<elemento>), al massimo 200 per elemento */
+  /* proiettili e frecce elementali: i colpi normali non finiscono mai, questi si contano. Una sola scorta comune (chiave «pr»),
+     al massimo 200: l'elemento si sceglie prima di sparare. (Prima erano divisi per elemento, chiavi pr-<elemento>: vedi norm) */
   var PRO_MAX = 200;
   var PRO = {
     terrestre:  { n: "Terrestre",     e: "Su un alleato: vortice di pietre, +3 COST. Su un nemico: svantaggio ai tiri di DES e rallentato." },
@@ -73,18 +74,18 @@
     oscuro:     { n: "Oscuro",        e: "Portale: teletrasporta un nemico (1D20 + DES contro CD 7) o, in automatico, te o un alleato." },
     folgorante: { n: "Fulmineo",      e: "Fulmine in linea retta: il primo nemico colpito resta paralizzato e perde il turno." }
   };
-  function pid(e){ return "pr-" + e; }
-  function maxDi(id){ return it(id) ? STIVA_MAX : /^n-/.test(id) ? NUC_MAX : /^pr-/.test(id) ? PRO_MAX : 0; }
+  var PR = "pr";
+  function maxDi(id){ return it(id) ? STIVA_MAX : /^n-/.test(id) ? NUC_MAX : id === PR ? PRO_MAX : 0; }
   function posto1(id, q){ var m = maxDi(id); return m ? Math.max(0, m - int(q)) : Infinity; }
   function it(id){ for(var i = 0; i < IT.length; i++) if(IT[i].id === id) return IT[i]; return null; }
   function el(id){ for(var i = 0; i < EL.length; i++) if(EL[i].id === id) return EL[i]; return null; }
   function nid(e){ return "n-" + e; }   /* in stiva i nuclei non hanno tipo: lo prendono quando si montano */
   function cap(x){ return x && x.k === "p" ? 2 : 5; }
-  function chiavi(){ var k = IT.map(function(x){ return x.id; }); EL.forEach(function(e){ k.push(nid(e.id)); }); EL.forEach(function(e){ k.push(pid(e.id)); }); return k; }
+  function chiavi(){ var k = IT.map(function(x){ return x.id; }); EL.forEach(function(e){ k.push(nid(e.id)); }); k.push(PR); return k; }
   function nomeChiave(id){
     var x = it(id); if(x) return x.n;
     var m = /^n-(\w+)$/.exec(id || ""); if(m && el(m[1])) return "Nucleo " + el(m[1]).n;
-    m = /^pr-(\w+)$/.exec(id || ""); if(m && PRO[m[1]]) return "Proiettile " + PRO[m[1]].n;
+    if(id === PR) return "Proiettili e frecce";
     return id;
   }
 
@@ -132,6 +133,9 @@
     d = d && typeof d === "object" ? d : {};
     var s = d.str && typeof d.str === "object" ? d.str : {}, o = {};
     chiavi().forEach(function(k){ o[k] = int(s[k]); });
+    /* proiettili: una sola scorta comune. Se non c'è ancora, si parte da 200 (le vecchie scorte per elemento si tolgono) */
+    o[PR] = PR in s ? Math.min(PRO_MAX, int(s[PR])) : PRO_MAX;
+    EL.forEach(function(e){ delete s["pr-" + e.id]; });
     /* prima i nuclei stavano su due ripiani (n-att-<elemento>, n-def-<elemento>): ora si sommano in uno solo */
     EL.forEach(function(e){ ["att", "def"].forEach(function(t){ var v = "n-" + t + "-" + e.id; if(v in s){ o[nid(e.id)] += int(s[v]); delete s[v]; } }); });
     Object.keys(s).forEach(function(k){ if(!(k in o)) o[k] = int(s[k]); });   /* oggetti che il sito non conosce ancora: si tengono */
@@ -348,12 +352,11 @@
         return '<div class="stv-it' + (q ? "" : " zero") + '">' + sfera(e) + '<div class="stv-it-i"><div class="stv-it-n">' + e.n + (q ? "" : '<span class="stv-esaurito">esaurito</span>') + '</div>'
           + contatore("str", k, q, "Nucleo " + e.n, NUC_MAX) + '</div></div>';
       }).join("") + '</div><div class="stv-asse" aria-hidden="true"></div></div>';
-    h += '<div class="stv-ripiano"><div class="stv-rt">Proiettili e frecce elementali <small>i colpi normali non finiscono mai · si prendono prima di partire e si rimettono quelli non usati · circa 2 monete l\'uno da Janek Zai</small></div><div class="stv-fila stv-fila-n">'
-      + EL.map(function(e){
-        var k = pid(e.id), q = int(doc.str[k]), x = PRO[e.id];
-        return '<div class="stv-it' + (q ? "" : " zero") + '">' + sfera(e, "pr") + '<div class="stv-it-i"><div class="stv-it-n">' + x.n + (q ? "" : '<span class="stv-esaurito">esaurito</span>') + '</div>'
-          + '<div class="stv-it-e">' + esc(x.e) + '</div>' + contatore("str", k, q, "Proiettile " + x.n, PRO_MAX) + '</div></div>';
-      }).join("") + '</div><div class="stv-asse" aria-hidden="true"></div></div>';
+    var qp = int(doc.str[PR]);
+    h += '<div class="stv-ripiano"><div class="stv-rt">Proiettili e frecce elementali <small>i colpi normali non finiscono mai · una sola scorta comune, l\'elemento si sceglie prima di sparare · circa 2 monete l\'uno da Janek Zai</small></div><div class="stv-fila stv-fila-n">'
+      + '<div class="stv-it stv-it-pr' + (qp ? "" : " zero") + '"><span class="stv-pr-fig" aria-hidden="true">➶</span><div class="stv-it-i"><div class="stv-it-n">Scorta comune' + (qp ? "" : '<span class="stv-esaurito">esaurito</span>') + '</div>'
+      + '<div class="stv-it-e">' + EL.map(function(e){ return "<b>" + PRO[e.id].n + "</b>: " + esc(PRO[e.id].e); }).join("<br>") + '</div>' + contatore("str", PR, qp, "Proiettili e frecce", PRO_MAX) + '</div></div>'
+      + '</div><div class="stv-asse" aria-hidden="true"></div></div>';
     s.innerHTML = h;
   }
   /* il Behemoth si sceglie da una finestra con i token, divisi per elemento (js/scegli-behemoth.js) */

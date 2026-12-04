@@ -146,5 +146,9 @@
     var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn"; b.id = "trd-btn"; b.textContent = "🗝 Traduttore";
     b.addEventListener("click", apri);
     var am = document.getElementById("am-btn"); bar.insertBefore(b, am || null);
+    if(window.TCJ_PAGINA_SCHEDA) return;   /* sul sito della scheda il pulsante per sé stesso non serve */
+    var s = document.createElement("a"); s.className = "bk-btn"; s.id = "scheda-btn"; s.textContent = "📜 Scheda completa";
+    s.href = "https://zzago-dm.github.io/tcj-schede/"; s.target = "_blank"; s.rel = "noopener noreferrer"; s.title = "Apre la scheda in un sito a parte, più grande e leggero";
+    bar.insertBefore(s, b);
   })();
 })();
