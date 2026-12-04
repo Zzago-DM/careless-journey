@@ -795,8 +795,8 @@ function ammoRender(){const box=document.getElementById("sc-ammo");if(!box)retur
  box.classList.toggle("arco",arco);
  box.innerHTML=Array(AMMO_MAX).fill(0).map(function(_,i){const ok=i<n;return '<button type="button" class="sc-am'+(ok?"":" off")+'" data-i="'+i+'" '+(ok?'onclick="ammoOpen()"':'disabled')+' aria-label="'+(ok?"Usa "+ammoWord(false).toLowerCase():ammoWord(false)+" esaurito")+'">'+ammoIcon(arco)+'</button>'}).join("");
  const last=document.getElementById("sc-ammo-last"),lv=scGv("sc-ammo-log");if(last){const f=AMMO_FX.find(function(x){return x.k===lv});last.innerHTML=f?'Ultimo colpo: <b style="color:'+f.c+'">'+f.e+" "+f.n+'</b>':"";}}
-function ammoOpen(){if(ammoCount()<=0)return;AMMO_PICK=null;const ov=document.getElementById("am-ov");ammoPop();ov.classList.add("open");sfxPlay("paper");}
-function ammoClose(){document.getElementById("am-ov").classList.remove("open");AMMO_PICK=null;}
+function ammoOpen(){if(ammoCount()<=0)return;AMMO_PICK=null;const ov=document.getElementById("ammo-ov");ammoPop();ov.classList.add("open");sfxPlay("paper");}
+function ammoClose(){document.getElementById("ammo-ov").classList.remove("open");AMMO_PICK=null;}
 function ammoPop(){const p=document.getElementById("am-pop");if(!p)return;const w=ammoWord(false).toLowerCase(),f=AMMO_FX.find(function(x){return x.k===AMMO_PICK});
  p.innerHTML='<div class="al-tit">Scegli l’effetto</div><div class="al-sub">'+(ammoType()==="arco"?"Freccia aetherica":"Proiettile aetherico")+' · ne restano '+ammoCount()+' · durata massima 3 turni</div>'+
   '<div class="am-grid">'+AMMO_FX.map(function(x){return '<button type="button" class="am-fx'+(x.k===AMMO_PICK?" on":"")+'" style="--ac:'+x.c+'" onclick="AMMO_PICK=\''+x.k+'\';ammoPop();sfxPlay(\'orb\',\''+x.k+'\')"><span>'+x.e+'</span>'+x.n+'</button>'}).join("")+'</div>'+
@@ -815,7 +815,7 @@ function ammoResetOk(){ammoSetCount(AMMO_MAX);const lg=document.getElementById("
  document.querySelectorAll("#sc-ammo .sc-am").forEach(function(b,i){b.style.animationDelay=(i*.06)+"s";b.classList.add("load");setTimeout(function(){b.classList.remove("load")},900);});}
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="sc-arma2t")ammoRender();});
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="sc-proiettili")ammoRender();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){const o=document.getElementById("am-ov");if(o&&o.classList.contains("open"))ammoClose();}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){const o=document.getElementById("ammo-ov");if(o&&o.classList.contains("open"))ammoClose();}});
 
 /* ==== Cariche aetheriche: due contenitori da 3 ==== */
 let CH_N=0;

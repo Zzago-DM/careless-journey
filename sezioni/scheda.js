@@ -72,4 +72,5 @@ tcjSezione(`<section id="scheda" style="background:var(--bg2)">
 </div><!-- /pa-body -->
   </div>
 <div class="cr-ov" id="cr-ov" onclick="if(event.target===this)crClose()"><div class="cr-mod"><button class="cr-x" type="button" onclick="crClose()" title="Chiudi">&times;</button><img class="cr-mimg" id="cr-mimg" alt=""><div class="cr-mnm" id="cr-mnm"></div><div class="cr-mds" id="cr-mds"></div><button class="cr-mbtn" id="cr-mbtn" type="button" onclick="crTogCur()"></button></div></div>
+<div class="al-ov" id="ammo-ov" onclick="if(event.target===this)ammoClose()"><div class="al-mod am-mod" role="dialog" aria-label="Usa munizione"><button class="al-x" type="button" onclick="ammoClose()" title="Annulla">&times;</button><div id="am-pop"></div></div></div>
 </section>`);
