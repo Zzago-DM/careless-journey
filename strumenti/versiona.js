@@ -10,7 +10,7 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const RADICE = path.join(__dirname, "..");
 /* file che richiamano altri file del sito, in ordine: prima quelli "interni", per ultima la pagina */
-const DA_AGGIORNARE = ["sezioni/mappe/maelstrom.js", "index.html", "scheda.html"];
+const DA_AGGIORNARE = ["sezioni/mappe/maelstrom.js", "index.html"];
 const RIF = /(["'`])((?:js|css|dati|sezioni|media)\/[A-Za-z0-9_\-\/.]+?\.(?:js|css|html|json|webp|png|jpg|svg))(?:\?v=[0-9a-f]+)?\1/g;
 const impronta = t => crypto.createHash("sha1").update(t).digest("hex").slice(0, 8);
 const leggi = f => fs.readFileSync(path.join(RADICE, f));
