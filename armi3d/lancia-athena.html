@@ -225,35 +225,40 @@ const EFX=(function(){
   function campiona(){ V=[]; const v=new THREE.Vector3(); pezzi.forEach(o=>{o.updateMatrixWorld(true);o.traverse(m=>{ if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return; const p=m.geometry.attributes.position, passo=Math.max(1,Math.floor(p.count/700)); for(let i=0;i<p.count;i+=passo){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);V.push(v.x,v.y,v.z);} });});
     const b=new THREE.Box3();pezzi.forEach(o=>b.expandByObject(o));b.getCenter(centro); }
   const COL={ardente:[[1,.45,.08],[1,.75,.2]],glaciale:[[.55,.85,1],[.9,.97,1]],folgorante:[[1,.95,.35],[.75,.85,1]],terrestre:[[.45,.75,.3],[.65,.5,.3]],radiante:[[.88,.72,1],[1,.88,.55]],oscuro:[[.55,.28,.85],[.32,.14,.5]]};
+  const PH=new Float32Array(N), S0=new Float32Array(N); let ultimoArco=0;
   function nasce(i){ const k=(Math.random()*V.length/3|0)*3; P[i*3]=V[k];P[i*3+1]=V[k+1];P[i*3+2]=V[k+2];
-    const c=COL[el][Math.random()<.5?0:1]; C[i*3]=c[0];C[i*3+1]=c[1];C[i*3+2]=c[2]; vita[i]=0;
-    let vx=(Math.random()-.5)*.02, vy=0, vz=(Math.random()-.5)*.02, d=1+Math.random()*1.2, s=.03+Math.random()*.03;
-    if(el==='ardente'){vy=.18+Math.random()*.25;d=.7+Math.random()*.8;s=.025+Math.random()*.03;}
-    else if(el==='glaciale'){vy=-.04-Math.random()*.05;d=1.4+Math.random()*1.4;s=.035+Math.random()*.04;}
-    else if(el==='folgorante'){vx=(Math.random()-.5)*.6;vy=(Math.random()-.5)*.6;vz=(Math.random()-.5)*.6;d=.12+Math.random()*.25;s=.035+Math.random()*.03;}
-    else if(el==='terrestre'){vy=.03+Math.random()*.04;d=1.6+Math.random()*1.6;s=.02+Math.random()*.035;}
-    else if(el==='radiante'){vy=.06+Math.random()*.08;d=1.4+Math.random()*1.4;s=.03+Math.random()*.04;}
-    else if(el==='oscuro'){vy=.05+Math.random()*.06;d=1.6+Math.random()*1.4;s=.09+Math.random()*.08;}
-    vel[i*3]=vx;vel[i*3+1]=vy;vel[i*3+2]=vz;dur[i]=d;S[i]=s; }
+    const c=COL[el][Math.random()<.5?0:1]; C[i*3]=c[0];C[i*3+1]=c[1];C[i*3+2]=c[2]; vita[i]=0; PH[i]=Math.random()*6.28;
+    let vx=(Math.random()-.5)*.006, vy=0, vz=(Math.random()-.5)*.006, d=3, s=.03;
+    if(el==='ardente'){vy=.05+Math.random()*.07;d=2.4+Math.random()*1.6;s=.022+Math.random()*.022;}            /* braci: salgono piano e si spengono */
+    else if(el==='glaciale'){vy=-.012-Math.random()*.018;d=3.5+Math.random()*2.5;s=.03+Math.random()*.035;}   /* brina: scende lentissima */
+    else if(el==='folgorante'){vx=(Math.random()-.5)*.03;vy=(Math.random()-.5)*.03;vz=(Math.random()-.5)*.03;d=.9+Math.random()*1.1;s=.025+Math.random()*.025;}
+    else if(el==='terrestre'){vy=.018+Math.random()*.028;d=3.5+Math.random()*2.5;s=.012+Math.random()*.018;} /* particelle di terra che salgono */
+    else if(el==='radiante'){vy=.02+Math.random()*.035;d=3.5+Math.random()*2.5;s=.025+Math.random()*.035;}
+    else if(el==='oscuro'){vy=-.018-Math.random()*.025;d=3.8+Math.random()*2.4;s=.07+Math.random()*.06;}      /* fumo: cola verso il basso */
+    vel[i*3]=vx;vel[i*3+1]=vy;vel[i*3+2]=vz;dur[i]=d;S[i]=s;S0[i]=s; }
+  function curva(l){ const a=Math.min(1,l/.18), b=Math.min(1,(1-l)/.45); return a*a*(3-2*a)*b*b*(3-2*b); }   /* entra piano, esce piano */
   function aggiorna(){
-    if(!el){return;} const ora=performance.now(), dt=Math.min(.05,(ora-t0)/1000); t0=ora;
+    if(!el){return;} const ora=performance.now(), dt=Math.min(.05,(ora-t0)/1000); t0=ora; const tt=ora/1000;
     for(let i=0;i<N;i++){ vita[i]+=dt/dur[i]; if(vita[i]>=1){nasce(i);continue;}
-      let x=P[i*3],y=P[i*3+1],z=P[i*3+2];
-      if(el==='terrestre'){ const dx=x-centro.x,dz=z-centro.z,a=dt*.9; const nx=dx*Math.cos(a)-dz*Math.sin(a), nz=dx*Math.sin(a)+dz*Math.cos(a); x=centro.x+nx; z=centro.z+nz; }
-      if(el==='glaciale'){ x+=Math.sin(ora/600+i)*.0008; }
-      if(el==='oscuro'){ vel[i*3]+=(Math.random()-.5)*.004; }
-      P[i*3]=x+vel[i*3]*dt;P[i*3+1]=y+vel[i*3+1]*dt;P[i*3+2]=z+vel[i*3+2]*dt;
-      const l=vita[i]; let a=Math.sin(Math.PI*l);
-      if(el==='glaciale'||el==='radiante') a*=.6+.4*Math.sin(ora/120+i*7);   /* scintillio */
-      if(el==='folgorante') a*=Math.random()<.3?1:.25;
-      if(el==='oscuro') a*=.55;
-      A[i]=a; if(el==='oscuro') S[i]+=dt*.05; }
+      const l=vita[i], ph=PH[i];
+      /* ondeggiamento morbido, diverso per ogni particella */
+      const ox=Math.sin(tt*.9+ph)*.012*dt, oz=Math.cos(tt*.7+ph*1.3)*.012*dt;
+      P[i*3]+=vel[i*3]*dt+ox; P[i*3+1]+=vel[i*3+1]*dt; P[i*3+2]+=vel[i*3+2]*dt+oz;
+      let a=curva(l);
+      if(el==='glaciale'||el==='radiante') a*=.7+.3*Math.sin(tt*2.2+ph*3);          /* scintillio lento */
+      if(el==='folgorante') a*=.55+.45*Math.max(0,Math.sin(tt*9+ph*5));             /* sfarfallio */
+      if(el==='ardente'){ S[i]=S0[i]*(1-.55*l); C[i*3+1]=Math.max(.25,C[i*3+1]-dt*.08); }   /* le braci rimpiccioliscono e diventano più rosse */
+      if(el==='oscuro'){ a*=.5; S[i]=S0[i]*(1+1.2*l); }                            /* il fumo si allarga mentre scende */
+      if(el==='terrestre') a*=.85;
+      A[i]=a; }
     geo.attributes.position.needsUpdate=geo.attributes.alpha.needsUpdate=geo.attributes.size.needsUpdate=geo.attributes.color.needsUpdate=true;
-    if(el==='folgorante' && V.length && Math.random()<.6){   /* archi elettrici: linee spezzate tra due punti vicini dell'arma */
-      const seg=[]; for(let n=0;n<5;n++){ const k=(Math.random()*V.length/3|0)*3; let ax=V[k],ay=V[k+1],az=V[k+2]; const len=.2+Math.random()*.35, dx=(Math.random()-.5),dy=(Math.random()-.5),dz=(Math.random()-.5);
-        for(let s=0;s<6;s++){ const bx=ax+dx*len/6+(Math.random()-.5)*.05, by=ay+dy*len/6+(Math.random()-.5)*.05, bz=az+dz*len/6+(Math.random()-.5)*.05; seg.push(ax,ay,az,bx,by,bz); ax=bx;ay=by;az=bz; } }
-      archi.geometry.setAttribute('position',new THREE.Float32BufferAttribute(seg,3)); archi.visible=true; }
-    else if(el==='folgorante' && Math.random()<.5) archi.visible=false;
+    if(el==='folgorante' && V.length){
+      if(ora-ultimoArco>420+Math.random()*700){ ultimoArco=ora;   /* ogni tanto un arco: linea spezzata tra punti dell'arma, resta un attimo e svanisce */
+        const seg=[]; const n=1+(Math.random()*2|0); for(let q=0;q<n;q++){ const k=(Math.random()*V.length/3|0)*3; let ax=V[k],ay=V[k+1],az=V[k+2]; const len=.18+Math.random()*.3, dx=(Math.random()-.5),dy=(Math.random()-.5),dz=(Math.random()-.5);
+          for(let s2=0;s2<7;s2++){ const bx=ax+dx*len/7+(Math.random()-.5)*.035, by=ay+dy*len/7+(Math.random()-.5)*.035, bz=az+dz*len/7+(Math.random()-.5)*.035; seg.push(ax,ay,az,bx,by,bz); ax=bx;ay=by;az=bz; } }
+        archi.geometry.setAttribute('position',new THREE.Float32BufferAttribute(seg,3)); archi.visible=true; archi.material.opacity=.95; }
+      else if(archi.visible){ archi.material.opacity=Math.max(0,archi.material.opacity-dt*4.5); if(archi.material.opacity<=0) archi.visible=false; }
+    }
   }
   scene.onBeforeRender=aggiorna;
   return function(nuovo){ el=COL[nuovo]?nuovo:null; punti.visible=!!el; archi.visible=false; if(!el)return; campiona(); punti.material.blending=el==='oscuro'?THREE.NormalBlending:THREE.AdditiveBlending; punti.material.needsUpdate=true; for(let i=0;i<N;i++){nasce(i);vita[i]=Math.random();} t0=performance.now(); };
