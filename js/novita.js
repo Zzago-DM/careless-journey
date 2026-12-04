@@ -149,7 +149,7 @@
     if(!document.getElementById("intro")) return go();
     var iv = setInterval(function(){ if(!document.getElementById("intro")){ clearInterval(iv); go(); } }, 300);
   }
-  if(daMostrare.length){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", dopoIntro); else dopoIntro(); }
+  if(daMostrare.length && !window.TCJ_PAGINA_SCHEDA){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", dopoIntro); else dopoIntro(); }
 
   if(chiediDisp){ if(document.body) apriDisp(); else document.addEventListener("DOMContentLoaded", apriDisp); }
   else fine();
