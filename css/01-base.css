@@ -853,3 +853,7 @@ html.tcj-mod #mod-barra{display:grid;grid-template-columns:1fr auto 1fr;align-it
 /* Manuale dello Slayer: lilla chiaro del Radiante, ben distinto dal viola Oscuro (stessi colori dei pulsanti degli altri siti) */
 a.cta-manuale.cta-manuale{color:#ead9ff;border-color:rgba(212,168,255,.7);background:rgba(212,168,255,.07)}
 a.cta-manuale.cta-manuale:hover{background:var(--radiant);color:#1a1226;border-color:var(--radiant);box-shadow:0 0 30px rgba(212,168,255,.4)}
+
+/* pulsante del sito della scheda: viola Oscuro, come sul sito della scheda */
+.hero-cta-scheda{color:#c9b3ff;border-color:rgba(136,96,208,.6)}
+.hero-cta-scheda:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box-shadow:0 0 30px rgba(136,96,208,.4)}
