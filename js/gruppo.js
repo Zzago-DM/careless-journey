@@ -36,6 +36,7 @@
     { f:"stordito",    n:"Stordito",    i:"💫", c:"#e8c870", forme:[{id:"stordito", n:"Stordito", fx:"Perdi il primo turno; nel secondo non puoi muoverti", t:2}] },
     { f:"frenesia",    n:"Frenesia",    i:"💢", c:"#ff7a4a", forme:[{id:"frenesia", n:"Frenesia", fx:"+8 al modificatore di FOR · celle spente · nel turno dopo non puoi agire", t:1}] }
   ];
+  window.GR_STATI = { AE: AE, DI: DI };   /* le regole degli stati, lette anche dal sito della scheda */
   var FAM = AE.concat(DI), FORMA = {}, FAMI = {};
   FAM.forEach(function(fa){ FAMI[fa.f] = fa; fa.forme.forEach(function(fo, i){ FORMA[fo.id] = { fa: fa, fo: fo, grave: i > 0 }; }); });
 

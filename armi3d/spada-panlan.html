@@ -60,6 +60,9 @@ ctl.addEventListener('start',()=>{ctl.autoRotate=false;});
 const key=new THREE.DirectionalLight(0xfff2dc,2.2);key.position.set(1.5,2,2);scene.add(key);
 const rim=new THREE.DirectionalLight(0x9a6cff,1.6);rim.position.set(-2,0.5,-1.5);scene.add(rim);   /* bagliore viola dell'Oscuro */
 scene.add(new THREE.AmbientLight(0xffffff,0.15));
+/* luce dell'elemento del nucleo montato (la manda il sito della scheda): il bagliore cambia colore */
+const rimBase=rim.color.getHex(), alone=new THREE.PointLight(0xffffff,0,6); alone.position.set(0,0.4,1.4); scene.add(alone);
+addEventListener("message",e=>{const c=e.data&&e.data.tcjLuce; if(c===undefined)return; if(c){rim.color.set(c);rim.intensity=2.4;alone.color.set(c);alone.intensity=1.6;}else{rim.color.setHex(rimBase);rim.intensity=1.5;alone.intensity=0;}});
 /* alone sul pavimento */
 {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
  r.addColorStop(0,'rgba(140,100,255,.35)');r.addColorStop(1,'rgba(140,100,255,0)');g.fillStyle=r;g.fillRect(0,0,256,256);

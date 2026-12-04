@@ -857,3 +857,12 @@ a.cta-manuale.cta-manuale:hover{background:var(--radiant);color:#1a1226;border-c
 /* pulsante del sito della scheda: viola Oscuro, come sul sito della scheda */
 .hero-cta-scheda{color:#c9b3ff;border-color:rgba(136,96,208,.6)}
 .hero-cta-scheda:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box-shadow:0 0 30px rgba(136,96,208,.4)}
+
+/* Owlbear Rodeo: rosso dell'Ardente, in coppia col Glaciale del Traduttore (i temi grafici tengono il loro stile) */
+.hero-cta.hero-cta-fuoco{color:#ff8a5c;border-color:rgba(224,90,32,.6)}
+.hero-cta.hero-cta-fuoco:hover{background:var(--fire);color:#1a0904;border-color:var(--fire);box-shadow:0 0 30px rgba(224,90,32,.45)}
+/* pulsanti in cima a coppie di Aether: Radiante + Oscuro sulla prima riga, Glaciale + Ardente sulla seconda */
+@media(min-width:700px){
+  .hero-cta-row{display:grid;grid-template-columns:repeat(2,minmax(0,370px));justify-content:center;gap:.9rem}
+  .hero-cta-row .hero-cta{text-align:center;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding-left:1rem;padding-right:1rem}
+}
