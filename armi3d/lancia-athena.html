@@ -214,8 +214,8 @@ const EFX=(function(){
   const pezzi=[lancia], N=260;
   const spr=document.createElement('canvas');spr.width=spr.height=64;{const g=spr.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);}
   const tex=new THREE.CanvasTexture(spr);
-  const geo=new THREE.BufferGeometry(), P=new Float32Array(N*3), A=new Float32Array(N), S=new Float32Array(N), C=new Float32Array(N*3);
-  geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('alpha',new THREE.BufferAttribute(A,1));geo.setAttribute('size',new THREE.BufferAttribute(S,1));geo.setAttribute('color',new THREE.BufferAttribute(C,3));
+  const geo=new THREE.BufferGeometry(), P=new Float32Array(N*3), AL=new Float32Array(N), S=new Float32Array(N), C=new Float32Array(N*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('alpha',new THREE.BufferAttribute(AL,1));geo.setAttribute('size',new THREE.BufferAttribute(S,1));geo.setAttribute('color',new THREE.BufferAttribute(C,3));
   const mat=new THREE.ShaderMaterial({uniforms:{map:{value:tex}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:'attribute float alpha;attribute float size;attribute vec3 color;varying float vA;varying vec3 vC;void main(){vA=alpha;vC=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=size*300.0/max(0.1,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform sampler2D map;varying float vA;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);}'});
@@ -250,7 +250,7 @@ const EFX=(function(){
       if(el==='ardente'){ S[i]=S0[i]*(1-.55*l); C[i*3+1]=Math.max(.25,C[i*3+1]-dt*.08); }   /* le braci rimpiccioliscono e diventano più rosse */
       if(el==='oscuro'){ a*=.5; S[i]=S0[i]*(1+1.2*l); }                            /* il fumo si allarga mentre scende */
       if(el==='terrestre') a*=.85;
-      A[i]=a; }
+      AL[i]=a; }
     geo.attributes.position.needsUpdate=geo.attributes.alpha.needsUpdate=geo.attributes.size.needsUpdate=geo.attributes.color.needsUpdate=true;
     if(el==='folgorante' && V.length){
       if(ora-ultimoArco>420+Math.random()*700){ ultimoArco=ora;   /* ogni tanto un arco: linea spezzata tra punti dell'arma, resta un attimo e svanisce */
