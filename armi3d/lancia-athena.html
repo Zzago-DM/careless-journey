@@ -60,9 +60,6 @@ ctl.addEventListener('start',()=>{ctl.autoRotate=false;});
 const key=new THREE.DirectionalLight(0xfff2dc,2.2);key.position.set(1.5,2,2);scene.add(key);
 const rim=new THREE.DirectionalLight(0x8fd8ff,1.5);rim.position.set(-2,0.5,-1.5);scene.add(rim);   /* bagliore azzurro del Glaciale */
 scene.add(new THREE.AmbientLight(0xffffff,0.15));
-/* luce dell'elemento del nucleo montato (la manda il sito della scheda): il bagliore cambia colore */
-const rimBase=rim.color.getHex(), alone=new THREE.PointLight(0xffffff,0,6); alone.position.set(0,0.4,1.4); scene.add(alone);
-addEventListener("message",e=>{const c=e.data&&e.data.tcjLuce; if(c===undefined)return; if(c){rim.color.set(c);rim.intensity=2.4;alone.color.set(c);alone.intensity=1.6;}else{rim.color.setHex(rimBase);rim.intensity=1.5;alone.intensity=0;}});
 /* alone sul pavimento */
 {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
  r.addColorStop(0,'rgba(120,200,255,.3)');r.addColorStop(1,'rgba(120,200,255,0)');g.fillStyle=r;g.fillRect(0,0,256,256);
@@ -210,6 +207,58 @@ if(/[?&]ripiano\b/.test(location.search)){
     cam.position.set(0,yb+0.1+d*0.3,d); cam.lookAt(0,(yb+bb.max.y)/2,0); ctl.target.set(0,(yb+bb.max.y)/2,0); }
   inquadra(); addEventListener('resize',()=>setTimeout(inquadra,30));
 }
+/* ---------- effetti dell'elemento del Nucleo d'attacco (li chiede il sito della scheda) ----------
+   Ardente: braci che salgono · Glaciale: brina e scintille di ghiaccio che scendono · Folgorante: archi e scintille
+   Terrestre: polvere e frammenti che orbitano · Radiante: luci che fluttuano verso l'alto · Oscuro: fumo viola scuro */
+const EFX=(function(){
+  const pezzi=[lancia], N=260;
+  const spr=document.createElement('canvas');spr.width=spr.height=64;{const g=spr.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);}
+  const tex=new THREE.CanvasTexture(spr);
+  const geo=new THREE.BufferGeometry(), P=new Float32Array(N*3), A=new Float32Array(N), S=new Float32Array(N), C=new Float32Array(N*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('alpha',new THREE.BufferAttribute(A,1));geo.setAttribute('size',new THREE.BufferAttribute(S,1));geo.setAttribute('color',new THREE.BufferAttribute(C,3));
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:tex}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float alpha;attribute float size;attribute vec3 color;varying float vA;varying vec3 vC;void main(){vA=alpha;vC=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=size*300.0/max(0.1,-mv.z);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform sampler2D map;varying float vA;varying vec3 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);}'});
+  const punti=new THREE.Points(geo,mat);punti.frustumCulled=false;punti.visible=false;scene.add(punti);
+  const archi=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xfff6a0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));archi.frustumCulled=false;archi.visible=false;scene.add(archi);
+  let V=[], el=null, vel=new Float32Array(N*3), vita=new Float32Array(N), dur=new Float32Array(N), t0=performance.now(), centro=new THREE.Vector3();
+  function campiona(){ V=[]; const v=new THREE.Vector3(); pezzi.forEach(o=>{o.updateMatrixWorld(true);o.traverse(m=>{ if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return; const p=m.geometry.attributes.position, passo=Math.max(1,Math.floor(p.count/700)); for(let i=0;i<p.count;i+=passo){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);V.push(v.x,v.y,v.z);} });});
+    const b=new THREE.Box3();pezzi.forEach(o=>b.expandByObject(o));b.getCenter(centro); }
+  const COL={ardente:[[1,.45,.08],[1,.75,.2]],glaciale:[[.55,.85,1],[.9,.97,1]],folgorante:[[1,.95,.35],[.75,.85,1]],terrestre:[[.45,.75,.3],[.65,.5,.3]],radiante:[[.88,.72,1],[1,.88,.55]],oscuro:[[.55,.28,.85],[.32,.14,.5]]};
+  function nasce(i){ const k=(Math.random()*V.length/3|0)*3; P[i*3]=V[k];P[i*3+1]=V[k+1];P[i*3+2]=V[k+2];
+    const c=COL[el][Math.random()<.5?0:1]; C[i*3]=c[0];C[i*3+1]=c[1];C[i*3+2]=c[2]; vita[i]=0;
+    let vx=(Math.random()-.5)*.02, vy=0, vz=(Math.random()-.5)*.02, d=1+Math.random()*1.2, s=.03+Math.random()*.03;
+    if(el==='ardente'){vy=.18+Math.random()*.25;d=.7+Math.random()*.8;s=.025+Math.random()*.03;}
+    else if(el==='glaciale'){vy=-.04-Math.random()*.05;d=1.4+Math.random()*1.4;s=.035+Math.random()*.04;}
+    else if(el==='folgorante'){vx=(Math.random()-.5)*.6;vy=(Math.random()-.5)*.6;vz=(Math.random()-.5)*.6;d=.12+Math.random()*.25;s=.035+Math.random()*.03;}
+    else if(el==='terrestre'){vy=.03+Math.random()*.04;d=1.6+Math.random()*1.6;s=.02+Math.random()*.035;}
+    else if(el==='radiante'){vy=.06+Math.random()*.08;d=1.4+Math.random()*1.4;s=.03+Math.random()*.04;}
+    else if(el==='oscuro'){vy=.05+Math.random()*.06;d=1.6+Math.random()*1.4;s=.09+Math.random()*.08;}
+    vel[i*3]=vx;vel[i*3+1]=vy;vel[i*3+2]=vz;dur[i]=d;S[i]=s; }
+  function aggiorna(){
+    if(!el){return;} const ora=performance.now(), dt=Math.min(.05,(ora-t0)/1000); t0=ora;
+    for(let i=0;i<N;i++){ vita[i]+=dt/dur[i]; if(vita[i]>=1){nasce(i);continue;}
+      let x=P[i*3],y=P[i*3+1],z=P[i*3+2];
+      if(el==='terrestre'){ const dx=x-centro.x,dz=z-centro.z,a=dt*.9; const nx=dx*Math.cos(a)-dz*Math.sin(a), nz=dx*Math.sin(a)+dz*Math.cos(a); x=centro.x+nx; z=centro.z+nz; }
+      if(el==='glaciale'){ x+=Math.sin(ora/600+i)*.0008; }
+      if(el==='oscuro'){ vel[i*3]+=(Math.random()-.5)*.004; }
+      P[i*3]=x+vel[i*3]*dt;P[i*3+1]=y+vel[i*3+1]*dt;P[i*3+2]=z+vel[i*3+2]*dt;
+      const l=vita[i]; let a=Math.sin(Math.PI*l);
+      if(el==='glaciale'||el==='radiante') a*=.6+.4*Math.sin(ora/120+i*7);   /* scintillio */
+      if(el==='folgorante') a*=Math.random()<.3?1:.25;
+      if(el==='oscuro') a*=.55;
+      A[i]=a; if(el==='oscuro') S[i]+=dt*.05; }
+    geo.attributes.position.needsUpdate=geo.attributes.alpha.needsUpdate=geo.attributes.size.needsUpdate=geo.attributes.color.needsUpdate=true;
+    if(el==='folgorante' && V.length && Math.random()<.6){   /* archi elettrici: linee spezzate tra due punti vicini dell'arma */
+      const seg=[]; for(let n=0;n<5;n++){ const k=(Math.random()*V.length/3|0)*3; let ax=V[k],ay=V[k+1],az=V[k+2]; const len=.2+Math.random()*.35, dx=(Math.random()-.5),dy=(Math.random()-.5),dz=(Math.random()-.5);
+        for(let s=0;s<6;s++){ const bx=ax+dx*len/6+(Math.random()-.5)*.05, by=ay+dy*len/6+(Math.random()-.5)*.05, bz=az+dz*len/6+(Math.random()-.5)*.05; seg.push(ax,ay,az,bx,by,bz); ax=bx;ay=by;az=bz; } }
+      archi.geometry.setAttribute('position',new THREE.Float32BufferAttribute(seg,3)); archi.visible=true; }
+    else if(el==='folgorante' && Math.random()<.5) archi.visible=false;
+  }
+  scene.onBeforeRender=aggiorna;
+  return function(nuovo){ el=COL[nuovo]?nuovo:null; punti.visible=!!el; archi.visible=false; if(!el)return; campiona(); punti.material.blending=el==='oscuro'?THREE.NormalBlending:THREE.AdditiveBlending; punti.material.needsUpdate=true; for(let i=0;i<N;i++){nasce(i);vita[i]=Math.random();} t0=performance.now(); };
+})();
+addEventListener("message",e=>{ if(!e.data||!("tcjElemento" in e.data))return; EFX(e.data.tcjElemento); });
 renderer.setAnimationLoop(()=>{passo();ctl.update();renderer.render(scene,cam);});
 window.__pronto=true;window.__vista=vistaFinale;window.__ctl=ctl;window.__cam=cam;
 </script>
