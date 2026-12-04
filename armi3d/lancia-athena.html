@@ -261,7 +261,8 @@ const EFX=(function(){
     }
   }
   scene.onBeforeRender=aggiorna;
-  return function(nuovo){ el=COL[nuovo]?nuovo:null; punti.visible=!!el; archi.visible=false; if(!el)return; campiona(); punti.material.blending=el==='oscuro'?THREE.NormalBlending:THREE.AdditiveBlending; punti.material.needsUpdate=true; for(let i=0;i<N;i++){nasce(i);vita[i]=Math.random();} t0=performance.now(); };
+  return function(nuovo){ if((COL[nuovo]?nuovo:null)===el && el) return;   /* stesso elemento: gli effetti continuano senza ripartire */
+    el=COL[nuovo]?nuovo:null; punti.visible=!!el; archi.visible=false; if(!el)return; campiona(); punti.material.blending=el==='oscuro'?THREE.NormalBlending:THREE.AdditiveBlending; punti.material.needsUpdate=true; for(let i=0;i<N;i++){nasce(i);vita[i]=Math.random();} t0=performance.now(); };
 })();
 addEventListener("message",e=>{ if(!e.data||!("tcjElemento" in e.data))return; EFX(e.data.tcjElemento); });
 renderer.setAnimationLoop(()=>{passo();ctl.update();renderer.render(scene,cam);});
