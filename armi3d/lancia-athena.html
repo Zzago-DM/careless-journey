@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lancia · prova 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#07090e;color:#e8e2d0;font-family:Georgia,serif;overflow:hidden}
+  #scena{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #scena:active{cursor:grabbing}
+  header{position:fixed;top:14px;left:0;right:0;text-align:center;pointer-events:none}
+  header b{display:block;font-size:1.15rem;letter-spacing:.12em;color:#e3c46f;text-transform:uppercase}
+  header small{opacity:.65;font-size:.85rem}
+  nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+  nav button{background:rgba(20,22,30,.85);color:#e8e2d0;border:1px solid rgba(227,196,111,.4);padding:.5rem .9rem;font:inherit;font-size:.9rem;cursor:pointer}
+  nav button.on{background:#e3c46f;color:#15120a;border-color:#e3c46f}
+  #aiuto{position:fixed;bottom:62px;left:0;right:0;text-align:center;font-size:.8rem;opacity:.55;pointer-events:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="scena"></canvas>
+<header><b>Lancia di Athena</b><small>prova del modello 3D</small></header>
+<div id="aiuto">Trascina per girarla · rotellina o due dita per avvicinarti</div>
+<nav>
+  <button data-v="intera" class="on">Intera</button>
+  <button data-v="punta">Punta</button>
+  <button data-v="asta">Asta</button>
+  <button data-v="base">Calcio</button>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- rumore per gli intagli ---------- */
+function hash(x,y,z){let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h);}
+function noise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,
+  u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz),l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(hash(X,Y,Z),hash(X+1,Y,Z),u),l(hash(X,Y+1,Z),hash(X+1,Y+1,Z),u),v),
+           l(l(hash(X,Y,Z+1),hash(X+1,Y,Z+1),u),l(hash(X,Y+1,Z+1),hash(X+1,Y+1,Z+1),u),v),w);}
+function fbm(x,y,z){return noise(x,y,z)*.55+noise(x*2.1,y*2.1,z*2.1)*.3+noise(x*4.3,y*4.3,z*4.3)*.15;}
+function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+
+/* ---------- scena ---------- */
+const cv=document.getElementById('scena');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090e);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,0.01,20);cam.position.set(0,-0.04,3.5);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(0,-0.06,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.minDistance=0.5;ctl.maxDistance=4;
+ctl.minPolarAngle=Math.PI*0.5-0.35;ctl.maxPolarAngle=Math.PI*0.5+0.35;ctl.autoRotate=true;ctl.autoRotateSpeed=1.6;
+ctl.addEventListener('start',()=>{ctl.autoRotate=false;});
+const key=new THREE.DirectionalLight(0xfff2dc,2.2);key.position.set(1.5,2,2);scene.add(key);
+const rim=new THREE.DirectionalLight(0x8fd8ff,1.5);rim.position.set(-2,0.5,-1.5);scene.add(rim);   /* bagliore azzurro del Glaciale */
+scene.add(new THREE.AmbientLight(0xffffff,0.15));
+/* alone sul pavimento */
+{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
+ r.addColorStop(0,'rgba(120,200,255,.3)');r.addColorStop(1,'rgba(120,200,255,0)');g.fillStyle=r;g.fillRect(0,0,256,256);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.y=-1.0;scene.add(m);}
+
+/* ---------- materiali ---------- */
+function steelTex(seed,base,spots=26,alpha=.55){
+  const W=512,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=rnd(seed);
+  g.fillStyle=base;g.fillRect(0,0,W,H);
+  for(let i=0;i<500;i++){const x=R()*W,y=R()*H,l=10+R()*60,a=R()*Math.PI;g.strokeStyle=`rgba(${R()<.5?255:60},${R()<.5?250:55},${R()<.5?240:50},${.04+R()*.08})`;g.lineWidth=.5+R();
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}   /* graffi */
+  for(let i=0;i<spots;i++){const x=R()*W,y=R()*H,r=6+R()*26,gr=g.createRadialGradient(x,y,0,x,y,r);
+    const c2=R()<.65?'110,190,200':'150,85,45';gr.addColorStop(0,`rgba(${c2},${alpha})`);gr.addColorStop(1,`rgba(${c2},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}   /* patina azzurra e ruggine */
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+const stTex=steelTex(5,'#cdc5ba');
+const ACC=new THREE.MeshStandardMaterial({map:stTex,metalness:.85,roughness:.28,envMapIntensity:1.3});
+const ACC_LAMA=new THREE.MeshStandardMaterial({map:stTex,metalness:.8,roughness:.24,envMapIntensity:1.4});ACC_LAMA.map=steelTex(9,'#d8d4cd',7,.4);ACC_LAMA.map.repeat.set(9,9);
+const SCURO=new THREE.MeshStandardMaterial({color:0x2b2420,metalness:.75,roughness:.42});
+const CORDA=new THREE.MeshStandardMaterial({color:0xa06a2c,metalness:0,roughness:.85});
+const TELA=new THREE.MeshStandardMaterial({color:0x62b4c2,metalness:0,roughness:.75});
+const OTTONE=new THREE.MeshStandardMaterial({color:0xd0a640,metalness:1,roughness:.3});
+const ARANCIO=new THREE.MeshStandardMaterial({color:0xd98a2a,metalness:.8,roughness:.35});
+
+const lancia=new THREE.Group();
+const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);lancia.add(m);return m;};
+
+/* corda avvolta a spirale attorno all'asta (con un paio di giri più larghi) */
+function corda(y0,y1,r,giri,spess=0.0042,seed=1){
+  const R=rnd(seed),pts=[],n=giri*24;
+  for(let i=0;i<=n;i++){const t=i/n,a=t*giri*Math.PI*2;const rr=r+spess*.9+(fbm(t*30,seed,0)-.5)*0.003;pts.push(new THREE.Vector3(Math.cos(a)*rr,y0+(y1-y0)*t,Math.sin(a)*rr));}
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*3,spess,8,false),CORDA);
+  /* due capi che scendono in diagonale */
+  for(let k=0;k<2;k++){const a0=R()*6.28,p2=[];for(let i=0;i<=8;i++){const t=i/8,a=a0+t*1.3;const rr=r+spess*2.6;p2.push(new THREE.Vector3(Math.cos(a)*rr,y1-(y1-y0)*t*.9,Math.sin(a)*rr));}
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p2),40,spess*.9,8,false),CORDA);}
+}
+
+/* ---------- 1. calcio scuro (y 0 → 0.17) ---------- */
+{const g=new THREE.CylinderGeometry(0.036,0.034,0.15,40,1);add(g,SCURO,0,0.095,0);
+ const s=new THREE.SphereGeometry(0.034,40,16,0,Math.PI*2,Math.PI/2,Math.PI/2);add(s,SCURO,0,0.02,0);   /* fondo arrotondato */
+ for(const y of [0.045,0.15]){const t=new THREE.TorusGeometry(0.0365,0.004,8,48);const m=add(t,ACC,0,y,0);m.rotation.x=Math.PI/2;}   /* fasce d'acciaio */
+ /* fessure e piastrine */
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=new THREE.BoxGeometry(0.012,0.04,0.004);const m=add(b,i%2?ACC:new THREE.MeshStandardMaterial({color:0x0b0908,roughness:.6}),Math.cos(a)*0.035,0.095,Math.sin(a)*0.035);m.rotation.y=-a+Math.PI/2;}
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2;add(new THREE.SphereGeometry(0.003,8,6),ACC,Math.cos(a)*0.037,0.03,Math.sin(a)*0.037);}
+ corda(0.115,0.14,0.0365,3,0.0035,4);
+ add(new THREE.CylinderGeometry(0.03,0.036,0.012,40),SCURO,0,0.176,0);}
+
+/* ---------- 2. gabbia di quattro bracci (y 0.17 → 0.33) ---------- */
+{for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4,pts=[];
+  for(let i=0;i<=16;i++){const t=i/16,y=0.18+t*0.15,r=0.028+0.02*Math.sin(t*Math.PI)-0.016*t;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));}
+  const m=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,0.0055,6,false),ACC);m.scale.set(1,1,1);}
+ add(new THREE.CylinderGeometry(0.008,0.008,0.16,16),SCURO,0,0.26,0);   /* anima interna */
+ add(new THREE.CylinderGeometry(0.015,0.02,0.02,24),ACC,0,0.335,0);}
+
+/* ---------- 3. corda bassa e fascia azzurra (y 0.33 → 0.43) ---------- */
+add(new THREE.CylinderGeometry(0.0175,0.0175,0.1,24),SCURO,0,0.385,0);
+add(new THREE.CylinderGeometry(0.0195,0.0195,0.026,24),TELA,0,0.418,0);
+corda(0.335,0.405,0.0175,9,0.0042,2);
+
+/* ---------- 4. asta: una barra d'acciaio a sezione quadrata, ritorta su se stessa e un po' storta (y 0.43 → 1.0) ---------- */
+const piega=y=>{const t=Math.min(1,Math.max(0,(y-0.43)/0.57));return [0.03*Math.sin(t*Math.PI)+0.008*Math.sin(t*Math.PI*2),0.012*Math.sin(t*Math.PI*1.4)];};   /* la barra si incurva in mezzo */
+function torci(geo,y0,giri){const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=(y-y0)*giri,[bx,bz]=piega(y);
+    p.setXYZ(i,x*Math.cos(a)-z*Math.sin(a)+bx,y,x*Math.sin(a)+z*Math.cos(a)+bz);}
+  geo.computeVertexNormals();return geo;}
+{const y0=0.43,y1=1.0,h=y1-y0,giri=Math.PI*5.5/h,L2=0.0135;
+ /* sezione quadrata con gli spigoli smussati */
+ const q=new THREE.Shape(),c=0.003;q.moveTo(-L2+c,-L2);q.lineTo(L2-c,-L2);q.lineTo(L2,-L2+c);q.lineTo(L2,L2-c);q.lineTo(L2-c,L2);q.lineTo(-L2+c,L2);q.lineTo(-L2,L2-c);q.lineTo(-L2,-L2+c);q.closePath();
+ const bar=new THREE.ExtrudeGeometry(q,{depth:h,steps:260,bevelEnabled:false});bar.rotateX(-Math.PI/2);bar.translate(0,y0,0);
+ add(torci(bar,y0,giri),ACC);
+ /* raccordi alle due fasciature */
+ for(const y of [y0,y1]){const [bx,bz]=piega(y);add(new THREE.CylinderGeometry(0.02,0.02,0.012,24),SCURO,bx,y,bz);}}
+
+/* ---------- 5. corda alta (y 1.0 → 1.09) ---------- */
+add(new THREE.CylinderGeometry(0.019,0.019,0.1,24),SCURO,0,1.045,0);
+corda(1.0,1.085,0.019,10,0.0046,7);
+
+/* ---------- 6. attacco della punta con la cartuccia laterale ---------- */
+{add(new THREE.BoxGeometry(0.05,0.05,0.03),SCURO,0,1.11,0);
+ add(new THREE.BoxGeometry(0.056,0.012,0.034),ACC,0,1.09,0);
+ for(let i=0;i<6;i++){const c=new THREE.CylinderGeometry(0.0125,0.0125,0.009,24);c.rotateZ(Math.PI/2);add(c,i%2?ACC:SCURO,-0.03-i*0.0095,1.115,0);}   /* cartuccia a dischi */
+ const tap=new THREE.CylinderGeometry(0.009,0.011,0.008,24);tap.rotateZ(Math.PI/2);add(tap,ARANCIO,-0.031-6*0.0095,1.115,0);
+ /* brache d'acciaio angolate verso la lama */
+ for(const sx of [-1,1]){const b=new THREE.BoxGeometry(0.008,0.045,0.026);const m=add(b,ACC,sx*0.026,1.15,0);m.rotation.z=sx*0.25;}}
+
+/* ---------- 7. lama: corpo dritto con piastra scura e filo d'ottone, punta ricurva (y 1.12 → 1.9) ---------- */
+{const yA=1.12,yB=1.5,yT=1.84,N=60,L=[],Rr=[];
+ const cx=y=>y<yB?0:0.08*Math.pow((y-yB)/(yT-yB),2.1);
+ const hw=y=>{if(y<yB)return 0.021-0.003*(y-yA)/(yB-yA);const s=(y-yB)/(yT-yB);return Math.max(0.0035,(0.018+0.006*Math.sin(Math.min(1,s*1.6)*Math.PI*.6))*Math.pow(1-s,0.45));};   /* corpo stretto: la piastra scura con due bordi d'acciaio; punta ricurva meno affilata */
+ for(let i=0;i<=N;i++){const y=yA+(yT-yA)*i/N,d=0.0015,sl=(cx(y+d)-cx(y-d))/(2*d),nl=Math.hypot(1,sl),nx=1/nl,ny=-sl/nl;
+   L.push([cx(y)-nx*hw(y),y-ny*hw(y)]);Rr.push([cx(y)+nx*hw(y),y+ny*hw(y)]);}
+ const sh=new THREE.Shape();sh.moveTo(L[0][0],L[0][1]);L.forEach(p=>sh.lineTo(p[0],p[1]));for(let i=Rr.length-1;i>=0;i--)sh.lineTo(Rr[i][0],Rr[i][1]);sh.closePath();
+ const eg=new THREE.ExtrudeGeometry(sh,{depth:0.006,bevelEnabled:true,bevelThickness:0.0035,bevelSize:0.005,bevelSegments:3,curveSegments:4});eg.translate(0,0,-0.003);
+ {const p=eg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<yB-0.05)continue;const s2=Math.min(1,(y-(yB-0.05))/(yT-yB+0.05)),a=0.55*s2*s2,x0=cx(y),x=p.getX(i)-x0,z=p.getZ(i);
+   p.setXYZ(i,x0+x*Math.cos(a)-z*Math.sin(a),y,x*Math.sin(a)+z*Math.cos(a)+0.03*s2*s2);}eg.computeVertexNormals();}   /* la punta si torce e si piega */
+ add(eg,ACC_LAMA);
+ /* piastra scura centrale */
+ const ps=new THREE.Shape(),pw=y=>0.016-0.003*(y-yA)/(yB-yA);ps.moveTo(-pw(yA),yA+0.01);ps.lineTo(-pw(yB),yB-0.01);ps.lineTo(0,yB+0.03);ps.lineTo(pw(yB),yB-0.01);ps.lineTo(pw(yA),yA+0.01);ps.closePath();
+ const pg=new THREE.ExtrudeGeometry(ps,{depth:0.012,bevelEnabled:true,bevelThickness:0.0015,bevelSize:0.0015,bevelSegments:1});pg.translate(0,0,-0.006);add(pg,SCURO);
+ /* filo d'ottone a onda su tutte e due le facce */
+ for(const sz of [1,-1]){const pts=[];for(let i=0;i<=60;i++){const t=i/60,y=yA+0.02+t*(yB-yA-0.01);pts.push(new THREE.Vector3(Math.sin(t*Math.PI*7)*0.008,y,sz*0.0078));}
+   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,0.0022,8,false),OTTONE);}
+ /* alette meccaniche sui bordi: blocchetto + dito piegato */
+ const aletta=(y,sx,ang,sc)=>{const g=new THREE.Group();
+   const b1=new THREE.Mesh(new THREE.BoxGeometry(0.022*sc,0.012*sc,0.012*sc),ACC);b1.position.x=sx*0.011*sc;g.add(b1);
+   const b2=new THREE.Mesh(new THREE.BoxGeometry(0.008*sc,0.03*sc,0.009*sc),ACC);b2.position.set(sx*0.022*sc,0.013*sc,0);b2.rotation.z=-sx*0.5;g.add(b2);
+   const b3=new THREE.Mesh(new THREE.BoxGeometry(0.014*sc,0.006*sc,0.007*sc),SCURO);b3.position.set(sx*0.006*sc,-0.007*sc,0);g.add(b3);
+   g.position.set(sx*(hw(y)-0.004),y,0);g.rotation.z=sx*ang;lancia.add(g);};
+ [[1.13,.45,1.9],[1.19,.5,1.8],[1.25,.55,1.65],[1.31,.6,1.45]].forEach(a=>aletta(a[0],-1,a[1],a[2]));   /* lato della cartuccia: alette rivolte in su */
+ [[1.12,-.35,1.7],[1.18,-.3,1.6],[1.255,-.25,1.45],[1.4,-.2,1.1]].forEach(a=>aletta(a[0],1,a[1],a[2]));   /* lato opposto */}
+
+scene.add(lancia);lancia.position.y=-0.95;
+/* inquadrature */
+const VISTE={intera:[-0.04,4.9],punta:[0.55,1.25],asta:[-0.2,1.3],base:[-0.72,0.9]};
+let anim=null;
+function vistaFinale(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const [ty,d]=VISTE[v];anim={ty0:ctl.target.y,ty,d0:cam.position.distanceTo(ctl.target),d,t:0};}
+function passo(){if(!anim)return;anim.t=Math.min(1,anim.t+0.04);const k=anim.t*anim.t*(3-2*anim.t),dir=cam.position.clone().sub(ctl.target).normalize();
+  ctl.target.y=anim.ty0+(anim.ty-anim.ty0)*k;cam.position.copy(ctl.target).add(dir.multiplyScalar(anim.d0+(anim.d-anim.d0)*k));if(anim.t>=1)anim=null;}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vistaFinale(b.dataset.v);});
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',size);size();
+cam.position.set(0,-0.04,4.9);ctl.target.set(0,-0.04,0);ctl.maxDistance=6;ctl.minDistance=0.3;
+renderer.setAnimationLoop(()=>{passo();ctl.update();renderer.render(scene,cam);});
+window.__pronto=true;window.__vista=vistaFinale;window.__ctl=ctl;window.__cam=cam;
+</script>
+</body>
+</html>

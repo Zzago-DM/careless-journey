@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spada di Pan Lan · prova 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#07090e;color:#e8e2d0;font-family:Georgia,serif;overflow:hidden}
+  #scena{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #scena:active{cursor:grabbing}
+  header{position:fixed;top:14px;left:0;right:0;text-align:center;pointer-events:none}
+  header b{display:block;font-size:1.15rem;letter-spacing:.12em;color:#e3c46f;text-transform:uppercase}
+  header small{opacity:.65;font-size:.85rem}
+  nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+  nav button{background:rgba(20,22,30,.85);color:#e8e2d0;border:1px solid rgba(227,196,111,.4);padding:.5rem .9rem;font:inherit;font-size:.9rem;cursor:pointer}
+  nav button.on{background:#e3c46f;color:#15120a;border-color:#e3c46f}
+  #aiuto{position:fixed;bottom:62px;left:0;right:0;text-align:center;font-size:.8rem;opacity:.55;pointer-events:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="scena"></canvas>
+<header><b>Spada di Pan Lan</b><small>prova del modello 3D</small></header>
+<div id="aiuto">Trascina per girarla · rotellina o due dita per avvicinarti</div>
+<nav>
+  <button data-v="insieme" class="on">Spada e fodero</button>
+  <button data-v="spada">Solo spada</button>
+  <button data-v="fodero">Solo fodero</button>
+  <button data-v="riposta">Nel fodero</button>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- rumore per gli intagli ---------- */
+function hash(x,y,z){let h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h);}
+function noise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,
+  u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz),l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(hash(X,Y,Z),hash(X+1,Y,Z),u),l(hash(X,Y+1,Z),hash(X+1,Y+1,Z),u),v),
+           l(l(hash(X,Y,Z+1),hash(X+1,Y,Z+1),u),l(hash(X,Y+1,Z+1),hash(X+1,Y+1,Z+1),u),v),w);}
+function fbm(x,y,z){return noise(x,y,z)*.55+noise(x*2.1,y*2.1,z*2.1)*.3+noise(x*4.3,y*4.3,z*4.3)*.15;}
+function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+
+/* ---------- scena ---------- */
+const cv=document.getElementById('scena');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090e);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,0.01,20);cam.position.set(0,-0.04,3.5);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(0,-0.06,0);ctl.enablePan=false;ctl.enableDamping=true;ctl.minDistance=0.5;ctl.maxDistance=4;
+ctl.minPolarAngle=Math.PI*0.5-0.35;ctl.maxPolarAngle=Math.PI*0.5+0.35;ctl.autoRotate=true;ctl.autoRotateSpeed=1.6;
+ctl.addEventListener('start',()=>{ctl.autoRotate=false;});
+const key=new THREE.DirectionalLight(0xfff2dc,2.2);key.position.set(1.5,2,2);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9a6cff,1.6);rim.position.set(-2,0.5,-1.5);scene.add(rim);   /* bagliore viola dell'Oscuro */
+scene.add(new THREE.AmbientLight(0xffffff,0.15));
+/* alone sul pavimento */
+{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
+ r.addColorStop(0,'rgba(140,100,255,.35)');r.addColorStop(1,'rgba(140,100,255,0)');g.fillStyle=r;g.fillRect(0,0,256,256);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.y=-0.78;scene.add(m);}
+
+/* ---------- la lama ---------- */
+const L=0.95;
+function bladeTextures(){
+  const W=128,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const m=document.createElement('canvas');m.width=W;m.height=H;const gm=m.getContext('2d');   /* G = ruvidezza, B = metallo */
+  const R=rnd(7);
+  g.fillStyle='#c9ced4';g.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){const y=R()*H,a=.03+R()*.05;g.strokeStyle=`rgba(${R()<.5?255:90},${R()<.5?255:95},${R()<.5?255:105},${a})`;g.lineWidth=1+R()*2;
+    g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=8)g.lineTo(x,y+Math.sin(x*.08+y)*6+R()*3);g.stroke();}   /* venature dell'acciaio */
+  gm.fillStyle='rgb(0,70,255)';gm.fillRect(0,0,W,H);
+  /* riga rossa lungo il centro */
+  const y0=H*.12,y1=H*.93;g.fillStyle='#8e1820';g.fillRect(W*.47,y0,W*.06,y1-y0);
+  gm.fillStyle='rgb(0,120,60)';gm.fillRect(W*.47,y0,W*.06,y1-y0);
+  /* base della lama annerita e martellata, con segni rossi */
+  const yb=H*.15;
+  for(let y=0;y<yb;y+=2)for(let x=0;x<W;x+=2){const fade=y<yb*.8?1:1-(y-yb*.8)/(yb*.2)*(.4+.6*hash(x,y,3));
+    if(hash(x*.31,y*.27,1)<fade){const v=20+hash(x,y,2)*40;g.fillStyle=`rgb(${v},${v*.95},${v})`;g.fillRect(x,y,2,2);gm.fillStyle=`rgb(0,${190+hash(x,y,5)*60},${70+hash(x,y,6)*60})`;gm.fillRect(x,y,2,2);}}
+  for(let i=0;i<34;i++){const y=R()*yb*.95,x=W*.3+R()*W*.4;g.fillStyle=`rgba(${150+R()*70},20,28,.95)`;g.fillRect(x,y,4+R()*14,2+R()*4);}   /* segni rossi */
+  for(let i=0;i<10;i++){const y=yb*(.1+i*.085);g.fillStyle='#a21c26';g.fillRect(W*.38,y,W*.24,3);g.fillRect(W*.48,y-6,3,12);}   /* incisioni */
+  const map=new THREE.CanvasTexture(c),mr=new THREE.CanvasTexture(m);map.colorSpace=THREE.SRGBColorSpace;map.flipY=mr.flipY=false;map.anisotropy=8;
+  return {map,mr};
+}
+function blade(){
+  const S=160,C=10,pos=[],uv=[],idx=[];
+  const wAt=t=>{let w=t<.88?0.0215-0.004*t/.88:0.0175;if(t>.88)w*=Math.pow(Math.max(0,1-(t-.88)/.12),.85);return w;};
+  const thAt=t=>(0.0062-0.0026*t)*(t>.88?Math.max(.15,wAt(t)/0.0175):1);
+  for(const side of [1,-1]){const base=pos.length/3;
+    for(let i=0;i<=S;i++){const t=i/S,w=wAt(t),th=thAt(t);
+      for(let j=0;j<=C;j++){const u=j/C,a=Math.abs(u*2-1);let z=th*(1-Math.pow(a,1.15));
+        if(t<.15)z+=(fbm(u*20,t*120,side)-.5)*0.0016*(1-a*.6);   /* superficie martellata della base */
+        pos.push((u*2-1)*w,t*L,z*side);uv.push(u,t);}}
+    for(let i=0;i<S;i++)for(let j=0;j<C;j++){const a=base+i*(C+1)+j,b=a+1,c=a+C+1,d=c+1;
+      if(side>0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();
+  const tx=bladeTextures();
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tx.map,roughnessMap:tx.mr,metalnessMap:tx.mr,roughness:1,metalness:1,side:THREE.DoubleSide}));
+}
+
+/* ---------- elsa nera intagliata ---------- */
+function hilt(){
+  const H0=0.0,H1=-0.46,segY=220,segR=64;
+  const g=new THREE.CylinderGeometry(1,1,1,segR,segY,false);g.translate(0,-0.5,0);
+  const p=g.attributes.position,col=[];
+  const prof=y=>{ /* y da 0 a -0.46 */
+    if(y>-0.012)return 0.010+ (0.024-0.010)*(-y/0.012);           /* attacco con la lama */
+    if(y>-0.085){const k=(-y-0.012)/0.073;return 0.024+0.006*Math.sin(k*Math.PI)-0.006*k;} /* collare nodoso */
+    if(y>-0.39){const k=(-y-0.085)/0.305;return 0.0165+0.0022*Math.sin(k*Math.PI);}          /* impugnatura */
+    if(y>-0.425){const k=(-y-0.39)/0.035;return 0.0165+0.0075*Math.sin(k*Math.PI/2);}   /* pomolo */
+    {const k=Math.min(1,(-y-0.425)/0.035);return Math.max(0.0015,0.024*Math.sqrt(1-k*k));}};   /* cima arrotondata */
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),yy=p.getY(i),y=yy*(H0-H1)*-1*-1;
+    const Y=yy*(H0-H1),th=Math.atan2(z,x),r0=prof(Y);
+    let k=1;
+    if(Y>-0.085){k+=0.32*(fbm(Math.cos(th)*3,Y*90,Math.sin(th)*3)-.5)+0.12*Math.pow(Math.max(0,Math.sin(th*5+Y*60)),3);}          /* nodi del collare */
+    else if(Y>-0.39){const sp=Math.pow(Math.max(0,Math.sin(th*3-Y*55)),2.5),sp2=Math.pow(Math.max(0,Math.sin(th*2+Y*38+1.3)),4);
+      k+=0.16*sp+0.1*sp2+0.12*(fbm(Math.cos(th)*2.5,Y*70,Math.sin(th)*2.5)-.5);}                                                      /* radici attorcigliate */
+    else{k+=0.28*(fbm(Math.cos(th)*2.5,Y*80,Math.sin(th)*2.5)-.5)+0.1*Math.pow(Math.max(0,Math.sin(th*4-Y*50)),3);}                   /* pomolo scolpito */
+    const r=r0*k;p.setXYZ(i,Math.cos(th)*r,Y,Math.sin(th)*r*0.82);
+    const d=Math.min(1,Math.max(0,(k-0.88)/0.3));col.push(0.012+0.022*(1-d),0.011,0.013);   /* incavi rosso scuro, rilievi neri */
+  }
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.25,envMapIntensity:.7}));
+}
+
+/* ---------- fodero ---------- */
+function woodTexture(){
+  const W=256,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=rnd(11);
+  const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#5a2016');gr.addColorStop(.5,'#8a3624');gr.addColorStop(1,'#5a2016');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let i=0;i<180;i++){const x=R()*W,a=.05+R()*.12;g.strokeStyle=R()<.5?`rgba(40,8,4,${a})`:`rgba(190,80,50,${a*.7})`;g.lineWidth=.6+R()*2.2;
+    g.beginPath();g.moveTo(x,0);for(let y=0;y<=H;y+=40)g.lineTo(x+Math.sin(y*.004+i)*6+R()*1.5,y);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+function scabbard(){
+  const grp=new THREE.Group(),Ls=1.0;
+  const aAt=y=>0.031-0.004*(-y/Ls),bAt=y=>0.0185-0.002*(-y/Ls);
+  const g=new THREE.CylinderGeometry(1,1,Ls,64,120,false);g.translate(0,-Ls/2,0);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),th=Math.atan2(p.getZ(i),p.getX(i));let a=aAt(y),b=bAt(y);
+    const e=-y>Ls-0.03?Math.sqrt(Math.max(0,1-Math.pow((-y-(Ls-0.03))/0.03,2))):1;   /* punta arrotondata */
+    p.setXYZ(i,Math.cos(th)*a*e,y,Math.sin(th)*b*e);}
+  g.computeVertexNormals();
+  grp.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:woodTexture(),roughness:.38,metalness:0,clearcoat:1})));
+  const nero=new THREE.MeshStandardMaterial({color:0x0e0c0e,roughness:.32,metalness:.35,envMapIntensity:.8});
+  /* puntale e imboccatura neri, con superficie irregolare */
+  function fascia(y0,y1,s,seed){const fg=new THREE.CylinderGeometry(1,1,y0-y1,64,40,false);fg.translate(0,(y0+y1)/2,0);const q=fg.attributes.position;
+    for(let i=0;i<q.count;i++){const y=q.getY(i),th=Math.atan2(q.getZ(i),q.getX(i)),k=s+0.06*(fbm(Math.cos(th)*3,y*60,seed)-.5);
+      let e=1;if(-y>Ls-0.03)e=Math.sqrt(Math.max(0.02,1-Math.pow((-y-(Ls-0.03))/0.03,2)));
+      q.setXYZ(i,Math.cos(th)*aAt(y)*k*e,y,Math.sin(th)*bAt(y)*k*e);}
+    fg.computeVertexNormals();return new THREE.Mesh(fg,nero);}
+  grp.add(fascia(0.004,-0.03,1.07,1));grp.add(fascia(-0.93,-1.0005,1.06,2));
+  const bocca=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:0x050405}));bocca.scale.set(0.022,0.0075,1);bocca.rotation.x=-Math.PI/2;bocca.position.y=0.0045;grp.add(bocca);
+  /* radici nere che scendono dall'imboccatura e salgono dal puntale */
+  const R=rnd(23);
+  function radice(y0,dir,len,th0,r,rami){const pts=[];let th=th0,y=y0;const n=Math.max(4,Math.round(len/0.012));
+    for(let i=0;i<=n;i++){const s=1.0;pts.push(new THREE.Vector3(Math.cos(th)*aAt(y)*s,y,Math.sin(th)*bAt(y)*s));th+=(R()-.5)*0.38;y+=dir*len/n;}
+    const curve=new THREE.CatmullRomCurve3(pts),tg=new THREE.TubeGeometry(curve,n*6,r,8,false);
+    const q=tg.attributes.position;   /* la radice si assottiglia verso la fine */
+    for(let i=0;i<q.count;i++){const seg=Math.floor(i/9)/(n*6),c=curve.getPoint(Math.min(1,seg)),v=new THREE.Vector3(q.getX(i),q.getY(i),q.getZ(i)).sub(c).multiplyScalar(1-0.75*seg);q.setXYZ(i,c.x+v.x,c.y+v.y,c.z+v.z);}
+    tg.computeVertexNormals();grp.add(new THREE.Mesh(tg,nero));
+    if(rami>0)for(let k=0;k<rami;k++){const f=.25+R()*.5,pt=pts[Math.floor(f*n)];radice(pt.y,dir,len*(1-f)*(.5+R()*.5),Math.atan2(pt.z/bAt(pt.y),pt.x/aAt(pt.y))+(R()<.5?-1:1)*.3,r*.7,rami-1);}
+  }
+  for(let i=0;i<6;i++)radice(-0.02,-1,0.12+R()*0.22,i/6*Math.PI*2+R()*.4,0.0048,2);
+  for(let i=0;i<5;i++)radice(-0.94,1,0.07+R()*0.12,i/5*Math.PI*2+R()*.4,0.0044,1);
+  return grp;
+}
+
+/* ---------- montaggio ---------- */
+const spada=new THREE.Group();spada.add(blade());spada.add(hilt());
+const fodero=scabbard();
+scene.add(spada,fodero);
+/* elsa in alto e punta in basso, come un'arma esposta; tutto centrato in verticale */
+spada.rotation.z=Math.PI;
+function vistaFinale(v){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  spada.visible=v!=='fodero';fodero.visible=v!=='spada';
+  if(v==='insieme'){spada.position.set(-0.08,0.245,0);fodero.position.set(0.08,0.5,0);}
+  if(v==='spada'){spada.position.set(0,0.245,0);}
+  if(v==='fodero'){fodero.position.set(0,0.5,0);}
+  if(v==='riposta'){spada.position.set(0,0.27,0);fodero.position.set(0,0.27,0);}
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vistaFinale(b.dataset.v);});
+vistaFinale('insieme');
+
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  cam.position.setLength(w<h?4.2:3.5);}
+addEventListener('resize',size);size();
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,cam);});
+window.__pronto=true;window.__vista=vistaFinale;window.__ctl=ctl;window.__cam=cam;
+</script>
+</body>
+</html>
