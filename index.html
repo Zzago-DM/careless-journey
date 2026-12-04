@@ -5,7 +5,7 @@
    Se nessuno ha ancora scelto, vale quella adatta al dispositivo. Nella leggera: niente animazioni, temi, effetti e suoni (vedi js/novita.js e css/39-leggero.css). */
 try{(function(){var L=localStorage,h=document.documentElement,d=L.getItem("tcj-dispositivo"),tel=false;
 try{tel=matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){}
-var lg=d?d==="telefono":tel;window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;
+var lg=d?d==="telefono":tel;window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
 if(lg){h.setAttribute("data-leggero","");
  /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
  var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
@@ -25,7 +25,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="07a20439";
+var TCJ_VERSIONE="994fee47";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -112,9 +112,9 @@ var TCJ_VERSIONE="07a20439";
   <div id="introHint">Clicca per entrare</div>
   <button id="introSkip" type="button">Salta ›</button>
 </div>
-<script src="js/novita.js?v=0d0754d0"></script>
+<script src="js/novita.js?v=ee344ee4"></script>
 <script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno */
-if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=6f82d441"><\/script>');</script>
+if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/intro.js?v=6f82d441"><\/script>');</script>
 
 <div class="stars"></div>
 <div class="pwo" id="pwo">
@@ -179,7 +179,7 @@ if(!window.TCJ_LEGGERO)document.write('<script src="js/intro.js?v=6f82d441"><\/s
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=5cfa80fd"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=b8f7f028"></script>
+<script src="js/area-giocatori.js?v=743c0b89"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/sblocco-zone.js?v=c8c202a6"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>

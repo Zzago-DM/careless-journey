@@ -599,6 +599,9 @@ function mSetZm(v){let o={};try{o=JSON.parse(localStorage.getItem("tcj_bg_master
 document.documentElement.setAttribute("data-zm",mZm());
 /* ==== Suoni: interruttore ==== */
 function sfxOn(){if(window.TCJ_LEGGERO)return false;try{return localStorage.getItem("tcj_sfx")!=="0"}catch(e){return true}} /* versione leggera: niente suoni */
+function introOn(){try{return localStorage.getItem("tcj-intro")!=="0"}catch(e){return true}}
+/* animazione d'apertura: spenta, il sito non la scarica nemmeno (vale dalla prossima apertura) */
+function introToggle(){try{localStorage.setItem("tcj-intro",introOn()?"0":"1")}catch(e){}slRender();}
 function sfxToggle(){try{localStorage.setItem("tcj_sfx",sfxOn()?"0":"1")}catch(e){}slRender();if(sfxOn())sfxPlay("on");}
 function sfxPlay(n,a){try{if(window.__sfx&&window.__sfx[n])window.__sfx[n](a)}catch(e){}}
 
@@ -883,6 +886,7 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  /* 3. Effetti e suoni (non nella versione leggera) */
  if(!LG){let fx='';
   fx+=sw("Suoni","Effetti sonori del sito",sfxOn(),"sfxToggle()");
+  fx+=sw("Animazione d'apertura",introOn()?"Il mondo che esplode all'apertura del sito":"Spenta: il sito si apre subito, più leggero",introOn(),"introToggle()");
   if(!TRU)fx+=sw("Effetti laterali",(act||mThemeActive())?"Particelle animate ai lati della pagina":"Visibili quando un personaggio è attivo",fxOn(),"fxToggle()");
   if(typeof bgfxOn==="function")fx+=sw("Particelle di sfondo","Scintille che scendono lungo la pagina",bgfxOn(),"bgfxToggle()");
   if(typeof maelQRiga==="function")fx+=maelQRiga();

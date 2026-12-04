@@ -50,7 +50,7 @@
 
   /* nella versione leggera niente animazione d'apertura (e nemmeno dopo un cambio di versione dal menu) */
   var noIntro = false; try { noIntro = sessionStorage.getItem("tcj-no-intro") === "1"; sessionStorage.removeItem("tcj-no-intro"); } catch(e){}
-  if(leggero || noIntro){ var it = document.getElementById("intro"); if(it) it.remove(); }
+  if(leggero || noIntro || window.TCJ_NO_INTRO){ var it = document.getElementById("intro"); if(it) it.remove(); }   /* anche se lo Slayer ha spento l'animazione d'apertura (menu ⚔ Slayer › Effetti e suoni) */
   /* …e i disegni SVG animati (bagliori sulla mappa, nuvole, rotta della nave) restano fermi:
      fermo il loro orologio appena compaiono, anche quelli aggiunti dopo (l'isola del Maelstrom non è SVG animato, resta com'è) */
   if(leggero){
