@@ -463,7 +463,7 @@
     var m = sonoMaster(), cur = window.grLotta();
     var h = '<span class="gr-lotta-t">Combattimento contro</span>' + LOTTE.map(function(x){
       return '<button type="button" data-l="' + x[0] + '" class="' + (cur === x[0] ? "on " : "") + x[0] + '"' + (m ? "" : " disabled") + ' aria-pressed="' + (cur === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</button>';
-    }).join("") + (m ? "" : '<small class="gr-lotta-n">' + (cur ? "lo sceglie il Master" : "nessun combattimento in corso") + '</small>');
+    }).join("") + '<small class="gr-lotta-n">' + (m ? (cur ? "⚔ scontro in corso · ritocca per chiuderlo" : "tocca per iniziare lo scontro") : (cur ? "⚔ scontro in corso" : "nessun combattimento in corso")) + '</small>';
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
     box.classList.toggle("master", m);
   }
@@ -478,8 +478,15 @@
   document.addEventListener("click", function(e){
     var x = e.target.closest && e.target.closest(".gr-lotta button[data-l]"); if(!x || !sonoMaster()) return;
     var v = x.getAttribute("data-l"); if(window.grLotta() === v) v = "";   /* ripremere spegne */
-    lottaLoc = v; rendiLotta();
-    modifica(tokMaster(), function(d){ d.lotta = v; return "Gruppo · combattimento " + (v === "beh" ? "contro un Behemoth" : v === "npc" ? "contro NPC" : "concluso"); })
+    lottaLoc = v; rendiLotta(); try { rendiPop(); rendiIni(); } catch(e){}
+    /* scegliere contro chi si combatte ACCENDE lo scontro (iniziativa sempre in vista); spegnerlo lo chiude */
+    modifica(tokMaster(), function(d){
+      d.lotta = v;
+      var J = d.ini && typeof d.ini === "object" ? d.ini : (d.ini = { L: [], cur: "", giro: 1 });
+      J.on = !!v; if(!Array.isArray(J.L)) J.L = [];
+      if(v && !J.cur) iniAvanti(J);
+      return "Gruppo · combattimento " + (v === "beh" ? "contro un Behemoth" : v === "npc" ? "contro NPC" : "concluso");
+    })
       .then(function(){ lottaLoc = null; rendiLotta(); }).catch(function(){ lottaLoc = null; rendiLotta(); condivisione("rete"); });
   });
 
@@ -565,7 +572,7 @@
   function rendiPop(){
     var I = iniDoc(), m = sonoMaster(), ord = iniLista(I).filter(function(x){ return x.v != null && (m || !x.nas); });
     var p = $("gi-pop"), scheda = !!window.TCJ_PAGINA_SCHEDA;
-    var acceso = !!(doc && doc.ini && doc.ini.on) || !!(iniLoc && iniLoc.on);
+    var acceso = iniLoc ? !!iniLoc.on : lottaLoc !== null ? !!lottaLoc : !!(doc && doc.ini && doc.ini.on);
     document.documentElement.classList.toggle("gi-scontro", acceso);
     if(!acceso){ if(p) p.hidden = true; document.documentElement.removeAttribute("data-gi-pos"); return; }
     if(!p){

@@ -207,3 +207,5 @@
 #trd-btn.bk-btn:hover{background:var(--ice);color:var(--bg);border-color:var(--ice);box-shadow:0 0 22px rgba(126,200,227,.35)}
 a#scheda-btn.bk-btn{display:inline-flex;align-items:center;text-decoration:none;color:#c9b3ff;border-color:rgba(136,96,208,.6)}
 a#scheda-btn.bk-btn:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box-shadow:0 0 22px rgba(136,96,208,.4)}
+/* le note personali sull'arma non servono più: le abilità mostrano testo e tiri (5/12). I dati restano salvati. */
+#sc-abil{display:none!important}
