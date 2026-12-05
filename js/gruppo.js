@@ -419,8 +419,6 @@
   /* =================== Tiri di dado (sito della scheda) ===================
      Ogni tiro fatto nella scheda va in stato.json, nella riga del personaggio (campo «tiri», gli ultimi 4),
      e compare nel quadro del gruppo sotto il suo nome: cosa ha tirato, il risultato e quando. */
-  /* icone fisse nel quadro (vincono sul ritratto inviato dalla scheda): Asonnes col cappuccio, dalla vista a 360° */
-  var ICONA = { asonnes: "https://zzago-dm.github.io/careless-journey/media/asonnes-icona.webp?v=1" };
   function tiriCard(card, tiri){
     var box = card.querySelector(".gr-tiri");
     tiri = Array.isArray(tiri) ? tiri.slice(-4).reverse() : [];
@@ -452,7 +450,7 @@
     var vuota = !d;
     card.classList.toggle("vuota", vuota);
     card.style.setProperty("--c", EL_C[(d && d.el) || elDi(k)] || EL_C.neutro);
-    var img = card.querySelector(".gr-av img"), src = ICONA[k] || (d && d.img ? d.img : "");
+    var img = card.querySelector(".gr-av img"), src = d && d.img ? d.img : "";
     if(img.getAttribute("src") !== src){ if(src) img.setAttribute("src", src); else img.removeAttribute("src"); }
     card.querySelector(".gr-av").classList.toggle("conimg", !!src);
     var meta = card.querySelector(".gr-meta");
