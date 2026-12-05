@@ -988,6 +988,9 @@
     } else suono("tick");
     scriviStati(a, tk);
   }
+  /* a terra (0 PV): tutti gli stati e i token spariscono subito (js/atterrato.js) */
+  window.grAzzeraStati = function(){ try { scriviStati([], {}); } catch(e){} };
+  window.grScontroAcceso = function(){ return !!(doc && doc.ini && doc.ini.on); };
   function immune(f, on, k){
     var tk = leggiTok(), v = tk[f] || { n: 0, im: 0, im2: 0 }; v[k === 2 ? "im2" : "im"] = on ? 1 : 0; tk[f] = v;
     var a = leggiStati();
