@@ -400,3 +400,42 @@
 @keyframes grLottaLuce{0%,100%{box-shadow:0 0 6px var(--gl)}50%{box-shadow:0 0 18px var(--gl),0 0 2px var(--gl) inset}}
 .gr-lotta-n{font-family:inherit;font-size:.72rem;color:var(--text2,#b9ad92);opacity:.7;font-style:italic}
 @media(prefers-reduced-motion:reduce){.gr-lotta button.on{animation:none;box-shadow:0 0 10px var(--gl)}}
+/* 🎯 iniziativa: fila di ritratti quadrati, chi è di turno si illumina */
+.gr-ini{margin:0 0 .9rem;padding:.6rem .7rem .7rem;border:1px solid rgba(201,168,76,.18);border-radius:12px;background:rgba(0,0,0,.18)}
+.gi-testa{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.5rem;font-family:"Cinzel",serif}
+.gi-t{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold,#c9a84c)}
+.gi-giro{font-size:.72rem;color:var(--text2,#b9ad92);padding:.1rem .5rem;border:1px solid rgba(201,168,76,.2);border-radius:999px}
+.gi-mas{display:flex;flex-wrap:wrap;gap:.3rem;margin-left:auto}
+.gi-b{padding:.3rem .65rem;border-radius:8px;border:1px solid rgba(201,168,76,.3);background:rgba(255,255,255,.04);color:var(--text,#eee);font:inherit;font-size:.76rem;cursor:pointer}
+.gi-b:hover{border-color:var(--gold,#c9a84c)}
+.gi-fine{background:rgba(80,170,90,.25);border-color:#6fc27a;color:#fff;animation:grLottaLuce 2.4s ease-in-out infinite;--gl:rgba(110,210,120,.5)}
+.gi-via{opacity:.75}
+.gi-fila{display:flex;gap:.55rem;list-style:none;margin:0;padding:1rem .1rem .2rem;overflow-x:auto;scrollbar-width:thin}
+.gi-p{position:relative;flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:.2rem;opacity:.78;transition:opacity .3s,transform .3s}
+.gi-p.senza{opacity:.45}
+.gi-p.nas{opacity:.4;filter:grayscale(.6)}
+.gi-f{width:76px;height:76px;border-radius:10px;overflow:hidden;border:2px solid var(--c,rgba(201,168,76,.35));background:#14110b;display:flex;align-items:center;justify-content:center;transition:box-shadow .35s,border-color .35s}
+.gi-p.beh .gi-f{border-color:#c4582f}
+.gi-p.npc .gi-f{border-color:#5f86c6}
+.gi-f img{width:100%;height:100%;object-fit:cover;display:block}
+.gi-f .gi-beh{object-fit:contain;background:radial-gradient(circle,#2a1d12,#0d0a07)}
+.gi-in{font-family:"Cinzel",serif;font-size:1.9rem;color:var(--c,#c9a84c)}
+.gi-in.npc{color:#8fb2ec}
+.gi-p.cur{opacity:1;transform:translateY(-3px)}
+.gi-p.cur .gi-f{border-color:#ffd56a;animation:giLuce 2.2s ease-in-out infinite}
+@keyframes giLuce{0%,100%{box-shadow:0 0 8px rgba(255,213,106,.55)}50%{box-shadow:0 0 22px rgba(255,213,106,.9),0 0 4px rgba(255,213,106,.6) inset}}
+.gi-p.dopo .gi-f{box-shadow:0 0 0 1px rgba(255,213,106,.35)}
+.gi-p.dopo::after{content:"dopo";position:absolute;top:-.95rem;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,213,106,.7)}
+.gi-p.cur::after{content:"tocca a lui";position:absolute;top:-1.05rem;white-space:nowrap;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:#ffd56a}
+.gi-v,.gi-in-v{min-width:2.4rem;padding:.08rem .4rem;border-radius:6px;border:1px solid rgba(201,168,76,.3);background:rgba(0,0,0,.35);color:var(--text,#eee);font-family:"Cinzel",serif;font-size:.9rem;text-align:center}
+.gi-v:not(:disabled){cursor:pointer}.gi-v:not(:disabled):hover{border-color:var(--gold,#c9a84c)}
+.gi-v:disabled{border-color:transparent;background:none}
+.gi-in-v{width:3rem}
+.gi-n{font-size:.72rem;color:var(--text2,#b9ad92);max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi-d{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:6px;border:0;background:rgba(0,0,0,.6);cursor:pointer;font-size:.8rem;padding:0}
+.gi-mx{position:absolute;top:2px;left:2px;right:2px;display:flex;justify-content:space-between}
+.gi-mx button,.gi-qui{width:22px;height:22px;border-radius:6px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:.7rem;cursor:pointer;padding:0}
+.gi-qui{position:absolute;bottom:2.3rem;right:2px;color:#ffd56a}
+.gi-p:not(:hover) .gi-mx,.gi-p:not(:hover) .gi-qui{opacity:.35}
+@media(max-width:760px){.gi-p{width:68px}.gi-f{width:62px;height:62px}.gi-mas{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.gi-p.cur .gi-f,.gi-fine{animation:none}}
