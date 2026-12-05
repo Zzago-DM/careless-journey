@@ -192,32 +192,38 @@ vistaFinale('insieme');
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   cam.position.setLength(w<h?4.2:3.5);}
 addEventListener('resize',size);size();
-/* ---------- «sul ripiano»: l'arma appoggiata in orizzontale su una mensola (vista ferma, il sito della scheda la apre in grande al tocco) ---------- */
+/* ---------- «a muro»: l'arma appesa a una parete di legno (vista ferma, il sito della scheda la apre in grande al tocco) ---------- */
 if(/[?&]ripiano\b/.test(location.search)){
-  const pezzi=[spada,fodero], g=new THREE.Group(); scene.add(g); pezzi.forEach(o=>g.attach(o));
+  const pezzi=[spada,fodero], g=new THREE.Group(); scene.add(g);
   scene.children.forEach(o=>{ if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry') o.visible=false; });   /* via l'alone sul pavimento */
-  let bb=new THREE.Box3().setFromObject(g), c=bb.getCenter(new THREE.Vector3()); pezzi.forEach(o=>o.position.sub(c));
-  g.rotation.set(-1.5,0,-Math.PI/2);   /* sdraiata sulla mensola, vista un po' dall'alto */
-  g.updateMatrixWorld(true); bb=new THREE.Box3().setFromObject(g); const sz=bb.getSize(new THREE.Vector3());
-  /* mensola di legno con due staffe */
-  const wc=document.createElement('canvas');wc.width=512;wc.height=64;const wg=wc.getContext('2d');
-  wg.fillStyle='#3b2414';wg.fillRect(0,0,512,64);
-  for(let i=0;i<46;i++){wg.strokeStyle='rgba('+(i%2?'30,18,8':'120,82,48')+','+(0.12+Math.random()*0.18)+')';wg.lineWidth=1+Math.random()*2;wg.beginPath();const y=Math.random()*64;wg.moveTo(0,y);for(let x=0;x<=512;x+=32)wg.lineTo(x,y+Math.sin(x/40+i)*2.5);wg.stroke();}
-  const wt=new THREE.CanvasTexture(wc); wt.colorSpace=THREE.SRGBColorSpace; const legno=new THREE.MeshStandardMaterial({map:wt,color:0x9a7a5a,roughness:.82,metalness:0,envMapIntensity:.35});
-  const L=sz.x*1.12, zc=(bb.min.z+bb.max.z)/2, mens=new THREE.Mesh(new THREE.BoxGeometry(L,0.045,sz.z+0.16),legno);
-  const yb=bb.min.y-0.025; mens.position.set(0,yb,zc); scene.add(mens);
-  const ferro=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.5,metalness:.8});
-  [-1,1].forEach(s=>{const st=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.16,0.03),ferro);st.position.set(s*L*0.36,yb-0.1,-0.05);scene.add(st);});
-  const ombra=new THREE.Mesh(new THREE.PlaneGeometry(L*0.95,0.2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));ombra.rotation.x=-Math.PI/2;ombra.position.set(0,yb+0.024,0.01);scene.add(ombra);
+  pezzi.forEach(o=>g.attach(o)); g.rotation.set(0,0,-Math.PI/2);   /* spada e fodero in orizzontale, uno sopra l'altro */
+  g.updateMatrixWorld(true); let bb=new THREE.Box3().setFromObject(g); const c=bb.getCenter(new THREE.Vector3()); g.position.sub(c); g.updateMatrixWorld(true);
+  bb=new THREE.Box3().setFromObject(g); const sz=bb.getSize(new THREE.Vector3());
+  /* parete: assi di legno scuro in verticale */
+  const pc=document.createElement('canvas');pc.width=1024;pc.height=512;const pg=pc.getContext('2d');
+  const assi=9; for(let i=0;i<assi;i++){ const x=i*1024/assi, w=1024/assi; const t=58+Math.random()*18; pg.fillStyle='rgb('+(t+30)+','+(t+12)+','+(t-6)+')'; pg.fillRect(x,0,w,512);
+    for(let v=0;v<26;v++){ pg.strokeStyle='rgba('+(Math.random()<.5?'0,0,0':'90,62,36')+','+(0.08+Math.random()*0.14)+')'; pg.lineWidth=1+Math.random()*1.6; pg.beginPath(); const xx=x+Math.random()*w; pg.moveTo(xx,0); for(let y=0;y<=512;y+=32) pg.lineTo(xx+Math.sin(y/60+v)*3,y); pg.stroke(); }
+    pg.fillStyle='rgba(0,0,0,.55)'; pg.fillRect(x,0,2,512); }
+  const pt=new THREE.CanvasTexture(pc); pt.colorSpace=THREE.SRGBColorSpace;
+  const W=Math.max(sz.x*1.6,sz.y*2.2), H=Math.max(sz.y*1.9,sz.x*0.6);
+  const parete=new THREE.Mesh(new THREE.PlaneGeometry(W*1.6,H*1.6),new THREE.MeshStandardMaterial({map:pt,color:0xd8b090,roughness:.88,metalness:0,envMapIntensity:.35}));
+  const zp=bb.min.z-0.035; parete.position.set(0,0,zp); scene.add(parete);
+  /* ombra morbida dell'arma sulla parete */
+  const oc=document.createElement('canvas');oc.width=oc.height=128;{const o=oc.getContext('2d'),r=o.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=r;o.fillRect(0,0,128,128);}
+  const ombra=new THREE.Mesh(new THREE.PlaneGeometry(sz.x*1.05,Math.max(sz.y*1.05,0.12)),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(oc),transparent:true,depthWrite:false}));
+  ombra.position.set(0.02,-0.03,zp+0.002); scene.add(ombra);
+  /* ganci di ferro che reggono l'arma: due sotto ogni pezzo (per le lame uno sotto ciascuna testa) */
+  function GANCI(){ const r=[]; pezzi.forEach(o=>{ const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), cx=(b.min.x+b.max.x)/2;
+    if(false) r.push([cx,b.max.y-s.y*0.36]); else { r.push([cx-s.x*0.3,b.min.y-0.013]); r.push([cx+s.x*0.3,b.min.y-0.013]); } }); return r; }
+  const ferro=new THREE.MeshStandardMaterial({color:0x2c2824,roughness:.45,metalness:.85});
+  GANCI().forEach(p=>{ const gx=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,(bb.max.z-zp)+0.03,12),ferro); gx.rotation.x=Math.PI/2; gx.position.set(p[0],p[1],(zp+bb.max.z)/2); scene.add(gx);
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.01,16),ferro); b.rotation.x=Math.PI/2; b.position.set(p[0],p[1],zp+0.006); scene.add(b); });
   ctl.enabled=false; ctl.autoRotate=false;
   function inquadra(){ const a=innerWidth/Math.max(1,innerHeight), f=THREE.MathUtils.degToRad(cam.fov/2);
-    const dw=(L*0.58)/Math.tan(f)/a, dh=(sz.y*0.9+0.25)/Math.tan(f); const d=Math.max(dw,dh);
-    cam.position.set(0,yb+0.1+d*0.3,d); cam.lookAt(0,(yb+bb.max.y)/2,0); ctl.target.set(0,(yb+bb.max.y)/2,0); }
+    const d=Math.max((sz.x*0.62)/Math.tan(f)/a,(sz.y*0.62)/Math.tan(f))+bb.max.z;
+    cam.position.set(0,0,d); cam.lookAt(0,0,0); ctl.target.set(0,0,0); }
   inquadra(); addEventListener('resize',()=>setTimeout(inquadra,30));
 }
-/* ---------- effetti dell'elemento del Nucleo d'attacco (li chiede il sito della scheda) ----------
-   Ardente: braci che salgono · Glaciale: brina e scintille di ghiaccio che scendono · Folgorante: archi e scintille
-   Terrestre: polvere e frammenti che orbitano · Radiante: luci che fluttuano verso l'alto · Oscuro: fumo viola scuro */
 const EFX=(function(){
   const pezzi=[spada,fodero], N=260;
   const spr=document.createElement('canvas');spr.width=spr.height=64;{const g=spr.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);}
