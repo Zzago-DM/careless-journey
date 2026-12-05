@@ -370,7 +370,7 @@ function testoAtb(S){
   const E = eff(S);
   const bon = T.st === "FOR" ? E.bFOR : E.bDES;           /* danni */
   const AB = abilDi(S);
-  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>contro un Behemoth</i>\n" + rigaStati(S);
+  let t = "⚔ <b>" + h(S.nome) + "</b> · " + h(D.arma) + " liv. " + D.lvl + " · <i>" + (S.npc ? "contro umanoidi · sempre mirato · per colpire CD 13" : "contro un Behemoth") + "</i>\n" + rigaStati(S);
   if(AB){
     t += "✨ <b>" + h(AB.n) + "</b> · costa 3 cariche\n";
     if(AB.nota) t += "<i>" + h(AB.nota) + "</i>\n";
@@ -454,7 +454,7 @@ function tastieraAtt(S, chiave){
   const AB = abilDi(S);
   if(S.mod === "b" && AB && AB.nodmg){ R.push([b("✖ Chiudi", "chiudi")]); return { inline_keyboard: R }; }
   if(S.mod === "b"){
-    if(!AB) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
+    if(!AB && !S.npc) R.push([b(v(S.tipo === "mir") + "Mirato", "t-mir"), b(v(S.tipo === "lac") + "Lacerante", "t-lac"), b(v(S.tipo === "sto") + "Stordente", "t-sto")]);
     if(S.tipo === "sto") R.push([b(v(S.testa) + "Sulla testa (stordimento +50%)", "testa")]);
     R.push([b(v(S.el === 1) + "Opposto +25%", "el"), b(v(S.el !== 1 && S.el !== -1) + "Neutro ±0%", "neu"), b(v(S.el === -1) + "Stesso −25%", "els")]);
     if(AB && AB.quad) R.push([1, 2, 3, 4, 5, 6].map((n) => b(v((S.quad == null ? 6 : S.quad) === n) + n, "q-" + n)));
@@ -498,6 +498,8 @@ async function attacco(env, m, mod, arg){
   const st = await statiAttuali(env, io, sc);
   const S = { k: io, st: st, ext: 0, u: m.from.id, nome: nomePg(io), mod: mod, d: D, tipo: ARMI[D.arma].tipi[0], testa: false, pot: false, el: 0, cel: [], flat: 0, pct: 0, arma: "princ", sup: supporto(sc, D.lvl) };
   opzioni(S, arg);
+  /* contro umanoidi (dal 5/12): come contro un Behemoth (celle, elemento, modificatori dell'arma) ma sempre MIRATO; per colpire CD 13 */
+  if(mod === "p" && S.arma !== "supp"){ S.mod = "b"; S.npc = true; S.tipo = "mir"; S.testa = false; }
   const chiave = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   if(mod === "menu"){
     const r0 = await rispondi(env, m, "✨ <b>Abilità di " + h(S.nome) + "</b> · " + h(D.arma) + "\nOgni abilità costa 3 cariche. Tocca quella che usi:", { reply_markup: tastieraAtt(S, chiave) });
@@ -570,7 +572,7 @@ async function premuto(env, q){
   }
   if(a.indexOf("ab-") === 0 || a.indexOf("qa-") === 0){
     if(a.indexOf("qa-") === 0) S.quad = parseInt(a.slice(3), 10); else S.abil = a.slice(3);
-    S.mod = "b"; const AB = abilDi(S); if(AB.tipo) S.tipo = AB.tipo; S.pot = !!AB.pot;
+    S.mod = "b"; const AB = abilDi(S); if(AB.tipo) S.tipo = S.npc ? "mir" : AB.tipo; S.pot = !!AB.pot;
     nuoviDadi(S);
     await contaTiro(env, { chat: msg.chat, from: q.from });
   }
@@ -594,7 +596,7 @@ async function premuto(env, q){
   }
   else if(a.indexOf("q-") === 0) S.quad = parseInt(a.slice(2), 10);
   else if(a === "ritira"){ nuoviDadi(S); S.ext = 0; await contaTiro(env, { chat: msg.chat, from: q.from }); }
-  else if(a.indexOf("t-") === 0){ S.tipo = a.slice(2); if(S.tipo !== "sto") S.testa = false; }
+  else if(a.indexOf("t-") === 0){ if(!S.npc){ S.tipo = a.slice(2); if(S.tipo !== "sto") S.testa = false; } }
   else if(a === "testa") S.testa = !S.testa;
   else if(a === "pot") S.pot = !S.pot;
   else if(a === "el") S.el = 1;
@@ -648,7 +650,7 @@ async function premutoD20(env, q){
 const COMANDI = [
   ["attacco", "Danni secondo il combattimento scelto dal Master (Behemoth o NPC)"],
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
-  ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
+  ["attply", "Contro umani o player: sempre mirato, con celle (/attply supporto per pistola o arco)"],
   ["attsup", "Danni con pistola o arco contro un umano o un player"],
   ["attfre", "Attacco contro un Behemoth in Frenesia (modificatore FOR +8, niente celle)"],
   ["att", "Attacco con la sola arma: dadi puri, senza modificatori"],
