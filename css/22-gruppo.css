@@ -387,3 +387,16 @@
 .gr-tiri-ctl button:hover{border-color:var(--gold);color:var(--gold)}
 .gr-tiri-ctl button[data-a=via]:hover{border-color:#e06a4c;color:#e06a4c}
 .gr-board.tiri-nascosti .gr-tiri{display:none}
+/* tipo di combattimento: Behemoth o NPC (sceglie il Master, i player lo vedono acceso) */
+.gr-lotta{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:0 0 .7rem;font-family:"Cinzel",serif}
+.gr-lotta-t{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text2,#b9ad92)}
+.gr-lotta button{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .85rem;border-radius:999px;border:1px solid rgba(201,168,76,.28);background:rgba(255,255,255,.03);color:var(--text2,#b9ad92);font:inherit;font-size:.85rem;opacity:.55;transition:opacity .25s,box-shadow .35s,background .35s,color .25s}
+.gr-lotta.master button{cursor:pointer;opacity:.8}
+.gr-lotta.master button:hover{opacity:1}
+.gr-lotta button:disabled{cursor:default}
+.gr-lotta button.on{opacity:1;color:#fff;animation:grLottaLuce 2.6s ease-in-out infinite}
+.gr-lotta button.beh.on{background:rgba(200,70,40,.28);border-color:#e0703a;--gl:rgba(240,110,50,.55)}
+.gr-lotta button.npc.on{background:rgba(70,120,210,.26);border-color:#6f9be6;--gl:rgba(110,160,250,.5)}
+@keyframes grLottaLuce{0%,100%{box-shadow:0 0 6px var(--gl)}50%{box-shadow:0 0 18px var(--gl),0 0 2px var(--gl) inset}}
+.gr-lotta-n{font-family:inherit;font-size:.72rem;color:var(--text2,#b9ad92);opacity:.7;font-style:italic}
+@media(prefers-reduced-motion:reduce){.gr-lotta button.on{animation:none;box-shadow:0 0 10px var(--gl)}}

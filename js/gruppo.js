@@ -430,9 +430,11 @@
     if(box._h !== h){ var nuovo = box._h && tiri[0] && box._p !== tiri[0].t; box._h = h; box._p = tiri[0] && tiri[0].t; box.innerHTML = h; if(nuovo){ box.firstChild.classList.add("nuovo"); } }
   }
   var codaTiri = {}, tiriT = null;
-  window.grTiro = function(k, nome, risultato, formula, crit){
+  window.grTiro = function(k, nome, risultato, formula, crit, dettaglio){
     if(!k || !NOME[k]) return;
-    (codaTiri[k] = codaTiri[k] || []).push({ n: String(nome).slice(0, 40), r: String(risultato), f: String(formula || "").slice(0, 30), c: crit || "", t: new Date().toISOString() });
+    var x = { n: String(nome).slice(0, 40), r: String(risultato), f: String(formula || "").slice(0, 30), c: crit || "", t: new Date().toISOString() };
+    if(dettaglio) x.x = String(dettaglio).slice(0, 600);   /* il conto completo, per il bot di Telegram */
+    (codaTiri[k] = codaTiri[k] || []).push(x);
     /* subito nel quadro di questo dispositivo, poi online insieme agli altri tiri fatti di fila */
     var r = doc.pg && doc.pg[k]; if(r){ r.tiri = (r.tiri || []).concat(codaTiri[k].slice(-1)).slice(-4); try { rendiBoard(); } catch(e){} }
     clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 900);
@@ -443,9 +445,44 @@
     ks.forEach(function(k){
       var tok = tokScrittura(k); if(!tok) return;
       modifica(tok, function(d){ d.pg = d.pg || {}; var r = d.pg[k] = d.pg[k] || {}; r.tiri = (r.tiri || []).concat(coda[k]).slice(-4); return "Gruppo · tiro di " + NOME[k].split(" ")[0]; })
+        .then(avvisaBot)
         .catch(function(){ codaTiri[k] = (codaTiri[k] || []).concat(coda[k]); clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 5000); });
     });
   }
+  /* il bot di Telegram rilegge stato.json e manda nel gruppo i tiri nuovi (non riceve testo dal sito: solo «guarda») */
+  var BOT = "https://careless-bot.visonacarlo.workers.dev/tiri";
+  function avvisaBot(){
+    try { fetch(BOT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: "tiri", keepalive: true }).catch(function(){}); } catch(e){}
+  }
+  window.grStatiDi = function(k){ var r = doc.pg && doc.pg[k]; return r && Array.isArray(r.st) ? r.st.map(function(x){ return x && (x.id || x); }) : []; };
+
+  /* ---------- tipo di combattimento: contro un Behemoth o contro NPC (lo sceglie il Master, i player lo vedono acceso) ---------- */
+  var LOTTE = [["beh", "🐉", "Behemoth"], ["npc", "🗡", "NPC"]], lottaLoc = null;
+  window.grLotta = function(){ return lottaLoc !== null ? lottaLoc : (doc && doc.lotta) || ""; };
+  function lottaBar(box){
+    var m = sonoMaster(), cur = window.grLotta();
+    var h = '<span class="gr-lotta-t">Combattimento contro</span>' + LOTTE.map(function(x){
+      return '<button type="button" data-l="' + x[0] + '" class="' + (cur === x[0] ? "on " : "") + x[0] + '"' + (m ? "" : " disabled") + ' aria-pressed="' + (cur === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</button>';
+    }).join("") + (m ? "" : '<small class="gr-lotta-n">' + (cur ? "lo sceglie il Master" : "nessun combattimento in corso") + '</small>');
+    if(box._h !== h){ box._h = h; box.innerHTML = h; }
+    box.classList.toggle("master", m);
+  }
+  function rendiLotta(){
+    var b = $("gr-board"), box = $("gr-lotta");
+    if(b && !box){ box = document.createElement("div"); box.id = "gr-lotta"; box.className = "gr-lotta"; b.parentNode.insertBefore(box, b); }
+    document.querySelectorAll("#gr-lotta, .gr-lotta-copia").forEach(lottaBar);
+    var cur = window.grLotta();
+    if(document.documentElement.getAttribute("data-lotta") !== cur){ document.documentElement.setAttribute("data-lotta", cur); window.dispatchEvent(new CustomEvent("tcj-lotta", { detail: cur })); }
+  }
+  window.grLottaBar = function(el){ if(!el.classList.contains("gr-lotta-copia")) el.classList.add("gr-lotta", "gr-lotta-copia"); lottaBar(el); };
+  document.addEventListener("click", function(e){
+    var x = e.target.closest && e.target.closest(".gr-lotta button[data-l]"); if(!x || !sonoMaster()) return;
+    var v = x.getAttribute("data-l"); if(window.grLotta() === v) v = "";   /* ripremere spegne */
+    lottaLoc = v; rendiLotta();
+    modifica(tokMaster(), function(d){ d.lotta = v; return "Gruppo · combattimento " + (v === "beh" ? "contro un Behemoth" : v === "npc" ? "contro NPC" : "concluso"); })
+      .then(function(){ lottaLoc = null; rendiLotta(); }).catch(function(){ lottaLoc = null; rendiLotta(); condivisione("rete"); });
+  });
+
   /* solo il Master: nascondere i tiri (su questo dispositivo) o cancellarli per tutti */
   function tiriNascosti(){ try { return localStorage.getItem("tcj-gr-tiri-no") === "1"; } catch(e){ return false; } }
   function comandiTiri(b){
@@ -501,6 +538,7 @@
   }
   function rendiBoard(){
     rendiTurno(); rendiFatto();
+    try { rendiLotta(); } catch(e){ console.error(e); }
     var b = $("gr-board"); if(!b) return;
     comandiTiri(b);
     CH.forEach(function(k){

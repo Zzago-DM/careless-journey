@@ -645,6 +645,7 @@ async function premutoD20(env, q){
 
 /* ================= Stiva, sessione in corso e cassa ================= */
 const COMANDI = [
+  ["attacco", "Danni secondo il combattimento scelto dal Master (Behemoth o NPC)"],
   ["attbeh", "Danni contro un Behemoth: /attbeh sto testa"],
   ["attply", "Attacco contro un umano o un player: /attply (o /attply supporto)"],
   ["attsup", "Danni con pistola o arco contro un umano o un player"],
@@ -755,6 +756,8 @@ async function messaggio(env, m){
   const mm = /^\/([^\s@]+)(?:@(\w+))?(?:\s+([\s\S]*))?$/.exec(t); if(!mm) return;
   if(mm[2] && env.BOT_NAME && mm[2].toLowerCase() !== env.BOT_NAME.toLowerCase()) return;   /* comando per un altro bot */
   const cmd = mm[1].toLowerCase(), arg = (mm[3] || "").trim();
+  /* si ricorda il gruppo della campagna: lì manda i tiri fatti dal sito */
+  if(m.chat && (m.chat.type === "group" || m.chat.type === "supergroup")){ try { if(String(await kvGet(env, "gruppo")) !== String(m.chat.id)) await kvPut(env, "gruppo", m.chat.id); } catch(e){} }
   try {
     if(cmd === "start" || cmd === "help" || cmd === "aiuto") return rispondi(env, m, aiuto());
     if(cmd === "sono" && /^(il\s+)?master$/i.test(arg)){
@@ -770,6 +773,7 @@ async function messaggio(env, m){
       await kvPut(env, "chi:" + m.from.id, p.k);
       return rispondi(env, m, "Fatto: per me ora sei <b>" + h(p.n) + "</b>. Ora puoi attaccare con /attbeh (contro un Behemoth) o /attply (contro un umano).");
     }
+    if(cmd === "attacco" || cmd === "atk"){ let l = ""; try { const g = await ghRaw(env, OWNER + "/gruppo", "stato.json"); l = (g && g.lotta) || ""; } catch(e){} return attacco(env, m, l === "npc" ? "p" : "b", arg); }
     if(cmd === "attbeh" || cmd === "attb" || cmd === "atb" || cmd === "colpo") return attacco(env, m, "b", arg);
     if(cmd === "attply" || cmd === "attp" || cmd === "atp") return attacco(env, m, "p", arg);
     if(cmd === "attfre") return attacco(env, m, "b", "fre " + arg);
@@ -800,6 +804,31 @@ async function messaggio(env, m){
   }
 }
 
+/* ================= tiri fatti dal sito → gruppo Telegram =================
+   Il sito non manda testo: dice solo «guarda». Il bot rilegge stato.json (gruppo privato) e manda i tiri che non ha ancora mandato. */
+function testoTiro(p, x){
+  const crit = x.c === "su" ? " · ✨ 20 naturale" : x.c === "giu" ? " · 💀 1 naturale" : "";
+  let t = "🎲 <b>" + h(p.n) + "</b> · " + h(x.n) + "\n";
+  if(x.x) t += h(x.x) + "\n";
+  return t + "= <b>" + h(x.r) + "</b>" + (x.f ? " <i>(" + h(x.f) + ")</i>" : "") + crit;
+}
+async function inoltraTiri(env){
+  const chat = env.CHAT_ID || await kvGet(env, "gruppo"); if(!chat) return "Non conosco ancora il gruppo: scrivete un comando (per esempio /help) nel gruppo.";
+  const g = await ghRaw(env, OWNER + "/gruppo", "stato.json");
+  const ult = (await kvGet(env, "tiri-ult")) || {}, limite = new Date(Date.now() - 3 * 60000).toISOString();
+  let mandati = 0;
+  for(const p of PG){
+    const L = (g && g.pg && g.pg[p.k] && Array.isArray(g.pg[p.k].tiri)) ? g.pg[p.k].tiri : [];
+    const da = ult[p.k] && ult[p.k] > limite ? ult[p.k] : limite;   /* mai tiri vecchi di più di 3 minuti */
+    const nuovi = L.filter((x) => x && x.t && x.t > da).sort((a, b) => a.t < b.t ? -1 : 1);
+    if(!nuovi.length) continue;
+    ult[p.k] = nuovi[nuovi.length - 1].t;
+    await kvPut(env, "tiri-ult", ult);   /* prima di mandare: due avvisi ravvicinati non mandano due volte */
+    for(const x of nuovi){ await tg(env, "sendMessage", { chat_id: chat, text: testoTiro(p, x), parse_mode: "HTML", disable_web_page_preview: true, disable_notification: true }); mandati++; }
+  }
+  return "Tiri mandati: " + mandati;
+}
+
 export const _prova = { eff, statiAttuali, analizza, valuta, tiraTesto, datiColpo, testoAtb, testoAtp, tastieraAtt, nuoviDadi, opzioni, aggiungi, supporto, percentuali, tiraD20, aiuto };
 
 export default {
@@ -812,6 +841,13 @@ export default {
       const c = await tg(env, "setMyCommands", { commands: COMANDI.map((x) => ({ command: x[0], description: x[1] })) });
       return new Response("Bot: " + (me.result ? "@" + me.result.username : "?") + "\nWebhook: " + (w.ok ? "attivo" : JSON.stringify(w)) + "\nComandi: " + (c.ok ? "registrati" : JSON.stringify(c)) +
         (me.result && !env.BOT_NAME ? "\n\nConsiglio: aggiungi anche la variabile BOT_NAME = " + me.result.username : ""), { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    if(url.pathname === "/tiri"){
+      const cors = { "Access-Control-Allow-Origin": "*", "content-type": "text/plain; charset=utf-8" };
+      if(req.method === "OPTIONS") return new Response("", { headers: Object.assign({ "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" }, cors) });
+      if(req.method !== "POST") return new Response("Solo POST.", { status: 405, headers: cors });
+      let r = "ok"; try { r = await inoltraTiri(env); } catch(e){ r = "errore: " + (e.message || e); }
+      return new Response(r, { headers: cors });
     }
     if(url.pathname === "/telegram" && req.method === "POST"){
       if(req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.SECRET) return new Response("no", { status: 403 });
