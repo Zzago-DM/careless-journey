@@ -340,7 +340,7 @@
     var r = doc.pg && doc.pg[k] ? doc.pg[k] : null, l = locali[k];
     if(l && (!r || !r.t || l.t > r.t)){
       var va = !!tokScrittura(k) && accesso !== "noaccesso" && accesso !== "tokenko";
-      return { pv: l.pv, max: l.max, st: l.st, el: l.el, img: r ? r.img : "", t: l.t, attesa: va, solo: !va };
+      return { pv: l.pv, max: l.max, st: l.st, el: l.el, img: r ? r.img : "", t: l.t, attesa: va, solo: !va, tiri: r ? r.tiri : null };
     }
     if(r) return r;
     if(accesso !== "ok"){ var s = daScheda(k); if(s && (s.pv !== null || s.st.length)) return { pv: s.pv, max: s.max, st: s.st, el: s.el, img: "", t: null, solo: true }; }
@@ -416,6 +416,36 @@
     if(!n && !e){ e = document.createElement("span"); e.className = "gr-none"; e.textContent = "Nessuno stato alterato"; box.appendChild(e); }
     if(n && e) e.remove();
   }
+  /* =================== Tiri di dado (sito della scheda) ===================
+     Ogni tiro fatto nella scheda va in stato.json, nella riga del personaggio (campo «tiri», gli ultimi 4),
+     e compare nel quadro del gruppo sotto il suo nome: cosa ha tirato, il risultato e quando. */
+  function tiriCard(card, tiri){
+    var box = card.querySelector(".gr-tiri");
+    tiri = Array.isArray(tiri) ? tiri.slice(-4).reverse() : [];
+    if(!tiri.length){ if(box) box.remove(); return; }
+    if(!box){ box = document.createElement("ol"); box.className = "gr-tiri"; box.setAttribute("aria-label", "Ultimi tiri"); card.appendChild(box); }
+    var h = tiri.map(function(x, i){
+      return '<li class="' + (x.c === "su" ? "su " : x.c === "giu" ? "giu " : "") + (i === 0 ? "ult" : "") + '"><span class="gr-tn">🎲 ' + esc(x.n) + '</span><b>' + esc(x.r) + '</b><small>' + esc(x.f || "") + (x.t ? " · " + fa(x.t) : "") + '</small></li>';
+    }).join("");
+    if(box._h !== h){ var nuovo = box._h && tiri[0] && box._p !== tiri[0].t; box._h = h; box._p = tiri[0] && tiri[0].t; box.innerHTML = h; if(nuovo){ box.firstChild.classList.add("nuovo"); } }
+  }
+  var codaTiri = {}, tiriT = null;
+  window.grTiro = function(k, nome, risultato, formula, crit){
+    if(!k || !NOME[k]) return;
+    (codaTiri[k] = codaTiri[k] || []).push({ n: String(nome).slice(0, 40), r: String(risultato), f: String(formula || "").slice(0, 30), c: crit || "", t: new Date().toISOString() });
+    /* subito nel quadro di questo dispositivo, poi online insieme agli altri tiri fatti di fila */
+    var r = doc.pg && doc.pg[k]; if(r){ r.tiri = (r.tiri || []).concat(codaTiri[k].slice(-1)).slice(-4); try { rendiBoard(); } catch(e){} }
+    clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 900);
+  };
+  function inviaTiri(){
+    var ks = Object.keys(codaTiri); if(!ks.length) return;
+    var coda = codaTiri; codaTiri = {};
+    ks.forEach(function(k){
+      var tok = tokScrittura(k); if(!tok) return;
+      modifica(tok, function(d){ d.pg = d.pg || {}; var r = d.pg[k] = d.pg[k] || {}; r.tiri = (r.tiri || []).concat(coda[k]).slice(-4); return "Gruppo · tiro di " + NOME[k].split(" ")[0]; })
+        .catch(function(){ codaTiri[k] = (codaTiri[k] || []).concat(coda[k]); clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 5000); });
+    });
+  }
   function aggiornaCard(card, k, d){
     var vuota = !d;
     card.classList.toggle("vuota", vuota);
@@ -434,6 +464,7 @@
     card._pv = pv; card._pct = pct; card._pronta = true;
     card.classList.toggle("ko", pv !== null && pv <= 0 && !vuota);
     chips(card.querySelector(".gr-chips"), d && d.st ? statiDi(d.st) : []);
+    tiriCard(card, d && d.tiri);
     var st = d && d.st ? statiDi(d.st).map(function(x){ return FORMA[x.id].fo.n; }).join(", ") : "";
     card.setAttribute("aria-label", NOME[k] + ": " + (pv === null ? "PV sconosciuti" : pv + (max ? " su " + max : "") + " PV") + (st ? ". Stati: " + st : ". Nessuno stato alterato"));
     var apribile = false; try { apribile = typeof paIsOpen === "function" && paIsOpen(k); } catch(e){}
