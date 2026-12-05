@@ -47,12 +47,12 @@ function npcDadoArma(d){
   var t = w ? w.tr[i] : "1D6", m = /(\d+)D(\d+)/.exec(t);
   return {n: +m[1], f: +m[2], t: t};
 }
-/* armi di supporto: pistola 1–5 proiettili D4, arco una freccia D6→D20 (oltre il 20 restano come al 20) */
+/* armi di supporto: pistola 1–5 proiettili D4 (1 token elementale a raffica), arco una freccia 2D4→2D12 (3 token; sotto i 5 quadretti nessun token) — dal 5/12 */
 function npcDadoSup(d){
   var i = d.level < 5 ? 0 : d.level < 10 ? 1 : d.level < 15 ? 2 : d.level < 20 ? 3 : 4;
   if(d.sup === "Pistola") return {n: i + 1, f: 4, t: (i + 1) + "D4", nota: (i + 1) + (i ? " proiettili" : " proiettile")};
-  var f = [6, 8, 10, 12, 20][i];
-  return {n: 1, f: f, t: "1D" + f, nota: "1 freccia"};
+  var f = [4, 6, 8, 10, 12][i];
+  return {n: 2, f: f, t: "2D" + f, nota: "1 freccia"};
 }
 function npcStatoAttivo(d, chiave){ return (d.st || []).some(function(s){ var x = NPC_STATO[s.id]; return x && x.f[chiave]; }); }
 

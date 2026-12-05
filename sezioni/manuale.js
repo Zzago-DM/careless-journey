@@ -100,10 +100,12 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">I tre tiri fondamentali</h3>
       <p class="mn-p">Quasi tutto il combattimento si risolve con questi tre tiri. Contro un Behemoth la difficoltà dipende dal mostro; contro altri Slayer o NPC è fissa.</p>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:18%">Azione</th><th>Contro un Behemoth</th><th>Contro Slayer o NPC</th></tr></thead><tbody>
-        <tr><td><b>Colpire</b><span class="mn-sub">andare a segno con un attacco</span></td><td>Tiri <b>1D20 puro</b> (senza bonus).<br>Devi superare <b>5 + Bonus DES del Behemoth</b>.</td><td>Tiri <b>1D20 + Bonus DES</b>.<br>Devi superare <b>13</b>.</td></tr>
+        <tr><td><b>Colpire</b><span class="mn-sub">andare a segno con un attacco</span></td><td>Tiri <b>1D20 + il bonus del tipo di attacco</b> (mirato e lacerante: DES; stordente: FOR).<br>Devi superare <b>5 + Bonus DES del Behemoth</b>.</td><td>L'attacco è sempre <b>mirato</b>: tiri <b>1D20 + Bonus DES</b>.<br>Devi superare <b>13</b>.</td></tr>
         <tr><td><b>Schivare</b><span class="mn-sub">evitare un colpo spostandoti</span></td><td>Tiri <b>1D20 + Bonus DES</b>.<br>Devi superare <b>15</b>.</td><td>Tiri <b>1D20 + Bonus DES</b>.<br>Devi superare <b>13</b>.</td></tr>
         <tr><td><b>Tankare</b><span class="mn-sub">reggere il colpo senza spostarti</span></td><td>Tiri <b>1D20 + Bonus FOR + Bonus COST</b>.<br>Devi superare <b>13 + Bonus FOR del Behemoth</b>.</td><td>Tiri <b>1D20 + Bonus FOR + Bonus COST</b>.<br>Devi superare <b>17</b>.</td></tr>
       </tbody></table></div>
+
+      <div class="mn-note"><span class="mn-k">Contro umanoidi (NPC, Slayer, Mael)</span>Si attacca come contro un Behemoth, con le <b>celle attive</b>, l'elemento e i modificatori dell'arma, ma il colpo è <b>sempre mirato</b>: danni = dadi dell'arma + Bonus DES. Contano solo le celle del colpo mirato e quelle che dipendono dalla condizione del bersaglio.</div>
 
       <h3 class="mn-h">Colpo critico</h3>
       <p class="mn-p">Un attacco è <b>critico</b> in due casi:</p>
@@ -289,16 +291,17 @@ tcjSezione(`<section id="manuale">
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:22%"></th><th>🔫 Pistola Aetherica</th><th>🏹 Arco Aetherico</th></tr></thead><tbody>
         <tr><td><b>Ideale per</b></td><td>Gruppi di avversari e effetti di controllo</td><td>Controllo del territorio e supporto da lontano</td></tr>
         <tr><td><b>Azione</b></td><td>Azione <b>bonus</b></td><td>Azione <b>principale</b> (più lento, ma più potente)</td></tr>
-        <tr><td><b>Gittata</b></td><td>Fino a 10 quadretti</td><td>Da 5 a 30 quadretti. Sotto i 5 tiri con <b>svantaggio</b></td></tr>
+        <tr><td><b>Gittata</b></td><td>Fino a 10 quadretti</td><td>Fino a 30 quadretti, senza svantaggio. Sotto i 5 quadretti la freccia fa danno ed effetto, ma <b>non lascia token</b></td></tr>
+        <tr><td><b>Token elementali</b></td><td><b>1 token</b> a raffica: dei proiettili sparati uno solo è elementale</td><td><b>3 token</b> a freccia (nessuno sotto i 5 quadretti)</td></tr>
         <tr><td><b>Per colpire</b><span class="mn-sub">contro NPC</span></td><td colspan="2">Tiri <b>1D20 + Bonus DES</b> e devi superare <b>13</b>. Oltre la gittata la CD sale di <b>+4</b>, e di altri +4 ogni 10 quadretti in più.</td></tr>
       </tbody></table></div>
       <h3 class="mn-h">Danni per livello</h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th>Livello</th><th>Pistola</th><th>Arco</th></tr></thead><tbody>
-        <tr><td><b>1</b></td><td>1 proiettile · 1D4</td><td>1 freccia · 1D6</td></tr>
-        <tr><td><b>5</b></td><td>2 proiettili · 2D4</td><td>1 freccia · 1D8</td></tr>
-        <tr><td><b>10</b></td><td>3 proiettili · 3D4</td><td>1 freccia · 1D10</td></tr>
-        <tr><td><b>15</b></td><td>4 proiettili · 4D4</td><td>1 freccia · 1D12</td></tr>
-        <tr><td><b>20</b></td><td>5 proiettili · 5D4</td><td>1 freccia · 1D20</td></tr>
+        <tr><td><b>1</b></td><td>1 proiettile · 1D4</td><td>1 freccia · 2D4</td></tr>
+        <tr><td><b>5</b></td><td>2 proiettili · 2D4</td><td>1 freccia · 2D6</td></tr>
+        <tr><td><b>10</b></td><td>3 proiettili · 3D4</td><td>1 freccia · 2D8</td></tr>
+        <tr><td><b>15</b></td><td>4 proiettili · 4D4</td><td>1 freccia · 2D10</td></tr>
+        <tr><td><b>20</b></td><td>5 proiettili · 5D4</td><td>1 freccia · 2D12</td></tr>
       </tbody></table></div>
       <h3 class="mn-h">Proiettili e frecce aetheriche <small>ogni effetto dura al massimo 3 turni</small></h3>
       <div class="mn-grid wide">

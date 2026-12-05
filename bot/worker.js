@@ -296,7 +296,7 @@ function segno(v){ return (v >= 0 ? "+" : "") + v; }
 function lancia(n, f){ const L = []; for(let j = 0; j < n; j++) L.push(d(f)); return L; }
 function supporto(sc, lvl){
   const arco = String(sc.arma2t || "").toLowerCase() === "arco";
-  if(arco){ const f = lvl >= 20 ? 20 : lvl >= 15 ? 12 : lvl >= 10 ? 10 : lvl >= 5 ? 8 : 6; return { n: "Arco aetherico", colpi: 1, f: f }; }
+  if(arco){ const f = lvl >= 20 ? 12 : lvl >= 15 ? 10 : lvl >= 10 ? 8 : lvl >= 5 ? 6 : 4; return { n: "Arco aetherico", colpi: 1, dadi: 2, f: f }; }   /* dal 5/12: 2 dadi, 3 token */
   const c = lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1;
   return { n: "Pistola aetherica", colpi: c, f: 4 };
 }
@@ -397,8 +397,8 @@ function testoAtb(S){
   t += "= <b>" + fin + " danni</b>";
   if(S.tipo === "sto" && S.testa) t += "\n🌀 Allo stordimento (testa +50%): <b>" + (perEccesso(base * (1 + (P.tot + 50) / 100)) + DP.somma) + "</b>";
   if(AB && AB.vicine) t += "\n🔗 3 parti vicine, tutte diverse: <b>" + Math.max(0, fin - 4) + "</b> ciascuna, solo mirato · servono a rompere le parti, non tolgono PV al Behemoth";
-  const car = caricheDi(S);
-  t += "\n⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") + " (segnale sulla scheda)" : "Nessuna carica con questo tiro.");
+  const car = S.npc ? 0 : caricheDi(S);   /* le cariche solo contro i Behemoth */
+  if(!S.npc) t += "\n⚡ " + (car ? "+" + car + (car === 1 ? " carica" : " cariche") + " (segnale sulla scheda)" : "Nessuna carica con questo tiro.");
   return t;
 }
 function caricheDi(S){ const A = ARMI[S.d.arma], mx = S.crit ? A.f : Math.max.apply(null, S.L); return mx >= A.c[1] ? 2 : mx >= A.c[0] ? 1 : 0; }
@@ -411,10 +411,16 @@ function testoAtp(S){
     t += h(W.n) + " liv. " + D.lvl + " · " + W.colpi + (W.colpi > 1 ? " colpi" : (W.n.indexOf("Arco") === 0 ? " freccia" : " colpo")) + "\n";
     if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni bonus, e la pistola usa l'azione bonus.\n";
     S.colpi.forEach((c, j) => {
+      if(c.dado2 != null){   /* freccia: 2 dadi */
+        const crit2 = S.crit || c.dado === W.f || c.dado2 === W.f, dn2 = crit2 ? 2 * W.f : c.dado + c.dado2;
+        t += "💥 2D" + W.f + " [" + c.dado + ", " + c.dado2 + "]" + (crit2 ? " CRITICO " : " = ") + dn2 + "\n";
+        somma += dn2; return;
+      }
       const crit = S.crit || c.dado === W.f, dn = crit ? W.f : c.dado;
       t += (W.colpi > 1 ? (j + 1) + ") " : "") + "💥 1D" + W.f + " [" + c.dado + "]" + (crit ? " CRITICO " + dn : "") + "\n";
       somma += dn;
     });
+    t += W.n.indexOf("Arco") === 0 ? "🔸 Freccia elementale: <b>3 token</b> (nessuno se il bersaglio è a meno di 5 quadretti)\n" : "🔸 Proiettile elementale: <b>1 token</b> per raffica\n";
     if(W.colpi > 1) t += "<i>Se qualche colpo è andato a vuoto, togli i suoi danni (/sub).</i>\n";
     const P = percentuali(S);
     const DPs = dopo(S, []);
@@ -476,7 +482,7 @@ function puoSecondo(S){
 }
 function nuoviDadi(S){
   if(S.mod === "b" || S.arma !== "supp"){ S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
-  if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push({ dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
+  if(S.mod === "p"){ S.colpi = []; for(let j = 0; j < S.sup.colpi; j++) S.colpi.push(S.sup.dadi === 2 ? { dado: d(S.sup.f), dado2: d(S.sup.f) } : { dado: d(S.sup.f) }); if(!S.L) S.L = lancia(S.d.n, ARMI[S.d.arma].f); }
 }
 function testoSolo(S){
   const D = S.d, A = ARMI[D.arma];
