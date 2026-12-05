@@ -428,9 +428,10 @@ function testoAtp(S){
   if(S.secondo) t += "⚔ <b>Secondo colpo</b> (a segno in automatico)\n";
   const critico = S.crit || S.L.some((x) => x === A.f);
   const dadi = critico ? S.L.length * A.f : S.L.reduce((a, x) => a + x, 0);
-  const base = dadi + E.bFOR;
+  /* contro umanoidi l'attacco è sempre mirato: dadi + DES senza il modificatore dell'arma (5/12) */
+  const base = dadi + E.bDESbase;
   const P = percentuali(S), tot = perEccesso(base * (1 + P.tot / 100)), DP = dopo(S, []);
-  t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · FOR " + segno(E.bFOR) + " = " + base + "\n";
+  t += "💥 Mirato: " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b> " + dadi : " = " + dadi) + " · DES " + segno(E.bDESbase) + " = " + base + "\n";
   if(P.tot) t += "✖ " + P.L.join(", ") + " = +" + P.tot + "% → " + tot + "\n";
   if(DP.txt) t += "➕ " + DP.txt + "\n";
   t += "= <b>" + (tot + DP.somma) + " danni</b>";
