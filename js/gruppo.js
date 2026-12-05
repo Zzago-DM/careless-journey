@@ -517,7 +517,9 @@
   function iniFaccia(x){
     if(x.k){ var dd = datiDi(x.k), img = dd && dd.img; return img ? '<img src="' + esc(img) + '" alt="">' : '<span class="gi-in">' + esc(iniNome(x).charAt(0)) + '</span>'; }
     if(x.b) return typeof tcjBehToken === "function" ? tcjBehToken(x.b, "gi-beh") : '<span class="gi-in">🐉</span>';
-    return '<span class="gi-in npc">' + esc(String(x.nome || "?").charAt(0).toUpperCase()) + '</span>';
+    if(x.img && /^data:image\//.test(x.img)) return '<img src="' + esc(x.img) + '" alt="">';
+    var num = /#(\d+)\s*$/.exec(x.nome || "");
+    return '<span class="gi-in npc">' + (num ? "#" + num[1] : esc(String(x.nome || "?").charAt(0).toUpperCase())) + '</span>';
   }
   function rendiIni(){
     var b = $("gr-board"); if(!b) return;
@@ -553,6 +555,35 @@
       box._h = h; box.innerHTML = h;
       var inp = box.querySelector(".gi-in-v"); if(inp){ inp.focus(); inp.select(); }
     }
+  }
+  /* sito completo: la fila dell'iniziativa in piccolo, in alto, mentre si guarda il resto del sito (solo immagini e numeri) */
+  var popVisto = false, popIO = null;
+  function popChiuso(){ try { return localStorage.getItem("tcj-gi-pop") === "0"; } catch(e){ return false; } }
+  function rendiPop(){
+    if(window.TCJ_PAGINA_SCHEDA) return;
+    var I = iniDoc(), m = sonoMaster(), ord = iniLista(I).filter(function(x){ return x.v != null && (m || !x.nas); });
+    var p = $("gi-pop");
+    if(ord.length < 2){ if(p) p.hidden = true; return; }
+    if(!p){
+      p = document.createElement("div"); p.id = "gi-pop"; p.className = "gi-pop"; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Iniziativa dello scontro");
+      document.body.appendChild(p);
+      p.addEventListener("click", function(e){
+        var t = e.target.closest("[data-a]"); if(!t) return;
+        if(t.getAttribute("data-a") === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p._h = null; rendiPop(); }
+        else if(t.getAttribute("data-a") === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      });
+      var g = $("gr-ini");
+      if(g && "IntersectionObserver" in window){ popIO = new IntersectionObserver(function(en){ popVisto = en.some(function(x){ return x.isIntersecting; }); p.classList.toggle("via", popVisto); }); popIO.observe(g); }
+    }
+    var chiuso = popChiuso();
+    var h = chiuso
+      ? '<button type="button" class="gi-pop-pill" data-a="riduci" title="Mostra l\'iniziativa">🎯 ' + esc(iniNome(ord.filter(function(x){ return x.id === I.cur; })[0] || ord[0])) + '</button>'
+      : '<button type="button" class="gi-pop-t" data-a="vai" title="Vai alla barra dell\'iniziativa">🎯<small>Giro ' + I.giro + '</small></button><ol>' + ord.map(function(x){
+          return '<li class="' + (x.id === I.cur ? "cur" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><small>' + x.v + '</small></li>';
+        }).join("") + '</ol><button type="button" class="gi-pop-x" data-a="riduci" title="Riduci" aria-label="Riduci">–</button>';
+    if(p._h !== h){ p._h = h; p.innerHTML = h; }
+    p.classList.toggle("ridotto", chiuso);
+    p.hidden = false;
   }
   function iniSalvaVal(id, v){
     iniEdit = null;
@@ -614,8 +645,14 @@
       var y = o.src ? J.L.filter(function(z){ return z.src === o.src; })[0] : null;
       if(y){ y.v = v; if(o.b) y.b = o.b; if(o.nome) y.nome = o.nome; }
       else { y = { id: id, v: v, src: o.src || "" }; if(o.b) y.b = o.b; else y.nome = o.nome || "NPC"; J.L.push(y); }
+      if(o.img) y.img = o.img; else delete y.img;
     }, (o.b || o.nome) + " entra nello scontro");
     suono("spawn"); avvisa("⚔ <b>" + esc(o.b || o.nome) + "</b> è nello scontro" + (v == null ? ": scrivi la sua iniziativa nella barra." : " con iniziativa " + v + "."));
+  };
+  /* il token di un umanoide è cambiato: se è nello scontro, cambia anche nella barra */
+  window.grIniImg = function(src, img){
+    var tm = tokMaster(); if(!tm || !iniDoc().L.some(function(z){ return z.src === src; })) return;
+    iniScrivi(tm, function(J){ J.L.forEach(function(z){ if(z.src === src){ if(img) z.img = img; else delete z.img; } }); }, "token cambiato");
   };
   window.grIniFineTurno = function(k){   /* «Ho concluso l'azione» passa anche il turno, se toccava a lui */
     var I = iniDoc(); if(I.cur !== "pg-" + k || !tokPg(k)) return;
@@ -679,6 +716,7 @@
     rendiTurno(); rendiFatto();
     try { rendiLotta(); } catch(e){ console.error(e); }
     try { rendiIni(); } catch(e){ console.error(e); }
+    try { rendiPop(); } catch(e){ console.error(e); }
     var b = $("gr-board"); if(!b) return;
     comandiTiri(b);
     CH.forEach(function(k){

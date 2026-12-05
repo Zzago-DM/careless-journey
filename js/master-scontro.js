@@ -34,11 +34,75 @@
     if(typeof window.grIniAggiungi !== "function") return;
     var d = (typeof NPC_DOSS !== "undefined" ? NPC_DOSS : []).filter(function(x){ return x.id === id; })[0]; if(!d) return;
     var n = npcNome(d), v = chiediIni(n); if(v === undefined) return;
-    window.grIniAggiungi({ src: "npc:" + id, nome: n }, v);
+    window.grIniAggiungi({ src: "npc:" + id, nome: n, img: d.img || "" }, v);
   };
   function bottone(fn, id){ return '<button type="button" class="tcj-scontro-b" onclick="' + fn + "('" + id + "')\" title=\"Lo mette nella barra dell'iniziativa\">⚔ Aggiungi allo scontro</button>"; }
   if(typeof plCard === "function"){ var _pc = plCard; plCard = function(id){ var h = _pc.apply(this, arguments); return h.replace(/^(\s*<div[^>]*>)/, "$1" + bottone("tcjScontroBeh", id)); }; }
-  if(typeof npcCard === "function"){ var _nc = npcCard; npcCard = function(d){ var h = _nc.apply(this, arguments); return h.replace(/^(\s*<div[^>]*>)/, "$1" + bottone("tcjScontroNpc", d.id)); }; }
+  function tokB(d){
+    return '<button type="button" class="tcj-tok-b' + (d.img ? " con" : "") + '" onclick="tcjNpcToken(\'' + d.id + '\')" title="Immagine del token (per esempio un alleato che aiuta i player)">'
+      + (d.img ? '<img src="' + d.img + '" alt="">' : "🖼") + '<span>' + (d.img ? "Cambia token" : "Token") + '</span></button>';
+  }
+  if(typeof npcCard === "function"){ var _nc = npcCard; npcCard = function(d){ var h = _nc.apply(this, arguments); return h.replace(/^(\s*<div[^>]*>)/, "$1" + '<div class="tcj-scontro-r">' + bottone("tcjScontroNpc", d.id) + tokB(d) + "</div>"); }; }
+
+  /* ---------- token degli umanoidi: scegli un'immagine, spostala e ingrandiscila nel quadrato ---------- */
+  var LATO = 160;
+  window.tcjNpcToken = function(id){
+    var d = (typeof NPC_DOSS !== "undefined" ? NPC_DOSS : []).filter(function(x){ return x.id === id; })[0]; if(!d) return;
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    var ov = document.createElement("div"); ov.className = "tcj-tok-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="tcj-tok-box"><div class="tcj-tok-tit">Token di ' + esc(npcNome(d)) + '</div>'
+      + '<div class="tcj-tok-cornice"><canvas width="' + (LATO * 2) + '" height="' + (LATO * 2) + '"></canvas><p class="tcj-tok-vuoto">Scegli un\'immagine</p></div>'
+      + '<label class="tcj-tok-zoom">🔍 <input type="range" min="1" max="4" step="0.01" value="1" aria-label="Ingrandimento"></label>'
+      + '<p class="tcj-tok-aiuto">Trascina l\'immagine per spostarla, usa la barra (o la rotellina) per ingrandirla.</p>'
+      + '<div class="tcj-tok-az"><button type="button" data-a="scegli">📁 Scegli immagine</button>' + (d.img ? '<button type="button" data-a="togli">Togli il token</button>' : "") + '<button type="button" data-a="no">Annulla</button><button type="button" data-a="si" class="si" disabled>✓ Salva</button></div></div>';
+    document.body.appendChild(ov);
+    var cv = ov.querySelector("canvas"), cx = cv.getContext("2d"), zoom = ov.querySelector("input[type=range]"), img = null, z = 1, ox = 0, oy = 0, base = 1;
+    function disegna(){
+      cx.fillStyle = "#14110b"; cx.fillRect(0, 0, cv.width, cv.height); if(!img) return;
+      var sc = base * z, w = img.width * sc, h = img.height * sc;
+      ox = Math.min(0, Math.max(cv.width - w, ox)); oy = Math.min(0, Math.max(cv.height - h, oy));
+      cx.drawImage(img, ox, oy, w, h);
+    }
+    function carica(src){
+      var im = new Image(); im.onload = function(){ img = im; base = Math.max(cv.width / im.width, cv.height / im.height); z = 1; zoom.value = 1;
+        ox = (cv.width - im.width * base) / 2; oy = (cv.height - im.height * base) / 2; ov.querySelector(".tcj-tok-vuoto").hidden = true; ov.querySelector("[data-a=si]").disabled = false; disegna(); };
+      im.src = src;
+    }
+    if(d.img) carica(d.img);
+    function zooma(nz, px, py){
+      if(!img) return; nz = Math.max(1, Math.min(4, nz)); px = px == null ? cv.width / 2 : px; py = py == null ? cv.height / 2 : py;
+      ox = px - (px - ox) * nz / z; oy = py - (py - oy) * nz / z; z = nz; zoom.value = nz; disegna();
+    }
+    zoom.addEventListener("input", function(){ zooma(parseFloat(zoom.value)); });
+    var tir = null;
+    function pos(e){ var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+    cv.addEventListener("pointerdown", function(e){ if(!img) return; tir = pos(e); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", function(e){ if(!tir) return; var p = pos(e); ox += p.x - tir.x; oy += p.y - tir.y; tir = p; disegna(); });
+    cv.addEventListener("pointerup", function(){ tir = null; });
+    cv.addEventListener("wheel", function(e){ if(!img) return; e.preventDefault(); var p = pos(e); zooma(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), p.x, p.y); }, { passive: false });
+    inp.addEventListener("change", function(){ var f = inp.files && inp.files[0]; if(!f) return; var r = new FileReader(); r.onload = function(){ carica(r.result); }; r.readAsDataURL(f); });
+    function chiudi(){ ov.remove(); }
+    function salva(nuova){
+      d.img = nuova || undefined; if(!nuova) delete d.img;
+      try { npcRender(); } catch(e){} try { npcSalva(); } catch(e){}
+      if(typeof window.grIniImg === "function") window.grIniImg("npc:" + d.id, nuova || "");
+      chiudi();
+    }
+    ov.addEventListener("click", function(e){
+      if(e.target === ov) return chiudi();
+      var b = e.target.closest("[data-a]"); if(!b) return;
+      var a = b.getAttribute("data-a");
+      if(a === "scegli") inp.click();
+      else if(a === "no") chiudi();
+      else if(a === "togli") salva("");
+      else if(a === "si" && img){
+        var o = document.createElement("canvas"); o.width = o.height = LATO; o.getContext("2d").drawImage(cv, 0, 0, LATO, LATO);
+        var u = o.toDataURL("image/webp", 0.82); if(u.indexOf("data:image/webp") !== 0) u = o.toDataURL("image/jpeg", 0.85);
+        salva(u);
+      }
+    });
+    if(!d.img) inp.click();
+  };
 
   /* ---------- tiri su Telegram ---------- */
   if(typeof plcTira === "function"){
