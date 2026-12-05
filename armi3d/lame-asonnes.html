@@ -113,10 +113,10 @@ function accetta(){
      const cc=new THREE.Mesh(new THREE.TorusGeometry(r+0.004,0.0022,8,40),RAME);cc.position.copy(c.position);cc.position.y+=0.004;cc.rotation.copy(c.rotation);g.add(cc);}
    for(const z of [0.0185,-0.0185]){const gm=new THREE.Mesh(new THREE.SphereGeometry(0.0062,20,14),GEMMA);gm.position.set(0.0,0.05,z);gm.scale.z=.6;g.add(gm);
      const cr=new THREE.Mesh(new THREE.TorusGeometry(0.0078,0.0022,8,24),RAME);cr.position.set(0.0,0.05,z);g.add(cr);}
-   /* anello e catena: sei anelli che pendono dal ricciolo */
-   const an=new THREE.Mesh(new THREE.TorusGeometry(0.0075,0.0026,10,24),CATENA);an.position.set(0.014,-0.062,0);g.add(an);
-   for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.TorusGeometry(0.0072,0.0021,10,24),CATENA);l.scale.set(.72,1.35,1);
-     l.position.set(0.014+0.0015*Math.sin(k*1.3),-0.075-k*0.0158,0);l.rotation.y=k%2?Math.PI/2:0;g.add(l);}}
+   /* anello e catena: dieci anelli, un po' più grossi, che pendono dal ricciolo */
+   const an=new THREE.Mesh(new THREE.TorusGeometry(0.0088,0.0032,12,28),CATENA);an.position.set(0.014,-0.063,0);g.add(an);
+   for(let k=0;k<10;k++){const l=new THREE.Mesh(new THREE.TorusGeometry(0.0086,0.0028,12,28),CATENA);l.scale.set(.74,1.38,1);
+     l.position.set(0.014+0.0018*Math.sin(k*1.3),-0.078-k*0.0188,0);l.rotation.y=k%2?Math.PI/2:0;g.add(l);}}
 
   /* ---------- testa ---------- */
   const testa=new THREE.Group();
@@ -155,7 +155,7 @@ function accetta(){
 }
 
 const A=accetta(),B=accetta();B.scale.x=-1;scene.add(A,B);
-const VISTE={incrociate:[0.02,2.0],una:[0,1.7],testa:[0.22,0.75],pomolo:[-0.32,0.55]};
+const VISTE={incrociate:[0.02,2.0],una:[0,1.7],testa:[0.22,0.75],pomolo:[-0.39,0.62]};
 let anim=null;
 function vistaFinale(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   B.visible=v==='incrociate';
