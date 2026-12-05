@@ -506,3 +506,15 @@ html[data-gi-pos=dx] body{padding-right:66px}
 }
 /* note personali sull arma nascoste (anche qui: 10-scheda.css è caricato senza etichetta di versione) */
 #sc-abil{display:none!important}
+/* stessa scheda aperta in due siti: avviso e scelta della versione */
+.sync-ov{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:1rem}
+.sync-box{max-width:520px;width:100%;background:#1a130c;border:2px solid #e0a040;border-radius:16px;padding:1.4rem 1.5rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.sync-ico{font-size:2.4rem;line-height:1}
+.sync-box h3{font-family:"Cinzel",serif;color:#ffd56a;margin:.5rem 0 .7rem;font-size:1.25rem}
+.sync-box p{margin:.4rem 0;color:var(--text,#eee);font-size:1rem}
+.sync-az{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:1rem 0 .6rem}
+.sync-az button{padding:.7rem 1rem;border-radius:10px;border:1px solid rgba(255,213,106,.5);background:rgba(255,213,106,.12);color:#ffe7a8;font-size:.95rem;cursor:pointer}
+.sync-az button:hover{background:rgba(255,213,106,.25)}
+.sync-nota{font-size:.82rem!important;color:var(--text2,#b9ad92)!important;font-style:italic}
+.sync-toast{position:fixed;left:50%;top:calc(var(--nav-h,58px) + 80px);transform:translate(-50%,-10px);z-index:2147483600;max-width:min(92vw,520px);padding:.75rem 1.1rem;border-radius:12px;background:rgba(20,14,8,.97);border:1px solid #e0a040;color:var(--text,#eee);font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.sync-toast.on{opacity:1;transform:translate(-50%,0)}
