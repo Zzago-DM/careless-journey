@@ -669,6 +669,7 @@ const COMANDI = [
   ["riepilogo", "Cosa è entrato nella stiva nella sessione in corso"],
   ["keyboard", "Tastiera con i dadi"],
   ["stats", "Quanti tiri oggi e negli ultimi 7 giorni"],
+  ["siti", "I link: sito, scheda, Manuale, traduttore, tavolo Owlbear"],
   ["help", "I comandi che potete usare"]
 ];
 function aiuto(){
@@ -766,6 +767,12 @@ async function messaggio(env, m){
   if(m.chat && (m.chat.type === "group" || m.chat.type === "supergroup")){ try { if(String(await kvGet(env, "gruppo")) !== String(m.chat.id)) await kvPut(env, "gruppo", m.chat.id); } catch(e){} }
   try {
     if(cmd === "start" || cmd === "help" || cmd === "aiuto") return rispondi(env, m, aiuto());
+    if(cmd === "siti" || cmd === "link") return rispondi(env, m, "🔗 <b>I siti della Careless</b>\n" +
+      "🌍 Sito della campagna: https://zzago-dm.github.io/careless-journey/\n" +
+      "📜 Scheda completa: https://zzago-dm.github.io/tcj-schede/\n" +
+      "📖 Manuale dello Slayer: https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf\n" +
+      "🗝 Traduttore delle lingue: https://zzago-dm.github.io/tcj-traduttore/\n" +
+      "⚔ Tavolo su Owlbear Rodeo: https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker", { disable_web_page_preview: true });
     if(cmd === "sono" && /^(il\s+)?master$/i.test(arg)){
       const ora = await kvGet(env, "master");
       if(ora != null && String(ora) !== String(m.from.id) && !(env.MASTER_ID && String(env.MASTER_ID) === String(m.from.id)))
