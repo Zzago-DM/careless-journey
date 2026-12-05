@@ -58,7 +58,7 @@
     return a.filter(function(x){
       if(!x || !FORMA[x.id]) return false;
       var f = FORMA[x.id].fa.f; if(visti[f]) return false; visti[f] = 1; return true;
-    }).map(function(x){ var t = num(x.t); return { id: x.id, t: t === null ? FORMA[x.id].fo.t : Math.max(0, Math.min(99, t)) }; });
+    }).map(function(x){ var t = num(x.t), o = { id: x.id, t: t === null ? FORMA[x.id].fo.t : Math.max(0, Math.min(99, t)) }; if(x.mz) o.mz = 1; return o; });
   }
   window.grStatiTesto = function(v){
     return statiDi(v).map(function(x){ return FORMA[x.id].fo.n + (x.t ? " (" + x.t + (x.t === 1 ? " turno" : " turni") + ")" : ""); }).join(", ");
@@ -488,7 +488,7 @@
      Ogni player scrive (o tira) la sua iniziativa; il Master aggiunge Behemoth (con la foto) e NPC, li nasconde, fa avanzare.
      Chi è di turno si illumina; il player di turno chiude con «Fine del mio turno» (o con «Ho concluso l'azione»). */
   var iniLoc = null, iniEdit = null;
-  function iniDoc(){ var I = iniLoc || (doc && doc.ini) || {}; return { L: Array.isArray(I.L) ? I.L : [], cur: I.cur || "", giro: I.giro || 1 }; }
+  function iniDoc(){ var I = iniLoc || (doc && doc.ini) || {}; return { L: Array.isArray(I.L) ? I.L : [], cur: I.cur || "", giro: I.giro || 1, on: !!I.on }; }
   function iniLista(I){
     var L = I.L.slice();
     CH.forEach(function(k){ if(!L.some(function(x){ return x.k === k; })) L.push({ id: "pg-" + k, k: k, v: null }); });
@@ -499,11 +499,11 @@
   }
   function iniMio(k){ return !!tokPg(k); }
   function iniScrivi(tok, fn, msg){
-    var I = iniDoc(), nuovo = { L: I.L.map(function(x){ return Object.assign({}, x); }), cur: I.cur, giro: I.giro };
+    var I = iniDoc(), nuovo = { L: I.L.map(function(x){ return Object.assign({}, x); }), cur: I.cur, giro: I.giro, on: I.on };
     fn(nuovo); iniLoc = nuovo; rendiIni();
     return modifica(tok, function(d){
       var J = d.ini && Array.isArray(d.ini.L) ? d.ini : { L: [], cur: "", giro: 1 };
-      J = { L: J.L.map(function(x){ return Object.assign({}, x); }), cur: J.cur || "", giro: J.giro || 1 };
+      J = { L: J.L.map(function(x){ return Object.assign({}, x); }), cur: J.cur || "", giro: J.giro || 1, on: !!J.on };
       fn(J); d.ini = J; return "Gruppo · iniziativa: " + msg;
     }).then(function(){ iniLoc = null; rendiIni(); }).catch(function(e){ iniLoc = null; rendiIni(); avvisa("Iniziativa non inviata: " + errMsg(e) + ".", true); });
   }
@@ -522,6 +522,7 @@
     return '<span class="gi-in npc">' + (num ? "#" + num[1] : esc(String(x.nome || "?").charAt(0).toUpperCase())) + '</span>';
   }
   function rendiIni(){
+    try { rendiPop(); } catch(e){}
     var b = $("gr-board"); if(!b) return;
     var box = $("gr-ini");
     if(!box){ box = document.createElement("div"); box.id = "gr-ini"; box.className = "gr-ini"; box.setAttribute("aria-label", "Ordine di iniziativa"); b.parentNode.insertBefore(box, b); }
@@ -532,7 +533,7 @@
     var h = '<div class="gi-testa"><span class="gi-t">🎯 Iniziativa</span><span class="gi-giro">Giro ' + I.giro + '</span>';
     L.forEach(function(x){ if(x.id === I.cur && x.k && iniMio(x.k)) mioTurno = true; });
     if(mioTurno) h += '<button type="button" class="gi-b gi-fine" data-a="fine">✓ Fine del mio turno</button>';
-    if(m) h += '<span class="gi-mas"><button type="button" class="gi-b" data-a="avanti">▶ Avanti</button><button type="button" class="gi-b" data-a="beh">＋ Behemoth</button><button type="button" class="gi-b" data-a="npc">＋ NPC</button><button type="button" class="gi-b gi-via" data-a="svuota" title="Toglie nemici e NPC e azzera le iniziative">⟲ Nuovo scontro</button></span>';
+    if(m) h += '<span class="gi-mas"><button type="button" class="gi-b gi-on' + (I.on ? " acceso" : "") + '" data-a="onoff" title="Con lo scontro acceso la fila dell\'iniziativa resta sempre in vista, su tutti e due i siti">' + (I.on ? "🏳 Fine dello scontro" : "⚔ Inizia lo scontro") + '</button><button type="button" class="gi-b" data-a="avanti">▶ Avanti</button><button type="button" class="gi-b" data-a="beh">＋ Behemoth</button><button type="button" class="gi-b" data-a="npc">＋ NPC</button><button type="button" class="gi-b gi-via" data-a="svuota" title="Toglie nemici e NPC e azzera le iniziative">⟲ Nuovo scontro</button></span>';
     h += '</div><ol class="gi-fila">';
     h += L.map(function(x){
       var ed = (x.k && iniMio(x.k)) || m;
@@ -556,33 +557,40 @@
       var inp = box.querySelector(".gi-in-v"); if(inp){ inp.focus(); inp.select(); }
     }
   }
-  /* sito completo: la fila dell'iniziativa in piccolo, in alto, mentre si guarda il resto del sito (solo immagini e numeri) */
-  var popVisto = false, popIO = null;
+  /* ⚔ fase di combattimento (la accende il Master): la fila dell'iniziativa resta sempre in vista.
+     Sito completo: in piccolo, in alto. Sito della scheda: ognuno sceglie dove tenerla (sopra, sotto, a sinistra, a destra). */
+  var POS = [["alto", "⬆", "In alto"], ["basso", "⬇", "In basso"], ["sx", "⬅", "A sinistra"], ["dx", "➡", "A destra"]];
   function popChiuso(){ try { return localStorage.getItem("tcj-gi-pop") === "0"; } catch(e){ return false; } }
+  function popPos(){ var v = ""; try { v = localStorage.getItem("tcj-gi-pos") || ""; } catch(e){} return POS.some(function(x){ return x[0] === v; }) ? v : "alto"; }
   function rendiPop(){
-    if(window.TCJ_PAGINA_SCHEDA) return;
     var I = iniDoc(), m = sonoMaster(), ord = iniLista(I).filter(function(x){ return x.v != null && (m || !x.nas); });
-    var p = $("gi-pop");
-    if(ord.length < 2){ if(p) p.hidden = true; return; }
+    var p = $("gi-pop"), scheda = !!window.TCJ_PAGINA_SCHEDA;
+    var acceso = !!(doc && doc.ini && doc.ini.on) || !!(iniLoc && iniLoc.on);
+    document.documentElement.classList.toggle("gi-scontro", acceso);
+    if(!acceso){ if(p) p.hidden = true; document.documentElement.removeAttribute("data-gi-pos"); return; }
     if(!p){
       p = document.createElement("div"); p.id = "gi-pop"; p.className = "gi-pop"; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Iniziativa dello scontro");
       document.body.appendChild(p);
       p.addEventListener("click", function(e){
         var t = e.target.closest("[data-a]"); if(!t) return;
-        if(t.getAttribute("data-a") === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p._h = null; rendiPop(); }
-        else if(t.getAttribute("data-a") === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        var a = t.getAttribute("data-a");
+        if(a === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p._h = null; rendiPop(); }
+        else if(a === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else if(a === "pos"){ p.classList.toggle("scegli"); }
+        else if(a.indexOf("pos-") === 0){ try { localStorage.setItem("tcj-gi-pos", a.slice(4)); } catch(er){} p.classList.remove("scegli"); p._h = null; rendiPop(); }
       });
-      var g = $("gr-ini");
-      if(g && "IntersectionObserver" in window){ popIO = new IntersectionObserver(function(en){ popVisto = en.some(function(x){ return x.isIntersecting; }); p.classList.toggle("via", popVisto); }); popIO.observe(g); }
     }
-    var chiuso = popChiuso();
+    var chiuso = popChiuso(), pos = scheda ? popPos() : "alto", cur = ord.filter(function(x){ return x.id === I.cur; })[0];
     var h = chiuso
-      ? '<button type="button" class="gi-pop-pill" data-a="riduci" title="Mostra l\'iniziativa">🎯 ' + esc(iniNome(ord.filter(function(x){ return x.id === I.cur; })[0] || ord[0])) + '</button>'
-      : '<button type="button" class="gi-pop-t" data-a="vai" title="Vai alla barra dell\'iniziativa">🎯<small>Giro ' + I.giro + '</small></button><ol>' + ord.map(function(x){
+      ? '<button type="button" class="gi-pop-pill" data-a="riduci" title="Mostra l\'iniziativa">🎯 ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>'
+      : '<button type="button" class="gi-pop-t" data-a="vai" title="Vai alla barra dell\'iniziativa">🎯<small>Giro ' + I.giro + '</small></button><ol>' + (ord.length ? ord.map(function(x){
           return '<li class="' + (x.id === I.cur ? "cur" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><small>' + x.v + '</small></li>';
-        }).join("") + '</ol><button type="button" class="gi-pop-x" data-a="riduci" title="Riduci" aria-label="Riduci">–</button>';
+        }).join("") : '<li class="gi-pop-vuoto">In attesa delle iniziative</li>') + '</ol>'
+        + (scheda ? '<span class="gi-pop-pos"><button type="button" class="gi-pop-x" data-a="pos" title="Sposta la barra" aria-label="Sposta la barra">⇄</button><span class="gi-pop-menu">' + POS.map(function(x){ return '<button type="button" data-a="pos-' + x[0] + '" class="' + (x[0] === pos ? "on" : "") + '" title="' + x[2] + '">' + x[1] + '</button>'; }).join("") + '</span></span>' : "")
+        + '<button type="button" class="gi-pop-x" data-a="riduci" title="Riduci" aria-label="Riduci">–</button>';
     if(p._h !== h){ p._h = h; p.innerHTML = h; }
-    p.classList.toggle("ridotto", chiuso);
+    p.className = "gi-pop" + (scheda ? " dock pos-" + pos : "") + (chiuso ? " ridotto" : "") + (p.classList.contains("scegli") ? " scegli" : "");
+    if(scheda && !chiuso) document.documentElement.setAttribute("data-gi-pos", pos); else document.documentElement.removeAttribute("data-gi-pos");
     p.hidden = false;
   }
   function iniSalvaVal(id, v){
@@ -613,12 +621,13 @@
     }
     if(!m) return;
     var tm = tokMaster();
-    if(a === "avanti"){ suono("flip"); iniScrivi(tm, iniAvanti, "avanti"); }
+    if(a === "onoff"){ var acc = !iniDoc().on; suono(acc ? "gong" : "off"); iniScrivi(tm, function(J){ J.on = acc; if(acc && !J.cur) iniAvanti(J); }, acc ? "inizia lo scontro" : "fine dello scontro"); }
+    else if(a === "avanti"){ suono("flip"); iniScrivi(tm, iniAvanti, "avanti"); }
     else if(a === "qui") iniScrivi(tm, function(J){ J.cur = id; }, "turno scelto dal Master");
     else if(a === "via") iniScrivi(tm, function(J){ J.L = J.L.filter(function(z){ return z.id !== id; }); if(J.cur === id) J.cur = ""; }, "tolto");
     else if(a === "nas") iniScrivi(tm, function(J){ J.L.forEach(function(z){ if(z.id === id) z.nas = !z.nas; }); }, "nascosto/mostrato");
     else if(a === "svuota"){
-      var vai = function(){ iniScrivi(tm, function(J){ J.L = []; J.cur = ""; J.giro = 1; }, "nuovo scontro"); };
+      var vai = function(){ iniScrivi(tm, function(J){ J.L = []; J.cur = ""; J.giro = 1; J.on = false; }, "nuovo scontro"); };
       if(typeof tcjConferma === "function") tcjConferma({ titolo: "Nuovo scontro?", testo: "Tolgo Behemoth e NPC e azzero tutte le iniziative.", si: "Sì, azzera", attesa: 0 }).then(function(ok){ if(ok) vai(); }); else vai();
     }
     else if(a === "beh"){
@@ -748,8 +757,9 @@
     var st = statiDi(r.st), danni = 0, voci = [], eff = [], resta = [];
     st.forEach(function(x){
       var F = FORMA[x.id]; eff.push(F.fa.f);
-      if(F.fo.dot){ danni += F.fo.dot; voci.push(F.fo.n + " −" + F.fo.dot); }
-      if((x.t || 0) - 1 > 0) resta.push({ id: x.id, t: x.t - 1 });
+      var dot = F.fo.dot ? (x.mz ? Math.ceil(F.fo.dot / 2) : F.fo.dot) : 0;   /* mz: dimezzato da una cella (Benedetto, Marchiato +3) */
+      if(dot){ danni += dot; voci.push(F.fo.n + (x.mz ? " (dimezzato)" : "") + " −" + dot); }
+      if((x.t || 0) - 1 > 0){ var y = { id: x.id, t: x.t - 1 }; if(x.mz) y.mz = 1; resta.push(y); }
     });
     var pv = (r.pv === null || r.pv === undefined) ? null : Math.max(0, r.pv - danni);
     return { danni: pv === null ? 0 : danni, voci: voci, eff: eff, st: resta, pv: pv };
@@ -934,14 +944,14 @@
      Sovraesposto arrivano a 5, e altri 5 fanno ripartire la durata. I PV di Drenato e Avvelenato non si tolgono da soli. */
   function leggiTok(){
     var a; try { a = JSON.parse(($("sc-stati") || {}).value || "[]"); } catch(e){ a = []; }
-    var o = {}; if(Array.isArray(a)) a.forEach(function(x){ if(x && x.tk && FAMI[x.tk]) o[x.tk] = { n: Math.max(0, Math.min(99, num(x.n) || 0)), im: x.im ? 1 : 0 }; });
+    var o = {}; if(Array.isArray(a)) a.forEach(function(x){ if(x && x.tk && FAMI[x.tk]) o[x.tk] = { n: Math.max(0, Math.min(99, num(x.n) || 0)), im: x.im ? 1 : 0, im2: x.im2 ? 1 : 0 }; });
     return o;
   }
   function scriviStati(a, tk){
     var h = $("sc-stati"); if(!h) return;
     tk = tk || leggiTok();
     var tutto = a.slice();
-    Object.keys(tk).forEach(function(f){ var v = tk[f]; if(v.n || v.im){ var e = { tk: f, n: v.n }; if(v.im) e.im = 1; tutto.push(e); } });
+    Object.keys(tk).forEach(function(f){ var v = tk[f]; if(v.n || v.im || v.im2){ var e = { tk: f, n: v.n }; if(v.im) e.im = 1; if(v.im2) e.im2 = 1; tutto.push(e); } });
     h.value = tutto.length ? JSON.stringify(tutto) : ""; tocca(h); rendiTiles();
   }
   function soglia(f, tk){ var fa = FAMI[f]; return fa.forme.length > 1 && tk[f] && tk[f].im ? 10 : 5; }
@@ -950,13 +960,18 @@
     v.n = Math.max(0, Math.min(99, v.n + d)); tk[f] = v;
     var lim = soglia(f, tk), pos = -1, i = -1;
     a.forEach(function(x, j){ if(FORMA[x.id].fa.f === f){ pos = j; i = fa.forme.indexOf(FORMA[x.id].fo); } });
+    /* celle +6: immune alla forma grave (Ignifuga, Antigelo, Isolante, Ferreo) o immune del tutto (Benedetto, Marchiato) */
+    var tuttoImmune = fa.forme.length === 1 ? v.im2 : (v.im && v.im2);
+    if(d > 0 && v.n >= lim && tuttoImmune){ v.n = 0; suono("off"); scriviStati(a, tk); return; }
     if(d > 0 && v.n >= lim){
       v.n -= lim;
       var nx;
       if(fa.forme.length === 1) nx = 0;                           /* Corrotto, Sovraesposto: arriva o riparte */
       else if(v.im) nx = 1;                                       /* immune alla lieve: dritto alla grave */
+      else if(v.im2) nx = 0;                                      /* immune alla grave: la lieve riparte e basta */
       else nx = Math.min(1, i + 1);                               /* niente → lieve → grave (la grave riparte) */
       var st = { id: fa.forme[nx].id, t: fa.forme[nx].t };
+      if(fa.forme.length === 1 && v.im) st.mz = 1;                /* Benedetto/Marchiato +3: stato dimezzato */
       if(pos >= 0) a[pos] = st; else a.push(st);
       suono(nx > 0 ? "crack" : "charge");
       var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + f + '"]');
@@ -964,7 +979,12 @@
     } else suono("tick");
     scriviStati(a, tk);
   }
-  function immune(f, on){ var tk = leggiTok(), v = tk[f] || { n: 0, im: 0 }; v.im = on ? 1 : 0; tk[f] = v; scriviStati(leggiStati(), tk); }
+  function immune(f, on, k){
+    var tk = leggiTok(), v = tk[f] || { n: 0, im: 0, im2: 0 }; v[k === 2 ? "im2" : "im"] = on ? 1 : 0; tk[f] = v;
+    var a = leggiStati();
+    if(FAMI[f].forme.length === 1 && k !== 2) a.forEach(function(x){ if(FORMA[x.id].fa.f === f){ if(on) x.mz = 1; else delete x.mz; } });
+    scriviStati(a, tk);
+  }
   /* Agarus, Fenroar e Alpheion danno Avvelenato senza passare da Drenato */
   function diretto(f){
     var a = leggiStati(), fa = FAMI[f], st = { id: fa.forme[fa.forme.length - 1].id, t: fa.forme[fa.forme.length - 1].t }, pos = -1;
@@ -981,10 +1001,12 @@
     if(AE.indexOf(fa) >= 0){
       d.innerHTML += '<span class="gr-tk"><span class="gr-tkl">Token</span><button type="button" data-k="-1" aria-label="Un token ' + fa.n + ' in meno">−</button><b class="gr-tkn"></b>'
         + '<button type="button" data-k="1" aria-label="Un token ' + fa.n + ': un colpo">+1</button><button type="button" data-k="2" title="Behemoth aethercaricato" aria-label="Due token ' + fa.n + ': colpo di un Behemoth aethercaricato">+2 ⚡</button></span>'
-        + (fa.forme.length > 1 ? '<label class="gr-tkim"><input type="checkbox" data-im="1"> immune a ' + fa.forme[0].n + ' (cella)</label>' : '')
+        + (fa.forme.length > 1
+            ? '<label class="gr-tkim"><input type="checkbox" data-im="1"> immune a ' + fa.forme[0].n + ' (cella)</label><label class="gr-tkim"><input type="checkbox" data-im="2"> immune a ' + fa.forme[1].n + ' (cella)</label>'
+            : '<label class="gr-tkim"><input type="checkbox" data-im="1"> ' + fa.forme[0].n + ' dimezzato (cella)</label><label class="gr-tkim"><input type="checkbox" data-im="2"> immune a ' + fa.forme[0].n + ' (cella)</label>')
         + (fa.f === "terra" ? '<button type="button" class="gr-tkdir" data-dir="1" title="Agarus, Fenroar e Alpheion">☠ Avvelenato diretto</button>' : '');
     }
-    d.addEventListener("change", function(e){ var c = e.target.closest("input[data-im]"); if(c){ e.stopPropagation(); immune(fa.f, c.checked); } });
+    d.addEventListener("change", function(e){ var c = e.target.closest("input[data-im]"); if(c){ e.stopPropagation(); immune(fa.f, c.checked, +c.getAttribute("data-im")); } });
     d.addEventListener("click", function(e){
       if(e.target.closest(".gr-tkim")){ e.stopPropagation(); return; }
       var bk = e.target.closest("button[data-k]");
@@ -1004,6 +1026,7 @@
     if(nx >= fa.forme.length){ a.splice(pos, 1); suono("off"); }
     else {
       var v = { id: fa.forme[nx].id, t: fa.forme[nx].t };
+      if(fa.forme.length === 1 && (leggiTok()[f] || {}).im) v.mz = 1;
       if(pos >= 0) a[pos] = v; else a.push(v);
       suono(nx > 0 ? "crack" : "charge");
       var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + f + '"]');
@@ -1053,7 +1076,7 @@
       var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + fa.f + '"]'); if(!el) return;
       var v = tk[fa.f] || { n: 0, im: 0 }, b = el.querySelector(".gr-tkn"); if(b) b.textContent = v.n + "/" + soglia(fa.f, tk);
       el.classList.toggle("tk", v.n > 0);
-      var c = el.querySelector("input[data-im]"); if(c) c.checked = !!v.im;
+      el.querySelectorAll("input[data-im]").forEach(function(c){ c.checked = c.getAttribute("data-im") === "2" ? !!v.im2 : !!v.im; });
     });
     FAM.forEach(function(fa){
       var el = document.querySelector('#gr-stcard .gr-tile[data-f="' + fa.f + '"]'); if(!el) return;
@@ -1061,7 +1084,7 @@
       el.classList.toggle("on", !!x); el.classList.toggle("grave", !!(F && F.grave));
       el.setAttribute("aria-pressed", x ? "true" : "false");
       el.querySelector(".gr-tn").textContent = F ? F.fo.n : fa.n;
-      el.querySelector(".gr-tfx").textContent = F ? F.fo.fx : (fa.forme.length > 1 ? fa.forme.map(function(fo){ return fo.n; }).join(" → ") : fa.forme[0].fx);
+      el.querySelector(".gr-tfx").textContent = F ? (x.mz ? F.fo.fx.replace(/−(\d+) PV/, function(m, n){ return "−" + Math.ceil(n / 2) + " PV"; }) + " (dimezzato)" : F.fo.fx) : (fa.forme.length > 1 ? fa.forme.map(function(fo){ return fo.n; }).join(" → ") : fa.forme[0].fx);
       el.querySelector(".gr-tt b").textContent = x ? (x.t + (x.t === 1 ? " turno" : " turni")) : "";
       el.setAttribute("aria-label", (F ? F.fo.n + " attivo, " + x.t + " turni. Tocca per " + (F.grave || fa.forme.length === 1 ? "toglierlo" : "passare alla forma grave") : fa.n + ": tocca per attivare " + fa.forme[0].n));
     });
