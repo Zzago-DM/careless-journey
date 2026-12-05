@@ -380,3 +380,10 @@
 .gr-tiri li.giu b{color:#e06a4c}
 .gr-tiri li.nuovo{animation:gr-tiro .8s ease-out}
 @keyframes gr-tiro{0%{background:color-mix(in srgb,var(--c) 40%,transparent);transform:translateX(-4px)}100%{transform:none}}
+/* comandi del Master per i tiri */
+.gr-tiri-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;margin:0 0 .6rem;font-size:.8rem;color:var(--text2)}
+.gr-tiri-ctl span{margin-right:auto;font-family:"Cinzel",serif;letter-spacing:.08em;font-size:.72rem;text-transform:uppercase}
+.gr-tiri-ctl button{font-size:.75rem;padding:.3rem .8rem;min-height:34px;border-radius:16px;border:1px solid rgba(var(--gold-rgb),.35);background:transparent;color:var(--text2);cursor:pointer}
+.gr-tiri-ctl button:hover{border-color:var(--gold);color:var(--gold)}
+.gr-tiri-ctl button[data-a=via]:hover{border-color:#e06a4c;color:#e06a4c}
+.gr-board.tiri-nascosti .gr-tiri{display:none}

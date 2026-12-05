@@ -446,6 +446,31 @@
         .catch(function(){ codaTiri[k] = (codaTiri[k] || []).concat(coda[k]); clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 5000); });
     });
   }
+  /* solo il Master: nascondere i tiri (su questo dispositivo) o cancellarli per tutti */
+  function tiriNascosti(){ try { return localStorage.getItem("tcj-gr-tiri-no") === "1"; } catch(e){ return false; } }
+  function comandiTiri(b){
+    var m = !!tokMaster(), box = $("gr-tiri-ctl");
+    b.classList.toggle("tiri-nascosti", m && tiriNascosti());
+    if(!m){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement("div"); box.id = "gr-tiri-ctl"; box.className = "gr-tiri-ctl";
+      box.innerHTML = '<span>🎲 Tiri dei giocatori</span><button type="button" data-a="vedi"></button><button type="button" data-a="via">🗑 Cancella tutti i tiri</button>';
+      b.parentNode.insertBefore(box, b);
+      box.addEventListener("click", function(e){
+        var x = e.target.closest("button"); if(!x) return;
+        if(x.getAttribute("data-a") === "vedi"){ try { localStorage.setItem("tcj-gr-tiri-no", tiriNascosti() ? "0" : "1"); } catch(er){} rendiBoard(); return; }
+        var vai = function(){
+          Object.keys(doc.pg || {}).forEach(function(k){ if(doc.pg[k]) delete doc.pg[k].tiri; }); rendiBoard();
+          modifica(tokMaster(), function(d){ Object.keys(d.pg || {}).forEach(function(k){ if(d.pg[k]) delete d.pg[k].tiri; }); return "Gruppo · tiri cancellati dal Master"; })
+            .catch(function(){ condivisione("rete"); });
+        };
+        if(typeof tcjConferma === "function") tcjConferma({ titolo: "Cancellare tutti i tiri?", testo: "Spariscono dal quadro del gruppo per tutti i giocatori.", si: "Sì, cancella", attesa: 0 }).then(function(ok){ if(ok) vai(); });
+        else if(confirm("Cancellare tutti i tiri dal quadro del gruppo?")) vai();
+      });
+    }
+    var v = box.querySelector('[data-a="vedi"]'), nas = tiriNascosti();
+    var t = nas ? "👁 Mostra i tiri" : "🙈 Nascondi i tiri"; if(v.textContent !== t){ v.textContent = t; v.setAttribute("aria-pressed", String(nas)); }
+  }
   function aggiornaCard(card, k, d){
     var vuota = !d;
     card.classList.toggle("vuota", vuota);
@@ -477,6 +502,7 @@
   function rendiBoard(){
     rendiTurno(); rendiFatto();
     var b = $("gr-board"); if(!b) return;
+    comandiTiri(b);
     CH.forEach(function(k){
       var c = b.querySelector('.gr-card[data-k="' + k + '"]');
       if(!c){ c = creaCard(k); b.appendChild(c); }
