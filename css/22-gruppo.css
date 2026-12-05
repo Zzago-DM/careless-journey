@@ -439,3 +439,8 @@
 .gi-p:not(:hover) .gi-mx,.gi-p:not(:hover) .gi-qui{opacity:.35}
 @media(max-width:760px){.gi-p{width:68px}.gi-f{width:62px;height:62px}.gi-mas{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.gi-p.cur .gi-f,.gi-fine{animation:none}}
+/* Zona Master: «⚔ Aggiungi allo scontro» e interruttore dei tiri su Telegram */
+.tcj-scontro-b{display:inline-flex;align-items:center;gap:.3rem;margin:0 0 .6rem;padding:.35rem .75rem;border-radius:8px;border:1px solid rgba(255,213,106,.45);background:rgba(255,213,106,.1);color:#ffd56a;font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.05em;cursor:pointer}
+.tcj-scontro-b:hover{background:rgba(255,213,106,.2)}
+.tcj-scontro-tg{margin:0 0 .8rem;padding:.3rem .7rem;border-radius:999px;border:1px solid rgba(200,56,56,.35);background:rgba(0,0,0,.2);color:var(--text2,#b9ad92);font-size:.74rem;cursor:pointer}
+.tcj-scontro-tg.on{border-color:rgba(110,200,120,.5);color:#bfe8c4}

@@ -606,6 +606,17 @@
   function box_h_reset(){ var bx = $("gr-ini"); if(bx) bx._h = null; rendiIni(); }
   document.addEventListener("keydown", function(e){ var t = e.target; if(!t.classList || !t.classList.contains("gi-in-v")) return; if(e.key === "Enter"){ e.preventDefault(); t.blur(); } if(e.key === "Escape"){ iniEdit = null; t.blur(); } });
   document.addEventListener("focusout", function(e){ var t = e.target; if(!t.classList || !t.classList.contains("gi-in-v")) return; var id = t.getAttribute("data-id"); if(iniEdit === null){ box_h_reset(); return; } iniSalvaVal(id, t.value); }, true);
+  /* dalla Plancia e dai dossier del Master: entra nello scontro (o cambia iniziativa se c'è già) */
+  window.grIniAggiungi = function(o, v){
+    var tm = tokMaster(); if(!tm) return;
+    var id = (o.b ? "b-" : "n-") + Date.now().toString(36);
+    iniScrivi(tm, function(J){
+      var y = o.src ? J.L.filter(function(z){ return z.src === o.src; })[0] : null;
+      if(y){ y.v = v; if(o.b) y.b = o.b; if(o.nome) y.nome = o.nome; }
+      else { y = { id: id, v: v, src: o.src || "" }; if(o.b) y.b = o.b; else y.nome = o.nome || "NPC"; J.L.push(y); }
+    }, (o.b || o.nome) + " entra nello scontro");
+    suono("spawn"); avvisa("⚔ <b>" + esc(o.b || o.nome) + "</b> è nello scontro" + (v == null ? ": scrivi la sua iniziativa nella barra." : " con iniziativa " + v + "."));
+  };
   window.grIniFineTurno = function(k){   /* «Ho concluso l'azione» passa anche il turno, se toccava a lui */
     var I = iniDoc(); if(I.cur !== "pg-" + k || !tokPg(k)) return;
     iniScrivi(tokPg(k), function(J){ if(J.cur === "pg-" + k) iniAvanti(J); }, iniNome({ k: k }) + " ha finito il turno");
