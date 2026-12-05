@@ -492,7 +492,7 @@ function testoSolo(S){
   t += "💥 " + S.L.length + "D" + A.f + " [" + S.L.join(", ") + "]" + (critico ? " → <b>CRITICO</b>" : "") + " = <b>" + dadi + " danni</b>";
   return t + fuori(S, dadi);
 }
-function testoAtt(S){ return S.mod === "s" ? testoSolo(S) : S.mod === "b" ? testoAtb(S) : testoAtp(S); }
+function testoAtt(S){ const t = S.mod === "s" ? testoSolo(S) : S.mod === "b" ? testoAtb(S) : testoAtp(S); return S.crit ? t + "\n⚠ <b>Critico col pulsante</b>" : t; }
 async function attacco(env, m, mod, arg){
   const io = await kvGet(env, "chi:" + m.from.id);
   if(!io) return rispondi(env, m, "Prima dimmi chi sei: scrivi /sono e il nome del tuo personaggio (" + PG.map((p) => p.n).join(", ") + ").");
