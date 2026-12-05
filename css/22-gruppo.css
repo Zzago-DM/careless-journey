@@ -504,3 +504,5 @@ html[data-gi-pos=dx] body{padding-right:66px}
   html[data-gi-pos=sx] body,html[data-gi-pos=dx] body{padding-left:0;padding-right:0;padding-top:64px}
   html[data-gi-pos=basso] body{padding-bottom:140px}
 }
+/* note personali sull arma nascoste (anche qui: 10-scheda.css è caricato senza etichetta di versione) */
+#sc-abil{display:none!important}
