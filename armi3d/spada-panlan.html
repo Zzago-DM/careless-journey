@@ -207,14 +207,19 @@ if(/[?&]ripiano\b/.test(location.search)){
   const pt=new THREE.CanvasTexture(pc); pt.colorSpace=THREE.SRGBColorSpace;
   const W=Math.max(sz.x*1.6,sz.y*2.2), H=Math.max(sz.y*1.9,sz.x*0.6);
   const parete=new THREE.Mesh(new THREE.PlaneGeometry(W*1.6,H*1.6),new THREE.MeshStandardMaterial({map:pt,color:0xd8b090,roughness:.88,metalness:0,envMapIntensity:.35}));
-  const zp=bb.min.z-0.035; parete.position.set(0,0,zp); scene.add(parete);
+  const zp=bb.min.z-0.012;   /* parete subito dietro l'arma */ parete.position.set(0,0,zp); scene.add(parete);
   /* ombra morbida dell'arma sulla parete */
-  const oc=document.createElement('canvas');oc.width=oc.height=128;{const o=oc.getContext('2d'),r=o.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=r;o.fillRect(0,0,128,128);}
+  const oc=document.createElement('canvas');oc.width=oc.height=128;{const o=oc.getContext('2d'),r=o.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(0,0,0,.7)');r.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=r;o.fillRect(0,0,128,128);}
   const ombra=new THREE.Mesh(new THREE.PlaneGeometry(sz.x*1.05,Math.max(sz.y*1.05,0.12)),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(oc),transparent:true,depthWrite:false}));
-  ombra.position.set(0.02,-0.03,zp+0.002); scene.add(ombra);
+  ombra.position.set(0.012,-0.018,zp+0.002); scene.add(ombra);
   /* ganci di ferro che reggono l'arma: due sotto ogni pezzo (per le lame uno sotto ciascuna testa) */
   function GANCI(){ const r=[]; pezzi.forEach(o=>{ const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), cx=(b.min.x+b.max.x)/2;
-    if(false) r.push([cx,b.max.y-s.y*0.36]); else { r.push([cx-s.x*0.3,b.min.y-0.013]); r.push([cx+s.x*0.3,b.min.y-0.013]); } }); return r; }
+    if(false) r.push([cx,b.max.y-s.y*0.36]); else { [cx-s.x*0.3,cx+s.x*0.3].forEach(x=>r.push([x,sotto(o,x)-0.011])); } }); return r; }
+  /* il punto più basso dell'arma proprio sopra il gancio: così il gancio tocca l'asta e l'arma non sembra sospesa */
+  function sotto(o,x){ let m=Infinity; const v=new THREE.Vector3(); o.updateMatrixWorld(true);
+    o.traverse(n=>{ if(!n.isMesh||!n.geometry||!n.geometry.attributes.position)return; const p=n.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld); if(Math.abs(v.x-x)<0.025&&v.y<m) m=v.y; } });
+    return m===Infinity?new THREE.Box3().setFromObject(o).min.y:m; }
   const ferro=new THREE.MeshStandardMaterial({color:0x2c2824,roughness:.45,metalness:.85});
   GANCI().forEach(p=>{ const gx=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,(bb.max.z-zp)+0.03,12),ferro); gx.rotation.x=Math.PI/2; gx.position.set(p[0],p[1],(zp+bb.max.z)/2); scene.add(gx);
     const b=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.01,16),ferro); b.rotation.x=Math.PI/2; b.position.set(p[0],p[1],zp+0.006); scene.add(b); });
