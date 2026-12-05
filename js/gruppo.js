@@ -460,14 +460,24 @@
 
   /* ---------- tipo di combattimento: contro un Behemoth o contro NPC (lo sceglie il Master, i player lo vedono acceso) ---------- */
   var LOTTE = [["beh", "🐉", "Behemoth"], ["npc", "🗡", "NPC"]], lottaLoc = null;
-  window.grLotta = function(){ return lottaLoc !== null ? lottaLoc : (doc && doc.lotta) || ""; };
+  /* in uno scontro acceso dal Master decide lui (Behemoth o NPC) e i player non possono cambiare;
+     fuori dallo scontro ogni player sceglie da sé, su questo dispositivo, con quali regole tirare (5/12) */
+  function lottaMia(){ try { var v = localStorage.getItem("tcj-lotta-mia") || ""; return v === "beh" || v === "npc" ? v : ""; } catch(e){ return ""; } }
+  function scontroAcceso(){ return lottaLoc !== null ? !!lottaLoc : !!(doc && doc.ini && doc.ini.on && doc.lotta); }
+  window.grLotta = function(){
+    if(lottaLoc !== null) return lottaLoc;
+    if(scontroAcceso()) return (doc && doc.lotta) || "";
+    return sonoMaster() ? "" : lottaMia();
+  };
   function lottaBar(box){
-    var m = sonoMaster(), cur = window.grLotta();
+    var m = sonoMaster(), acc = scontroAcceso(), cur = window.grLotta(), blocca = !m && acc;
+    var nota = m ? (acc ? "⚔ scontro in corso · ritocca per chiuderlo" : "tocca per iniziare lo scontro")
+                 : (acc ? "⚔ scontro in corso: lo sceglie il Master" : "nessuno scontro: scegli tu con quali regole tirare");
     var h = '<span class="gr-lotta-t">Combattimento contro</span>' + LOTTE.map(function(x){
-      return '<button type="button" data-l="' + x[0] + '" class="' + (cur === x[0] ? "on " : "") + x[0] + '"' + (m ? "" : " disabled") + ' aria-pressed="' + (cur === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</button>';
-    }).join("") + '<small class="gr-lotta-n">' + (m ? (cur ? "⚔ scontro in corso · ritocca per chiuderlo" : "tocca per iniziare lo scontro") : (cur ? "⚔ scontro in corso" : "nessun combattimento in corso")) + '</small>';
+      return '<button type="button" data-l="' + x[0] + '" class="' + (cur === x[0] ? "on " : "") + x[0] + '"' + (blocca ? " disabled" : "") + ' aria-pressed="' + (cur === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</button>';
+    }).join("") + '<small class="gr-lotta-n">' + nota + '</small>';
     if(box._h !== h){ box._h = h; box.innerHTML = h; }
-    box.classList.toggle("master", m);
+    box.classList.toggle("master", m); box.classList.toggle("libera", !m && !acc); box.classList.toggle("scontro", acc);
   }
   function rendiLotta(){
     var b = $("gr-board"), box = $("gr-lotta");
@@ -478,7 +488,13 @@
   }
   window.grLottaBar = function(el){ if(!el.classList.contains("gr-lotta-copia")) el.classList.add("gr-lotta", "gr-lotta-copia"); lottaBar(el); };
   document.addEventListener("click", function(e){
-    var x = e.target.closest && e.target.closest(".gr-lotta button[data-l]"); if(!x || !sonoMaster()) return;
+    var x = e.target.closest && e.target.closest(".gr-lotta button[data-l]"); if(!x) return;
+    if(!sonoMaster()){
+      if(scontroAcceso()) return;
+      var w = x.getAttribute("data-l"); if(lottaMia() === w) w = "";
+      try { localStorage.setItem("tcj-lotta-mia", w); } catch(er){}
+      rendiLotta(); return;
+    }
     var v = x.getAttribute("data-l"); if(window.grLotta() === v) v = "";   /* ripremere spegne */
     lottaLoc = v; rendiLotta(); try { rendiPop(); rendiIni(); } catch(e){}
     /* scegliere contro chi si combatte ACCENDE lo scontro (iniziativa sempre in vista); spegnerlo lo chiude */

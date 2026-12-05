@@ -540,3 +540,4 @@ html[data-gi-pos=dx] body{padding-right:66px}
 .ko-ri button{padding:.38rem .75rem;border-radius:8px;border:1px solid rgba(110,200,120,.45);background:rgba(110,200,120,.12);color:#c8f0cc;cursor:pointer}
 .ko-ri .ko-d6{border-color:rgba(201,168,76,.35);background:none;color:var(--text,#eee)}
 .ko-cd.ko-sv{border-color:rgba(255,120,90,.55);background:rgba(120,20,10,.35)}
+.gr-lotta.libera button{cursor:pointer;opacity:.8}.gr-lotta.libera button:hover{opacity:1}
