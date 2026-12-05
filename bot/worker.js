@@ -892,7 +892,12 @@ export default {
       try {
         /* se l'elenco dei comandi è cambiato, lo riregistra da solo su Telegram */
         const firma = COMANDI.map((x) => x.join("=")).join("|");
-        if((await kvGet(env, "cmdfirma")) !== firma){ const c = await tg(env, "setMyCommands", { commands: COMANDI.map((x) => ({ command: x[0], description: x[1] })) }); if(c.ok) await kvPut(env, "cmdfirma", firma); }
+        if((await kvGet(env, "cmdfirma")) !== firma + "#2"){
+          /* stesso elenco per tutti i posti: così un vecchio elenco «solo gruppi» non copre quello nuovo */
+          const lista = COMANDI.map((x) => ({ command: x[0], description: x[1] }));
+          const r = await Promise.all([{ type: "default" }, { type: "all_group_chats" }, { type: "all_private_chats" }].map((sc) => tg(env, "setMyCommands", { commands: lista, scope: sc })));
+          if(r.every((c) => c && c.ok)) await kvPut(env, "cmdfirma", firma + "#2");
+        }
         if(u.message) await messaggio(env, u.message);
         else if(u.callback_query){ const q = u.callback_query; if(/^v:/.test(q.data || "")) await premutoD20(env, q); else await premuto(env, q); }
       } catch(e){ /* Telegram non deve mai ricevere un errore, altrimenti ripete il messaggio */ }
