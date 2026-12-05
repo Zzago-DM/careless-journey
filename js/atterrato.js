@@ -2,14 +2,15 @@
    Regole (Manuale, «Atterramento e morte», decise il 24/11):
    - a 0 PV lo Slayer non muore: va a terra. Tutti gli stati (e i token) spariscono subito.
    - la scheda si blocca finché non si rialza: può solo
-       🎲 «Tira per rialzarti»: 1D20 puro, CD 7 → 13 → 15 → 19 (poi resta 19). Riesce: torna con 1D6 PV. Fallisce: resta a terra.
+       🎲 «Tira per rialzarti»: 1D20 puro, CD 7 → 13 → 15 → 19 (sale a ogni tentativo, anche riuscito). Riesce: torna con 1D6 PV. Fallisce: resta a terra.
+          Al 3° tiro fallito nello stesso scontro sviene: non può più rialzarsi da solo, lo rialza solo un compagno (Manuale, cap. 14).
           Costa l'azione principale. Nello stesso scontro la CD non riparte: continua da dove era arrivata.
        ✚ «Rianima»: se il tiro l'ha fatto col bot di Telegram, o se un compagno lo ha rianimato (1D6 PV, o di più con Medico):
           scrive i PV con cui torna (o li tira qui con 1D6).
    - il tiro va nel quadro del Gruppo e su Telegram come tutti gli altri. */
 (function(){
   "use strict";
-  var CD = [7, 13, 15, 19];
+  var CD = [7, 13, 15, 19], MAXT = 3;   /* CD: per tentativo (t); svenimento: al 3° fallimento (n) */
   function $(i){ return document.getElementById(i); }
   function pg(){ try { return scCur; } catch(e){ return ""; } }
   function aperta(){ try { return typeof paIsOpen === "function" ? paIsOpen(pg()) : true; } catch(e){ return true; } }
@@ -26,18 +27,19 @@
   }
   function tiro(nome, r, f, c, x){ try { if(typeof window.grTiro === "function") window.grTiro(pg(), nome, r, f, c || "", x || ""); } catch(e){} }
   var box = null, eraKo = false, chi = "";
-  function cdOra(){ var s = stato(); return CD[Math.min(s.n, CD.length - 1)]; }
+  function cdOra(){ var s = stato(); return CD[Math.min(s.t || 0, CD.length - 1)]; }
   function disegna(msg){
     var wrap = document.querySelector("#scheda .sc-wrap:not(.am-clone)"); if(!wrap) return;
     if(!box){ box = document.createElement("div"); box.className = "ko-ov"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "A terra"); }
     if(box.parentNode !== wrap.parentNode) wrap.parentNode.insertBefore(box, wrap);
-    var s = stato();
+    var s = stato(), svenuto = s.n >= MAXT;
     box.innerHTML = '<div class="ko-box"><div class="ko-ico">💀</div><h3>A terra</h3>'
       + '<p>Sei a 0 PV: non muori, ma finché non ti rialzi la scheda è bloccata. Gli stati sono spariti.</p>'
-      + '<div class="ko-cd">Prossimo tentativo: <b>CD ' + cdOra() + '</b><small>' + (s.n ? "tentativi falliti: " + s.n : "primo tentativo") + ' · 7 → 13 → 15 → 19</small></div>'
+      + (svenuto ? '<div class="ko-cd ko-sv">😵 <b>Svenuto</b><small>3 tiri falliti in questo scontro: non puoi più rialzarti da solo, ti rialza solo un compagno</small></div>'
+                 : '<div class="ko-cd">Prossimo tentativo: <b>CD ' + cdOra() + '</b><small>' + (s.n ? "tiri falliti: " + s.n + " su 3" : (s.t ? "tentativo n° " + (s.t + 1) : "primo tentativo")) + ' · 7 → 13 → 15 → 19</small></div>')
       + (msg ? '<div class="ko-msg">' + msg + '</div>' : "")
-      + '<div class="ko-az"><button type="button" class="ko-tira">🎲 Tira per rialzarti <small>1D20 puro · costa l\'azione principale</small></button></div>'
-      + '<div class="ko-ri"><span>Hai tirato col bot di Telegram o ti ha rianimato un compagno?</span>'
+      + (svenuto ? "" : '<div class="ko-az"><button type="button" class="ko-tira">🎲 Tira per rialzarti <small>1D20 puro · costa l\'azione principale</small></button></div>')
+      + '<div class="ko-ri"><span>' + (svenuto ? "Quando un compagno ti rianima:" : "Hai tirato col bot di Telegram o ti ha rianimato un compagno?") + '</span>'
       + '<span class="ko-ri-r"><input type="text" inputmode="numeric" maxlength="3" placeholder="PV" aria-label="PV con cui torni"><button type="button" class="ko-d6" title="Tira 1D6 qui">🎲 1D6</button><button type="button" class="ko-riani">✚ Rianima</button></span></div></div>';
     wrap.classList.add("ko-bloccata"); wrap.setAttribute("inert", "");
   }
@@ -45,19 +47,20 @@
   function giu(){
     eraKo = true;
     try { if(typeof window.grAzzeraStati === "function") window.grAzzeraStati(); } catch(e){}
-    var s = stato(); if(!(window.grScontroAcceso && window.grScontroAcceso()) && !s.dentro) s.n = 0;   /* nuovo scontro: la CD riparte */
+    var s = stato(); if(!(window.grScontroAcceso && window.grScontroAcceso()) && !s.dentro){ s.n = 0; s.t = 0; }   /* nuovo scontro: la CD riparte */
     s.dentro = true; salva(s);
     suono("crack"); disegna();
   }
   function su(pvNuovi, come){
-    var s = stato(); s.dentro = !!(window.grScontroAcceso && window.grScontroAcceso()); if(!s.dentro) s.n = 0; salva(s);
+    var s = stato(); s.dentro = !!(window.grScontroAcceso && window.grScontroAcceso()); if(!s.dentro){ s.n = 0; s.t = 0; } salva(s);
     eraKo = false; togli(); metti(pvNuovi); suono("mend");
     try { if(typeof window.ssMostraTiro !== "function"){ /* sito completo: un avviso semplice */ } } catch(e){}
   }
   document.addEventListener("click", function(e){
     if(!box || !box.contains(e.target)) return;
     if(e.target.closest(".ko-tira")){
-      var cd = cdOra(), r = d(20), ok = r >= cd, s = stato();
+      if(stato().n >= MAXT) return;
+      var cd = cdOra(), r = d(20), ok = r >= cd, s = stato(); s.t = (s.t || 0) + 1; salva(s);
       if(ok){
         var p6 = d(6);
         tiro("Rialzarsi (CD " + cd + ")", r, "1d20", r === 20 ? "su" : "", "💀 A terra · 1D20 puro [" + r + "] contro CD " + cd + " → si rialza con 1D6 = " + p6 + " PV");
@@ -65,8 +68,9 @@
         mostra("💪 Ti rialzi! 1D20 = <b>" + r + "</b> (CD " + cd + ") · torni con <b>" + p6 + " PV</b> (1D6)");
       } else {
         s.n++; salva(s);
-        tiro("Rialzarsi (CD " + cd + ")", r, "1d20", r === 1 ? "giu" : "", "💀 A terra · 1D20 puro [" + r + "] contro CD " + cd + " → resta a terra (prossima CD " + cdOra() + ")");
-        suono("off"); disegna("1D20 = <b>" + r + "</b>: non basta (CD " + cd + "). Resti a terra; al prossimo turno la CD sarà <b>" + cdOra() + "</b>.");
+        var sv = s.n >= MAXT;
+        tiro("Rialzarsi (CD " + cd + ")", r, "1d20", r === 1 ? "giu" : "", "💀 A terra · 1D20 puro [" + r + "] contro CD " + cd + (sv ? " → 3° tiro fallito: SVIENE, lo rialza solo un compagno" : " → resta a terra (prossima CD " + cdOra() + ")"));
+        suono("off"); disegna("1D20 = <b>" + r + "</b>: non basta (CD " + cd + "). " + (sv ? "Era il terzo tiro fallito: <b>svieni</b>." : "Resti a terra; al prossimo turno la CD sarà <b>" + cdOra() + "</b>."));
       }
       return;
     }
