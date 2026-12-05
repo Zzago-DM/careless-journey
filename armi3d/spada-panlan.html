@@ -192,6 +192,16 @@ vistaFinale('insieme');
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   cam.position.setLength(w<h?4.2:3.5);}
 addEventListener('resize',size);size();
+/* ---------- nella scheda (?mini, vista 3D): l'arma intera sempre dentro il riquadro, qualunque forma abbia (5/12) ---------- */
+if(/[?&]mini\b/.test(location.search) && !/[?&]ripiano\b/.test(location.search)){
+  const adatta=()=>{ const b=new THREE.Box3();
+    scene.children.forEach(o=>{ if(o.isLight||o.isPoints||!o.visible) return; if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry') return; b.expandByObject(o); });
+    if(b.isEmpty()||!innerWidth||!innerHeight) return;
+    const s=b.getBoundingSphere(new THREE.Sphere()), vf=THREE.MathUtils.degToRad(cam.fov/2), hf=Math.atan(Math.tan(vf)*cam.aspect);
+    const d=s.radius/Math.sin(Math.min(vf,hf))*1.04;
+    ctl.target.copy(s.center); cam.position.copy(s.center).add(new THREE.Vector3(0,0,d)); cam.near=Math.max(0.01,d/200); cam.far=d*10; cam.updateProjectionMatrix(); };
+  adatta(); addEventListener('resize',()=>setTimeout(adatta,40));
+}
 /* ---------- «a muro»: l'arma appesa a una parete di legno (vista ferma, il sito della scheda la apre in grande al tocco) ---------- */
 if(/[?&]ripiano\b/.test(location.search)){
   const pezzi=[spada,fodero], g=new THREE.Group(); scene.add(g);
@@ -204,9 +214,9 @@ if(/[?&]ripiano\b/.test(location.search)){
   const assi=9; for(let i=0;i<assi;i++){ const x=i*1024/assi, w=1024/assi; const t=58+Math.random()*18; pg.fillStyle='rgb('+(t+30)+','+(t+12)+','+(t-6)+')'; pg.fillRect(x,0,w,512);
     for(let v=0;v<26;v++){ pg.strokeStyle='rgba('+(Math.random()<.5?'0,0,0':'90,62,36')+','+(0.08+Math.random()*0.14)+')'; pg.lineWidth=1+Math.random()*1.6; pg.beginPath(); const xx=x+Math.random()*w; pg.moveTo(xx,0); for(let y=0;y<=512;y+=32) pg.lineTo(xx+Math.sin(y/60+v)*3,y); pg.stroke(); }
     pg.fillStyle='rgba(0,0,0,.55)'; pg.fillRect(x,0,2,512); }
-  const pt=new THREE.CanvasTexture(pc); pt.colorSpace=THREE.SRGBColorSpace;
+  const pt=new THREE.CanvasTexture(pc); pt.colorSpace=THREE.SRGBColorSpace; pt.wrapS=pt.wrapT=THREE.RepeatWrapping; pt.repeat.set(4,1);   /* parete grande: riempie sempre il riquadro */
   const W=Math.max(sz.x*1.6,sz.y*2.2), H=Math.max(sz.y*1.9,sz.x*0.6);
-  const parete=new THREE.Mesh(new THREE.PlaneGeometry(W*1.6,H*1.6),new THREE.MeshStandardMaterial({map:pt,color:0xd8b090,roughness:.88,metalness:0,envMapIntensity:.35}));
+  const parete=new THREE.Mesh(new THREE.PlaneGeometry(W*6.4,H*6.4),new THREE.MeshStandardMaterial({map:pt,color:0xd8b090,roughness:.88,metalness:0,envMapIntensity:.35}));
   const zp=bb.min.z-0.012;   /* parete subito dietro l'arma */ parete.position.set(0,0,zp); scene.add(parete);
   /* ombra morbida dell'arma sulla parete */
   const oc=document.createElement('canvas');oc.width=oc.height=128;{const o=oc.getContext('2d'),r=o.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(0,0,0,.7)');r.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=r;o.fillRect(0,0,128,128);}
