@@ -242,7 +242,7 @@ async function statistiche(env, m){
 /* ================= GitHub (sola lettura) ================= */
 async function ghRaw(env, repo, file){
   const r = await fetch("https://api.github.com/repos/" + repo + "/contents/" + file, {
-    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github.raw+json", "User-Agent": "tcj-bot" } });
+    headers: { "Authorization": "Bearer " + env.GH_TOKEN, "Accept": "application/vnd.github.raw+json", "User-Agent": "tcj-bot", "Cache-Control": "no-cache" } });
   if(!r.ok) throw new Error("GitHub " + r.status);
   return r.json();
 }
@@ -812,9 +812,23 @@ function testoTiro(p, x){
   if(x.x) t += h(x.x) + "\n";
   return t + "= <b>" + h(x.r) + "</b>" + (x.f ? " <i>(" + h(x.f) + ")</i>" : "") + crit;
 }
-async function inoltraTiri(env){
-  const chat = env.CHAT_ID || await kvGet(env, "gruppo"); if(!chat) return "Non conosco ancora il gruppo: scrivete un comando (per esempio /help) nel gruppo.";
-  const g = await ghRaw(env, OWNER + "/gruppo", "stato.json");
+async function statoFresco(env, attesi){
+  /* GitHub a volte risponde per qualche secondo con la copia di prima: riprovo finché vedo i tiri annunciati dal sito */
+  let g = null;
+  for(let i = 0; i < 6; i++){
+    g = await ghRaw(env, OWNER + "/gruppo", "stato.json?t=" + Date.now());
+    if(!attesi || !attesi.length) return g;
+    const visti = [];
+    PG.forEach((p) => { ((g && g.pg && g.pg[p.k] && g.pg[p.k].tiri) || []).forEach((x) => { if(x && x.t) visti.push(x.t); }); });
+    if(attesi.every((t) => visti.indexOf(t) >= 0)) return g;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return g;
+}
+async function inoltraTiri(env, attesi){
+  const g = await statoFresco(env, attesi);
+  /* il gruppo: impostato a mano, imparato da un comando scritto nel gruppo, o comunicato dal sito del Master */
+  const chat = env.CHAT_ID || await kvGet(env, "gruppo") || (g && g.tgChat); if(!chat) return "Non conosco ancora il gruppo: scrivete un comando (per esempio /help) nel gruppo.";
   const ult = (await kvGet(env, "tiri-ult")) || {}, limite = new Date(Date.now() - 3 * 60000).toISOString();
   let mandati = 0;
   for(const p of PG){
@@ -832,7 +846,7 @@ async function inoltraTiri(env){
 export const _prova = { eff, statiAttuali, analizza, valuta, tiraTesto, datiColpo, testoAtb, testoAtp, tastieraAtt, nuoviDadi, opzioni, aggiungi, supporto, percentuali, tiraD20, aiuto };
 
 export default {
-  async fetch(req, env){
+  async fetch(req, env, ctx){
     const url = new URL(req.url);
     if(url.pathname === "/setup"){
       if(!env.SECRET || url.searchParams.get("k") !== env.SECRET) return new Response("Chiave sbagliata.", { status: 403 });
@@ -845,9 +859,19 @@ export default {
     if(url.pathname === "/tiri"){
       const cors = { "Access-Control-Allow-Origin": "*", "content-type": "text/plain; charset=utf-8" };
       if(req.method === "OPTIONS") return new Response("", { headers: Object.assign({ "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" }, cors) });
+      if(req.method === "GET"){   /* controllo a mano: apri l'indirizzo nel browser */
+        let sg = null; try { sg = await ghRaw(env, OWNER + "/gruppo", "stato.json"); } catch(e){}
+        const gr = env.CHAT_ID || await kvGet(env, "gruppo") || (sg && sg.tgChat), ult = (await kvGet(env, "tiri-ult")) || {}, err = await kvGet(env, "tiri-err");
+        return new Response("Tiri dal sito → Telegram\n\nGruppo: " + (gr ? "collegato ✓" : "NON ancora collegato: scrivete /help nel gruppo Telegram") +
+          "\nUltimo tiro mandato: " + (Object.keys(ult).map((k) => nomePg(k) + " " + ult[k].replace("T", " ").slice(0, 19)).join(" · ") || "nessuno") +
+          (err ? "\nUltimo errore: " + err : ""), { headers: cors });
+      }
       if(req.method !== "POST") return new Response("Solo POST.", { status: 405, headers: cors });
-      let r = "ok"; try { r = await inoltraTiri(env); } catch(e){ r = "errore: " + (e.message || e); }
-      return new Response(r, { headers: cors });
+      let attesi = []; try { const j = JSON.parse(await req.text()); if(j && Array.isArray(j.t)) attesi = j.t.slice(0, 20).map(String); } catch(e){}
+      const lavoro = inoltraTiri(env, attesi).then(async (r) => { if(/^Tiri/.test(r)) await kvPut(env, "tiri-err", null); else await kvPut(env, "tiri-err", r); })
+        .catch(async (e) => { await kvPut(env, "tiri-err", String(e.message || e) + " (" + new Date().toISOString().slice(11, 19) + ")"); });
+      if(ctx && ctx.waitUntil){ ctx.waitUntil(lavoro); return new Response("ricevuto", { headers: cors }); }
+      await lavoro; return new Response("ok", { headers: cors });
     }
     if(url.pathname === "/telegram" && req.method === "POST"){
       if(req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.SECRET) return new Response("no", { status: 403 });

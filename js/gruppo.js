@@ -139,6 +139,8 @@
     if(!d || typeof d !== "object") return;
     d.pg = d.pg && typeof d.pg === "object" ? d.pg : {};
     doc = d; salvaCache();
+    /* il Master dice al bot (che rilegge stato.json) qual è il gruppo Telegram, così i tiri arrivano anche se nel gruppo non è stato scritto nessun comando */
+    try { var tgc = (JSON.parse(localStorage.getItem("tcjtg") || "null") || {}).chat; if(tgc && tokMaster() && String(d.tgChat || "") !== String(tgc) && !ricevi._tg){ ricevi._tg = 1; modifica(tokMaster(), function(x){ x.tgChat = tgc; return "Gruppo · collegamento al gruppo Telegram"; }).catch(function(){ ricevi._tg = 0; }); } } catch(e){}
     try { controllaTurno(); } catch(e){ console.error(e); }
     try { controllaCassa(); } catch(e){ console.error(e); }
     rendiBoard();
@@ -445,14 +447,14 @@
     ks.forEach(function(k){
       var tok = tokScrittura(k); if(!tok) return;
       modifica(tok, function(d){ d.pg = d.pg || {}; var r = d.pg[k] = d.pg[k] || {}; r.tiri = (r.tiri || []).concat(coda[k]).slice(-4); return "Gruppo · tiro di " + NOME[k].split(" ")[0]; })
-        .then(avvisaBot)
+        .then(function(){ avvisaBot(coda[k].map(function(x){ return x.t; })); })
         .catch(function(){ codaTiri[k] = (codaTiri[k] || []).concat(coda[k]); clearTimeout(tiriT); tiriT = setTimeout(inviaTiri, 5000); });
     });
   }
   /* il bot di Telegram rilegge stato.json e manda nel gruppo i tiri nuovi (non riceve testo dal sito: solo «guarda») */
   var BOT = "https://careless-bot.visonacarlo.workers.dev/tiri";
-  function avvisaBot(){
-    try { fetch(BOT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: "tiri", keepalive: true }).catch(function(){}); } catch(e){}
+  function avvisaBot(ts){
+    try { fetch(BOT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: ts || [] }), keepalive: true }).catch(function(){}); } catch(e){}
   }
   window.grStatiDi = function(k){ var r = doc.pg && doc.pg[k]; return r && Array.isArray(r.st) ? r.st.map(function(x){ return x && (x.id || x); }) : []; };
 
