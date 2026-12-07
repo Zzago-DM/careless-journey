@@ -283,17 +283,6 @@ tcjSezione(`<section id="mappa">
     </div>
 
     </div>
-    <div class="m3d-bar"><button class="m3d-btn" onclick="tcjMappa3D(true)">🌐 Esplora la mappa in 3D</button></div>
-    <div id="m3d-ov" class="m3d-ov" aria-hidden="true"><button class="m3d-x" onclick="tcjMappa3D(false)">✕ Chiudi</button><iframe id="m3d-fr" title="Mappa 3D delle Isole Frantumate" allow="fullscreen"></iframe></div>
+    <div class="m3d-bar"><a class="m3d-btn" href="https://zzago-dm.github.io/mappa_espansa/" target="_blank" rel="noopener noreferrer">🌐 Esplora la mappa in 3D</a></div>
   </div>
 </section>`);
-/* Mappa 3D (repository mappa_espansa): si apre a tutto schermo sopra il sito e si scarica solo al primo clic */
-window.tcjMappa3D = function (apri) {
-  var o = document.getElementById('m3d-ov'), f = document.getElementById('m3d-fr');
-  if (!o || !f) return;
-  if (o.parentNode !== document.body) document.body.appendChild(o);
-  if (apri && !f.getAttribute('src')) f.setAttribute('src', 'https://zzago-dm.github.io/mappa_espansa/');
-  o.classList.toggle('on', !!apri); o.setAttribute('aria-hidden', apri ? 'false' : 'true');
-  document.documentElement.style.overflow = apri ? 'hidden' : '';
-};
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('m3d-ov'); if (o && o.classList.contains('on')) window.tcjMappa3D(false); } });
