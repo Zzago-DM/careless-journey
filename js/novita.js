@@ -17,7 +17,8 @@
     { id: "2026-12-lingue", i: "ᚠ", t: "Traduttore e lingue", b: "Ogni continente e gruppo di Slayer ha la sua lingua. Il traduttore è nel menu in alto." },
     { id: "2026-12-chat-gruppo", i: "💬", t: "Chat di gruppo espansa", b: "Nei Messaggi ora c'è anche la chat con tutto il gruppo." },
     { id: "2026-12-bot", i: "🤖", t: "Nuovo bot su Telegram", b: "@CarelessJourneyBot è sul gruppo: scrivete /help per i comandi." },
-    { id: "2026-12-manuale", i: "📖", t: "Nuovo Manuale dello Slayer", b: "Regole aggiornate e correzioni: al tavolo vale il nuovo." }
+    { id: "2026-12-manuale", i: "📖", t: "Nuovo Manuale dello Slayer", b: "Regole aggiornate e correzioni: al tavolo vale il nuovo." },
+    { id: "2026-12-mappa-3d", i: "🗺", t: "Mappa del mondo in 3D", b: "Nella Mappa del Mondo c'è il pulsante «Esplora la mappa in 3D»." }
   ];
 
 
