@@ -25,7 +25,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="829c356c";
+var TCJ_VERSIONE="0b0d8bd9";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -76,9 +76,9 @@ var TCJ_VERSIONE="829c356c";
   }
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap&family=Michroma&family=Exo+2:ital,wght@0,400;0,500;0,700;1,400&family=Rajdhani:wght@500;600;700&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700;900&family=Oswald:wght@400;500;600&family=Gloria+Hallelujah&family=Patrick+Hand&family=Great+Vibes&family=Dancing+Script:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Marcellus&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cabin+Sketch:wght@400;700&family=Metamorphous&family=Uncial+Antiqua&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
 <link rel="stylesheet" href="css/01-base.css?v=929e2c74">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
 <script src="js/master-cache.js?v=522e20b5"></script>
@@ -174,7 +174,6 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 
 <script src="sezioni/nave.js?v=f74ab32d"></script>
 
-
 <link rel="stylesheet" href="css/22-gruppo.css?v=83aee5ef">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
@@ -184,8 +183,6 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/sblocco-zone.js?v=c8c202a6"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
-
-
 
 <footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
   <div style="font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold3);margin-bottom:.5rem"><svg class="gsun-i" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg> The Careless Journey</div>
@@ -213,7 +210,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
   "sezioni/mappe/oscuro.js?v=8aaf2258",
   "sezioni/mappe/ramsgate.js?v=cb27da62",
   "sezioni/mappe/vecchia.js?v=40ae5ceb",
-  "sezioni/mappe/maelstrom.js?v=d65c470c",
+  "sezioni/mappe/maelstrom.js?v=62866f73",
   "js/mappe-apertura.js?v=7f5fcf3d",
   "js/maelstrom-apertura.js?v=15007a4e",
   "js/mappe-politiche.js?v=8682898d",
@@ -222,7 +219,6 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
   "js/isola-vecchia.js?v=0d0c08be",
   "js/mappe-effetti.js?v=0b8e95c5"
 ])</script>
-
 
 <link rel="stylesheet" href="css/12-schermo-intero.css?v=3573e6a3" id="bfs-css">
 <script src="js/schermo-intero.js?v=7e12b732"></script>
@@ -310,7 +306,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<script src="js/master-reliquie.js?v=9c43ed4e"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-stiva.js?v=e95231a2"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
-<script>tcjGruppo("lingue", ["js/lingue.js?v=d5186924", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
+<script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js?v=ca151313"></script>
 <script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>

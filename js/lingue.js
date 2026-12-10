@@ -38,7 +38,10 @@
   var fontRune = false;
   function caricaFontRune(){
     if(fontRune) return; fontRune = true;
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap"; document.head.appendChild(l);
+    var st = document.createElement("style");   /* 10/12: font ospitato sul sito, non più da Google */
+    st.textContent = '@font-face{font-family:"Noto Sans Runic";font-display:swap;src:url(' + BASE + 'media/font/noto-sans-runic.woff2) format("woff2");unicode-range:U+16A0-16F8}'
+      + '@font-face{font-family:"Noto Sans Runic";font-display:swap;src:url(' + BASE + 'media/font/noto-sans-runic-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}';
+    document.head.appendChild(st);
   }
 
   /* ---------------- lingua … ---------------- */
@@ -328,7 +331,7 @@
   /* ---------------- foto della scritta (per Telegram): la lingua disegnata su pergamena, come PNG ---------------- */
   var FONT_L = { aurebesh: ["TCJ Aurebesh", BASE + "media/font/aurebesh.woff2"], tengwar: ["TCJ Tengwar", BASE + "media/font/tengwar-annatar.woff"], ogham: ["TCJ Ogham", BASE + "media/font/noto-ogham.woff2"],
     cuneiforme: ["TCJ Ugaritico", BASE + "media/font/noto-ugaritic.woff2"],
-    precursor: ["TCJ Precursor", BASE + "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap"] };
+    precursor: ["TCJ Precursor", BASE + "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", BASE + "media/font/noto-sans-runic.woff2"] };
   var datiFont = {};
   function aDati(b){ return new Promise(function(ok, ko){ var fr = new FileReader(); fr.onload = function(){ ok(fr.result); }; fr.onerror = ko; fr.readAsDataURL(b); }); }
   function fontDati(l){
