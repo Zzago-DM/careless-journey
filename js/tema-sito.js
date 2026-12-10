@@ -4,8 +4,7 @@
    - Non tocca la Zona Master, l'animazione iniziale e la mappa (vedi i file css/31…36-tema-*.css e css/37-caratteri-*.css).
    - Si scaricano solo gli stili del tema scelto; sul telefono gli effetti più pesanti si spengono da soli (css/38-temi-telefono.css).
    - Nella versione leggera il tema già scelto resta (chi passa dal computer al telefono non lo perde) e si può cambiare dal menu; gli effetti animati restano spenti.
-   - La scelta resta in questo browser (chiave tcj-tema). Se un personaggio è attivo viene salvata anche nel suo
-     pacchetto (campo t di tcj_bg_<pg>), così lo segue su ogni dispositivo dove apre la sua area.
+   - La scelta resta in questo browser (chiave tcj-tema) e non cambia quando si apre o si carica la scheda di uno Slayer.
    - Il primo script in <head> la applica subito, prima che la pagina compaia, per non vedere il tema sbagliato per un attimo. */
 (function(){
   /* [chiave salvata, nome nel menu] — le chiavi restano quelle di prima, così chi aveva già scelto un tema lo ritrova */
@@ -13,9 +12,8 @@
   function valido(v){ return TEMI.some(function(t){ return t[0] === v; }); }
   function attivo(){ try { return typeof paActive === "function" ? paActive() : null; } catch(e){ return null; } }
   window.temaSito = function(){
-    var k = attivo(), v = null;
-    if(k){ try { var o = JSON.parse(localStorage.getItem("tcj_bg_" + k) || "{}"); if(o && valido(o.t)) v = o.t; } catch(e){} }
-    if(!v){ try { v = localStorage.getItem("tcj-tema"); } catch(e){} }
+    var v = null;   /* il tema è del dispositivo: caricare la scheda di uno Slayer non lo cambia */
+    try { v = localStorage.getItem("tcj-tema"); } catch(e){}
     return valido(v) ? v : "attuale";
   };
   /* scarica gli stili del tema solo quando serve (elenco in TCJ_TEMI_CSS, dentro index.html) */
@@ -34,8 +32,6 @@
   window.temaSet = function(v){
     if(!valido(v)) return;
     try { localStorage.setItem("tcj-tema", v); } catch(e){}
-    var k = attivo();
-    if(k){ try { var o = JSON.parse(localStorage.getItem("tcj_bg_" + k) || "{}"); if(!o || typeof o !== "object") o = {}; o.t = v; localStorage.setItem("tcj_bg_" + k, JSON.stringify(o)); } catch(e){} }
     temaApplica();
     try { if(typeof slRender === "function") slRender(); } catch(e){}
   };

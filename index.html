@@ -15,7 +15,10 @@ if(lg){h.setAttribute("data-leggero","");
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
 </script>
-<script>try{(function(){var L=localStorage,k=L.getItem("tcj-pa-theme"),last=parseInt(L.getItem("tcj-pa-seen")||"0",10),o=JSON.parse(L.getItem("tcj-pa-open")||"[]");if(!k||k!==L.getItem("tcj-sc-cur")||o.indexOf(k)<0||(last&&Date.now()-last>259200000))return;var d={athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k],b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");document.documentElement.setAttribute("data-pg",k);if(window.TCJ_LEGGERO){}else if(b&&["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(b.t)>=0)document.documentElement.setAttribute("data-tema",b.t);else if(b&&b.t==="attuale")document.documentElement.removeAttribute("data-tema");var c=(b&&b.c)||d;if(c!=="neutro"&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el",c);})()}catch(e){}</script>
+<script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
+try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
+if(!o){var k=L.getItem("tcj-pa-theme");if(!k)return;var b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");o={c:(b&&b.c)||{athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k]||"neutro"};}
+if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})()}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Careless Journey — Manuale del Mondo</title>
@@ -25,7 +28,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="0b0d8bd9";
+var TCJ_VERSIONE="0d7ef61f";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -77,7 +80,7 @@ var TCJ_VERSIONE="0b0d8bd9";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=929e2c74">
+<link rel="stylesheet" href="css/01-base.css?v=ac9bc3cb">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
@@ -85,7 +88,7 @@ var TCJ_VERSIONE="0b0d8bd9";
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css?v=229c6e9b">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
-<link rel="stylesheet" href="css/19-manuale.css?v=00cafc51">
+<link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
 <link rel="stylesheet" href="css/39-leggero.css?v=8aa18a2b">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
@@ -93,7 +96,7 @@ var TCJ_VERSIONE="0b0d8bd9";
 <script>tcjGruppo("ritratti", ["dati/ritratti-giocatori.js?v=30d3f434"])</script>
 <script src="dati/sigillo-e-ranghi.js?v=dc254a47"></script>
 <script src="dati/behemoth.js?v=63f7e5ad"></script>
-<script src="dati/manuale.js?v=2c3b8b7b"></script>
+<script src="dati/manuale.js?v=a780af72"></script>
 <script src="dati/plancia.js?v=ec12896b"></script>
 <script src="dati/behemoth-combattimento.js?v=0e986c41"></script>
 <script src="dati/continenti.js?v=e1883e2d"></script>
@@ -163,7 +166,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 
 <script src="sezioni/behemoth.js?v=60cc9bf5"></script>
 
-<script src="sezioni/manuale.js?v=3a92deb5"></script>
+<script src="sezioni/manuale.js?v=91206e55"></script>
 
 <script src="sezioni/calendario.js?v=be809d8e"></script>
 
@@ -174,11 +177,11 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 
 <script src="sezioni/nave.js?v=f74ab32d"></script>
 
-<link rel="stylesheet" href="css/22-gruppo.css?v=83aee5ef">
+<link rel="stylesheet" href="css/22-gruppo.css?v=b6ff1fb2">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=35ae34d7"></script>
+<script src="js/area-giocatori.js?v=5147aac6"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/sblocco-zone.js?v=c8c202a6"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
@@ -274,7 +277,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/sync-giocatori.js?v=683462f2"></script>
 <script src="js/sync-siti.js?v=71a6b8bc"></script>
 <script src="js/atterrato.js?v=2423b203"></script>
-<script src="js/gruppo.js?v=689079c0"></script>
+<script src="js/gruppo.js?v=eebd17e5"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=5847b0c4"></script>
@@ -331,7 +334,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=c7692494","css/37-caratteri-dauntless.css?v=31f95ef0"],pergamena:["css/32-tema-pergamena.css?v=07d7ed1b","css/37-caratteri-pergamena.css?v=e4f95d41"],mh:["css/34-tema-monster-hunter.css?v=edf6e1c7","css/37-caratteri-mh.css?v=9f1a3205"],osteria:["css/35-tema-osteria.css?v=f9bbd1ef","css/37-caratteri-osteria.css?v=a32fc741"],reami:["css/36-tema-reami.css?v=6be5c48c","css/37-caratteri-reami.css?v=bb351a08"],arena:["css/41-tema-arena.css?v=59610e0d","css/37-caratteri-arena.css?v=38ecbf59"],truasilia:["css/42-tema-truasilia.css?v=fa0a2a07","css/37-caratteri-truasilia.css?v=2fc218c3"]};
 (function(){var t=document.documentElement.getAttribute("data-tema"),l=TCJ_TEMI_CSS[t];if(l)document.write(l.map(function(u){return '<link rel="stylesheet" href="'+u+'" data-tema-css="'+t+'">';}).join(""));})();</script>
 <link rel="stylesheet" href="css/38-temi-telefono.css?v=c0b986b4">
-<script src="js/tema-sito.js?v=a11ffaef"></script>
+<script src="js/tema-sito.js?v=74a5a854"></script>
 <script src="js/tema-creature.js?v=06c7e8f1"></script>
 <script src="js/tema-arena.js?v=d5ead527"></script>
 <script src="js/modulare.js?v=ec7fa630"></script>

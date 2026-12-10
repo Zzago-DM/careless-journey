@@ -19,6 +19,11 @@
 #manuale .mn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin:.4rem 0 1.4rem}
 #manuale .mn-grid.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 #manuale .mn-grid.small{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+/* stati alterati: i malus aetherici su due file da tre, i malus di stato su tutta la riga */
+#manuale .mn-grid.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
+#manuale .mn-grid.piena{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media(max-width:1000px){#manuale .mn-grid.tre{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#manuale .mn-grid.tre{grid-template-columns:1fr}}
 #manuale .mn-c{background:var(--bg3);border:1px solid var(--border);padding:.9rem 1rem;position:relative}
 #manuale .mn-c.el{border-top:3px solid var(--c,var(--gold3))}
 #manuale .mn-c .ct{font-size:.86rem;margin-bottom:.45rem;color:var(--c,var(--gold2))}

@@ -543,7 +543,16 @@ function paElSet(el,v){if(!v||v==="neutro"||temaSenzaElementi())el.removeAttribu
 function paPref(k){const o=paPrefRaw(k),d=PA_DEF[k]||"glaciale",ok=function(v){return PA_SCELTE.some(function(e){return e[0]===v})};return {c:ok(o.c)?o.c:d,fx:ok(o.fx)?o.fx:d,custom:ok(o.c)||ok(o.fx)};}
 function paSetPref(key,v){const k=paActive();if(!k)return;const o=paPrefRaw(k);o[key]=v;try{localStorage.setItem("tcj_bg_"+k,JSON.stringify(o))}catch(e){}paTheme();slRender();}
 function paResetPref(){const k=paActive();if(!k)return;try{localStorage.removeItem("tcj_bg_"+k)}catch(e){}paTheme();slRender();}
-function paFxEl(){if(temaSenzaElementi())return "";let v="";if(typeof mThemeActive==="function"&&mThemeActive())v=mPref().fx;else{const k=paActive();v=k?paPref(k).fx:"";}return v==="neutro"?"":v;}
+/* Sfondo del sito (colore ed effetti laterali): è di questo dispositivo, non del personaggio.
+   Aprire o caricare la scheda di uno Slayer non lo cambia più: resta quello impostato (chiave tcj-sfondo).
+   La prima volta riprende i colori che il sito stava già mostrando, così chi aggiorna non vede cambiare niente. */
+function sfPref(){const ok=function(v){return PA_SCELTE.some(function(e){return e[0]===v})};let o=null;
+ try{o=JSON.parse(localStorage.getItem("tcj-sfondo")||"null")}catch(e){}
+ if(!o||typeof o!=="object"){o={c:"neutro",fx:"neutro"};try{const k=localStorage.getItem("tcj-pa-theme");if(k&&SC_CHARS.some(function(c){return c.k===k})){const p=paPref(k);o={c:p.c,fx:p.fx};}localStorage.setItem("tcj-sfondo",JSON.stringify(o));}catch(e){}}
+ return {c:ok(o.c)?o.c:"neutro",fx:ok(o.fx)?o.fx:"neutro"};}
+function sfSet(key,v){const o=sfPref();o[key]=v;try{localStorage.setItem("tcj-sfondo",JSON.stringify(o))}catch(e){}paTheme();slRender();}
+function sfReset(){try{localStorage.setItem("tcj-sfondo",JSON.stringify({c:"neutro",fx:"neutro"}))}catch(e){}paTheme();slRender();}
+function paFxEl(){if(temaSenzaElementi())return "";let v="";if(typeof mThemeActive==="function"&&mThemeActive())v=mPref().fx;else v=sfPref().fx;return v==="neutro"?"":v;}
 /* --- effetto laterale esclusivo del Master: "Sigillo Cremisi" --- */
 const MFX_RUNES=(function(){const out=[];let s=7;const r=function(){s=(s*9301+49297)%233280;return s/233280};
  for(let i=0;i<24;i++){const L=[[0,-1,0,1]];const n=1+Math.floor(r()*3);
@@ -842,8 +851,8 @@ function chUse(){if(CH_N<3)return;const tk=document.getElementById(CH_N>3?"ae-t1
   const w=document.querySelector(".ae-wrap");if(w){w.classList.remove("burst");void w.offsetWidth;w.classList.add("burst");}}
  sfxPlay("orb","folgorante");CH_N-=3;chRender(true);paAuto();}
 
-function paTheme(){try{const _k=paActive();if(_k)localStorage.setItem("tcj-pa-theme",_k);else localStorage.removeItem("tcj-pa-theme");}catch(e){}if(mThemeActive()){const mp=mPref(),h0=document.documentElement,s0=document.getElementById("scheda");h0.setAttribute("data-pg","master");paElSet(h0,mp.c);if(s0)s0.setAttribute("data-el",(function(c){return c==="neutro"?(PA_DEF[paActive()]||"glaciale"):c})(paActive()?paPref(paActive()).c:(PA_DEF[scCur]||"glaciale")));try{fxSet(paFxEl())}catch(e){}return;}const k=paActive(),h=document.documentElement,sec=document.getElementById("scheda");
- if(k){const p=paPref(k);h.setAttribute("data-pg",k);paElSet(h,p.c);}else{h.removeAttribute("data-pg");h.removeAttribute("data-el");}
+function paTheme(){try{sfPref();}catch(e){}try{const _k=paActive();if(_k)localStorage.setItem("tcj-pa-theme",_k);else localStorage.removeItem("tcj-pa-theme");}catch(e){}if(mThemeActive()){const mp=mPref(),h0=document.documentElement,s0=document.getElementById("scheda");h0.setAttribute("data-pg","master");paElSet(h0,mp.c);if(s0)s0.setAttribute("data-el",(function(c){return c==="neutro"?(PA_DEF[paActive()]||"glaciale"):c})(paActive()?paPref(paActive()).c:(PA_DEF[scCur]||"glaciale")));try{fxSet(paFxEl())}catch(e){}return;}const k=paActive(),h=document.documentElement,sec=document.getElementById("scheda");
+ if(k)h.setAttribute("data-pg",k);else h.removeAttribute("data-pg");paElSet(h,sfPref().c);   /* lo sfondo resta quello del dispositivo */
  if(sec)sec.setAttribute("data-el",k&&paPref(k).c!=="neutro"?paPref(k).c:(PA_DEF[k||scCur]||"glaciale"));
  try{fxSet(paFxEl())}catch(e){}}
 let slAsk=null,slBg=false;
@@ -877,9 +886,8 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  if(typeof temaRiga==="function")asp+=temaRiga(); /* il tema del sito si sceglie anche nella versione leggera */
  const TRU=temaSenzaElementi();
  if(act&&TRU)asp+='<p class="sl-nota">Con il tema Truasilia il sito usa i suoi colori: niente elemento e niente effetti laterali.</p>';
- else if(act){const pf=paPref(act),opt=function(v){return PA_SCELTE.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")};
-  asp+='<div class="sl-bg"><div class="sl-sub">Colori di '+ac.n+'</div><label>Colore del sito<select onchange="paSetPref(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(LG?'':'<label>Effetti laterali<select onchange="paSetPref(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.custom?'<button type="button" class="sl-act" onclick="paResetPref()">↺ Torna ai colori di '+ac.n+'</button>':'<small>Colori di base di '+ac.n+'</small>')+'</div>';}
- else if(!act)asp+='<p class="sl-nota">Apri l\'area di un personaggio per usare i suoi colori sul sito.</p>';
+ else if(!TRU){const pf=sfPref(),opt=function(v){return PA_SCELTE.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")};
+  asp+='<div class="sl-bg"><div class="sl-sub">Sfondo del sito</div><label>Colore del sito<select onchange="sfSet(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(LG?'':'<label>Effetti laterali<select onchange="sfSet(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.c!=="neutro"||pf.fx!=="neutro"?'<button type="button" class="sl-act" onclick="sfReset()">↺ Torna ai colori classici</button>':'<small>Resta così anche quando apri la scheda di uno Slayer</small>')+'</div>';}
  if(typeof tcjModulareRiga==="function")asp+=tcjModulareRiga();
  if(typeof tcjDispositivoRiga==="function")asp+=tcjDispositivoRiga();
  R.push(["asp","🎨","Aspetto del sito",asp]);

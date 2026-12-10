@@ -231,55 +231,55 @@ tcjSezione(`<section id="manuale">
       <p class="mn-lead">Gli stati alterati colpiscono sia gli Slayer sia i Behemoth. Quelli <b>aetherici</b> nascono dagli elementi e hanno quasi sempre una forma <b>lieve</b> e una <b>grave</b>; quelli <b>di stato</b> nascono da ferite, colpi e sforzi. Le <b>celle di Vigore</b> proteggono da entrambi.</p>
 
       <h3 class="mn-h">Malus aetherici <small>forma lieve → forma grave</small></h3>
-      <div class="mn-grid wide">
+      <div class="mn-grid wide tre">
         <div class="mn-c el" style="--c:var(--fire)"><div class="ct">🔥 Fuoco</div><div class="mn-pair">
-          <div><b>Scottato</b><span>−2 PV a turno</span><i>3 turni</i></div><div class="arr">→</div>
-          <div><b>Bruciato</b><span>−5 PV a turno</span><i>3 turni</i></div></div></div>
+          <div><b>Scottato</b><span>−2 PV a round</span><i>3 round</i></div><div class="arr">→</div>
+          <div><b>Bruciato</b><span>−5 PV a round</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--ice)"><div class="ct">❄️ Ghiaccio</div><div class="mn-pair">
-          <div><b>Ghiacciato</b><span>−3 mod. DES</span><i>3 turni</i></div><div class="arr">→</div>
-          <div><b>Ibernato</b><span>−5 mod. DES</span><i>3 turni</i></div></div></div>
+          <div><b>Ghiacciato</b><span>−3 mod. DES</span><i>3 round</i></div><div class="arr">→</div>
+          <div><b>Ibernato</b><span>−5 mod. DES</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Elettricità</div><div class="mn-pair">
-          <div><b>Elettrificato</b><span>−1 PV a turno, niente azioni bonus</span><i>3 turni</i></div><div class="arr">→</div>
-          <div><b>Fulminato</b><span>−3 PV a turno, niente azioni bonus</span><i>3 turni</i></div></div></div>
+          <div><b>Elettrificato</b><span>−1 PV a round, niente azioni bonus</span><i>3 round</i></div><div class="arr">→</div>
+          <div><b>Fulminato</b><span>−3 PV a round, niente azioni bonus</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--earth)"><div class="ct">🌍 Terra</div><div class="mn-pair">
           <div><b>Drenato</b><span>Movimento dimezzato, −1D6 PV a round</span><i>3 round</i></div><div class="arr">→</div>
           <div><b>Avvelenato</b><span>Movimento a ⅓, −2D8 PV a round</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Oscurità</div><div class="mn-pair">
-          <div><b>Corrotto</b><span>−5 PV a turno, svantaggio ai tiri di COST</span><i>5 turni</i></div></div></div>
+          <div><b>Corrotto</b><span>−5 PV a round, svantaggio ai tiri di COST</span><i>5 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Luce</div><div class="mn-pair">
-          <div><b>Sovraesposto</b><span>−5 PV a turno, svantaggio ai tiri di DES</span><i>5 turni</i></div></div></div>
+          <div><b>Sovraesposto</b><span>−5 PV a round, svantaggio ai tiri di DES</span><i>5 round</i></div></div></div>
       </div>
 
       <h3 class="mn-h">Malus di stato</h3>
-      <div class="mn-grid">
-        <div class="mn-c"><div class="ct">Sanguinante</div><p>Per <b>3 turni</b> perdi <b>2 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
-        <div class="mn-c"><div class="ct">Emorragia</div><p>Per <b>5 turni</b> perdi <b>5 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
-        <div class="mn-c"><div class="ct">Stordito</div><p>Perdi il <b>primo turno</b>; nel <b>secondo</b> non puoi muoverti.</p></div>
-        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 turno</b> ottieni <b>+8 al modificatore di FOR</b>; le celle non funzionano. Quando finisce, nel turno successivo non puoi agire.</p></div>
+      <div class="mn-grid piena">
+        <div class="mn-c"><div class="ct">Sanguinante</div><p>Per <b>3 round</b> perdi <b>2 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
+        <div class="mn-c"><div class="ct">Emorragia</div><p>Per <b>5 round</b> perdi <b>5 PV</b> ogni volta che ti muovi o fai un'azione.</p><p class="mn-sub">Si toglie rinunciando al proprio turno.</p></div>
+        <div class="mn-c"><div class="ct">Stordito</div><p>Dura <b>2 turni</b>: al primo non fai niente; al secondo puoi agire, ma non muoverti.</p></div>
+        <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 round</b> ottieni <b>+8 al modificatore di FOR</b>; le celle non funzionano. Quando finisce, nel round dopo non puoi agire.</p></div>
       </div>
     </div>
 
     <!-- ===================== TONICI & PILONI ===================== -->
     <div class="mpanel" id="p-equipaggiamento">
       <p class="mn-lead">All'inizio di ogni spedizione ricevi gratis <b>5 tonici di guarigione</b> (curano 1D6 PV ciascuno). In più hai <b>3 slot</b> di equipaggiamento: in ogni slot puoi mettere <b>5 tonici</b> oppure <b>2 piloni</b>, sempre di un solo tipo. Ogni oggetto arriva dalla <b>stiva della nave</b>, e allora in stiva ne resta uno in meno, oppure dal <b>negozio</b>. Quello che non usi lo puoi riporre in stiva.</p>
-      <h3 class="mn-h">Tonici base <small>durano 1 turno</small></h3>
+      <h3 class="mn-h">Tonici base <small>durano 1 round</small></h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:30%">Tonico</th><th>Effetto</th></tr></thead><tbody>
         <tr><td><b>Salute</b></td><td>Recuperi 1D6 PV</td></tr><tr><td><b>Resistenza</b></td><td>+2 COST</td></tr><tr><td><b>Stamina</b></td><td>+2 DES</td></tr><tr><td><b>Assalto</b></td><td>+2 FOR</td></tr>
       </tbody></table></div>
-      <h3 class="mn-h">Tonici avanzati <small>durano 3 turni</small></h3>
+      <h3 class="mn-h">Tonici avanzati <small>durano 3 round</small></h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:30%">Tonico</th><th>Effetto</th></tr></thead><tbody>
-        <tr><td><b>Aether Carica</b></td><td>+1 token elementale e +2 DES</td></tr>
-        <tr><td><b>Frenesia</b></td><td>Una Frenesia ridotta: +4 FOR, ma quando finisce ha lo stesso effetto negativo (nel turno successivo non puoi agire)</td></tr>
-        <tr><td><b>Antidoto</b></td><td>+2 COST; se hai uno stato aetherico, lo fa finire o lo riduce</td></tr>
-        <tr><td><b>Rubavita</b></td><td>Perdi 1 PV a turno, ma recuperi 5 PV ogni volta che attacchi il mostro</td></tr>
+        <tr><td><b>Aether Carica</b></td><td>Ogni colpo applica 1 token elementale in più, e +2 DES</td></tr>
+        <tr><td><b>Frenesia</b></td><td>+4 FOR. Quando l'effetto finisce, nel round dopo non puoi agire</td></tr>
+        <tr><td><b>Antidoto</b></td><td>+2 COST. Annulla gli stati leggeri (Scottato, Ghiacciato, Elettrificato, Drenato) e riduce quelli gravi alla versione leggera (Bruciato diventa Scottato, Ibernato Ghiacciato, Fulminato Elettrificato, Avvelenato Drenato). Corrotto e Sovraesposto non si possono togliere</td></tr>
+        <tr><td><b>Rubavita</b></td><td>Perdi 1 PV a ogni round, ma recuperi 5 PV ogni volta che colpisci il Behemoth</td></tr>
       </tbody></table></div>
-      <h3 class="mn-h">Piloni <small>durano 3 turni · area 5×5</small></h3>
-      <p class="mn-p">Si piazzano sul campo e funzionano per chiunque si trovi nella loro area.</p>
+      <h3 class="mn-h">Piloni <small>durano 3 round · area 5×5</small></h3>
+      <p class="mn-p">Si piantano a terra e creano una zona di 5×5 quadretti. Hanno effetto solo sugli Slayer, mai sul Behemoth, anche se ci sta dentro. Bere un tonico o piantare un pilone costa l'azione bonus.</p>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:30%">Pilone</th><th>Effetto</th></tr></thead><tbody>
         <tr><td><b>Ripulente</b></td><td>Nell'area i malus aetherici smettono di peggiorare</td></tr>
-        <tr><td><b>Inamovibile</b></td><td>Immunità a sbalzi e stordimento; se vieni atterrato puoi attaccare ancora una volta</td></tr>
-        <tr><td><b>Ispirazione</b></td><td>Chi è atterrato nell'area, o sta per cadere, torna in assetto prima del colpo fatale</td></tr>
-        <tr><td><b>Accogliente</b></td><td>Cura 4 PV a turno a chiunque sia nell'area</td></tr>
+        <tr><td><b>Inamovibile</b></td><td>Chi sta nella zona non può essere sbalzato né stordito. Chi va a terra nella zona può ancora attaccare una volta</td></tr>
+        <tr><td><b>Ispirazione</b></td><td>Finché il pilone è attivo, ogni volta che uno Slayer va a terra nella zona torna subito in piedi con 1D6 PV</td></tr>
+        <tr><td><b>Accogliente</b></td><td>Chi sta nella zona recupera 4 PV a ogni round</td></tr>
       </tbody></table></div>
     </div>
 
