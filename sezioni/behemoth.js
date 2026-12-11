@@ -14,6 +14,6 @@ tcjSezione(`<section id="behemoth">
       <button class="fb" onclick="fbeh('radiante',this)">✨ Radiante</button><button class="fb" onclick="fbeh('oscuro',this)">🌑 Oscuro</button>
       <button class="fb" onclick="fbeh('neutro',this)">◆ Neutro</button>
     </div>
-    <div class="bbox-bar"><input type="search" class="bsearch" id="bsearch" placeholder="Cerca un Behemoth…" oninput="fbehApply()" aria-label="Cerca un Behemoth"><span class="bcount" id="bcount"></span></div><div class="bbox" id="bbox"><div class="g4" id="bgrid"></div><div class="bnone" id="bnone" hidden>Nessun Behemoth corrisponde.</div></div>
+    <div class="bbox-bar"><input type="search" class="bsearch" id="bsearch" placeholder="Cerca un Behemoth…" oninput="fbehApply()" aria-label="Cerca un Behemoth"><span class="bcount" id="bcount"></span></div><div class="bbox" id="bbox"><div class="bcar"><button type="button" class="bcar-b" id="bcar-p" aria-label="Behemoth precedenti">‹</button><div class="g4" id="bgrid"></div><button type="button" class="bcar-b" id="bcar-n" aria-label="Behemoth successivi">›</button></div><div class="bnone" id="bnone" hidden>Nessun Behemoth corrisponde.</div></div>
   </div>
 </section>`);

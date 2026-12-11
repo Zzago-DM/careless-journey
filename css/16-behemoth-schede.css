@@ -12,3 +12,30 @@
 .beh-tutto{display:flex;justify-content:center;margin:0 0 1rem}
 .beh-tutto a{font-family:"Cinzel",serif;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#ffe866;border:1px solid rgba(240,208,32,.55);padding:.65rem 1.4rem;border-radius:2px;transition:background .25s,color .25s,box-shadow .25s}
 .beh-tutto a:hover{background:var(--lightning);color:#1a1604;box-shadow:0 0 26px rgba(240,208,32,.4)}
+
+/* Catalogo a 2 file con scorrimento orizzontale e frecce ai lati (12/12/2026). Solo nella pagina: a schermo intero torna la griglia */
+#behemoth .bbox{max-height:none;overflow:visible}
+.bcar{display:flex;align-items:center;gap:.5rem}
+#behemoth #bgrid{--n:7;--gap:.8rem;flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;
+  grid-auto-columns:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scrollbar-width:thin;padding:.2rem 0 .6rem;overscroll-behavior-x:contain}
+#behemoth #bgrid .bcard{min-width:0;padding:.75rem .4rem}
+#behemoth #bgrid .bcard.bpag{scroll-snap-align:start}
+#behemoth #bgrid .btok{width:min(84px,100%);height:auto;aspect-ratio:1/1}
+#behemoth #bgrid .bn{font-size:.74rem;overflow-wrap:anywhere}
+#behemoth #bgrid .tag{font-size:.6rem}
+.bcar-b{flex:none;width:2.4rem;height:4.5rem;background:rgba(0,0,0,.35);border:1px solid var(--border);color:var(--gold2);font-size:1.6rem;line-height:1;cursor:pointer;transition:border-color .2s,color .2s,opacity .2s}
+.bcar-b:hover:not(:disabled){border-color:var(--gold3);color:var(--gold)}
+.bcar-b:disabled{opacity:.25;cursor:default}
+.bfs-ov .bcar{display:block}.bfs-ov .bcar-b{display:none}.bfs-ov #bgrid .bcard{order:0!important}
+@media(max-width:1000px){#behemoth #bgrid{--n:5}}
+@media(max-width:700px){
+  #behemoth .bbox{padding:.6rem .4rem}
+  #behemoth #bgrid{--n:3;--gap:.4rem}
+  .bcar{gap:.25rem}.bcar-b{width:1.5rem;height:3.4rem;font-size:1.2rem}
+  #behemoth #bgrid .bcard{padding:.55rem .25rem;gap:.25rem}
+  #behemoth #bgrid .btok{width:min(64px,100%)}
+  #behemoth #bgrid .bn{font-size:.6rem;letter-spacing:.02em;overflow-wrap:normal;hyphens:none}
+  #behemoth #bgrid .btags{flex-direction:column;align-items:center;gap:.2rem;width:100%}
+  #behemoth #bgrid .tag{font-size:.5rem;letter-spacing:.03em;padding:.1rem .3rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
