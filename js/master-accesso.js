@@ -70,7 +70,7 @@
   if(ms && TCJ_MASTER){
     var bar = document.createElement("div"); bar.className = "mst-bar";
     bar.innerHTML = '<span class="mst-st">🔑 Aperta con il token del Master su questo dispositivo</span>'
-      + '<a class="bk-btn" href="https://zzago-dm.github.io/careless-journey/" target="_blank" rel="noopener">🌐 Sito della campagna ↗</a>'
+      
       + '<button type="button" class="bk-btn" data-mt="scollega">Scollega questo dispositivo</button>';
     ms.insertBefore(bar, ms.firstChild);
     bar.addEventListener("click", function(e){

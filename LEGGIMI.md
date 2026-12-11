@@ -21,7 +21,7 @@ La Zona Master non è più dentro questo sito: ha il suo indirizzo, https://zzag
 Quella pagina non ha una copia dei file: scarica `index.html` di questo sito e lo apre con `TCJ_SITO_MASTER = true` (vedi `js/master-cache.js`).
 - Qui, nel sito della campagna, i programmi e i contenuti della Zona Master non si caricano più; il pulsante «Master» apre il sito della Zona Master (con il token) o chiede il token.
 - Il Master con il token tiene i suoi comandi dentro le sezioni dei player (aprire le aree, Gruppo, sessioni): `paMaster()` in `js/area-giocatori.js`.
-- Nel sito della Zona Master la Zona sta in cima; sotto restano le sezioni del sito, che alcuni comandi del Master usano.
+- Nel sito della Zona Master si vede solo la Zona: le sezioni del sito si caricano (la Zona usa alcune loro funzioni) ma restano nascoste.
 
 ## Regole da ricordare
 
