@@ -28,7 +28,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="3a133b5d";
+var TCJ_VERSIONE="97673c85";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -80,7 +80,7 @@ var TCJ_VERSIONE="3a133b5d";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=ac9bc3cb">
+<link rel="stylesheet" href="css/01-base.css?v=0b131f7b">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
@@ -152,7 +152,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <div id="pgun" aria-hidden="true" onclick="pgSkip()"><canvas id="pgun-cv"></canvas><div id="pgun-wp"></div><div id="pgun-skip">Tocca o premi Esc per saltare</div></div>
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
-<script src="sezioni/hero.js?v=b31ee4c8"></script>
+<script src="sezioni/hero.js?v=69bdadfe"></script>
 
 <script src="sezioni/mondo.js?v=c723b73c"></script>
 
@@ -164,7 +164,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 
 <script src="sezioni/mael.js?v=dda9684e"></script>
 
-<script src="sezioni/behemoth.js?v=60cc9bf5"></script>
+<script src="sezioni/behemoth.js?v=1236af66"></script>
 
 <script src="sezioni/manuale.js?v=91206e55"></script>
 
@@ -197,7 +197,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=562fae85">
 
-<script src="js/contenuti-e-master.js?v=6a876e7f"></script>
+<script src="js/contenuti-e-master.js?v=5627f889"></script>
 <script src="js/npc-armi.js?v=ade93645"></script>
 <script src="js/plancia-combattimento.js?v=3eddda58"></script>
 <script src="js/suoni.js?v=5854fe5d"></script>
@@ -245,22 +245,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 </div>
 <link rel="stylesheet" href="css/15-maestri.css?v=cc98b513" id="mae-css">
 <script src="js/maestri.js?v=325d26cb" id="mae-js"></script>
-<div class="mae-ov" id="beh-ov" role="dialog" aria-modal="true" aria-labelledby="beh-n" hidden>
- <div class="mae-box">
-  <button type="button" class="mae-x" id="beh-x" aria-label="Chiudi la scheda">✕</button>
-  <div class="mae-ph beh-ph" id="beh-ph"><img id="beh-img" alt="" decoding="async"><div class="mae-fb" aria-hidden="true"><svg viewBox="0 0 1739 3364"><use href="#gsun"/></svg><span id="beh-ini"></span></div></div>
-  <div class="mae-tx">
-   <div class="mae-role" id="beh-r"></div>
-   <h3 class="mae-name" id="beh-n"></h3>
-   <div class="beh-tags" id="beh-t"></div>
-   <div id="beh-body"></div>
-   <div class="mae-nav"><button type="button" id="beh-prev">‹ Precedente</button><span id="beh-pos"></span><button type="button" id="beh-next">Successivo ›</button></div>
-  </div>
- </div>
-</div>
-<link rel="stylesheet" href="css/16-behemoth-schede.css?v=c1ef1f72" id="beh-css">
-<script src="js/beh-scheda-dati.js?v=5e18b479"></script>
-<script src="js/behemoth-schede.js?v=c6aafe92" id="beh-js"></script>
+<link rel="stylesheet" href="css/16-behemoth-schede.css?v=7f834858" id="beh-css">
 <script>tcjSoloMaster('<script src="js/master-icone.js?v=8ad64bb9"><\/script>')</script>
 <div class="plp-ov" id="plp-ov" role="dialog" aria-modal="true" aria-labelledby="plp-t" hidden>
  <div class="plp-box">

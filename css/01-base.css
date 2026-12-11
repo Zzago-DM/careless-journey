@@ -866,11 +866,13 @@ a.cta-manuale.cta-manuale:hover{background:var(--radiant);color:#1a1226;border-c
 /* Owlbear Rodeo: rosso dell'Ardente, in coppia col Glaciale del Traduttore (i temi grafici tengono il loro stile) */
 .hero-cta.hero-cta-fuoco{color:#ff8a5c;border-color:rgba(224,90,32,.6)}
 .hero-cta.hero-cta-fuoco:hover{background:var(--fire);color:#1a0904;border-color:var(--fire);box-shadow:0 0 30px rgba(224,90,32,.45)}
-/* pulsanti in cima a coppie di Aether: Radiante + Oscuro sulla prima riga, Glaciale + Ardente sulla seconda */
+/* Bestiario: giallo Folgorante, in coppia col verde Terrestre della Mappa 3D (Folgorante e Terrestre sono opposti) */
+.hero-cta.hero-cta-fulmine{color:#ffe866;border-color:rgba(240,208,32,.55)}
+.hero-cta.hero-cta-fulmine:hover{background:var(--lightning);color:#1a1604;border-color:var(--lightning);box-shadow:0 0 30px rgba(240,208,32,.4)}
+/* pulsanti in cima a coppie di Aether: Radiante + Oscuro, Glaciale + Ardente, Folgorante + Terrestre */
 @media(min-width:700px){
   .hero-cta-row{display:grid;grid-template-columns:repeat(2,minmax(0,370px));justify-content:center;gap:.9rem}
   .hero-cta-row .hero-cta{text-align:center;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding-left:1rem;padding-right:1rem}
-  .hero-cta-row .hero-cta-terra{grid-column:1/-1;justify-self:center;width:min(370px,100%)}   /* Mappa 3D: da sola, al centro sotto le coppie */
 }
 /* sul telefono, con cinque pulsanti, la scritta «Scorri» finirebbe sopra l'ultimo */
 @media(max-width:699px){.hero-scroll{display:none}}

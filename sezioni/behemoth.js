@@ -2,7 +2,8 @@
    Viene inserita nella pagina esattamente nel punto in cui index.html la richiama. */
 tcjSezione(`<section id="behemoth">
   <div class="si">
-    <div class="sh"><div class="sl">Catalogo</div><h2 class="st">I Behemoth</h2><div class="sline"></div><p class="sdesc">Creature che incarnano l'eccesso dell'Aether. Classificate per categoria e tipo elementale.</p></div>
+    <div class="sh"><div class="sl">Catalogo</div><h2 class="st">I Behemoth</h2><div class="sline"></div><p class="sdesc">Creature che incarnano l'eccesso dell'Aether. Classificate per categoria e tipo elementale. Tocca un Behemoth per aprire la sua scheda nel Bestiario.</p></div>
+    <div class="beh-tutto"><a href="https://zzago-dm.github.io/bestiario/" target="_blank" rel="noopener">⚡ Apri il Bestiario completo</a></div>
     <div class="bfilt">
       <button class="fb active" onclick="fbeh('all',this)">Tutti</button>
       <button class="fb" onclick="fbeh('classico',this)">Classici</button><button class="fb" onclick="fbeh('variante',this)">Varianti</button>

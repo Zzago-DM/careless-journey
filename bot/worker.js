@@ -772,6 +772,8 @@ async function messaggio(env, m){
       "📜 Scheda completa: https://zzago-dm.github.io/tcj-schede/\n" +
       "📖 Manuale dello Slayer: https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf\n" +
       "🗝 Traduttore delle lingue: https://zzago-dm.github.io/tcj-traduttore/\n" +
+      "⚡ Bestiario: https://zzago-dm.github.io/bestiario/\n" +
+      "🗺 Mappa 3D: https://zzago-dm.github.io/mappa_espansa/\n" +
       "⚔ Tavolo su Owlbear Rodeo: https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker", { disable_web_page_preview: true });
     if(cmd === "sono" && /^(il\s+)?master$/i.test(arg)){
       const ora = await kvGet(env, "master");
