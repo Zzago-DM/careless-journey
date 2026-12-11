@@ -3,6 +3,9 @@
    subito nella pagina, al posto giusto, così tutto il resto del sito la trova come prima.
    Senza token la Zona Master è solo un guscio vuoto. */
 var MD = [], AD = [], MND = [], TCJ_MASTER = null;
+/* Dal 11/12/2026 la Zona Master vive nel suo sito (Zzago-DM/zona_master): quella pagina carica questo stesso sito
+   con TCJ_SITO_MASTER = true. Nel sito della campagna la Zona Master non c'è più: il pulsante «Master» porta al sito nuovo. */
+var TCJ_SITO_MASTER = !!window.TCJ_SITO_MASTER, TCJ_URL_MASTER = "https://zzago-dm.github.io/zona_master/";
 (function(){
   try {
     var c = JSON.parse(localStorage.getItem("tcjgh_mcache") || "null");
@@ -16,10 +19,25 @@ var MD = [], AD = [], MND = [], TCJ_MASTER = null;
 })();
 /* chiamata nel punto della pagina dove stava la Zona Master */
 function tcjMasterSezione(){
-  tcjSezione(TCJ_MASTER ? TCJ_MASTER.html : '<div id="ms" style="display:none"></div>');
+  tcjSezione(TCJ_MASTER && TCJ_SITO_MASTER ? TCJ_MASTER.html : '<div id="ms" style="display:none"></div>');
 }
+/* il Master con il token su questo dispositivo: nel sito della campagna tiene i suoi comandi dentro le sezioni dei player
+   (aprire le aree, Gruppo, sessioni), anche se la Zona Master è nell'altro sito */
+function tcjTokenMaster(){ try { return !!(JSON.parse(localStorage.getItem("tcjgh_master") || "null") || {}).token; } catch(e){ return false; } }
 
 /* I programmi e gli stili della Zona Master si scaricano SOLO sui dispositivi con il token del Master:
    in index.html sono scritti dentro tcjSoloMaster('…'). Per tutti gli altri non partono nemmeno.
    Restano per tutti solo questo file, l'accesso (master-accesso.js) e l'animazione del sigillo (sezioni/sblocco-master.js). */
-function tcjSoloMaster(tag){ if(TCJ_MASTER) document.write(tag); }
+function tcjSoloMaster(tag){ if(TCJ_MASTER && TCJ_SITO_MASTER) document.write(tag); }
+
+/* Nel sito della Zona Master: la Zona sta in cima, subito sotto la barra; sotto restano le sezioni del sito,
+   perché alcuni comandi del Master le usano (aprire l'area di un player, il Gruppo, la nave). */
+if(TCJ_SITO_MASTER){
+  document.documentElement.classList.add("tcj-sito-master");
+  document.addEventListener("DOMContentLoaded", function(){
+    document.title = "Zona Master — The Careless Journey";
+    var ms = document.getElementById("ms"), nav = document.querySelector("nav"), hero = document.getElementById("hero");
+    if(ms && nav) nav.parentNode.insertBefore(ms, nav.nextSibling);
+    if(hero) hero.style.display = "none";
+  });
+}

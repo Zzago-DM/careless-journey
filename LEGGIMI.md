@@ -15,6 +15,14 @@ Il sito era un unico file `index.html`. Adesso è diviso in pezzi: ogni parte st
 | `media/` | Le immagini che prima erano incollate dentro la pagina (Corone, simbolo dei Mael) | Per sostituire un'immagine |
 | `img/`, `beh/` | Foto dei Maestri e icone dei Behemoth, come prima | Come prima |
 
+## La Zona Master sta in un altro sito (dal 11/12/2026)
+
+La Zona Master non è più dentro questo sito: ha il suo indirizzo, https://zzago-dm.github.io/zona_master/ (repository `Zzago-DM/zona_master`).
+Quella pagina non ha una copia dei file: scarica `index.html` di questo sito e lo apre con `TCJ_SITO_MASTER = true` (vedi `js/master-cache.js`).
+- Qui, nel sito della campagna, i programmi e i contenuti della Zona Master non si caricano più; il pulsante «Master» apre il sito della Zona Master (con il token) o chiede il token.
+- Il Master con il token tiene i suoi comandi dentro le sezioni dei player (aprire le aree, Gruppo, sessioni): `paMaster()` in `js/area-giocatori.js`.
+- Nel sito della Zona Master la Zona sta in cima; sotto restano le sezioni del sito, che alcuni comandi del Master usano.
+
 ## Regole da ricordare
 
 - **L'ordine conta.** Gli stili si sovrascrivono in ordine (per questo i file in `css/` sono numerati), e alcuni script usano cose create da quelli prima. Se sposti una riga in `index.html`, controlla il sito.

@@ -229,7 +229,7 @@ const PA_FULL={athena:"Athena de la Roche",panlan:"Pan Lan Batuk",asonnes:"Asonn
 const PA_SIGLA={athena:"ATH",panlan:"PNL",asonnes:"ASN"};
 const PA_IDF=["nome","titolo","eta","giorno","triade","aether","continente","terra","casata","segni","motto"];
 let paT=null;
-function paMaster(){try{return typeof mOpen!=="undefined"&&mOpen}catch(e){return false}}
+function paMaster(){try{return (typeof mOpen!=="undefined"&&mOpen)||(!TCJ_SITO_MASTER&&!!TCJ_MASTER&&tcjTokenMaster())}catch(e){return false}}
 const PA_TTL=3*24*3600*1000; /* l'area si richiude dopo 3 giorni senza visite */
 function paExpire(){try{const now=Date.now(),last=parseInt(localStorage.getItem("tcj-pa-seen")||"0",10);let gone=false;
  if(last&&now-last>PA_TTL&&localStorage.getItem("tcj-pa-open")){localStorage.removeItem("tcj-pa-open");localStorage.removeItem("tcj-pa-theme");gone=true;}

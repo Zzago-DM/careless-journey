@@ -40,7 +40,7 @@
       salva("tcjgh_master", { token: tok }); salva("tcjgh_mcache", c); salva("tcjgh_mfirst", "1");
       if(pwe) pwe.textContent = "Fatto: apro la Zona Master…";
       try{ sfxPlay("on"); }catch(_){}
-      setTimeout(function(){ location.reload(); }, 500);
+      setTimeout(function(){ if(TCJ_SITO_MASTER) location.reload(); else location.href = TCJ_URL_MASTER; }, 500);
     }).catch(function(e){ try{ sfxPlay("deny"); }catch(_){} if(pwe){ pwe.textContent = msgErr(e); pwe.style.display = "block"; } if(pwi) pwi.select(); });
   };
   /* apertura della Zona Master quando i contenuti sono già in questo browser */
@@ -55,12 +55,22 @@
     return true;
   };
 
+  /* ---------- nel sito della campagna: il pulsante «Master» apre il sito della Zona Master ---------- */
+  if(!TCJ_SITO_MASTER){
+    if(typeof openpw === "function"){
+      var _apri = openpw;
+      openpw = function(){ if(TCJ_MASTER && token()){ window.open(TCJ_URL_MASTER, "_blank", "noopener"); return; } _apri(); };
+    }
+    var mb0 = document.getElementById("mbtn");
+    if(mb0 && TCJ_MASTER && token()){ mb0.textContent = "👑 Zona Master ↗"; mb0.title = "Apre il sito della Zona Master in una nuova scheda"; }
+    return;
+  }
   /* ---------- barra in cima alla Zona Master: chiudi / scollega ---------- */
   var ms = document.getElementById("ms");
   if(ms && TCJ_MASTER){
     var bar = document.createElement("div"); bar.className = "mst-bar";
     bar.innerHTML = '<span class="mst-st">🔑 Aperta con il token del Master su questo dispositivo</span>'
-      + '<button type="button" class="bk-btn" data-mt="chiudi">🔒 Chiudi</button>'
+      + '<a class="bk-btn" href="https://zzago-dm.github.io/careless-journey/" target="_blank" rel="noopener">🌐 Sito della campagna ↗</a>'
       + '<button type="button" class="bk-btn" data-mt="scollega">Scollega questo dispositivo</button>';
     ms.insertBefore(bar, ms.firstChild);
     bar.addEventListener("click", function(e){
@@ -74,7 +84,7 @@
         tcjConferma({titolo:"Scollegare questo dispositivo?",testo:"Da questo dispositivo verranno tolti il <b>token del Master</b> e i contenuti della <b>Zona Master</b>.<br><br>Niente viene cancellato online: i dati restano su GitHub. Per riaprire la Zona Master qui dovrai però incollare di nuovo il token.",si:"Sì, scollega"}).then(function(ok){
           if(!ok) return;
           ["tcjgh_master","tcjgh_mcache","tcjgh_mlock","tcjgh_mfirst"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(_){} });
-          location.reload();
+          location.href = "https://zzago-dm.github.io/careless-journey/";
         });
       }
     });
@@ -98,7 +108,7 @@
       var iv = setInterval(function(){ if(!document.getElementById("intro")){ clearInterval(iv); setTimeout(fn, 250); } }, 300);
     };
     if(primo){ try{ localStorage.removeItem("tcjgh_mfirst"); }catch(_){} dopoIntro(function(){ setTimeout(function(){ tcjMasterApri(true); }, 900); }); }
-    else if(localStorage.getItem("tcjgh_mlock") !== "1") dopoIntro(function(){ tcjMasterApri(false); });
+    else dopoIntro(function(){ tcjMasterApri(false); });
     /* c'è una versione più recente su tcj-master? */
     scaricaTutto(token()).then(function(c){
       var v = TCJ_MASTER.sha || {};
