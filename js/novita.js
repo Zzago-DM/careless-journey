@@ -18,7 +18,9 @@
     { id: "2026-12-chat-gruppo", i: "💬", t: "Chat di gruppo espansa", b: "Nei Messaggi ora c'è anche la chat con tutto il gruppo." },
     { id: "2026-12-bot", i: "🤖", t: "Nuovo bot su Telegram", b: "@CarelessJourneyBot è sul gruppo: scrivete /help per i comandi." },
     { id: "2026-12-manuale", i: "📖", t: "Nuovo Manuale dello Slayer", b: "Regole aggiornate e correzioni: al tavolo vale il nuovo." },
-    { id: "2026-12-mappa-3d", i: "🗺", t: "Mappa del mondo in 3D", b: "Nella Mappa del Mondo c'è il pulsante «Esplora la mappa in 3D»." }
+    { id: "2026-12-mappa-3d", i: "🗺", t: "Mappa del mondo in 3D", b: "Nella Mappa del Mondo c'è il pulsante «Esplora la mappa in 3D»." },
+    { id: "2026-12-bestiario", i: "⚡", t: "Nuovo sito: il Bestiario", b: "Parti, bottino e ricerca per materiale di ogni Behemoth. Pulsante giallo in cima al sito." },
+    { id: "2026-12-sito-scheda", i: "📜", t: "Nuovo sito: la Scheda completa", b: "La vostra scheda in un sito a parte, più grande e leggero. Pulsante viola in cima al sito." }
   ];
 
 
