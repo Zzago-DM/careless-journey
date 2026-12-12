@@ -74,6 +74,7 @@
   '.tcjs-lingua{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;padding:.32rem 1.1rem .38rem;border:1px solid rgba(233,164,28,.55);border-top:none;' +
     'border-radius:0 0 10px 10px;background:rgba(10,9,7,.92);color:#f5b335;font:600 .68rem/1 Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;' +
     'box-shadow:0 4px 16px rgba(0,0,0,.45);transition:background .2s,color .2s}' +
+  '.tcjs-corto{display:none}' +
   '.tcjs-lingua:hover,.tcjs-lingua[aria-expanded="true"]{background:#e9a41c;color:#1a1204}' +
   '.tcjs-velo{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none}' +
   '.tcjs-velo.on{opacity:1;pointer-events:auto}' +
@@ -92,6 +93,7 @@
     '.tcjs-traduttore{grid-column:1;grid-row:3}.tcjs-owlbear{grid-column:2;grid-row:3}' +
     '.tcjs-bestiario{grid-column:1;grid-row:4}.tcjs-mappa{grid-column:2;grid-row:4}' +
     '.tcjs-tenda{width:100%;border-radius:0 0 12px 12px;padding:.8rem .7rem .75rem}' +
+    '.tcjs-lungo{display:none}.tcjs-corto{display:inline}.tcjs-lingua{padding:.3rem .8rem .36rem}' +
   '}' +
   '@media (prefers-reduced-motion:reduce){.tcjs-tenda,.tcjs-velo{transition:none}}';
 
@@ -120,7 +122,7 @@
   function tendina(){
     if(document.querySelector(".tcjs-lingua")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "tcjs-lingua";
-    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "tcjs-tenda"); b.innerHTML = "▾ I siti della campagna";
+    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "tcjs-tenda"); b.innerHTML = '▾ <span class="tcjs-lungo">I siti della campagna</span><span class="tcjs-corto">Siti</span>';
     var v = document.createElement("div"); v.className = "tcjs-velo";
     var t = document.createElement("nav"); t.className = "tcjs-tenda"; t.id = "tcjs-tenda"; t.setAttribute("aria-label", "I siti della campagna"); t.hidden = true;
     t.innerHTML = '<div class="tcjs-testa"><span>I siti della campagna</span><button type="button" class="tcjs-x" aria-label="Chiudi">✕</button></div>' + griglia();

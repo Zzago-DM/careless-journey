@@ -1,0 +1,132 @@
+/* Zona Master — Plancia di comando (12/12/2026): i capitoli come riquadri divisi in gruppi; un capitolo alla volta
+   oppure due affiancati («◫ Doppia schermata», da computer); barra dei Turni fissa in alto («⏱ Turni»). js/master-plancia.js */
+#ms.zm-on .msnav{display:none}
+#ms.zm-on .msec{display:none}
+#ms.zm-on .msec.zm-vis{display:block;animation:zmEntra .4s ease both}
+#ms.zm-on .msec.zm-vis .msec-head{pointer-events:none;cursor:default}
+#ms.zm-on .msec.zm-vis .msec-chev{display:none}
+@keyframes zmEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* barra in cima al capitolo aperto: torna alla plancia e salti rapidi */
+.mb-torna{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin:0 0 1.4rem}
+.mb-torna-b{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--master2);background:color-mix(in srgb,var(--master) 10%,transparent);border:1px solid color-mix(in srgb,var(--master) 60%,transparent);border-radius:999px;padding:.55rem 1.1rem;min-height:40px;cursor:pointer;transition:all .2s}
+.mb-torna-b:hover,.mb-torna-b:focus-visible{border-color:var(--master2);color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--master2) 40%,transparent);outline:none}
+
+
+/* ---------- capitolo «Schede dei Mael»: i sei tasti ---------- */
+.mv-scelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin-top:1.4rem}
+.mv-tasto{--c:#ff6060;font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.05rem;font-weight:700;color:var(--c);text-align:center;
+  background:rgba(255,255,255,.02);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px;padding:1.05rem .8rem;min-height:72px;cursor:pointer;transition:all .25s}
+.mv-tasto small{display:block;margin-top:.35rem;font-family:"Cinzel",serif;font-size:.52rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:#b09090}
+.mv-tasto:hover,.mv-tasto:focus-visible{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-2px);outline:none}
+
+/* ---------- finestra delle schede ---------- */
+.mv-ov{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.95);display:flex;flex-direction:column}
+.mv-ov[hidden]{display:none}
+.mv-bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.6rem .8rem;padding-top:max(.6rem,env(safe-area-inset-top,0px));border-bottom:1px solid rgba(200,56,56,.3);background:#0a0305}
+.mv-tab{--c:#ff6060;font-family:"Cinzel",serif;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#d8c8c8;background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.45rem .9rem;min-height:38px;cursor:pointer;transition:all .2s}
+.mv-tab:hover,.mv-tab:focus-visible{color:var(--c);border-color:var(--c);outline:none}
+.mv-tab[aria-current="true"]{color:var(--c);border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.mv-x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(200,56,56,.45);background:transparent;color:#ffb0b0;font-size:1.1rem;cursor:pointer}
+.mv-x:hover,.mv-x:focus-visible{border-color:#ff6060;color:#fff;outline:none}
+.mv-corpo{flex:1;overflow:auto;padding:1rem;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:1.2rem;-webkit-overflow-scrolling:touch}
+.mv-pag{position:relative;flex:none;overflow:hidden;border-radius:16px}
+.mv-scala{width:840px;height:1188px;transform-origin:0 0}
+.mv-stato{width:100%;padding:3rem 1rem;text-align:center;font-family:"Cinzel",serif;font-size:.8rem;letter-spacing:.1em;color:#c9a0a0}
+
+/* salti rapidi tra i capitoli: barra che resta in alto mentre si scorre il capitolo */
+.mb-torna{position:sticky;top:var(--mb-top,58px);z-index:60;flex-wrap:nowrap;gap:.45rem;padding:.5rem .4rem;margin:0 -.4rem 1.4rem;background:color-mix(in srgb,#08090e 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--master) 30%,transparent)}
+.mb-torna-b{flex-shrink:0;padding:.5rem .8rem}
+.mb-salti{display:flex;gap:.35rem;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:thin;flex:1;min-width:0;padding:.1rem}
+.mb-salto,.mb-freccia{flex-shrink:0;font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.08em;color:var(--text2,#908878);background:transparent;border:1px solid color-mix(in srgb,var(--master) 28%,transparent);border-radius:4px;padding:.45rem .65rem;min-height:38px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background .2s}
+.mb-salto-n{opacity:.55;margin-right:.35rem;font-size:.52rem}
+.mb-salto:hover,.mb-salto:focus-visible,.mb-freccia:hover,.mb-freccia:focus-visible{color:#fff;border-color:var(--master2);outline:none}
+.mb-salto.on{color:#fff;border-color:var(--master2);background:color-mix(in srgb,var(--master) 22%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--master2) 30%,transparent)}
+.mb-freccia{padding:.45rem .55rem}
+@media (max-width:600px){.mb-freccia{display:none}.mb-torna-b{font-size:.55rem;padding:.45rem .6rem}}
+@media (prefers-reduced-motion:reduce){.mb-salti{scroll-behavior:auto}}
+
+/* plancia di comando: i capitoli come riquadri, divisi in gruppi */
+.pc-box{max-width:1080px;margin:1.6rem auto 2.4rem;padding:0 1rem}
+.pc-box[hidden]{display:none}
+.pc-testa{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.pc-titolo{font-family:"Cinzel Decorative","Cinzel",serif;font-size:clamp(1.1rem,3vw,1.5rem);color:var(--master2);letter-spacing:.06em}
+.pc-vista{font-family:"Cinzel",serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--master2);background:transparent;border:1px solid color-mix(in srgb,var(--master) 50%,transparent);border-radius:999px;padding:.5rem 1rem;min-height:38px;cursor:pointer}
+.pc-vista:hover,.pc-vista:focus-visible{color:#fff;border-color:var(--master2);outline:none}
+.pc-gruppo{margin:0 0 1.6rem}
+.pc-gt{font-family:"Cinzel",serif;font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--master2) 80%,#fff);margin:0 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid color-mix(in srgb,var(--master) 25%,transparent)}
+.pc-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem}
+.pc-tile{display:flex;align-items:flex-start;gap:.75rem;text-align:left;padding:.85rem .9rem;min-height:84px;background:linear-gradient(160deg,color-mix(in srgb,var(--master) 10%,#0b0c12),#090a0f);border:1px solid color-mix(in srgb,var(--master) 30%,transparent);border-radius:6px;color:var(--text,#d0c8b8);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pc-tile:hover,.pc-tile:focus-visible{transform:translateY(-2px);border-color:var(--master2);box-shadow:0 6px 22px color-mix(in srgb,var(--master) 25%,transparent);outline:none}
+.pc-ico{font-size:1.5rem;line-height:1;flex-shrink:0;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--master) 14%,transparent);border:1px solid color-mix(in srgb,var(--master) 30%,transparent)}
+.pc-txt{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.pc-txt b{font-family:"Cinzel",serif;font-size:.88rem;font-weight:600;color:var(--master2);line-height:1.25;overflow-wrap:anywhere}
+.pc-txt small{font-family:"Crimson Pro",Georgia,serif;font-style:italic;font-size:.85rem;color:var(--text2,#908878)}
+.pc-num{font-family:"Cinzel",serif;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text2,#908878);opacity:.8}
+.pc-stato{font-family:system-ui,sans-serif;font-size:.7rem;color:#9adfa9}
+.pc-stato:empty{display:none}
+/* strumenti rapidi: riquadri più grandi */
+.pc-rapidi .pc-griglia{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.pc-rapidi .pc-tile{min-height:104px;padding:1.1rem;border-color:color-mix(in srgb,var(--master2) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--master) 22%,#0b0c12),#0a0b10)}
+.pc-rapidi .pc-ico{font-size:1.9rem;width:2.8rem;height:2.8rem}
+.pc-rapidi .pc-txt b{font-size:1rem}
+@media (max-width:560px){.pc-griglia,.pc-rapidi .pc-griglia{grid-template-columns:1fr 1fr;gap:.5rem}.pc-tile{flex-direction:column;gap:.45rem;min-height:0;padding:.7rem}.pc-txt b{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.pc-tile{transition:none}.pc-tile:hover{transform:none}}
+
+/* comandi in cima alla plancia */
+.pc-comandi{display:flex;gap:.5rem;flex-wrap:wrap}
+.pc-vista.on{color:#fff;border-color:var(--master2);background:color-mix(in srgb,var(--master) 25%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--master2) 30%,transparent)}
+.mb-affianca{flex-shrink:0;font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--master2);background:transparent;border:1px solid color-mix(in srgb,var(--master) 50%,transparent);border-radius:6px;padding:.45rem .7rem;cursor:pointer}
+.mb-affianca:hover,.mb-affianca:focus-visible{color:#fff;border-color:var(--master2);outline:none}
+@media (max-width:999px){.zm-b-doppia,.mb-affianca{display:none}}
+
+/* ◫ doppia schermata: due capitoli affiancati, ognuno con il suo scorrimento */
+.zm-doppio{padding:0 .8rem 1rem}
+.zm-doppio[hidden]{display:none}
+.zm-d-testa{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .7rem}
+.zm-d-tit{font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.05rem;color:var(--master2);letter-spacing:.05em;margin-right:auto}
+.zm-d-lati{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.zm-lato{display:flex;flex-direction:column;min-width:0;height:calc(100vh - var(--mb-top,58px) - 4.2rem);min-height:420px;border:1px solid color-mix(in srgb,var(--master) 35%,transparent);border-radius:12px;background:rgba(0,0,0,.25);overflow:hidden}
+.zm-lato-bar{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--master) 30%,transparent);background:color-mix(in srgb,#08090e 92%,transparent)}
+.zm-lato-n{font-family:"Cinzel",serif;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2,#908878);white-space:nowrap}
+.zm-lato-sel{flex:1;min-width:0;font:inherit;font-size:.85rem;color:#eee;background:#0c0d13;border:1px solid color-mix(in srgb,var(--master) 45%,transparent);border-radius:6px;padding:.35rem .5rem}
+.zm-lato-x{flex:none;width:2rem;height:2rem;border-radius:50%;border:1px solid color-mix(in srgb,var(--master) 45%,transparent);background:transparent;color:var(--master2);cursor:pointer}
+.zm-lato-x:hover,.zm-lato-x:focus-visible{color:#fff;border-color:var(--master2);outline:none}
+.zm-corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:.6rem .8rem 1.2rem;scrollbar-width:thin}
+.zm-corpo>.msec{margin:0!important;max-width:none!important;padding-left:.2rem!important;padding-right:.2rem!important}
+.zm-scegli p{font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2,#908878);margin:.3rem 0 .8rem}
+.zm-scegli h4{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--master2);margin:1rem 0 .45rem}
+.zm-scegli-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.45rem}
+.zm-scegli-g button{text-align:left;font-family:"Cinzel",serif;font-size:.74rem;color:#e8e0d0;background:linear-gradient(160deg,color-mix(in srgb,var(--master) 10%,#0b0c12),#090a0f);border:1px solid color-mix(in srgb,var(--master) 35%,transparent);border-radius:8px;padding:.6rem .7rem;cursor:pointer}
+.zm-scegli-g button:hover,.zm-scegli-g button:focus-visible{border-color:var(--master2);color:#fff;outline:none}
+
+/* ⏱ barra dei turni: resta ferma in cima alla Zona Master mentre si scorre (anche da telefono) */
+#ms>.zm-turni.zm-turni,.zm-turni{position:sticky;top:var(--zm-nav,58px);z-index:80;margin:0 0 .8rem;padding:.45rem .7rem .55rem;background:color-mix(in srgb,#07080c 95%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,var(--master) 45%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.zm-turni[hidden]{display:none}
+.zm-t-testa{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.zm-t-testa>span{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--master2);margin-right:auto}
+.zm-t-ini,.zm-t-x{font-family:"Cinzel",serif;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2,#908878);background:transparent;border:1px solid color-mix(in srgb,var(--master) 40%,transparent);border-radius:6px;padding:.3rem .55rem;cursor:pointer}
+.zm-t-x{border-radius:50%;width:1.8rem;height:1.8rem;padding:0}
+.zm-t-ini:hover,.zm-t-x:hover{color:#fff;border-color:var(--master2)}
+.zm-t-corpo{max-height:42vh;overflow:auto;scrollbar-width:thin;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:.6rem;align-items:start}
+.zm-turni.zm-t-ini-chiusa .zm-t-corpo{grid-template-columns:minmax(300px,560px)}
+.zm-turni.zm-t-ini-chiusa .gr-ini{display:none}
+/* versione compatta della barra dei turni e dell'iniziativa del Gruppo, solo qui */
+.zm-t-corpo .gr-turnbar{margin:0;max-width:none;padding:.4rem .7rem;gap:.6rem}
+.zm-t-corpo .gr-tb-n{min-width:44px}.zm-t-corpo .gr-tb-n b{font-size:1.35rem}
+.zm-t-corpo .gr-tb-h{display:none}
+.zm-t-corpo .gr-tb-pips i{width:22px;height:22px;font-size:.7rem}
+.zm-t-corpo .gr-ini{margin:0;padding:.35rem .5rem .4rem}
+.zm-t-corpo .gi-testa{margin-bottom:.2rem;gap:.3rem}
+.zm-t-corpo .gi-b{font-size:.66rem;padding:.2rem .5rem}
+.zm-t-corpo .gi-fila{padding:.35rem 0 .1rem;gap:.4rem}
+.zm-t-corpo .gi-p{width:60px}
+.zm-t-corpo .gi-f{width:50px;height:50px;border-radius:8px}
+.zm-t-corpo .gi-in{font-size:1.2rem}
+.zm-t-corpo .gi-n{font-size:.6rem;max-width:60px}
+.zm-t-corpo .gi-v,.zm-t-corpo .gi-in-v{font-size:.72rem;min-width:1.9rem}
+.zm-t-corpo .gi-qui{bottom:1.9rem}
+.zm-t-vuoto{font-style:italic;color:var(--text2,#908878);font-size:.85rem;padding:.3rem 0}
+@media (max-width:760px){.zm-turni{padding:.35rem .45rem .45rem}.zm-t-corpo,.zm-turni.zm-t-ini-chiusa .zm-t-corpo{grid-template-columns:1fr;max-height:46vh}}
+/* nel sito della Zona Master la barra del token («Scollega questo dispositivo») finiva sotto la barra fissa del sito */
+html.tcj-sito-master #ms>.mst-bar{margin-top:calc(var(--zm-nav,58px) + .5rem)}

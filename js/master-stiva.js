@@ -3,7 +3,7 @@
    tonici, piloni, nuclei elementali e dispensa, con +1, −1 e «aggiungi o togli N».
    Le modifiche del Master non mandano avvisi ai giocatori: cambiano solo i numeri.
    Usa la stiva condivisa di js/stiva.js (window.STV). Il capitolo viene aggiunto qui, prima che i capitoli diventino
-   libri della libreria (js/master-libreria.js), solo dove la Zona Master è aperta. */
+   riquadri della plancia (js/master-plancia.js), solo dove la Zona Master è aperta. */
 (function(){
   "use strict";
   var ms = document.getElementById("ms");

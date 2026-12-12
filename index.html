@@ -28,7 +28,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="8942bade";
+var TCJ_VERSIONE="bf643162";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -84,7 +84,7 @@ var TCJ_VERSIONE="8942bade";
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
-<script src="js/master-cache.js?v=5cb648a2"></script>
+<script src="js/master-cache.js?v=8f1a90cd"></script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css?v=229c6e9b">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
@@ -153,7 +153,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
 <script src="sezioni/hero.js?v=7aeed07a"></script>
-<script src="js/siti-menu.js?v=38b00015"></script>
+<script src="js/siti-menu.js?v=0d99ad9c"></script>
 
 <script src="sezioni/mondo.js?v=c723b73c"></script>
 
@@ -289,23 +289,24 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/26-viaggi.css?v=07e8bfa7">
 <script src="js/viaggi.js?v=53324ab9"></script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/24-master-mael.css?v=68231070">')</script>
-<script>tcjSoloMaster('<script src="js/master-mael.js?v=c0c8cd60"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-mael.js?v=9c5e3994"><\/script>')</script>
 <script src="js/master-accesso.js?v=14aa3c56"></script>
 <script>tcjSoloMaster('<script src="js/master-dati.js?v=cd6401ee"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-reliquie.js?v=9c43ed4e"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-stiva.js?v=e95231a2"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-reliquie.js?v=7005f3e4"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-stiva.js?v=e37d5cb5"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js?v=ca151313"></script>
 <script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-scontro.js?v=b079f62d"><\/script>')</script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-libreria.css?v=56880799">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-plancia.css?v=fdad5d11">')</script>
+<link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
 <script>tcjSoloMaster('<script src="js/master-traduttore.js?v=d294e2ea"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-libreria.js?v=ff4e0529"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-plancia.js?v=28c336a9"><\/script>')</script>
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=9662033c">
-<link rel="stylesheet" href="css/30-tema-oro.css?v=7f2d2bcb">
-<script src="js/tema-oro.js?v=55e2f2f3"></script>
+<link rel="stylesheet" href="css/30-tema-oro.css?v=9b520216">
+<script src="js/tema-oro.js?v=0776c1dc"></script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <link rel="stylesheet" href="css/23-reliquie.css?v=d1c98a28">
 <script src="js/reliquie.js?v=29927894"></script>
@@ -317,14 +318,14 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/risparmio.js?v=7a45fb6b"></script>
 <script>/* Stili dei temi del sito: si scarica solo quello del tema scelto (gli altri non pesano sulla pagina).
    Qui viene caricato subito, nello stesso punto di sempre; se si cambia tema, js/tema-sito.js aggiunge quello nuovo. */
-var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=c7692494","css/37-caratteri-dauntless.css?v=31f95ef0"],pergamena:["css/32-tema-pergamena.css?v=07d7ed1b","css/37-caratteri-pergamena.css?v=e4f95d41"],mh:["css/34-tema-monster-hunter.css?v=edf6e1c7","css/37-caratteri-mh.css?v=9f1a3205"],osteria:["css/35-tema-osteria.css?v=f9bbd1ef","css/37-caratteri-osteria.css?v=a32fc741"],reami:["css/36-tema-reami.css?v=6be5c48c","css/37-caratteri-reami.css?v=bb351a08"],arena:["css/41-tema-arena.css?v=59610e0d","css/37-caratteri-arena.css?v=38ecbf59"],truasilia:["css/42-tema-truasilia.css?v=fa0a2a07","css/37-caratteri-truasilia.css?v=2fc218c3"]};
+var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=bd11f0c3","css/37-caratteri-dauntless.css?v=02de11f6"],pergamena:["css/32-tema-pergamena.css?v=fa515f47","css/37-caratteri-pergamena.css?v=c31ea7d0"],mh:["css/34-tema-monster-hunter.css?v=68da89f8","css/37-caratteri-mh.css?v=181411f7"],osteria:["css/35-tema-osteria.css?v=bfc0eb0a","css/37-caratteri-osteria.css?v=edf95211"],reami:["css/36-tema-reami.css?v=2a5abad8","css/37-caratteri-reami.css?v=6d135feb"],arena:["css/41-tema-arena.css?v=28f9f1b8","css/37-caratteri-arena.css?v=bc89a57c"],truasilia:["css/42-tema-truasilia.css?v=ab470274","css/37-caratteri-truasilia.css?v=cf718a6e"]};
 (function(){var t=document.documentElement.getAttribute("data-tema"),l=TCJ_TEMI_CSS[t];if(l)document.write(l.map(function(u){return '<link rel="stylesheet" href="'+u+'" data-tema-css="'+t+'">';}).join(""));})();</script>
 <link rel="stylesheet" href="css/38-temi-telefono.css?v=c0b986b4">
 <script src="js/tema-sito.js?v=74a5a854"></script>
 <script src="js/tema-creature.js?v=06c7e8f1"></script>
 <script src="js/tema-arena.js?v=d5ead527"></script>
 <script src="js/modulare.js?v=ec7fa630"></script>
-<link rel="stylesheet" href="css/33-area-aspetto.css?v=b5644c6e">
-<script src="js/area-aspetto.js?v=e5f43eb7"></script>
+<link rel="stylesheet" href="css/33-area-aspetto.css?v=88c13931">
+<script src="js/area-aspetto.js?v=4351bd0f"></script>
 </body>
 </html>

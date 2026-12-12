@@ -1,7 +1,7 @@
 /* Aspetto dell'Area dello Slayer — una scelta in più, solo per l'area del player.
 
    Di base l'area resta la scheda classica. Dalla barra «Aspetto dell'area» ogni player può trasformare le sezioni
-   della propria scheda in: 📚 libri su uno scaffale (gli stessi volumi della libreria della Zona Master), ⚗ ampolle di vetro
+   della propria scheda in: 📚 libri su uno scaffale (volumi in cuoio su uno scaffale), ⚗ ampolle di vetro
    con dentro i liquidi, 🗄 cassetti di una cassettiera, 🃏 carte su un tavolo da gioco pirata, 🔨 attrezzi appesi a una parete,
    📖 capitoli di un vecchio libro aperto o 📌 fogli su una bacheca di sughero.
    Toccando un oggetto, sotto si apre solo quella sezione (la stessa della scheda classica, con gli stessi dati).
@@ -13,8 +13,8 @@
      dentro il pacchetto online del personaggio (js/sync-giocatori.js), così lo segue su ogni dispositivo.
    - Nuove sezioni (un nuovo data-pz in sezioni/scheda.js) compaiono da sole; per dargli nome, icona e attrezzo
      aggiungile a NOMI e ATTREZZI qui sotto.
-   - Le trame (legno, carta, sughero) sono in css/33-area-aspetto.css; i libri usano gli stili della libreria del Master
-     (css/20-master-libreria.css). */
+   - Le trame (legno, carta, sughero) sono in css/33-area-aspetto.css; i libri usano gli stili dello scaffale
+     (css/21-libri.css). */
 (function(){
   if(window.TCJ_LEGGERO) return;   /* versione leggera: solo la scheda classica */
   var NOMI = {licenza:["🪪","Licenza dello Slayer"],livello:["⭐","Livello e rango"],pv:["❤","Punti Vita"],malus:["📝","Altri malus"],
@@ -147,7 +147,7 @@
   function voce(s, cls, stile, dentro, extra){ return '<div class="ar-it ' + cls + (aperta === s.k ? ' on' : '') + '" role="button" tabindex="0" data-k="' + s.k + '" aria-label="Apri ' + esc(s.nm) + '"' + (stile ? ' style="' + stile + '"' : '') + (extra || '') + '>' + dentro + '</div>'; }
   function righe(lista, n){ var out = []; for(var i = 0; i < lista.length; i += n) out.push(lista.slice(i, i + n)); return out; }
 
-  /* ---------- libri: gli stessi volumi della libreria della Zona Master ---------- */
+  /* ---------- libri: volumi in cuoio su uno scaffale (css/21-libri.css) ---------- */
   function libri(){
     var L = Math.max(280, (vis.clientWidth || 900) - (tel() ? 34 : 52)), t = tel(), H0 = t ? 158 : 212, H1 = t ? 196 : 262, fs = t ? 10.5 : 13.5, gap = t ? 3 : 4;
     var vol = sez.map(function(x, n){ var m = misure[x.k], h = Math.round(H0 + m.alt * (H1 - H0)), spazio = h - (t ? 64 : 76);

@@ -20,7 +20,7 @@
 .ar-it:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
 .ar-svgdef{position:absolute;width:0;height:0;overflow:hidden}
 
-/* ——— Libri: gli stessi volumi della libreria della Zona Master, in cuoio di colori diversi ——— */
+/* ——— Libri: volumi su uno scaffale (css/21-libri.css), in cuoio di colori diversi ——— */
 .lb-box.ar-lb{--legno1:#2a160c;--legno2:#3d2213;--legno3:#140a05;--fondo:#0b0504;--fregio:#d9ab55;--fregio2:#ffe3a0;--alone:rgba(255,190,90,.45);--targa:#c99a48;
   --k0a:#6e1418;--k0b:#300507;--k1a:#1d3a63;--k1b:#0a1528;--k2a:#24502e;--k2b:#0b2112;--k3a:#5a3a1a;--k3b:#24140a;--k4a:#4b2363;--k4b:#1d0b28;--k5a:#1d5254;--k5b:#082122;
   max-width:none;margin:0 0 1.4rem;padding:0}
