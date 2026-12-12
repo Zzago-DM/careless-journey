@@ -8,7 +8,7 @@ tcjSezione(`<section id="hero">
     <div class="hero-sub">Un gioco di ruolo cooperativo</div>
     <div class="hero-div"></div>
     <p class="hero-tag">Isole Frantumate. Behemoth senza fine. Slayer che scelgono di affrontare l'ignoto — non per gloria, ma perché non esiste un'altra strada.</p>
-    <nav id="siti-fissi" aria-label="I siti della campagna"></nav>
+    <div id="siti-fissi" role="navigation" aria-label="I siti della campagna"></div>
   </div>
   <div class="hero-scroll">Scorri</div>
 </section>`);
