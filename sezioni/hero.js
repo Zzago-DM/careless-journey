@@ -8,7 +8,7 @@ tcjSezione(`<section id="hero">
     <div class="hero-sub">Un gioco di ruolo cooperativo</div>
     <div class="hero-div"></div>
     <p class="hero-tag">Isole Frantumate. Behemoth senza fine. Slayer che scelgono di affrontare l'ignoto — non per gloria, ma perché non esiste un'altra strada.</p>
-    <div class="hero-cta-row"><a href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener noreferrer" class="hero-cta cta-manuale">📖 Nuovo Manuale · prova</a><a href="https://zzago-dm.github.io/tcj-schede/" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-scheda">📜 Scheda completa</a><a href="https://zzago-dm.github.io/tcj-traduttore/" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-ice">🗝 Traduttore delle lingue</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-gold hero-cta-fuoco">⚔ Entra al tavolo · Owlbear Rodeo</a><a href="https://zzago-dm.github.io/bestiario/" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-fulmine">⚡ Bestiario</a><a href="https://zzago-dm.github.io/mappa_espansa/" target="_blank" rel="noopener noreferrer" class="hero-cta hero-cta-terra">🗺 Mappa 3D</a></div>
+    <nav id="siti-fissi" aria-label="I siti della campagna"></nav>
   </div>
   <div class="hero-scroll">Scorri</div>
 </section>`);
