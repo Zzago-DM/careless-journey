@@ -9,6 +9,9 @@
    - ⏱ TURNI: la barra dei turni del Gruppo (numero del turno, chi ha concluso l'azione, Fine turno, Nuovo scontro)
      e l'ordine di iniziativa, fissi in cima alla Zona Master finché la barra è accesa. Funziona anche da telefono.
      Sono gli stessi elementi del quadro del Gruppo (js/gruppo.js), spostati qui: si aggiornano da soli.
+   - ⛶ SOLO TURNI (pensato per il telefono): i turni a tutto schermo, con iniziativa e vita del gruppo, e nient'altro.
+     Sul dispositivo scelto come «telefono» si apre da solo quando il Master accende lo scontro e si richiude alla fine;
+     se lo chiudi a scontro acceso, non si riapre da solo fino allo scontro dopo.
    Qui c'è anche la finestra delle Schede dei Mael: le pagine stanno nel repository privato tcj-master
    (cartella mael/) e si scaricano con il token del Master, come il resto della Zona. */
 (function(){
@@ -227,7 +230,10 @@
   /* ---------- ⏱ barra dei turni fissa in cima ---------- */
   var TURNI_K = "tcj-zm-turni", turniOn = false, turniBox = document.createElement("div"), turniPosti = {};
   turniBox.className = "zm-turni"; turniBox.hidden = true; turniBox.setAttribute("aria-label", "Turni e iniziativa");
-  turniBox.innerHTML = '<div class="zm-t-testa"><span>⏱ Turni</span><button type="button" class="zm-t-ini" aria-expanded="true">🎯 Iniziativa ▾</button><button type="button" class="zm-t-x" aria-label="Nascondi la barra dei turni">✕</button></div><div class="zm-t-corpo"></div>';
+  turniBox.innerHTML = '<div class="zm-t-testa"><span>⏱ Turni</span><button type="button" class="zm-t-ini" aria-expanded="true">🎯 Iniziativa ▾</button>'
+    + '<button type="button" class="zm-t-solo" title="Solo i turni, a tutto schermo">⛶ Solo turni</button>'
+    + '<button type="button" class="zm-t-esci">↩ Torna alla Zona</button>'
+    + '<button type="button" class="zm-t-x" aria-label="Nascondi la barra dei turni">✕</button></div><div class="zm-t-corpo"></div>';
   plancia.insertAdjacentElement("beforebegin", turniBox);   /* sotto l'intestazione della Zona, sopra la plancia: resta ferma in cima scorrendo */
   var turniCorpo = turniBox.querySelector(".zm-t-corpo");
   function prendi(id){
@@ -255,7 +261,9 @@
     misuraCima();
   }
   turniBox.addEventListener("click", function(e){
-    if(e.target.closest(".zm-t-x")){ turni(false); suono("swish"); return; }
+    if(e.target.closest(".zm-t-x")){ soloTurni(false, true); turni(false); suono("swish"); return; }
+    if(e.target.closest(".zm-t-solo")){ soloTurni(true); suono("paper"); return; }
+    if(e.target.closest(".zm-t-esci")){ soloTurni(false, true); suono("swish"); return; }
     var bi = e.target.closest(".zm-t-ini");
     if(bi){ var ch = turniBox.classList.toggle("zm-t-ini-chiusa"); bi.setAttribute("aria-expanded", ch ? "false" : "true"); bi.textContent = "🎯 Iniziativa " + (ch ? "▸" : "▾"); salva(TURNI_K + "-ini", ch ? "0" : "1"); misuraCima(); }
   });
@@ -275,6 +283,28 @@
     ms.style.setProperty("--mb-top", (nv + (turniOn ? turniBox.getBoundingClientRect().height : 0)) + "px");
   }
   window.tcjZmTurni = turni;
+
+  /* ---------- ⛶ solo turni a tutto schermo (telefono) ---------- */
+  var solo = false, nonDaSolo = false;   /* nonDaSolo: chiuso a mano durante questo scontro, non riaprire da solo */
+  function telefono(){ try { if(typeof tcjDispositivo === "function") return tcjDispositivo() === "telefono"; } catch(_){} return window.innerWidth < 760; }
+  function scontro(){ return document.documentElement.classList.contains("gi-scontro"); }
+  function soloTurni(on, aMano){
+    if(on === solo){ if(!on && aMano && scontro()) nonDaSolo = true; return; }
+    solo = !!on;
+    /* a tutto schermo la barra va portata fuori dalla Zona Master, che ha un suo livello sotto la barra del sito */
+    if(on){ if(!turniOn) turni(true); prendi("gr-board"); document.body.appendChild(turniBox); }
+    else { restituisci("gr-board"); plancia.insertAdjacentElement("beforebegin", turniBox); if(aMano && scontro()) nonDaSolo = true; }
+    document.documentElement.classList.toggle("zm-solo-turni", solo);
+    misuraCima();
+  }
+  /* il quadro del Gruppo accende/spegne lo scontro mettendo la classe gi-scontro sulla pagina */
+  function guardaScontro(){
+    if(scontro()){ if(telefono() && !solo && !nonDaSolo) soloTurni(true); }
+    else { nonDaSolo = false; if(solo) soloTurni(false); }
+  }
+  new MutationObserver(guardaScontro).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(guardaScontro, 1200);
+  window.tcjZmSoloTurni = soloTurni;
   if(leggi(TURNI_K) === "1") setTimeout(function(){ turni(true); }, 300);
   misuraCima();
 

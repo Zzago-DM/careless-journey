@@ -130,3 +130,22 @@
 @media (max-width:760px){.zm-turni{padding:.35rem .45rem .45rem}.zm-t-corpo,.zm-turni.zm-t-ini-chiusa .zm-t-corpo{grid-template-columns:1fr;max-height:46vh}}
 /* nel sito della Zona Master la barra del token («Scollega questo dispositivo») finiva sotto la barra fissa del sito */
 html.tcj-sito-master #ms>.mst-bar{margin-top:calc(var(--zm-nav,58px) + .5rem)}
+
+/* ⛶ solo turni: a tutto schermo, nient'altro (pensato per il telefono, durante lo scontro) */
+.zm-t-esci{display:none}
+.zm-t-solo,.zm-t-esci{font-family:"Cinzel",serif;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--master2);background:transparent;border:1px solid color-mix(in srgb,var(--master) 50%,transparent);border-radius:6px;padding:.3rem .55rem;cursor:pointer}
+.zm-t-solo:hover,.zm-t-esci:hover{color:#fff;border-color:var(--master2)}
+html.zm-solo-turni,html.zm-solo-turni body{overflow:hidden}
+html.zm-solo-turni body>.zm-turni.zm-turni{position:fixed;inset:0;z-index:2147482000;margin:0;padding:2.4rem .7rem 1rem;overflow:auto;overscroll-behavior:contain;background:#07080c;border:none;box-shadow:none}
+html.zm-solo-turni .zm-t-solo,html.zm-solo-turni .zm-t-x{display:none}
+html.zm-solo-turni .zm-t-esci{display:inline-block}
+html.zm-solo-turni .zm-t-testa>span{font-size:.8rem}
+html.zm-solo-turni .zm-t-corpo,html.zm-solo-turni .zm-turni.zm-t-ini-chiusa .zm-t-corpo{display:flex;flex-direction:column;gap:.7rem;max-height:none;overflow:visible}
+html.zm-solo-turni .zm-t-corpo .gr-tb-n b{font-size:2rem}
+html.zm-solo-turni .zm-t-corpo .gr-tb-pips i{width:30px;height:30px;font-size:.9rem}
+html.zm-solo-turni .zm-t-corpo .gi-p{width:72px}
+html.zm-solo-turni .zm-t-corpo .gi-f{width:62px;height:62px}
+html.zm-solo-turni .zm-t-corpo .gi-n{max-width:72px;font-size:.68rem}
+html.zm-solo-turni .zm-t-corpo .gr-board{margin:0}
+html.zm-solo-turni #gi-pop{display:none!important}
+html.zm-solo-turni .zm-t-corpo>*{width:100%;max-width:none;box-sizing:border-box}
