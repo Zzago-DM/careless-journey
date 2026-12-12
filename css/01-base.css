@@ -866,6 +866,9 @@ a.cta-manuale.cta-manuale:hover{background:var(--radiant);color:#1a1226;border-c
 /* Owlbear Rodeo: rosso dell'Ardente, in coppia col Glaciale del Traduttore (i temi grafici tengono il loro stile) */
 .hero-cta.hero-cta-fuoco{color:#ff8a5c;border-color:rgba(224,90,32,.6)}
 .hero-cta.hero-cta-fuoco:hover{background:var(--fire);color:#1a0904;border-color:var(--fire);box-shadow:0 0 30px rgba(224,90,32,.45)}
+/* Owlbear anche nella sezione del Manuale: stesso rosso Ardente del pulsante in cima */
+a.tcj-cta.tcj-cta-fuoco{color:#ff8a5c;border-color:rgba(224,90,32,.6)}
+a.tcj-cta.tcj-cta-fuoco:hover{background:var(--fire);color:#1a0904;border-color:var(--fire);box-shadow:0 0 28px rgba(224,90,32,.45)}
 /* Bestiario: giallo Folgorante, in coppia col verde Terrestre della Mappa 3D (Folgorante e Terrestre sono opposti) */
 .hero-cta.hero-cta-fulmine{color:#ffe866;border-color:rgba(240,208,32,.55)}
 .hero-cta.hero-cta-fulmine:hover{background:var(--lightning);color:#1a1604;border-color:var(--lightning);box-shadow:0 0 30px rgba(240,208,32,.4)}
