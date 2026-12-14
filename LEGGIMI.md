@@ -325,3 +325,11 @@ Un capitolo della Zona Master, subito dopo «Sessione di gioco»: si tocca una f
 ## Scegliere un Behemoth (js/scegli-behemoth.js · css/49-scegli-behemoth.css)
 
 `tcjScegliBehemoth({ titolo, scelto })` apre una finestra con tutti i Behemoth divisi per elemento (titolo con l'emoji dell'Aether), ognuno con il suo token (`beh/<nome>.webp`), la categoria, una ricerca per nome e i filtri per elemento; restituisce una Promise con il nome scelto. `tcjBehToken(nome)` dà solo l'immagine del token. Vale per tutti: la usa la Stiva (Parti di mostro › «Behemoth affrontato», ora un pulsante con il token al posto del menu a tendina). In plancia (Zona Master) il nome del Behemoth in testa alla scheda apre la galleria, che ora è divisa per elemento.
+
+## Visioni del Master (js/master-visioni.js · js/visione.js)
+
+Dal 14/12/2026. Zona Master › Plancia › «🌀 Visione»: il Master sceglie uno o più player, un elemento (o «l'Aether di ciascuno»), una lingua (o «la lingua madre di ciascuno», o nessuna) e un testo; con «👁 Prova qui» la vede sul proprio schermo, con «🌀 Manda» la scrive nel repository privato di ogni player scelto (`tcj-<player>/visione.json`). Su qualunque sito della campagna il player stia guardando (`js/siti-menu.js` la controlla ogni 12 secondi circa, solo se mandata negli ultimi 3 minuti) parte la visione, al massimo 10 secondi: lo schermo sfuma nel colore dell'elemento e arriva il suo effetto (`js/sblocco-zone.js`: Glaciale ghiaccio che si crepa, Oscuro catrame dai bordi, Terrestre edera e rovi, Radiante luce dal centro che poi torna al centro, Ardente fiamme dal basso che poi ridiscendono, Folgorante scosse dal centro che si allargano e si richiudono; i primi tre erano la vecchia animazione di sblocco dell'Area dello Slayer, tolta dall'ingresso nell'area), poi al centro la scritta nella lingua scelta che si ricompone lettera per lettera nel testo vero. Nessun simbolo: solo la scritta.
+
+## Avvisi a tutti i siti (js/siti-menu.js)
+
+Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio ini.t0) o consiglia un brano dal sito della Musica (musica.json › ora), a ogni player con il token sul dispositivo compare per 10 secondi un avviso in alto, su qualunque sito della campagna. Una volta sola per evento e solo se recente (10 minuti).

@@ -150,4 +150,92 @@
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", via); else via();
   window.tcjSiti = SITI;
+
+  /* ---------- ⚡ avvisi a tutti i siti (12/2026) ----------
+     Quando il Master accende uno scontro o consiglia un brano dal sito della Musica, a ogni player compare per
+     10 secondi un avviso in alto, su qualunque sito della campagna stia guardando. Serve il token del player su
+     quel dispositivo (i file stanno nel repository privato Zzago-DM/gruppo: stato.json › ini e musica.json › ora).
+     Si mostra una volta sola per evento (lo ricorda il browser, che i siti condividono) e solo se è recente. */
+  (function(){
+    function leggiJ(k){ try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch(_){ return {}; } }
+    if(leggiJ("tcjgh_master").token) return;   /* il Master non serve avvisarlo: è lui a mandare */
+    var TOK = "", IO = "";
+    ["athena", "panlan", "asonnes"].some(function(k){ var x = leggiJ("tcjgh_" + k); if(x.token){ TOK = x.token; IO = k; return true; } });
+    if(!TOK) return;
+    var RECENTE = 10 * 60 * 1000, DURATA = 10000, etag = {}, K = "tcj-avvisi-visti";
+    function visto(id){ var v = leggiJ(K); return !!v[id]; }
+    function segna(id){ var v = leggiJ(K); v[id] = Date.now(); var ks = Object.keys(v); if(ks.length > 40) ks.sort(function(a, b){ return v[a] - v[b]; }).slice(0, ks.length - 40).forEach(function(k){ delete v[k]; }); try { localStorage.setItem(K, JSON.stringify(v)); } catch(_){} }
+    function leggi(file, repo){
+      repo = repo || "gruppo"; var chiave = repo + "/" + file;
+      var h = { "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + TOK };
+      if(etag[chiave]) h["If-None-Match"] = etag[chiave];
+      return fetch("https://api.github.com/repos/Zzago-DM/" + repo + "/contents/" + file, { headers: h, cache: "no-store" }).then(function(r){
+        if(r.status === 304 || !r.ok) return null;
+        etag[chiave] = r.headers.get("ETag");
+        return r.json();
+      }).catch(function(){ return null; });
+    }
+    var CSS2 = '.tcja{position:fixed;top:2.6rem;left:50%;transform:translate(-50%,-140%);z-index:2147483003;width:min(520px,calc(100% - 20px));box-sizing:border-box;' +
+      'display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem .95rem;border-radius:12px;background:rgba(12,8,8,.97);color:#f3e9e2;border:1px solid;' +
+      'font-family:Georgia,"EB Garamond",serif;box-shadow:0 14px 40px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}' +
+      '.tcja.on{transform:translate(-50%,0)}' +
+      '.tcja-i{font-size:1.9rem;line-height:1;flex:none}' +
+      '.tcja-t{flex:1;min-width:0}.tcja-t b{display:block;font-family:Cinzel,Georgia,serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.15rem}' +
+      '.tcja-t span{font-size:.98rem;overflow-wrap:anywhere}' +
+      '.tcja a{flex:none;font-family:Cinzel,Georgia,serif;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:#fff;padding:.5rem .7rem;border-radius:6px}' +
+      '.tcja-x{flex:none;background:none;border:none;color:#aaa;font-size:1rem;cursor:pointer;padding:.2rem}' +
+      '.tcja-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;animation:tcjaBar 10s linear forwards}' +
+      '@keyframes tcjaBar{to{transform:scaleX(0)}}' +
+      '.tcja-scontro{border-color:#e0442e;box-shadow:0 0 0 1px rgba(224,68,46,.4),0 14px 40px rgba(0,0,0,.6),0 0 40px -8px rgba(224,68,46,.8)}.tcja-scontro b{color:#ff8a6c}.tcja-scontro .tcja-bar{background:#e0442e}' +
+      '.tcja-musica{border-color:#c4163c;box-shadow:0 0 0 1px rgba(196,22,60,.4),0 14px 40px rgba(0,0,0,.6),0 0 40px -8px rgba(196,22,60,.8)}.tcja-musica b{color:#ff7a94}.tcja-musica .tcja-bar,.tcja-musica a{background:#c4163c}' +
+      '@media (prefers-reduced-motion:reduce){.tcja{transition:none}}';
+    var coda = [], inVista = false;
+    function mostra(a){ coda.push(a); if(!inVista) prossimo(); }
+    function prossimo(){
+      var a = coda.shift(); if(!a){ inVista = false; return; } inVista = true;
+      if(!document.getElementById("tcja-stile")){ var st = document.createElement("style"); st.id = "tcja-stile"; st.textContent = CSS2; document.head.appendChild(st); }
+      var el = document.createElement("div"); el.className = "tcja tcja-" + a.tipo; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.innerHTML = '<span class="tcja-i" aria-hidden="true">' + a.ic + '</span><span class="tcja-t"><b>' + esc(a.tit) + '</b><span>' + esc(a.txt) + '</span></span>'
+        + (a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.vai || "Apri") + '</a>' : "")
+        + '<button type="button" class="tcja-x" aria-label="Chiudi l\'avviso">✕</button><span class="tcja-bar"></span>';
+      document.body.appendChild(el);
+      var via = function(){ el.classList.remove("on"); setTimeout(function(){ el.remove(); prossimo(); }, 450); };
+      el.querySelector(".tcja-x").addEventListener("click", function(){ clearTimeout(t); via(); });
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("on"); }); });
+      var t = setTimeout(via, DURATA);
+    }
+    function controlla(){
+      if(document.hidden) return;
+      leggi("stato.json").then(function(d){
+        var I = d && d.ini; if(!I || !I.on || !I.t0) return;
+        var id = "scontro-" + I.t0; if(visto(id) || Date.now() - I.t0 > RECENTE) return;
+        segna(id);
+        mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
+      });
+      leggi("musica.json").then(function(d){
+        var o = d && d.ora; if(!o || !o.yt || !o.t) return;
+        var id = "musica-" + o.yt + "-" + o.t; if(visto(id) || Date.now() - o.t > RECENTE) return;
+        segna(id);
+        mostra({ tipo: "musica", ic: "🎵", tit: "Il Master consiglia un brano", txt: o.titolo || "Un brano per questo momento", url: "https://www.youtube.com/watch?v=" + o.yt, vai: "▶ Ascolta" });
+      });
+    }
+    /* 🌀 visioni del Master: stanno nel repository privato del player (tcj-<player>/visione.json), le legge solo lui */
+    var BASE_V = /\/careless-journey\//.test(location.pathname) ? "" : "https://zzago-dm.github.io/careless-journey/";
+    function visione(){
+      if(document.hidden || !IO) return;
+      leggi("visione.json", "tcj-" + IO).then(function(d){
+        var v = d && d.v; if(!v || !v.id || !v.t) return;
+        var id = "visione-" + v.id; if(visto(id) || Date.now() - v.t > 3 * 60 * 1000) return;
+        segna(id);
+        var parti = function(){ window.tcjVisione({ pg: IO, elemento: v.elemento || "", lingua: v.lingua || "", testo: v.testo || "" }); };
+        if(window.tcjVisione) parti();
+        else { var sc = document.createElement("script"); sc.src = BASE_V + "js/visione.js?v=" + Date.now().toString(36); sc.onload = parti; document.head.appendChild(sc); }
+      });
+    }
+    var vecchioControlla = controlla;
+    controlla = function(){ vecchioControlla(); visione(); };
+    setTimeout(controlla, 2500);
+    setInterval(controlla, 12000);
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) controlla(); });
+  })();
 })();

@@ -110,15 +110,6 @@ html[data-pg=master] body{background-image:radial-gradient(ellipse 60% 40% at 0%
 .sl-bg .sl-act{padding:.2rem 0}
 @media(max-width:560px){.sl-bt{display:none}.sl-btn{padding:.3rem .55rem}}
 /* ==== Animazione di sblocco del personaggio ==== */
-#pgun{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:3500;background:#000;display:none;opacity:0;cursor:pointer;overflow:hidden}
-#pgun.show{display:block}
-#pgun.pg-panlan,#pgun.pg-asonnes,#pgun.pg-athena{background:transparent} /* catrame, liane e ghiaccio si stendono sopra la pagina vera */
-#pgun-cv{position:absolute;inset:0;width:100%;height:100%}
-#pgun-wp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.62);opacity:0;filter:drop-shadow(0 0 26px rgba(255,216,107,.9)) drop-shadow(0 0 70px rgba(232,200,112,.5));pointer-events:none;will-change:transform,opacity}
-#pgun-wp svg{height:min(50vh,368px);max-width:69vw;width:auto;display:block}
-#pgun.pg-athena #pgun-wp svg,#pgun.pg-panlan #pgun-wp svg{height:min(67vh,544px);max-width:74vw}
-.pgun-ph{width:min(32vh,208px);height:min(32vh,208px);border-radius:50%;border:2px solid #ffd86b;display:flex;align-items:center;justify-content:center;font-size:min(18vh,120px);box-shadow:inset 0 0 40px rgba(255,216,107,.35)}
-#pgun-skip{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.5);opacity:0;transition:opacity .6s;pointer-events:none}
 /* ==== Mappa interattiva della nave ==== */
 .nv-mapwrap{margin:0 auto 2.2rem;max-width:1150px}
 .nv-mapscroll{background:radial-gradient(ellipse at 50% 45%,rgba(var(--gold-rgb),.06),transparent 70%),var(--bg3);border:1px solid var(--border);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}

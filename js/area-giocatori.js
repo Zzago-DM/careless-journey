@@ -256,7 +256,7 @@ function paPrep(){const sec=document.getElementById("scheda"),c=paChar(),open=pa
  paStatus(paMaster()&&paOpenList().indexOf(scCur)<0?"Aperta con l'accesso Master":"Salvataggio automatico attivo");
  return true;}
 function paTry(){const inp=document.getElementById("pa-code"),v=(inp?inp.value:"").trim().toLowerCase();
- if(paCodeOk(scCur,v)){paSetOpen(scCur,true);paThemeOn=true;scBuild();pgPlay(scCur);const b=document.getElementById("pa-body");if(b){b.classList.remove("pa-in");void b.offsetWidth;b.classList.add("pa-in");}if(window.__sfxBurst){try{window.__sfxBurst()}catch(e){}}return;}
+ if(paCodeOk(scCur,v)){paSetOpen(scCur,true);paThemeOn=true;scBuild();const b=document.getElementById("pa-body");if(b){b.classList.remove("pa-in");void b.offsetWidth;b.classList.add("pa-in");}if(window.__sfxBurst){try{window.__sfxBurst()}catch(e){}}return;}
  sfxPlay("deny");const er=document.getElementById("pa-gate-err"),g=document.getElementById("pa-gate");if(er)er.classList.add("on");if(g){g.classList.remove("pa-shake");void g.offsetWidth;g.classList.add("pa-shake");}if(inp){inp.select();}}
 function paLock(){clearTimeout(paT);scSave(true);paSetOpen(scCur,false);if(paMaster())paMSet(scCur,true);scBuild();try{slRender();}catch(e){}}
 function paRefresh(){if(document.getElementById("pa-body").style.display==="none")scBuild();else scTabs();}
@@ -353,41 +353,9 @@ document.addEventListener("change",function(e){if(e.target&&e.target.closest&&e.
 document.addEventListener("click",function(e){const t=e.target;if(!t||!t.closest)return;if(t.closest(".bk-btn")||t.closest(".pa-note-ctl"))return;if((t.closest("#pa-body")&&t.closest("button,.sc-dot,.sc-comp-row,.cr-box"))||t.closest("#cr-ov button"))paAuto();});
 /* Armi degli Slayer: disegno vettoriale in oro (ricavato dalle immagini fornite) */
 /* PG_WP: spostato in dati/ritratti-giocatori.js */
-/* ==== Animazione di sblocco del personaggio (8 s, saltabile) ==== */
-let PG=null;
-function pgWeaponHTML(k){const w=(typeof PG_WP!=="undefined")&&PG_WP[k];
- if(!w){const c=SC_CHARS.find(x=>x.k===k);return '<div class="pgun-ph">'+(c?c.e:"✦")+'</div>';}
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+w.vb+'" aria-hidden="true"><g transform="'+w.tr+'">'+w.L.map(l=>'<path fill="'+l[0]+'" d="'+l[1]+'"/>').join("")+'</g></svg>';}
-function pgEase(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
-function pgPlay(k){
- if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const ov=document.getElementById("pgun"),cv=document.getElementById("pgun-cv"),wp=document.getElementById("pgun-wp");if(!ov||!cv||!wp)return;
- if(PG)pgEnd();
- wp.innerHTML=pgWeaponHTML(k);wp.style.opacity="0";
- if(typeof PG_WP==="undefined"&&window.tcjCarica)tcjCarica("ritratti").then(function(){if(PG&&PG.k===k&&PG.wp===wp)wp.innerHTML=pgWeaponHTML(k);}); /* i ritratti arrivano in sottofondo: se non ci sono ancora, li prendo adesso */
- ov.className="show pg-"+k;ov.style.opacity="0";
- PG={k:k,ov:ov,wp:wp,cv:cv,t0:performance.now(),skipT:0,op:0,boom:false};pgSize();
- PG.rs=function(){if(PG)pgSize();};window.addEventListener("resize",PG.rs);
- PG.key=function(e){if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();pgSkip();}};
- const G0=PG;setTimeout(function(){if(PG===G0)document.addEventListener("keydown",G0.key);},350);
- PG.raf=requestAnimationFrame(pgLoop);}
-function pgSize(){const G=PG;if(!G)return;const r=G.ov.getBoundingClientRect(),W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height)),dpr=Math.min(window.devicePixelRatio||1,1.25);
- G.cv.width=Math.round(W*dpr);G.cv.height=Math.round(H*dpr);G.ctx=G.cv.getContext("2d");G.ctx.setTransform(dpr,0,0,dpr,0,0);G.W=W;G.H=H;G.geo=pgGeo(G.k,W,H);}
-function pgSkip(){if(PG&&!PG.skipT)PG.skipT=performance.now();}
-function pgEnd(){if(!PG)return;cancelAnimationFrame(PG.raf);document.removeEventListener("keydown",PG.key);window.removeEventListener("resize",PG.rs);PG.ov.className="";PG.ov.style.opacity="0";PG.wp.innerHTML="";PG=null;}
-function pgLoop(now){const G=PG;if(!G)return;const t=(now-G.t0)/1000;
- if(G.skipT){const s=(now-G.skipT)/450;G.ov.style.opacity=String(Math.max(0,G.op*(1-s)));if(s>=1){pgEnd();return;}G.raf=requestAnimationFrame(pgLoop);return;}
- const op=t<.8?t/.8:t<7.2?1:Math.max(0,1-(t-7.2)/.8);G.op=op;G.ov.style.opacity=String(op);
- const p=t<.8?0:t<3.2?pgEase((t-.8)/2.4):t<5?1:t<6.8?1-pgEase((t-5)/1.8):0;
- const a=t<3?0:t<4?pgEase(t-3):t<6.4?1:Math.max(0,1-(t-6.4)/.9);
- const sc=.62+.38*pgEase((t-3)/1.3)+(t>6.4?(t-6.4)*.07:0);
- G.wp.style.opacity=String(a);G.wp.style.transform="translate(-50%,-50%) scale("+sc.toFixed(4)+")";
- if(!G.boom&&t>=3){G.boom=true;if(window.__sfxBurst){try{window.__sfxBurst()}catch(e){}}}
- const sk=document.getElementById("pgun-skip");if(sk)sk.style.opacity=(t>1&&t<6.8)?"1":"0";
- pgDraw(G,p,t);
- if(t>=8){pgEnd();return;}
- G.raf=requestAnimationFrame(pgLoop);}
-/* pgGeo e pgDraw (disegno delle tre animazioni di sblocco) stanno in js/sblocco-zone.js */
+/* ==== Animazione di sblocco: tolta dall'ingresso nell'Area dello Slayer (14/12/2026).
+   Ghiaccio, catrame ed edera (js/sblocco-zone.js) ora servono alle «Visioni» che il Master manda ai player:
+   vedi js/visione.js e js/master-visioni.js. */
 
 /* --- effetti laterali: elementi aggiuntivi (Ardente, Folgorante, Radiante) --- */
 function fxDeco2(c,k,bw,H,si){const mob=FX.mob;
@@ -520,7 +488,7 @@ function alRender(){const m=document.getElementById("al-body");if(!m)return;
  m.innerHTML=h;if(alAsk){const i=document.getElementById("al-code-in");if(i)setTimeout(function(){i.focus()},0);}}
 function alPick(k){if(!paIsOpen(k)&&paMaster()){paMSet(k,false);try{slRender();if(k===scCur)scBuild();}catch(e){}}if(paIsOpen(k)){alCur=k;alAsk=null;alRender();return;}alAsk=k;alRender();}
 function alTry(){const k=alAsk,i=document.getElementById("al-code-in");if(!k||!i)return;const v=i.value.trim().toLowerCase();
- if(paCodeOk(k,v)){paSetOpen(k,true);alAsk=null;alCur=k;alRender();try{slGo(k);slRender();pgPlay(k);}catch(e){}return;}
+ if(paCodeOk(k,v)){paSetOpen(k,true);alAsk=null;alCur=k;alRender();try{slGo(k);slRender();}catch(e){}return;}
  const er=document.getElementById("al-err");if(er)er.style.display="block";i.select();}
 function alNoteEl(t,b){const w=paNoteEl(t,b);w.querySelectorAll(".pa-note-ctl button").forEach(function(btn){const tl=btn.getAttribute("title")||"";btn.removeAttribute("onclick");
  btn.addEventListener("click",function(){if(tl.indexOf("su")>=0){if(w.previousElementSibling)w.parentNode.insertBefore(w,w.previousElementSibling);alAuto();}
@@ -911,9 +879,9 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  m.innerHTML=h;
  if(slAsk){const i=document.getElementById("sl-code-in");if(i)setTimeout(function(){i.focus()},0);}}
 function slGo(k){paThemeOn=true;if(k!==scCur)scSwitch(k);else scBuild();}
-function slPick(k){if(paIsOpen(k)){slClose();slGo(k);slRender();return;}if(window.tcjCarica)tcjCarica("ritratti"); /* l'animazione di sblocco userà i ritratti: li preparo adesso */if(paMaster()){slClose();paMApri(k);return;}slAsk=(slAsk===k?null:k);slRender();}
+function slPick(k){if(paIsOpen(k)){slClose();slGo(k);slRender();return;}if(paMaster()){slClose();paMApri(k);return;}slAsk=(slAsk===k?null:k);slRender();}
 function slTry(){const k=slAsk,i=document.getElementById("sl-code-in");if(!k||!i)return;const v=i.value.trim().toLowerCase();
- if(paCodeOk(k,v)){paSetOpen(k,true);slClose();slGo(k);slRender();pgPlay(k);if(window.__sfxBurst){try{window.__sfxBurst()}catch(e){}}return;}
+ if(paCodeOk(k,v)){paSetOpen(k,true);slClose();slGo(k);slRender();if(window.__sfxBurst){try{window.__sfxBurst()}catch(e){}}return;}
  const er=document.getElementById("sl-err");if(er)er.style.display="";const box=i.parentNode;if(box){box.classList.remove("pa-shake");void box.offsetWidth;box.classList.add("pa-shake");}i.select();}
 document.addEventListener("click",function(e){if(!slMenuOpen())return;const dd=document.getElementById("sl-dd");const path=e.composedPath?e.composedPath():[];if(dd&&path.indexOf(dd)<0)slClose();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&slMenuOpen())slClose();});

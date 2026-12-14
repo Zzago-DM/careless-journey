@@ -1,14 +1,14 @@
 /* ============================================================
-   Animazioni di sblocco delle aree degli Slayer (8 s, saltabili)
-   - Asonnes: edera e rovi che crescono dai bordi (stesso disegno del sito degli
-     alberi genealogici: foglie vere, spine, fiori di rovo, more) e poi si scostano
-     ai lati come i rami all'ingresso della biblioteca.
-   - Athena: ghiaccio che si propaga a strattoni, con cristalli ramificati a 60°,
-     brina, scricchiolii e piccoli scossoni a ogni avanzata.
-   - Pan Lan: catrame denso che dilaga dai bordi fino al centro e poi si ritira
-     dal centro verso i bordi.
-   Il resto (tempi, arma, salto) resta in js/area-giocatori.js: qui ci sono solo
-   pgGeo (geometria preparata una volta) e pgDraw (disegno di ogni fotogramma).
+   Effetti delle «Visioni» del Master (js/visione.js), uno per elemento:
+   - Glaciale: ghiaccio che si propaga a strattoni, crepe ramificate, schegge; poi si scioglie dal centro.
+   - Oscuro: catrame denso che dilaga dai bordi fino al centro e poi si ritira verso i bordi.
+   - Terrestre: edera e rovi che crescono dai bordi e poi si scostano ai lati come tende.
+   - Radiante: l'opposto dell'Oscuro, luce perlacea che nasce al centro, dilaga fino ai bordi e torna al centro.
+   - Ardente: fiamme che salgono dal basso, coprono lo schermo e ridiscendono.
+   - Folgorante: piccole scosse al centro che si allargano fino ai bordi e poi si richiudono.
+   I primi tre erano l'animazione di sblocco dell'Area dello Slayer (tolta il 14/12/2026).
+   Qui ci sono solo pgGeo (geometria preparata una volta) e pgDraw (disegno di ogni fotogramma);
+   il file si scarica solo quando arriva una visione.
 ============================================================ */
 (function(){
 "use strict";
@@ -326,11 +326,158 @@ function panDraw(G,p,t){
  c.restore();}
 
 /* ============================================================
+   RADIANTE — l'opposto dell'Oscuro: una luce perlacea che nasce al centro, dilaga fino ai bordi
+   con lingue e raggi, e poi si ritira di nuovo verso il centro
+============================================================ */
+function radGeo(W,H){
+ const M=Math.min(W,H),dens=Math.max(.75,Math.min(1,W*H/(1366*850)));
+ const har=[[3,.45],[5,.3],[8,.2],[13,.12]].map(h=>({k:h[0],a:h[1]*rnd(.7,1.2),ph:rnd(0,TAU),w:rnd(.3,.7)*(Math.random()<.5?-1:1)}));
+ const ray=[];const nr=Math.round(rnd(9,13));for(let i=0;i<nr;i++)ray.push({th:i/nr*TAU+rnd(-.15,.15),w:rnd(.05,.12),lead:rnd(.1,.22)});
+ /* la superficie della luce, preparata una volta: madreperla chiara con velature d'oro e lilla */
+ const pad=40,tx=layer(W+pad*2,H+pad*2),x=tx.x;
+ x.fillStyle="#f1e6ff";x.fillRect(0,0,W+pad*2,H+pad*2);
+ try{x.filter="blur(12px)";}catch(e){}
+ for(let i=0;i<70*dens;i++){const cx=rnd(0,W+pad*2),cy=rnd(0,H+pad*2),r=rnd(50,240),col=[["255,236,186",.45],["214,178,255",.32],["255,255,255",.6],["246,206,255",.3],["255,214,150",.22]][Math.floor(Math.random()*5)];
+  const gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,"rgba("+col[0]+","+(col[1]*rnd(.5,1)).toFixed(3)+")");gr.addColorStop(1,"rgba("+col[0]+",0)");x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2);}
+ try{x.filter="none";}catch(e){}
+ const mot=[];for(let i=0;i<90*dens;i++)mot.push({a:rnd(0,TAU),d:rnd(0,1),v:rnd(.03,.09),r:rnd(1,2.6)*Math.max(.8,M/850),ph:rnd(0,TAU),tw:rnd(2,5)});
+ return {N:200,har:har,ray:ray,tex:tx,pad:pad,mot:mot,h:new Float32Array(200),tmp:new Float32Array(200)};}
+function radDraw(G,p,t){
+ const c=G.ctx,W=G.W,H=G.H,g=G.geo,cx=W/2,cy=H/2,N=g.N,h=g.h,tm=g.tmp,R=Math.hypot(cx,cy);
+ const env=4*p*(1-p),sc=Math.sqrt(cl01(p))*1.25;
+ for(let i=0;i<N;i++){const th=i/N*TAU;let nz=0;g.har.forEach(q=>{nz+=q.a*Math.sin(q.k*th+q.ph+q.w*t);});
+  let fg=0;g.ray.forEach(f=>{let d=Math.abs(th-f.th)%TAU;if(d>Math.PI)d=TAU-d;fg+=f.lead*Math.exp(-(d/f.w)*(d/f.w));});
+  h[i]=Math.max(0,R*sc*(1+env*(.08*nz+fg)));}                  // lingue di luce che corrono avanti
+ for(let r=0;r<2;r++){for(let i=0;i<N;i++)tm[i]=(h[(i+N-1)%N]+2*h[i]+h[(i+1)%N])/4;h.set(tm);}
+ const blob=new Path2D(),pt=i=>{const th=i/N*TAU;return [cx+Math.cos(th)*h[i%N],cy+Math.sin(th)*h[i%N]];};
+ let m=pt(0),m1=pt(1);blob.moveTo((m[0]+m1[0])/2,(m[1]+m1[1])/2);
+ for(let i=1;i<=N;i++){const a=pt(i),b=pt(i+1);blob.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}
+ blob.closePath();
+ c.clearRect(0,0,W,H);
+ const maxH=Math.max.apply(null,h);if(maxH<1)return;
+ /* alone che la luce getta davanti a sé */
+ c.save();c.globalCompositeOperation="lighter";
+ [[70,.05],[38,.08],[16,.14]].forEach(s=>{c.strokeStyle="rgba(240,215,255,"+s[1]+")";c.lineWidth=s[0];c.stroke(blob);});
+ c.restore();
+ c.save();c.clip(blob);
+ c.globalAlpha=.94;c.drawImage(g.tex.c,-g.pad+Math.sin(t*.21)*14,-g.pad+Math.cos(t*.17)*10,W+g.pad*2,H+g.pad*2);c.globalAlpha=1;
+ /* raggi che girano piano dal centro */
+ c.save();c.globalCompositeOperation="lighter";c.translate(cx,cy);c.rotate(t*.12);
+ for(let i=0;i<14;i++){const a=i/14*TAU,w=.07+.03*Math.sin(t*1.3+i);c.fillStyle="rgba(255,248,226,"+(.07+.05*Math.sin(t*2+i*1.7)).toFixed(3)+")";
+  c.beginPath();c.moveTo(0,0);c.arc(0,0,maxH*1.1,a-w,a+w);c.closePath();c.fill();}
+ c.restore();
+ /* il cuore della luce, che pulsa */
+ const pr=Math.min(maxH,R*.55)*(1+.06*Math.sin(t*3)),gc=c.createRadialGradient(cx,cy,0,cx,cy,pr);
+ gc.addColorStop(0,"rgba(255,255,255,.75)");gc.addColorStop(.4,"rgba(255,246,226,.3)");gc.addColorStop(1,"rgba(255,240,255,0)");c.fillStyle=gc;c.fillRect(0,0,W,H);
+ /* granelli di luce che scintillano e vanno verso fuori */
+ g.mot.forEach(o=>{const d=((o.d+t*o.v)%1)*maxH,x=cx+Math.cos(o.a)*d,y=cy+Math.sin(o.a)*d,b=.35+.65*Math.max(0,Math.sin(t*o.tw+o.ph));
+  c.fillStyle="rgba(255,236,170,"+(b*.9).toFixed(3)+")";c.beginPath();c.arc(x,y,o.r,0,TAU);c.fill();
+  if(b>.85){c.strokeStyle="rgba(255,250,230,"+((b-.85)*4).toFixed(3)+")";c.lineWidth=.8;c.beginPath();c.moveTo(x-o.r*4,y);c.lineTo(x+o.r*4,y);c.moveTo(x,y-o.r*4);c.lineTo(x,y+o.r*4);c.stroke();}});
+ c.restore();
+ /* orlo luminoso */
+ c.strokeStyle="rgba(255,252,240,.85)";c.lineWidth=2;c.stroke(blob);
+ c.strokeStyle="rgba(220,180,255,.45)";c.lineWidth=5;c.save();c.translate(1.5,2);c.stroke(blob);c.restore();}
+
+/* ============================================================
+   ARDENTE — fiamme che salgono dal basso, coprono tutto lo schermo e poi ridiscendono
+============================================================ */
+function fuoGeo(W,H){
+ const M=Math.min(W,H),k=Math.max(.7,Math.min(1.2,M/800));
+ const lingue=(n,h0,h1)=>{const a=[];for(let i=0;i<n;i++)a.push({x:rnd(-30,W+30),w:rnd(22,60)*k,h:rnd(h0,h1)*H,s:rnd(7,14),s2:rnd(3,6),ph:rnd(0,TAU),dr:rnd(.8,2)});return a;};
+ /* lingue di fuoco che scorrono verso l'alto dentro le fiamme (striscia alta il doppio dello schermo) */
+ const st=layer(W,H*2),x=st.x;
+ try{x.filter="blur(5px)";}catch(e){}
+ const nf=Math.round(W*H/9000);
+ for(let i=0;i<nf;i++){const px=rnd(0,W),py=rnd(0,H*2),w=rnd(12,30)*k,hh=w*rnd(4.5,8),cu=rnd(-.5,.5)*w,col=[["255,206,80",.32],["255,140,30",.3],["255,236,160",.22],["255,96,24",.26]][Math.floor(Math.random()*4)];
+  const gr=x.createLinearGradient(0,py-hh,0,py);gr.addColorStop(0,"rgba("+col[0]+",0)");gr.addColorStop(.55,"rgba("+col[0]+","+col[1]+")");gr.addColorStop(.9,"rgba("+col[0]+","+(col[1]*.6).toFixed(3)+")");gr.addColorStop(1,"rgba("+col[0]+",0)");
+  x.fillStyle=gr;x.beginPath();x.moveTo(px+cu,py-hh);                                   // lingua appuntita, un po' storta
+  x.bezierCurveTo(px+cu*.4+w*.5,py-hh*.55,px+w,py-hh*.2,px,py);x.bezierCurveTo(px-w,py-hh*.2,px+cu*.4-w*.5,py-hh*.55,px+cu,py-hh);x.fill();}
+ try{x.filter="none";}catch(e){}
+ return {k:k,L:[lingue(Math.round(W/45)+4,.12,.34),lingue(Math.round(W/38)+4,.08,.26),lingue(Math.round(W/32)+4,.05,.18)],st:st,emb:[],lt:null};}
+function fuoFronte(g,W,H,base,ly,t){
+ const P=new Path2D(),step=6;P.moveTo(-10,H+10);
+ for(let x=-10;x<=W+10;x+=step){let y=base;
+  ly.forEach(q=>{const xx=q.x+Math.sin(t*q.dr+q.ph)*18,d=Math.abs(x-xx)/q.w;
+   if(d<1){const f=.5+.3*Math.sin(t*q.s+q.ph)+.2*Math.sin(t*q.s2*1.7+q.ph*2);y=Math.min(y,base-q.h*f*Math.pow(1-d,2.4));}});   // punte sottili che guizzano
+  y+=Math.sin(x*.06+t*10)*4+Math.sin(x*.15-t*15)*2.5;P.lineTo(x,y);}
+ P.lineTo(W+10,H+10);P.closePath();return P;}
+function fuoDraw(G,p,t){
+ const c=G.ctx,W=G.W,H=G.H,g=G.geo,dt=g.lt==null?0:Math.max(0,Math.min(.05,t-g.lt));g.lt=t;
+ const e=easeIO(p),base=H+30-e*(H*1.08+30);                        // il fronte sale dal fondo fin quasi in cima: le punte escono dallo schermo
+ c.clearRect(0,0,W,H);if(p<=0)return;
+ /* l'aria sopra le fiamme si scalda e si oscura */
+ const ga=c.createLinearGradient(0,base-H*.6,0,base);ga.addColorStop(0,"rgba(40,8,0,0)");ga.addColorStop(1,"rgba(60,12,0,"+(.5*Math.min(1,p*3)).toFixed(3)+")");c.fillStyle=ga;c.fillRect(0,0,W,H);
+ /* tre file di fiamme: dietro rosso scuro e alte, davanti più chiare e basse */
+ const strati=[[0,"#3a0602","#8e1806","#e2541a"],[H*.07,"#4e0a03","#b8300a","#ff8c24"],[H*.15,"#5c0e04","#d8480e","#ffc850"]];
+ strati.forEach((s,i)=>{const b=base+s[0],P=fuoFronte(g,W,H,b,g.L[i],t+i*1.7),top=b-H*.3,gr=c.createLinearGradient(0,top,0,b+H*.75);
+  gr.addColorStop(0,s[3]);gr.addColorStop(.32,s[3]);gr.addColorStop(.55,s[2]);gr.addColorStop(1,s[1]);
+  c.fillStyle=gr;c.fill(P);
+  c.save();c.clip(P);c.globalCompositeOperation="lighter";const off=(t*H*(.5+i*.15)+i*H*.6)%H;c.globalAlpha=.55+i*.2;
+  c.drawImage(g.st.c,0,-off,W,H*2);c.drawImage(g.st.c,0,H*2-off-1,W,H*2);c.restore();
+  c.save();c.globalCompositeOperation="lighter";c.strokeStyle="rgba(255,"+(170+i*30)+",90,.3)";c.lineWidth=2.5;c.stroke(P);c.restore();});
+ /* faville che salgono */
+ if(p>.05&&dt>0){const n=Math.round(W/50*dt*30*p);for(let i=0;i<n;i++)g.emb.push({x:rnd(0,W),y:Math.min(H,Math.max(0,base+rnd(-H*.2,H*.2))),vx:rnd(-30,30),vy:rnd(-280,-120),l:1,r:rnd(1,2.4)*g.k});}
+ c.save();c.globalCompositeOperation="lighter";
+ g.emb=g.emb.filter(q=>{q.l-=dt*.8;if(q.l<=0||q.y<-10)return false;q.x+=(q.vx+Math.sin(t*4+q.y*.02)*40)*dt;q.y+=q.vy*dt;
+  c.fillStyle="rgba(255,"+Math.round(150+90*q.l)+",60,"+q.l.toFixed(3)+")";c.beginPath();c.arc(q.x,q.y,q.r,0,TAU);c.fill();return true;});
+ c.restore();}
+
+/* ============================================================
+   FOLGORANTE — piccole scosse al centro che si allargano fino ai bordi e poi si richiudono verso l'interno
+============================================================ */
+function folGeo(W,H){
+ const cx=W/2,cy=H/2,M=Math.min(W,H),k=Math.max(.7,Math.min(1.2,M/800));
+ const bracci=[];const n=Math.round(rnd(14,18));
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.12,.12),ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));
+  bracci.push({a:a,max:Math.min(ca>1e-3?cx/ca:1e9,sa>1e-3?cy/sa:1e9)*1.05,o:rnd(.04,.12)});}
+ const semi=[];for(let i=0;i<10;i++){const a=rnd(0,TAU),d=rnd(.05,.3);semi.push({a:a,d:d});}
+ return {k:k,bracci:bracci,semi:semi,b:-1,cache:null,lampo:0};}
+function folLinea(x0,y0,x1,y1,sp,lv,out){
+ if(lv<=0||Math.hypot(x1-x0,y1-y0)<10){out.push([x0,y0,x1,y1]);return;}
+ const mx=(x0+x1)/2+rnd(-sp,sp),my=(y0+y1)/2+rnd(-sp,sp);
+ folLinea(x0,y0,mx,my,sp/2,lv-1,out);folLinea(mx,my,x1,y1,sp/2,lv-1,out);}
+function folDraw(G,p,t){
+ const c=G.ctx,W=G.W,H=G.H,g=G.geo,cx=W/2,cy=H/2,R=Math.hypot(cx,cy);
+ c.clearRect(0,0,W,H);if(p<=0)return;
+ const reach=R*1.05*easeOut(p),bk=Math.floor(t*14);              // ogni 1/14 di secondo le scosse cambiano forma
+ if(bk!==g.b){g.b=bk;const fulmini=[];
+  g.bracci.forEach(b=>{if(Math.random()<.22)return;                // qualcuno si spegne per un attimo
+   const L=Math.min(b.max,reach*(.75+Math.random()*.3)),x0=cx+Math.cos(b.a)*R*b.o,y0=cy+Math.sin(b.a)*R*b.o;if(L<R*b.o+4)return;
+   const x1=cx+Math.cos(b.a)*L,y1=cy+Math.sin(b.a)*L,seg=[];folLinea(x0,y0,x1,y1,Math.max(8,L*.18),6,seg);
+   const rami=[];for(let j=0;j<3;j++){const s=seg[Math.floor(Math.random()*seg.length)],aa=b.a+rnd(-.9,.9),ll=rnd(.1,.3)*L;folLinea(s[2],s[3],s[2]+Math.cos(aa)*ll,s[3]+Math.sin(aa)*ll,ll*.25,4,rami);}
+   fulmini.push({s:seg,r:rami,i:rnd(.55,1)});});
+  /* scintille sparse all'interno */
+  g.semi.forEach(s=>{if(Math.random()<.5)return;const d=Math.min(reach,R*s.d*(.5+p)),x=cx+Math.cos(s.a+t)*d,y=cy+Math.sin(s.a+t)*d,ll=rnd(14,40)*g.k,aa=rnd(0,TAU),seg=[];
+   folLinea(x,y,x+Math.cos(aa)*ll,y+Math.sin(aa)*ll,ll*.4,3,seg);fulmini.push({s:seg,r:[],i:rnd(.4,.8)});});
+  g.cache=fulmini;if(Math.random()<.18*p)g.lampo=1;}
+ /* il lampo che illumina tutto per un istante */
+ if(g.lampo>.02){c.fillStyle="rgba(255,240,150,"+(.12*g.lampo).toFixed(3)+")";c.fillRect(0,0,W,H);g.lampo*=.75;}
+ /* il campo elettrico che si allarga */
+ const gf=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,reach));gf.addColorStop(0,"rgba(255,230,90,"+(.12*p).toFixed(3)+")");gf.addColorStop(.85,"rgba(240,208,32,"+(.06*p).toFixed(3)+")");gf.addColorStop(1,"rgba(240,208,32,0)");
+ c.fillStyle=gf;c.fillRect(0,0,W,H);
+ c.save();c.globalCompositeOperation="lighter";c.lineCap="round";c.lineJoin="round";
+ const tratto=(L,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();L.forEach(s=>{c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);});c.stroke();};
+ (g.cache||[]).forEach(f=>{const a=f.i;
+  tratto(f.s,10*g.k,"rgba(240,200,30,"+(.1*a).toFixed(3)+")");
+  tratto(f.s,3.2*g.k,"rgba(255,225,70,"+(.55*a).toFixed(3)+")");
+  tratto(f.s,1.3*g.k,"rgba(255,255,235,"+(.95*a).toFixed(3)+")");
+  tratto(f.r,4*g.k,"rgba(255,215,60,"+(.25*a).toFixed(3)+")");
+  tratto(f.r,.9*g.k,"rgba(255,252,220,"+(.8*a).toFixed(3)+")");});
+ /* sul fronte, un velo di scariche */
+ if(reach<R){c.strokeStyle="rgba(255,230,110,"+(.12+.1*Math.random()).toFixed(3)+")";c.lineWidth=2;c.setLineDash([6,14]);c.lineDashOffset=-t*80;c.beginPath();c.arc(cx,cy,reach,0,TAU);c.stroke();c.setLineDash([]);}
+ c.restore();}
+
+/* ============================================================
    Punti d'ingresso usati da js/area-giocatori.js
 ============================================================ */
-window.pgGeo=function(k,W,H){if(k==="athena")return athGeo(W,H);if(k==="panlan")return panGeo(W,H);return asoGeo(W,H);};
-window.pgDraw=function(G,p,t){const g=G.geo;
- if(g&&g.aso){if(p<=0&&t<1){G.ctx.clearRect(0,0,G.W,G.H);return;}asoDraw(G,p,t);return;}
- if(p<=0){G.ctx.clearRect(0,0,G.W,G.H);return;}
- if(G.k==="athena")athDraw(G,p,t);else if(G.k==="panlan")panDraw(G,p,t);};
+/* gli effetti sono per elemento: glaciale, oscuro, terrestre, radiante, ardente, folgorante.
+   I tre vecchi (ghiaccio, catrame, edera) hanno i loro tempi interni (crescono fino a 3 s, si ritirano da 5 s):
+   qui il tempo viene rallentato tra 4,5 e 8 s così si ritirano insieme al resto della visione, da 8 s. */
+const EFF={glaciale:[athGeo,athDraw,1],oscuro:[panGeo,panDraw,1],terrestre:[asoGeo,asoDraw,1],radiante:[radGeo,radDraw,0],ardente:[fuoGeo,fuoDraw,0],folgorante:[folGeo,folDraw,0]};
+window.pgGeo=function(k,W,H){return (EFF[k]||EFF.glaciale)[0](W,H);};
+window.pgDraw=function(G,p,t){const e=EFF[G.k]||EFF.glaciale;
+ if(e[2]){t=t<4.5?t:t<8?4.5+(t-4.5)/7:5+(t-8);
+  if(G.k==="terrestre"){if(p<=0&&t<1){G.ctx.clearRect(0,0,G.W,G.H);return;}e[1](G,p,t);return;}
+  if(p<=0){G.ctx.clearRect(0,0,G.W,G.H);return;}}
+ e[1](G,p,t);};
 })();

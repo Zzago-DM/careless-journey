@@ -501,7 +501,8 @@
     modifica(tokMaster(), function(d){
       d.lotta = v;
       var J = d.ini && typeof d.ini === "object" ? d.ini : (d.ini = { L: [], cur: "", giro: 1 });
-      J.on = !!v; if(!Array.isArray(J.L)) J.L = [];
+      var era = !!J.on; J.on = !!v; if(J.on && !era) J.t0 = Date.now();   /* t0: quando è iniziato lo scontro (serve all'avviso sugli altri siti) */
+      if(!Array.isArray(J.L)) J.L = [];
       if(v && !J.cur) iniAvanti(J);
       return "Gruppo · combattimento " + (v === "beh" ? "contro un Behemoth" : v === "npc" ? "contro NPC" : "concluso");
     })
@@ -513,7 +514,7 @@
      Ogni player scrive (o tira) la sua iniziativa; il Master aggiunge Behemoth (con la foto) e NPC, li nasconde, fa avanzare.
      Chi è di turno si illumina; il player di turno chiude con «Fine del mio turno» (o con «Ho concluso l'azione»). */
   var iniLoc = null, iniEdit = null;
-  function iniDoc(){ var I = iniLoc || (doc && doc.ini) || {}; return { L: Array.isArray(I.L) ? I.L : [], cur: I.cur || "", giro: I.giro || 1, on: !!I.on }; }
+  function iniDoc(){ var I = iniLoc || (doc && doc.ini) || {}; return { L: Array.isArray(I.L) ? I.L : [], cur: I.cur || "", giro: I.giro || 1, on: !!I.on, t0: I.t0 }; }
   function iniLista(I){
     var L = I.L.slice();
     CH.forEach(function(k){ if(!L.some(function(x){ return x.k === k; })) L.push({ id: "pg-" + k, k: k, v: null }); });
@@ -524,11 +525,11 @@
   }
   function iniMio(k){ return !!tokPg(k); }
   function iniScrivi(tok, fn, msg){
-    var I = iniDoc(), nuovo = { L: I.L.map(function(x){ return Object.assign({}, x); }), cur: I.cur, giro: I.giro, on: I.on };
+    var I = iniDoc(), nuovo = { L: I.L.map(function(x){ return Object.assign({}, x); }), cur: I.cur, giro: I.giro, on: I.on, t0: I.t0 };
     fn(nuovo); iniLoc = nuovo; rendiIni();
     return modifica(tok, function(d){
       var J = d.ini && Array.isArray(d.ini.L) ? d.ini : { L: [], cur: "", giro: 1 };
-      J = { L: J.L.map(function(x){ return Object.assign({}, x); }), cur: J.cur || "", giro: J.giro || 1, on: !!J.on };
+      J = { L: J.L.map(function(x){ return Object.assign({}, x); }), cur: J.cur || "", giro: J.giro || 1, on: !!J.on, t0: J.t0 };
       fn(J); d.ini = J; return "Gruppo · iniziativa: " + msg;
     }).then(function(){ iniLoc = null; rendiIni(); }).catch(function(e){ iniLoc = null; rendiIni(); avvisa("Iniziativa non inviata: " + errMsg(e) + ".", true); });
   }
@@ -646,7 +647,7 @@
     }
     if(!m) return;
     var tm = tokMaster();
-    if(a === "onoff"){ var acc = !iniDoc().on; suono(acc ? "gong" : "off"); iniScrivi(tm, function(J){ J.on = acc; if(acc && !J.cur) iniAvanti(J); }, acc ? "inizia lo scontro" : "fine dello scontro"); }
+    if(a === "onoff"){ var acc = !iniDoc().on; suono(acc ? "gong" : "off"); iniScrivi(tm, function(J){ if(acc && !J.on) J.t0 = Date.now(); J.on = acc; if(acc && !J.cur) iniAvanti(J); }, acc ? "inizia lo scontro" : "fine dello scontro"); }
     else if(a === "avanti"){ suono("flip"); iniScrivi(tm, iniAvanti, "avanti"); }
     else if(a === "qui") iniScrivi(tm, function(J){ J.cur = id; }, "turno scelto dal Master");
     else if(a === "via") iniScrivi(tm, function(J){ J.L = J.L.filter(function(z){ return z.id !== id; }); if(J.cur === id) J.cur = ""; }, "tolto");
