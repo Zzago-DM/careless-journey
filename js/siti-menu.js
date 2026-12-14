@@ -6,7 +6,7 @@
    - in cima, da solo, il sito completo (oro intenso)
    - i sei siti a coppie di Aether opposti: da computer 2 file da 3 (le coppie una sopra l'altra),
      da telefono 3 righe da 2 (le coppie una accanto all'altra)
-   - in fondo, da sola, la musica (Neutro, argento)
+   - in fondo, da sola, la musica (rosso cremisi)
    Il sito in cui si è resta illuminato del suo colore e non è cliccabile.
    Nel sito completo il menu è fisso nella pagina (dentro #siti-fissi); negli altri siti è una tendina che scende dall'alto. */
 (function(){
@@ -21,8 +21,8 @@
     { id:"owlbear",    ic:"⚔", n:"Tavolo · Owlbear Rodeo",  url:"https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker", c:"ardente" },
     { id:"bestiario",  ic:"⚡", n:"Bestiario",               url:"https://zzago-dm.github.io/bestiario/", c:"folgorante" },
     { id:"mappa",      ic:"🗺", n:"Mappa 3D",                url:"https://zzago-dm.github.io/mappa_espansa/", c:"terrestre" },
-    /* la musica: quando il sito esiste, mettere qui il suo indirizzo e togliere «presto» */
-    { id:"musica",     ic:"🎵", n:"Musica della campagna",   url:"", c:"neutro", presto:true }
+    /* la musica: rosso cremisi (diverso dal rosso Ardente di Owlbear) */
+    { id:"musica",     ic:"🎵", n:"Musica della campagna",   url:"https://zzago-dm.github.io/tcj-musica/", c:"cremisi" }
   ];
 
   /* in quale sito siamo (dall'indirizzo della pagina) */
@@ -55,6 +55,7 @@
   '.tcjs-c-ardente{color:#ff8a5c;border-color:rgba(224,90,32,.6)}a.tcjs-c-ardente:hover{background:#e05a20;color:#1a0904;box-shadow:0 0 26px rgba(224,90,32,.45)}' +
   '.tcjs-c-folgorante{color:#ffe866;border-color:rgba(240,208,32,.55)}a.tcjs-c-folgorante:hover{background:#f0d020;color:#1a1604;box-shadow:0 0 26px rgba(240,208,32,.4)}' +
   '.tcjs-c-terrestre{color:#8fd07f;border-color:rgba(74,150,64,.6)}a.tcjs-c-terrestre:hover{background:#4a9640;color:#08110a;box-shadow:0 0 26px rgba(74,150,64,.45)}' +
+  '.tcjs-c-cremisi{color:#ff7a94;border-color:rgba(196,22,60,.65)}a.tcjs-c-cremisi:hover{background:#c4163c;color:#fff;box-shadow:0 0 26px rgba(196,22,60,.45)}' +
   '.tcjs-c-neutro{color:#c9ccd6;border-color:rgba(168,168,184,.5)}a.tcjs-c-neutro:hover{background:#a8a8b8;color:#111;box-shadow:0 0 26px rgba(168,168,184,.35)}' +
   /* il sito in cui si è: pieno del suo colore */
   '.tcjs-qui{cursor:default}' +
@@ -65,6 +66,7 @@
   '.tcjs-qui.tcjs-c-ardente{background:#e05a20;color:#1a0904;border-color:#e05a20}' +
   '.tcjs-qui.tcjs-c-folgorante{background:#f0d020;color:#1a1604;border-color:#f0d020;box-shadow:0 0 22px rgba(240,208,32,.35)}' +
   '.tcjs-qui.tcjs-c-terrestre{background:#4a9640;color:#08110a;border-color:#4a9640}' +
+  '.tcjs-qui.tcjs-c-cremisi{background:#c4163c;color:#fff;border-color:#c4163c;box-shadow:0 0 22px rgba(196,22,60,.4)}' +
   '.tcjs-qui.tcjs-c-neutro{background:#a8a8b8;color:#111;border-color:#a8a8b8}' +
   /* non ancora pronto */
   '.tcjs-presto{opacity:.5;cursor:default;border-style:dashed}.tcjs-presto em{font-style:normal;font-size:.85em;opacity:.8;letter-spacing:.06em}' +
