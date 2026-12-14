@@ -564,9 +564,16 @@ function mfxDrawP(c,p,x,fade,t){
  return false;}
 
 /* --- sfondo e tema del Master --- */
-/* dal 14/12/2026 il Master ha sempre il sito in Oro, con il Sigillo Cremisi ai lati (si accende e si spegne con «Bordi cremisi»,
-   cioè lo stesso interruttore degli effetti laterali): niente più scelte di colore o di effetto per il Master */
-function mPref(){return {on:true,c:"oro",fx:"master",custom:false};}
+/* Sfondo del Master (14/12/2026): di partenza il sito in Oro con il Sigillo Cremisi ai lati.
+   Il Master può scegliere un altro colore del sito (classico o un Aether) e altri effetti laterali (nessuno o un Aether);
+   «Oro del Master» e «Cremisi del Master» sono sempre quelli concordati. La Zona Master resta comunque in oro. */
+const M_C=[["oro","☀ Oro del Master"],["neutro","◆ Classico"]].concat(typeof PA_ELS!=="undefined"?PA_ELS:[]),
+ M_FX=[["master","🩸 Cremisi del Master"],["neutro","✕ Nessuno"]].concat(typeof PA_ELS!=="undefined"?PA_ELS:[]);
+function mPref(){let o={};try{o=JSON.parse(localStorage.getItem("tcj_bg_master")||"{}")||{}}catch(e){}
+ const ok=function(L,v){return L.some(function(e){return e[0]===v})},c=ok(M_C,o.c)?o.c:"oro",fx=ok(M_FX,o.fx)?o.fx:"master";
+ return {on:true,c:c,fx:fx,custom:c!=="oro"||fx!=="master"};}
+function mSetPref(k,v){let o={};try{o=JSON.parse(localStorage.getItem("tcj_bg_master")||"{}")||{}}catch(e){}o[k]=v;try{localStorage.setItem("tcj_bg_master",JSON.stringify(o))}catch(e){}paTheme();slRender();}
+function mResetPref(){let o={};try{o=JSON.parse(localStorage.getItem("tcj_bg_master")||"{}")||{}}catch(e){}delete o.c;delete o.fx;try{localStorage.setItem("tcj_bg_master",JSON.stringify(o))}catch(e){}paTheme();slRender();}
 function mThemeActive(){return paMaster()&&mPref().on;}
 /* colore della Zona Master: dal 14/12/2026 è sempre l'Oro · Golden Sun (il Cremisi è stato tolto); vedi js/tema-oro.js */
 document.documentElement.setAttribute("data-zm","oro");
@@ -865,7 +872,8 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
   R.push(["fx","✨","Effetti e suoni",fx]);}
  /* 4. Zona Master, solo per il Master */
  if(paMaster()){
-  let ms=TRU||LG?'<div class="sl-bg"><small>Il sito e la Zona Master del Master sono in oro</small></div>':sw("Bordi cremisi","Il Sigillo Cremisi ai due lati dello schermo, sul sito in oro",fxOn(),"fxToggle()"," sl-msw");
+  const mo=function(L,v){return L.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")},mp=mPref();
+  let ms=TRU?'<div class="sl-bg"><small>Con il tema Truasilia il colore del sito non cambia</small></div>':'<div class="sl-bg"><label>Colore del sito<select onchange="mSetPref(\'c\',this.value)">'+mo(M_C,mp.c)+'</select></label>'+(LG?'':'<label>Effetti laterali<select onchange="mSetPref(\'fx\',this.value)">'+mo(M_FX,mp.fx)+'</select></label>')+(mp.custom?'<button type="button" class="sl-act" onclick="mResetPref()">↺ Torna a Oro e Cremisi del Master</button>':'<small>Oro del Master, con il Sigillo Cremisi ai lati</small>')+'</div>';
   R.push(["ms","👑","Zona Master",ms]);}
  if(!R.some(r=>r[0]===slTab))slTab="pg";
  let h='<div class="sl-tabs" role="tablist">'+R.map(r=>`<button type="button" role="tab" class="sl-tab${slTab===r[0]?" on":""}" aria-selected="${slTab===r[0]}" onclick="event.stopPropagation();slSetTab('${r[0]}')"><span>${r[1]}</span> ${r[2]}</button>`).join("")+'</div>';

@@ -92,7 +92,7 @@
 .zm-lato-sel{flex:1;min-width:0;font:inherit;font-size:.85rem;color:#eee;background:#0c0d13;border:1px solid color-mix(in srgb,var(--master) 45%,transparent);border-radius:6px;padding:.35rem .5rem}
 .zm-lato-x{flex:none;width:2rem;height:2rem;border-radius:50%;border:1px solid color-mix(in srgb,var(--master) 45%,transparent);background:transparent;color:var(--master2);cursor:pointer}
 .zm-lato-x:hover,.zm-lato-x:focus-visible{color:#fff;border-color:var(--master2);outline:none}
-.zm-corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:.6rem .8rem 1.2rem;scrollbar-width:thin}
+.zm-corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:.6rem .8rem 1.2rem;scrollbar-width:thin;container-type:inline-size;container-name:zmlato}
 .zm-corpo>.msec{margin:0!important;max-width:none!important;padding-left:.2rem!important;padding-right:.2rem!important}
 .zm-scegli p{font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2,#908878);margin:.3rem 0 .8rem}
 .zm-scegli h4{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--master2);margin:1rem 0 .45rem}
@@ -149,3 +149,12 @@ html.zm-solo-turni .zm-t-corpo .gi-n{max-width:72px;font-size:.68rem}
 html.zm-solo-turni .zm-t-corpo .gr-board{margin:0}
 html.zm-solo-turni #gi-pop{display:none!important}
 html.zm-solo-turni .zm-t-corpo>*{width:100%;max-width:none;box-sizing:border-box}
+
+/* Doppia schermata (14/12): ogni capitolo sta tutto nella sua metà.
+   Le regole «per schermo stretto» dei capitoli guardano la larghezza della finestra; qui guardano quella della metà. */
+.zm-corpo .pl-card.plc-wide{width:auto;margin-left:0}
+.zm-corpo img,.zm-corpo video,.zm-corpo canvas,.zm-corpo table{max-width:100%}
+@container zmlato (max-width:900px){
+  .plc-top,.plc-grid{grid-template-columns:1fr}
+  .plc-col-dx{position:static;max-height:none;overflow:visible}
+}
