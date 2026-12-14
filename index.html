@@ -12,13 +12,16 @@ if(lg){h.setAttribute("data-leggero","");
 }
  /* il tema del sito scelto resta anche nella versione leggera (telefono): cambia solo l'aspetto, senza animazioni */
  if(L.getItem("tcj-modulare")==="1")h.classList.add("tcj-mod"); /* navigazione a moduli: js/modulare.js */
+ h.setAttribute("data-zm","oro"); /* la Zona Master è sempre in oro: subito, così non passa prima dal cremisi */
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
 </script>
 <script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
 try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
 if(!o){var k=L.getItem("tcj-pa-theme");if(!k)return;var b=JSON.parse(L.getItem("tcj_bg_"+k)||"{}");o={c:(b&&b.c)||{athena:"glaciale",panlan:"oscuro",asonnes:"terrestre"}[k]||"neutro"};}
-if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})()}catch(e){}</script>
+if(o.c&&o.c!=="neutro"&&h.getAttribute("data-tema")!=="truasilia")h.setAttribute("data-el",o.c);})();
+/* sul sito della Zona Master il Master è sempre in oro: subito, senza passare dal cremisi */
+if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!=="truasilia")document.documentElement.setAttribute("data-el","oro");}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Careless Journey — Manuale del Mondo</title>
@@ -28,7 +31,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="0cd87130";
+var TCJ_VERSIONE="295d989a";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -80,7 +83,7 @@ var TCJ_VERSIONE="0cd87130";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=a65fcba7">
+<link rel="stylesheet" href="css/01-base.css?v=437b2433">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
@@ -180,7 +183,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=199e18be"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=0e724a76"></script>
+<script src="js/area-giocatori.js?v=f2bbfde5"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/maelstrom-qualita.js?v=e91b462a"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
@@ -300,10 +303,10 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-plancia.css?v=69a6ad01">')</script>
 <link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
 <script>tcjSoloMaster('<script src="js/master-traduttore.js?v=d294e2ea"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-plancia.js?v=8170612d"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-plancia.js?v=62e14875"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-visioni.js?v=d7c94b06"><\/script>')</script>
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=9662033c">
-<link rel="stylesheet" href="css/30-tema-oro.css?v=9b520216">
+<link rel="stylesheet" href="css/30-tema-oro.css?v=8d014694">
 <script src="js/tema-oro.js?v=0776c1dc"></script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ca3fc3b6">
 <link rel="stylesheet" href="css/23-reliquie.css?v=d1c98a28">

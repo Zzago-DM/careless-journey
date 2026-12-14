@@ -161,6 +161,9 @@
     return h + '</div>';
   }
   doppio.innerHTML = '<div class="zm-d-testa"><span class="zm-d-tit">◫ Doppia schermata</span>'
+    /* anche qui, come in cima alla plancia: la barra dei turni e le visioni (js/master-visioni.js) */
+    + '<button type="button" class="pc-vista zm-b-turni" data-zm="turni" aria-pressed="false">⏱ Turni</button>'
+    + '<button type="button" class="pc-vista zm-d-visione">🌀 Visione</button>'
     + '<button type="button" class="pc-vista zm-d-scambia" title="Scambia sinistra e destra">⇄ Scambia</button>'
     + '<button type="button" class="pc-vista zm-d-esci">✕ Chiudi la doppia schermata</button></div>'
     + '<div class="zm-d-lati">' + ["sx", "dx"].map(function(l){
@@ -218,6 +221,7 @@
     var x = e.target.closest(".zm-lato-x"), sc = e.target.closest(".zm-scegli-g button");
     if(x){ metti(x.closest(".zm-lato").getAttribute("data-lato"), null); suono("swish"); return; }
     if(sc){ metti(sc.closest(".zm-lato").getAttribute("data-lato"), secs[+sc.getAttribute("data-i")]); suono("paper"); return; }
+    if(e.target.closest(".zm-d-visione")){ if(window.tcjMasterVisione) window.tcjMasterVisione(); return; }
     if(e.target.closest(".zm-d-esci")){ esciDoppia(true); return; }
     if(e.target.closest(".zm-d-scambia")){ var a = inLato.sx, b = inLato.dx; inLato.sx = inLato.dx = null; metti("sx", b); metti("dx", a); suono("swish"); }
   });

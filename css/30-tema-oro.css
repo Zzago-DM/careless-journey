@@ -79,3 +79,5 @@ html[data-zm=oro] .pc-sole .so-scia{stroke-width:1000;animation:soScia 4s linear
   html[data-zm=oro] .ms-sole *,html[data-zm=oro] .pc-sole *{animation:none!important}
   .so-scia{display:none}
 }
+/* vedi la fine di css/01-base.css: qui la Zona Master torna visibile, già in oro */
+html[data-zm=oro] #ms{visibility:visible}
