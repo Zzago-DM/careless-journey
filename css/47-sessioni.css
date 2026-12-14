@@ -281,3 +281,13 @@ html.trd-aperto{overflow:hidden}
 /* lingua conosciuta: simboli e, sotto, il significato */
 .lg-sa .lg-it-sa{margin-top:.45rem;padding-top:.4rem;border-top:1px dashed rgba(201,168,76,.35);font-style:italic;opacity:.92}
 .lg-sa .lg-it-sa p{margin:0 0 .3rem}
+
+/* brano consigliato dal sito della Musica (12/2026) */
+.msg-x a{color:inherit;text-decoration:underline;word-break:break-all}
+.msg-brano{display:flex;gap:.6rem;align-items:center;text-decoration:none;color:inherit;border:1px solid rgba(196,22,60,.55);border-radius:8px;padding:.4rem;background:rgba(196,22,60,.1);box-shadow:0 0 14px rgba(196,22,60,.25)}
+.msg-brano:hover{background:rgba(196,22,60,.2)}
+.msg-brano-cop{flex:none;width:96px;aspect-ratio:16/9;border-radius:5px;background:#000 center/cover no-repeat}
+.msg-brano-t{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.msg-brano-t small{font-family:"Cinzel",serif;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#ff7a94}
+.msg-brano-t b{font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.msg-brano-t em{font-size:.78rem;color:#ff9aac;font-style:normal}

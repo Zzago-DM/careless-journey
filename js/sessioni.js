@@ -428,8 +428,16 @@
       return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(ognuno ? "ognuno nella sua lingua" : LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 senza «Traduci»" : "") + '</span>'
         + (vista ? '<div class="msg-anteprima"><small>Come lo vede il giocatore</small>' + vista + '</div>' : ""), gfImg: false };
     }
-    return { html: x.x ? '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div>' : "", gfImg: false };
+    /* brano consigliato dal sito della Musica: copertina, titolo e link */
+    if(x.brano && x.brano.yt){
+      var bu = x.brano.url || ("https://www.youtube.com/watch?v=" + x.brano.yt);
+      return { html: '<a class="msg-brano" href="' + esc(bu) + '" target="_blank" rel="noopener"><span class="msg-brano-cop" style="background-image:url(https://i.ytimg.com/vi/' + esc(x.brano.yt) + '/mqdefault.jpg)"></span>'
+        + '<span class="msg-brano-t"><small>🎵 Brano consigliato</small><b>' + esc(x.brano.titolo || "Apri il brano") + '</b><em>▶ Apri su YouTube</em></span></a>', gfImg: false };
+    }
+    return { html: x.x ? '<div class="msg-x">' + collegamenti(esc(x.x)).replace(/\n/g, "<br>") + '</div>' : "", gfImg: false };
   }
+  /* i link scritti nei messaggi diventano cliccabili */
+  function collegamenti(h){ return h.replace(/\bhttps?:\/\/[^\s<]+/g, function(u){ var v = u.replace(/[).,;:!?]+$/, ""), r = u.slice(v.length); return '<a href="' + v + '" target="_blank" rel="noopener">' + v + '</a>' + r; }); }
   function eliminabile(x, me){ return me === "master" || (x.da === me && !x.del); }
   function bolla(x, me){
     var mio = x.da === me, chi = x.da === "master" ? "Master" : (CORTO[x.da] || x.da), T = testoMsg(x, me);
