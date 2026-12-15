@@ -714,20 +714,33 @@ function cellRefresh(changed){const sels=[0,1,2,3,4,5].map(function(i){return do
  const cur=sels.map(function(s){return cellParse(s.dataset.v)});
  const used={};cur.forEach(function(p,i){if(p&&p.c)used[p.c.n]=i;});
  const all=cellAll();
- sels.forEach(function(s,i){const mine=cur[i];let h='<option value="">— slot '+(i+1)+' vuoto —</option>';
+ /* limiti del rango (js/crescita.js): slot aperti, quante celle di Forza, chi arriva al +6. Senza livello né rango: nessun limite */
+ const R=typeof window.cellRegole==="function"?window.cellRegole():null;
+ const ok6=function(ck){return !R||(ck==="forza"?R.f6:R.vt6);};
+ let nF=0;const fuoriF={};cur.forEach(function(p,i){if(p&&p.c&&p.c.ck==="forza"){nF++;if(R&&nF>R.forza)fuoriF[i]=1;}});
+ sels.forEach(function(s,i){const mine=cur[i],chiuso=!!(R&&i>=R.slot);let h='<option value="">'+(chiuso?'🔒 slot '+(i+1)+' bloccato':'— slot '+(i+1)+' vuoto —')+'</option>';
   if(mine&&mine.custom)h+='<option value="'+cellEsc(mine.custom)+'">✎ '+cellEsc(mine.custom)+'</option>';
-  for(const cat of Object.keys(CELL_CAT)){const ct=CELL_CAT[cat];let gh="";
+  if(chiuso){if(mine&&mine.c)h+='<option value="'+cellEsc(mine.v)+'">'+cellEsc(mine.v)+'</option>';}
+  else for(const cat of Object.keys(CELL_CAT)){const ct=CELL_CAT[cat];let gh="";
    all.filter(function(c){return c.cat===cat}).forEach(function(c){const own=mine&&mine.c&&mine.c.n===c.n;if(used[c.n]!==undefined&&!own)return;
+    if(!own&&R&&c.ck==="forza"&&nF-((mine&&mine.c&&mine.c.ck==="forza")?1:0)>=R.forza)return;   /* niente altre celle di Forza oltre il limite del rango */
     gh+='<option class="o3" value="'+cellEsc(c.n)+' +3">'+cellEsc(c.n)+' +3</option>';
-    if(own)gh+='<option class="o6" value="'+cellEsc(c.n)+' +6">'+cellEsc(c.n)+' +6 ⬆</option>';});
+    if(own&&(ok6(c.ck)||mine.lv===6))gh+='<option class="o6" value="'+cellEsc(c.n)+' +6">'+cellEsc(c.n)+' +6 '+(ok6(c.ck)?'⬆':'⚠')+'</option>';});
    if(gh)h+='<optgroup label="'+ct.t+'">'+gh+'</optgroup>';}
-  s.innerHTML=h;s.value=mine?(mine.v||mine.custom):"";
+  s.innerHTML=h;s.value=mine?(mine.v||mine.custom):"";s.disabled=chiuso&&!mine;
   const slot=document.getElementById("sc-cslot-"+i),eff=document.getElementById("sc-ceff-"+i);
-  slot.classList.remove("lv3","lv6","cu","forza","vigore","tecnica");
-  if(mine&&mine.c){slot.classList.add("lv"+mine.lv,mine.c.ck);eff.innerHTML='<span class="cat">'+mine.c.ct+' · +'+mine.lv+'</span>'+cellEsc(mine.lv===6?mine.c.p6:mine.c.p3);
+  slot.classList.remove("lv3","lv6","cu","forza","vigore","tecnica","chiuso","fuori");
+  /* celle montate prima dei limiti: restano (non si cancella niente), ma segnate */
+  const fuori=mine&&mine.c&&R?(chiuso?"slot non ancora sbloccato dal tuo rango":fuoriF[i]?(R.forza?"al massimo "+R.forza+(R.forza>1?" celle":" cella")+" di Forza per il tuo rango":"le celle di Forza si sbloccano da Cacciatore"):(mine.lv===6&&!ok6(mine.c.ck))?"il +6 "+(mine.c.ck==="forza"?"delle celle di Forza si sblocca da Maestro":"si sblocca da Discepolo"):""):"";
+  if(fuori)slot.classList.add("fuori");
+  if(mine&&mine.c){slot.classList.add("lv"+mine.lv,mine.c.ck);eff.innerHTML='<span class="cat">'+mine.c.ct+' · +'+mine.lv+'</span>'+cellEsc(mine.lv===6?mine.c.p6:mine.c.p3)+(fuori?'<span class="sc-cfuori">⚠ Oltre il limite: '+fuori+'</span>':'');
    if(changed===i){slot.classList.remove("pop");void slot.offsetWidth;slot.classList.add("pop");}}
   else if(mine&&mine.custom){slot.classList.add("cu");eff.innerHTML='<span class="cat">Cella personalizzata</span>';}
-  else eff.innerHTML="";});}
+  else if(chiuso){slot.classList.add("chiuso");eff.innerHTML='<span class="sc-clock">🔒 Si sblocca da Discepolo · livello 11</span>';}
+  else eff.innerHTML="";});
+ let rg=document.getElementById("sc-celle-reg");const g=document.getElementById("sc-celle");
+ if(!rg&&g){rg=document.createElement("div");rg.id="sc-celle-reg";rg.className="sc-celle-reg";g.insertAdjacentElement("afterend",rg);}
+ if(rg){const t=R&&typeof window.cellRegoleTesto==="function"?window.cellRegoleTesto(R.ri):"";rg.innerHTML=t?'<b>'+cellEsc(R.n)+'</b> · '+cellEsc(t):"";rg.style.display=t?"":"none";}}
 
 /* ==== Arma principale: categoria e abilità ==== */
 const WPN_RK=["novizio","cacciatore","discepolo","maestro","fenice"],WPN_RL=["Lv 1–5","Lv 6–10","Lv 11–15","Lv 16–20","Lv 21–30"];
@@ -747,16 +760,16 @@ function wpnRender(anim){const sel=document.getElementById("sc-wcat"),box=docume
    Conta il livello scritto nella scheda; se è vuoto si guarda il rango, come prima. */
 function wpnLvl(){const v=parseInt(scGv("sc-lvl"),10);return isNaN(v)||v<1?0:v;}
 function wpnRi(){const l=wpnLvl();if(!l)return WPN_RK.indexOf(scGv("sc-rango"));return l<=5?0:l<=10?1:l<=15?2:l<=20?3:4;}
-/* Arma secondaria: danni per livello (Regole del 5/12, cap. 5). Pistola 1–5 proiettili D4, arco 1 freccia con 2 dadi */
-const A2_TR={pistola:["1D4","2D4","3D4","4D4","5D4"],arco:["2D4","2D6","2D8","2D10","2D12"]},A2_RL=["Lv 1–4","Lv 5–9","Lv 10–14","Lv 15–19","Lv 20+"];
+/* Arma secondaria: danni per livello (15/12: salgono insieme all'arma principale, a inizio rango: 6, 11, 16, 21). Pistola 1–5 proiettili D4, arco 1 freccia con 2 dadi */
+const A2_TR={pistola:["1D4","2D4","3D4","4D4","5D4"],arco:["2D4","2D6","2D8","2D10","2D12"]},A2_RL=WPN_RL;
 function a2Render(){const card=document.querySelector('[data-pz="arma2"]');if(!card)return;let box=document.getElementById("sc-a2tr");
  if(!box){box=document.createElement("div");box.id="sc-a2tr";const t=card.querySelector(".sc-a2t");if(t)t.insertAdjacentElement("afterend",box);else card.appendChild(box);}
- const arco=ammoType()==="arco",l=wpnLvl()||1,i=l>=20?4:l>=15?3:l>=10?2:l>=5?1:0,tr=A2_TR[arco?"arco":"pistola"];
+ const arco=ammoType()==="arco",i=Math.max(0,wpnRi()),tr=A2_TR[arco?"arco":"pistola"];
  const h='<span class="sc-lbl">Danni · '+(arco?"1 freccia, 2 dadi":"proiettili D4 a raffica")+'</span><div class="sc-wtr">'+tr.map(function(d,k){return '<div class="'+(k===i?"on":"")+'"><small>'+A2_RL[k]+'</small>'+d+'</div>'}).join("")+'</div>';
  if(box._h!==h){box._h=h;box.innerHTML=h;}}
 /* quando cambia il livello: si aggiornano dadi dell'arma, arma secondaria e rango (il rango segue il livello) */
 function scLvlSync(){const l=wpnLvl();if(l){const r=document.getElementById("sc-rango"),k=WPN_RK[l<=5?0:l<=10?1:l<=15?2:l<=20?3:4];if(r&&r.value!==k){r.value=k;r.dispatchEvent(new Event("change",{bubbles:true}));}}
- if(typeof window.wpnRender==="function")window.wpnRender();a2Render();}
+ if(typeof window.wpnRender==="function")window.wpnRender();a2Render();try{cellRefresh();}catch(e){}}
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="sc-lvl")scLvlSync();});
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="sc-lvl")scLvlSync();});
 /* Modificatore dell'arma su DES e COST (Manuale, «Le Armi dello Slayer»): pesanti −1 DES +2 COST, leggere +2 DES −1 COST, bilanciate +1 DES +1 COST.
@@ -766,7 +779,7 @@ function wpnStatRender(){const sel=document.getElementById("sc-wcat");const w=se
  ["DES","COST"].forEach(function(k){const el=document.getElementById("scw-"+k);if(!el)return;
   if(!m){el.textContent="⚔ —";el.className="sc-wmod vuoto";el.title="Scegli la categoria dell’arma principale per vedere il suo modificatore";return;}
   const v=m[k];el.textContent="⚔ "+(v>0?"+":"")+v;el.className="sc-wmod "+(v>0?"su":"giu");el.title="Arma "+cat.toLowerCase()+" ("+w.n+"): "+(v>0?"+":"")+v+" al modificatore";});}
-document.addEventListener("change",function(e){if(!e.target)return;if(e.target.id==="sc-wcat"){e.target.dataset.v=e.target.value;wpnRender(true);wpnStatRender();sfxPlay("clang");}if(e.target.id==="sc-rango")wpnRender();});
+document.addEventListener("change",function(e){if(!e.target)return;if(e.target.id==="sc-wcat"){e.target.dataset.v=e.target.value;wpnRender(true);wpnStatRender();sfxPlay("clang");}if(e.target.id==="sc-rango"){wpnRender();a2Render();try{cellRefresh();}catch(er){}}});
 
 /* ==== Arma secondaria: pistola / arco e munizioni elementali ==== */
 const AMMO_MAX=6;

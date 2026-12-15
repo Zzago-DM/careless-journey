@@ -36,7 +36,7 @@ tcjSezione(`<section id="manuale">
       </tbody></table></div>
 
       <h3 class="mn-h">Competenze</h3>
-      <p class="mn-p">Le competenze sono le attività in cui il tuo Slayer è particolarmente bravo. Ogni personaggio ne ha <b>5</b> fin dall'inizio. Quando fai un tiro che rientra in una tua competenza, aggiungi <b>+2</b> oltre al normale bonus della caratteristica.</p>
+      <p class="mn-p">Le competenze sono le attività in cui il tuo Slayer è particolarmente bravo. Ogni personaggio ne ha <b>5</b> fin dall'inizio. Quando fai un tiro che rientra in una tua competenza, aggiungi il tuo <b>bonus di competenza</b> (+2 al livello 1, poi +1 ogni 4 livelli) oltre al normale bonus della caratteristica.</p>
       <div class="mn-skills">
         <div>Acrobatica <span class="mn-chip">DES</span></div>
         <div>Ammaestrare creature <span class="mn-chip">SAG</span></div>
@@ -295,11 +295,11 @@ tcjSezione(`<section id="manuale">
       </tbody></table></div>
       <h3 class="mn-h">Danni per livello</h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th>Livello</th><th>Pistola</th><th>Arco</th></tr></thead><tbody>
-        <tr><td><b>1</b></td><td>1 proiettile · 1D4</td><td>1 freccia · 2D4</td></tr>
-        <tr><td><b>5</b></td><td>2 proiettili · 2D4</td><td>1 freccia · 2D6</td></tr>
-        <tr><td><b>10</b></td><td>3 proiettili · 3D4</td><td>1 freccia · 2D8</td></tr>
-        <tr><td><b>15</b></td><td>4 proiettili · 4D4</td><td>1 freccia · 2D10</td></tr>
-        <tr><td><b>20</b></td><td>5 proiettili · 5D4</td><td>1 freccia · 2D12</td></tr>
+        <tr><td><b>1–5</b></td><td>1 proiettile · 1D4</td><td>1 freccia · 2D4</td></tr>
+        <tr><td><b>6–10</b></td><td>2 proiettili · 2D4</td><td>1 freccia · 2D6</td></tr>
+        <tr><td><b>11–15</b></td><td>3 proiettili · 3D4</td><td>1 freccia · 2D8</td></tr>
+        <tr><td><b>16–20</b></td><td>4 proiettili · 4D4</td><td>1 freccia · 2D10</td></tr>
+        <tr><td><b>21 e oltre</b></td><td>5 proiettili · 5D4</td><td>1 freccia · 2D12</td></tr>
       </tbody></table></div>
       <h3 class="mn-h">Proiettili e frecce aetheriche <small>ogni effetto dura al massimo 3 turni</small></h3>
       <div class="mn-grid wide">
@@ -326,16 +326,17 @@ tcjSezione(`<section id="manuale">
       <p class="mn-lead">Crescere di livello non significa solo diventare più forti: significa imparare a reggere più Aether, governare più celle e sopravvivere a cacce che spezzerebbero chiunque altro.</p>
       <h3 class="mn-h">A ogni livello</h3>
       <ul class="mn-list">
-        <li><b>Punti Vita:</b> +5 PV + il tuo Bonus COST.</li>
-        <li><b>Ogni 2 livelli:</b> assegni 2 punti alle caratteristiche, alternando due gruppi: una volta <b>FOR, DES, COST</b>, la volta dopo <b>SAG, INT, CAR</b>.</li>
+        <li><b>Punti Vita:</b> si ricalcolano: 20 + (5 + il tuo Bonus COST attuale) × il tuo livello.</li>
+        <li><b>Ogni 2 livelli:</b> assegni 2 punti alle caratteristiche, alternando due gruppi: ai livelli 2, 6, 10, 14 e 18 <b>SAG, INT, CAR</b>; ai livelli 4, 8, 12, 16 e 20 <b>FOR, DES, COST</b>.</li>
+        <li><b>Ogni 4 livelli</b> il bonus di competenza sale di 1: +3 al livello 4, +4 all'8, +5 al 12, +6 al 16, +7 al 20. Poi si ferma.</li>
         <li><b>Dal livello 20</b> le caratteristiche non salgono più.</li>
       </ul>
       <h3 class="mn-h">Gli stadi dello Slayer</h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:20%">Stadio</th><th style="width:12%">Livelli</th><th>Celle</th></tr></thead><tbody>
-        <tr><td style="color:var(--text2)"><b style="color:inherit">Novizio</b></td><td>1–5</td><td>Al massimo <b>3 celle</b>, solo di <b>Vigore e Tecnica</b>. Si è ancora guidati (e limitati) dalla gilda.</td></tr>
-        <tr><td style="color:var(--earth)"><b style="color:inherit">Cacciatore</b></td><td>6–10</td><td>Si sbloccano le celle di <b>Forza</b>. Il limite resta di 3 celle.</td></tr>
-        <tr><td style="color:var(--ice)"><b style="color:inherit">Discepolo</b></td><td>11–15</td><td>Fino a <b>6 celle</b>. Accesso alle celle di Vigore e Tecnica superiori; puoi portare quelle inferiori al <b>+6</b> (le celle di Forza no). La build deve restare bilanciata.</td></tr>
-        <tr><td style="color:var(--gold2)"><b style="color:inherit">Maestro</b></td><td>16–20</td><td>Accesso alle celle di <b>Forza superiori</b>, potenziabili al +6. A discrezione del DM, anche tutte le celle di Vigore e Tecnica al +6.</td></tr>
+        <tr><td style="color:var(--text2)"><b style="color:inherit">Novizio</b></td><td>1–5</td><td>Al massimo <b>3 celle</b>, solo di <b>Vigore e Tecnica</b>, tutte al <b>+3</b>. Si è ancora guidati (e limitati) dalla gilda.</td></tr>
+        <tr><td style="color:var(--earth)"><b style="color:inherit">Cacciatore</b></td><td>6–10</td><td>Sempre <b>3 celle</b>. Si sbloccano le celle di <b>Forza</b>, ma <b>al massimo 1</b>. Tutte al +3.</td></tr>
+        <tr><td style="color:var(--ice)"><b style="color:inherit">Discepolo</b></td><td>11–15</td><td>Fino a <b>6 celle</b>. Vigore e Tecnica si possono portare al <b>+6</b>. <b>Bilanciamento imposto:</b> al massimo <b>2 celle di Forza</b>, e solo al +3.</td></tr>
+        <tr><td style="color:var(--gold2)"><b style="color:inherit">Maestro</b></td><td>16–20</td><td><b>Tutte le celle</b> si possono portare al +6, anche quelle di Forza. Resta il bilanciamento imposto: al massimo 2 celle di Forza.</td></tr>
         <tr><td style="color:var(--radiant)"><b style="color:inherit">Fenice</b></td><td>21–30</td><td><b>Cadono tutti i limiti.</b> Il corpo dello Slayer regge qualsiasi build, con equipaggiamenti che solo in pochi sanno usare.</td></tr>
       </tbody></table></div>
     </div>

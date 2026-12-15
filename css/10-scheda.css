@@ -209,3 +209,27 @@ a#scheda-btn.bk-btn{display:inline-flex;align-items:center;text-decoration:none;
 a#scheda-btn.bk-btn:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box-shadow:0 0 22px rgba(136,96,208,.4)}
 /* le note personali sull'arma non servono più: le abilità mostrano testo e tiri (5/12). I dati restano salvati. */
 #sc-abil{display:none!important}
+/* Celle: limiti del rango (js/crescita.js) */
+.sc-cslot.chiuso{opacity:.55;border-style:dashed}
+.sc-cslot.chiuso .sc-cella{cursor:not-allowed;color:var(--text2)}
+.sc-clock{display:block;font-family:"Cinzel",serif;font-size:.52rem;letter-spacing:.08em;color:var(--text2)}
+.sc-cslot.fuori{border-color:#e0a040;box-shadow:0 0 0 1px rgba(224,160,64,.45)}
+.sc-cfuori{display:block;margin-top:.2rem;font-size:.72rem;color:#f0b860}
+.sc-celle-reg{margin-top:.5rem;font-size:.78rem;color:var(--text2);line-height:1.4}
+.sc-celle-reg b{font-family:"Cinzel",serif;color:var(--gold2);letter-spacing:.06em}
+/* Pop-up di crescita */
+.lvup-ov{position:fixed;inset:0;z-index:6100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
+.lvup-ov.on{opacity:1}
+.lvup-box{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--bg2,#0d1018);border:1px solid var(--gold3,#b8933a);box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 24px rgba(var(--gold-rgb,212,175,55),.18);padding:1.2rem 1.2rem 1rem;transform:translateY(10px) scale(.97);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.lvup-ov.on .lvup-box{transform:none}
+.lvup-tit{font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.25rem;color:var(--gold2,#e8c66a);text-align:center;letter-spacing:.06em}
+.lvup-sub{text-align:center;font-size:.8rem;color:var(--text2);margin:.15rem 0 .8rem}
+.lvup-sez{border-top:1px solid rgba(var(--gold-rgb,212,175,55),.2);padding:.6rem 0 .5rem}
+.lvup-sez>b{display:block;font-family:"Cinzel",serif;font-size:.74rem;letter-spacing:.1em;color:var(--gold2,#e8c66a);margin-bottom:.25rem}
+.lvup-sez p{margin:.15rem 0;font-size:.88rem;color:var(--text)}
+.lvup-sez small{display:block;font-size:.72rem;color:var(--text2);margin-top:.2rem}
+.lvup-form{margin:.3rem 0;padding:.4rem .6rem;background:rgba(var(--gold-rgb,212,175,55),.07);border:1px solid rgba(var(--gold-rgb,212,175,55),.25);font-size:.95rem;text-align:center;color:var(--text)}
+.lvup-form b{color:var(--gold2,#e8c66a);font-size:1.05rem}
+.lvup-rango{background:linear-gradient(180deg,rgba(var(--gold-rgb,212,175,55),.06),transparent)}
+.lvup-btns{display:flex;justify-content:center;margin-top:.6rem}
+#sc-a2tr{margin:.4rem 0 .2rem}

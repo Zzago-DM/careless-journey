@@ -296,8 +296,9 @@ function segno(v){ return (v >= 0 ? "+" : "") + v; }
 function lancia(n, f){ const L = []; for(let j = 0; j < n; j++) L.push(d(f)); return L; }
 function supporto(sc, lvl){
   const arco = String(sc.arma2t || "").toLowerCase() === "arco";
-  if(arco){ const f = lvl >= 20 ? 12 : lvl >= 15 ? 10 : lvl >= 10 ? 8 : lvl >= 5 ? 6 : 4; return { n: "Arco aetherico", colpi: 1, dadi: 2, f: f }; }   /* dal 5/12: 2 dadi, 3 token */
-  const c = lvl >= 20 ? 5 : lvl >= 15 ? 4 : lvl >= 10 ? 3 : lvl >= 5 ? 2 : 1;
+  const fa = lvl <= 5 ? 0 : lvl <= 10 ? 1 : lvl <= 15 ? 2 : lvl <= 20 ? 3 : 4;   /* dal 15/12: salgono a inizio rango (6, 11, 16, 21), come l'arma principale */
+  if(arco){ const f = [4, 6, 8, 10, 12][fa]; return { n: "Arco aetherico", colpi: 1, dadi: 2, f: f }; }   /* 2 dadi, 3 token */
+  const c = fa + 1;
   return { n: "Pistola aetherica", colpi: c, f: 4 };
 }
 /* legge le parole scritte dopo il comando: /attbeh sto testa pot el stordito +2 +50% */
