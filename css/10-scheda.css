@@ -244,3 +244,15 @@ a#scheda-btn.bk-btn:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box
 .lvup-az{display:flex;flex-direction:column;align-items:center;gap:.25rem;margin-top:.45rem}
 .lvup-b{background:rgba(var(--gold-rgb,212,175,55),.1);border:1px solid var(--gold3,#b8933a);color:var(--gold2,#e8c66a);font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.06em;padding:.4rem .8rem;cursor:pointer}
 .lvup-b:disabled{opacity:.4;cursor:default}
+.lvup-box.con-esa{width:min(760px,100%);display:grid;grid-template-columns:260px 1fr;gap:1rem;align-items:start}
+.lvup-esa{position:sticky;top:0;text-align:center}
+.lvup-esa svg{width:100%;height:auto;display:block}
+.lvup-esa small{font-size:.7rem;color:var(--text2)}
+.lvup-esa-g{fill:none;stroke:rgba(var(--gold-rgb,212,175,55),.18);stroke-width:1}
+.lvup-esa-v0{fill:rgba(160,170,190,.12);stroke:rgba(160,170,190,.55);stroke-width:1.2;stroke-dasharray:3 2}
+.lvup-esa-v1{fill:rgba(var(--gold-rgb,212,175,55),.22);stroke:var(--gold2,#e8c66a);stroke-width:1.6;transition:all .3s}
+.lvup-esa-l{font-family:"Cinzel",serif;font-size:10px;fill:var(--text2)}
+.lvup-esa-l.su{fill:var(--gold2,#e8c66a);font-weight:700}
+.lvup-esab{font-family:"Cinzel",serif;margin-left:.4rem;background:none;border:1px solid rgba(var(--gold-rgb,212,175,55),.3);color:var(--text2);font-size:.68rem;padding:.1rem .45rem;cursor:pointer;vertical-align:middle}
+.lvup-esab.on{color:var(--gold2,#e8c66a);border-color:var(--gold3,#b8933a)}
+@media(max-width:700px){.lvup-box.con-esa{grid-template-columns:1fr}.lvup-esa{position:static;max-width:240px;margin:0 auto}}

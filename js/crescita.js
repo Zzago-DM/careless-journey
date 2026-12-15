@@ -10,8 +10,8 @@
       (ogni 2 livelli fino al 20: livelli 2, 6, 10, 14, 18 → SAG, INT, CAR; 4, 8, 12, 16, 20 → FOR, DES, COST),
       bonus di competenza (+1 ogni 4 livelli, +7 al 20 e poi si ferma) e, a inizio rango (6, 11, 16, 21),
       rango, dadi dell'arma, pistola o arco e celle. Più cose allo stesso livello = un solo pop-up.
-      Il livello «già visto» è salvato su questo dispositivo per ogni personaggio: se il Master alza il livello,
-      il pop-up compare la prima volta che si riapre la scheda. */
+      Il livello «già visto» è salvato nella scheda (online): il pop-up compare una volta sola, sul primo sito o
+      dispositivo che apre la scheda dopo la salita di livello. Il Master che guarda la scheda di un player non lo vede. */
 (function(){
   "use strict";
   var RANGHI = [
@@ -39,9 +39,12 @@
   function val(id){ var e = $(id); return e ? e.value : ""; }
   function esc(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function pg(){ try { return scCur; } catch(e){ return ""; } }
-  function chiave(){ return "tcj-lvl-visto-" + pg(); }
-  function visto(){ try { return parseInt(localStorage.getItem(chiave()), 10) || 0; } catch(e){ return 0; } }
-  function segna(l){ try { localStorage.setItem(chiave(), String(l)); } catch(e){} }
+  /* livello «già visto»: sta nella scheda stessa (campo nascosto sc-lvlvisto), salvata online. Così il pop-up compare
+     una volta sola, sul primo sito o dispositivo che apre la scheda, e da nessun'altra parte (niente punti dati due volte) */
+  function visto(){ return parseInt(val("sc-lvlvisto"), 10) || 0; }
+  function segna(l){ var e = $("sc-lvlvisto"); if(!e) return; e.value = String(l); salva(); }
+  /* il Master che guarda la scheda di un player con il suo accesso: niente pop-up e niente segno, lo vede il player */
+  function vistaMaster(){ try { return typeof paMaster === "function" && paMaster() && paOpenList().indexOf(pg()) < 0; } catch(e){ return false; } }
   function livello(){ return typeof wpnLvl === "function" ? wpnLvl() : (parseInt(val("sc-lvl"), 10) || 0); }
   function base(id){ var v = parseInt(val("scv-" + id), 10); return isNaN(v) ? null : v; }
   function salva(){ try { if(typeof paAuto === "function") paAuto(); } catch(e){} }
@@ -51,10 +54,29 @@
   function assegnati(id){ var t = 0; S.liv.forEach(function(L){ t += (S.pt[L] || {})[id] || 0; }); return t; }
   function usati(L){ var o = S.pt[L] || {}, t = 0; for(var k in o) t += o[k]; return t; }
 
+  /* ⬡ esagono delle statistiche, accanto al pop-up (si accende e spegne; la scelta resta su questo dispositivo).
+     In grigio le caratteristiche di adesso, in oro come diventano con i punti appena assegnati */
+  var ESA = (function(){ try { return localStorage.getItem("tcj-lvup-esa") !== "0"; } catch(e){ return true; } })();
+  var ORD = ["FOR", "DES", "COST", "INT", "SAG", "CAR"];
+  function esagono(){
+    var v0 = ORD.map(function(id){ return base(id) || 0; }), v1 = ORD.map(function(id, i){ return v0[i] + (S.fatto ? 0 : assegnati(id)); });
+    var max = Math.max(20, Math.max.apply(null, v1)), cx = 110, cy = 104, R = 70, n = 6;
+    function pt(i, r){ var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    function poli(v){ return v.map(function(x, i){ return pt(i, R * Math.max(0.04, x / max)).map(function(z){ return z.toFixed(1); }).join(","); }).join(" "); }
+    var h = '<svg viewBox="0 0 220 212" role="img" aria-label="Statistiche">';
+    [0.25, 0.5, 0.75, 1].forEach(function(f){ h += '<polygon class="lvup-esa-g" points="' + ORD.map(function(_, i){ return pt(i, R * f).join(","); }).join(" ") + '"/>'; });
+    ORD.forEach(function(_, i){ var p = pt(i, R); h += '<line class="lvup-esa-g" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/>'; });
+    h += '<polygon class="lvup-esa-v0" points="' + poli(v0) + '"/><polygon class="lvup-esa-v1" points="' + poli(v1) + '"/>';
+    ORD.forEach(function(id, i){ var p = pt(i, R + 18), su = v1[i] > v0[i];
+      h += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" text-anchor="middle" class="lvup-esa-l' + (su ? " su" : "") + '">' + id + ' ' + (v0[i] ? v1[i] : "—") + (su ? " ▲" : "") + '</text>'; });
+    return h + '</svg>';
+  }
+
   function contenuto(){
     var da = S.da, a = S.a;
     var h = '<div class="lvup-tit">⭐ ' + (a - da > 1 ? "Livelli " + (da + 1) + "–" + a : "Livello " + a) + '</div>';
-    h += '<div class="lvup-sub">' + esc(($("pa-title") || {}).textContent || "") + ' sale di livello</div>';
+    h += '<div class="lvup-sub">' + esc(($("pa-title") || {}).textContent || "") + ' sale di livello'
+      + ' <button type="button" class="lvup-esab' + (ESA ? " on" : "") + '" data-lvup="esa" title="Mostra o nascondi l\'esagono delle statistiche">⬡ Esagono</button></div>';
     /* caratteristiche: si assegnano qui, così i PV si ricalcolano con la COST nuova */
     if(S.liv.length){
       h += '<div class="lvup-sez"><b>📊 Caratteristiche</b>';
@@ -102,7 +124,11 @@
     h += '<div class="lvup-btns"><button type="button" class="nv-go" data-lvup="chiudi">' + (S.liv.length && !S.fatto ? "Chiudi (i punti li assegno dopo)" : "Ho capito") + '</button></div>';
     return h;
   }
-  function disegna(){ var o = $("lvup-ov"); if(o && S) o.querySelector(".lvup-box").innerHTML = contenuto(); }
+  function disegna(){
+    var o = $("lvup-ov"); if(!o || !S) return;
+    var box = o.querySelector(".lvup-box"); box.classList.toggle("con-esa", ESA);
+    box.innerHTML = (ESA ? '<div class="lvup-esa">' + esagono() + '<small>In oro come diventano con i punti assegnati</small></div>' : "") + '<div class="lvup-cont">' + contenuto() + '</div>';
+  }
   function chiudi(){ S = null; var o = $("lvup-ov"); if(o){ o.classList.remove("on"); setTimeout(function(){ if(!o.classList.contains("on")) o.remove(); }, 300); } }
   /* scrive i punti nella scheda (caratteristiche e modificatori) e salva */
   function applica(){
@@ -133,6 +159,7 @@
         if(p[0] === "chiudi") return chiudi();
         if(p[0] === "piu" || p[0] === "meno"){ var L = +p[1], id = p[2], q = S.pt[L] = S.pt[L] || {}; q[id] = Math.max(0, Math.min(2, (q[id] || 0) + (p[0] === "piu" ? 1 : -1))); if(usati(L) > 2) q[id]--; }
         else if(p[0] === "applica") applica();
+        else if(p[0] === "esa"){ ESA = !ESA; try { localStorage.setItem("tcj-lvup-esa", ESA ? "1" : "0"); } catch(er){} }
         else if(p[0] === "pv") scriviPv(+p[1]);
         disegna();
       });
@@ -146,11 +173,12 @@
 
   /* confronta il livello della scheda con quello già visto su questo dispositivo */
   function controlla(){
-    if(!$("scv-FOR") || !$("sc-lvl")) return;   /* scheda chiusa */
+    if(!$("scv-FOR") || !$("sc-lvl") || !$("sc-lvlvisto")) return;   /* scheda chiusa */
+    if(vistaMaster()) return;
     var l = livello(); if(!l) return;
     var v = visto();
     if(v && l > v) mostra(v, l);
-    if(l !== v) segna(l);   /* la prima volta (niente salvato) si segna e basta: nessun pop-up per i livelli già raggiunti */
+    if(l > v) segna(l);   /* la prima volta (niente salvato) si segna e basta: nessun pop-up per i livelli già raggiunti. Non scende mai: se il livello viene abbassato e rialzato, il pop-up non torna (niente punti dati due volte) */
   }
   /* alla riapertura della scheda (anche dopo un cambio del Master) */
   if(typeof window.scBuild === "function" && !window.scBuild._cr){

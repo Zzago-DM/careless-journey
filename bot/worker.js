@@ -278,9 +278,20 @@ function datiColpo(sc){
   const FOR = val("FOR"), DESb = val("DES");
   const DES = DESb == null ? null : DESb + (arma ? ARMI[arma].des : 0);
   const bonus = (v) => v == null ? 0 : Math.floor((v - 10) / 2);
-  const celle = (sc.celle || []).map((v) => {
+  /* limiti delle celle per rango (15/12, come la scheda del sito): slot aperti, al massimo N celle di Forza, +6 di Forza solo da Maestro.
+     Le celle oltre il limite non contano nei danni (le celle di Forza +6 prima del Maestro valgono +3). Senza livello né rango: nessun limite */
+  const RK = ["novizio", "cacciatore", "discepolo", "maestro", "fenice"];
+  const lv0 = intero(sc.lvl), ri = lv0 ? (lv0 <= 5 ? 0 : lv0 <= 10 ? 1 : lv0 <= 15 ? 2 : lv0 <= 20 ? 3 : 4) : RK.indexOf(sc.rango || "");
+  const LIM = ri < 0 ? null : { slot: ri < 2 ? 3 : 6, forza: [0, 1, 2, 2, 6][ri], f6: ri >= 3 };
+  const FORZA = CELLE.map((x) => x.n.toLowerCase()).concat(["lavoro di squadra", "incremento aetherico"]);
+  let nF = 0;
+  const celle = (sc.celle || []).map((v, i) => {
     v = String(v || "").trim(); if(!v) return null;
-    const m = /^(.*?)\s*\+\s*([36])\s*$/.exec(v); const nome = (m ? m[1] : v).toLowerCase(), lv = m ? +m[2] : 3;
+    const m = /^(.*?)\s*\+\s*([36])\s*$/.exec(v); const nome = (m ? m[1] : v).toLowerCase(); let lv = m ? +m[2] : 3;
+    if(LIM){
+      if(i >= LIM.slot) return null;
+      if(FORZA.some((f) => nome.indexOf(f) === 0 || f.indexOf(nome) === 0)){ nF++; if(nF > LIM.forza) return null; if(lv === 6 && !LIM.f6) lv = 3; }
+    }
     const c = CELLE.find((x) => nome.indexOf(x.n.toLowerCase()) === 0 || x.n.toLowerCase().indexOf(nome) === 0);
     return c ? { n: c.n, p: c.p[lv === 6 ? 1 : 0], tipo: c.tipo, quando: c.quando, lv: lv } : null;
   }).filter(Boolean);
