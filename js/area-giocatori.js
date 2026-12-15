@@ -736,13 +736,29 @@ function wpnRender(anim){const sel=document.getElementById("sc-wcat"),box=docume
  if(sel.options.length<2){sel.innerHTML='<option value="">— scegli la categoria —</option>'+WD.map(function(w){return '<option value="'+w.n+'">'+w.n+'</option>'}).join("");sel.value=sel.dataset.v||"";}
  const w=WD.find(function(x){return x.n===sel.value});
  if(!w){box.innerHTML='<div class="sc-wempty">Scegli la categoria dell’arma principale per vederne qui abilità, danni e cariche.</div>';return;}
- const ri=WPN_RK.indexOf(scGv("sc-rango"));
+ const ri=wpnRi();
  box.innerHTML='<div class="sc-wh"><b>'+w.n+'</b><span>'+wpnEsc(w.t)+'</span></div>'+
   '<div class="sc-wtr">'+w.tr.map(function(d,i){return '<div class="'+(i===ri?"on":"")+'"><small>'+WPN_RL[i]+'</small>'+d+'</div>'}).join("")+'</div>'+
   '<div class="sc-wch">Cariche: '+wpnEsc(w.ch)+'</div>'+
   (w.bm?'<div class="sc-wsp bm"><b>Mossa bonus</b>'+wpnRighe(w.bm)+'</div>':'')+
   w.sp.map(function(s){return '<div class="sc-wsp"><b>'+wpnEsc(s.n)+(s.tp?' · '+wpnEsc(s.tp):'')+'</b>'+wpnRighe(s)+'</div>'}).join("");
  if(anim){box.classList.remove("in");void box.offsetWidth;box.classList.add("in");}}
+/* Livello → fascia dei dadi (Manuale, «Stadi di progressione»): 1–5, 6–10, 11–15, 16–20, 21–30.
+   Conta il livello scritto nella scheda; se è vuoto si guarda il rango, come prima. */
+function wpnLvl(){const v=parseInt(scGv("sc-lvl"),10);return isNaN(v)||v<1?0:v;}
+function wpnRi(){const l=wpnLvl();if(!l)return WPN_RK.indexOf(scGv("sc-rango"));return l<=5?0:l<=10?1:l<=15?2:l<=20?3:4;}
+/* Arma secondaria: danni per livello (Regole del 5/12, cap. 5). Pistola 1–5 proiettili D4, arco 1 freccia con 2 dadi */
+const A2_TR={pistola:["1D4","2D4","3D4","4D4","5D4"],arco:["2D4","2D6","2D8","2D10","2D12"]},A2_RL=["Lv 1–4","Lv 5–9","Lv 10–14","Lv 15–19","Lv 20+"];
+function a2Render(){const card=document.querySelector('[data-pz="arma2"]');if(!card)return;let box=document.getElementById("sc-a2tr");
+ if(!box){box=document.createElement("div");box.id="sc-a2tr";const t=card.querySelector(".sc-a2t");if(t)t.insertAdjacentElement("afterend",box);else card.appendChild(box);}
+ const arco=ammoType()==="arco",l=wpnLvl()||1,i=l>=20?4:l>=15?3:l>=10?2:l>=5?1:0,tr=A2_TR[arco?"arco":"pistola"];
+ const h='<span class="sc-lbl">Danni · '+(arco?"1 freccia, 2 dadi":"proiettili D4 a raffica")+'</span><div class="sc-wtr">'+tr.map(function(d,k){return '<div class="'+(k===i?"on":"")+'"><small>'+A2_RL[k]+'</small>'+d+'</div>'}).join("")+'</div>';
+ if(box._h!==h){box._h=h;box.innerHTML=h;}}
+/* quando cambia il livello: si aggiornano dadi dell'arma, arma secondaria e rango (il rango segue il livello) */
+function scLvlSync(){const l=wpnLvl();if(l){const r=document.getElementById("sc-rango"),k=WPN_RK[l<=5?0:l<=10?1:l<=15?2:l<=20?3:4];if(r&&r.value!==k){r.value=k;r.dispatchEvent(new Event("change",{bubbles:true}));}}
+ if(typeof window.wpnRender==="function")window.wpnRender();a2Render();}
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="sc-lvl")scLvlSync();});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="sc-lvl")scLvlSync();});
 /* Modificatore dell'arma su DES e COST (Manuale, «Le Armi dello Slayer»): pesanti −1 DES +2 COST, leggere +2 DES −1 COST, bilanciate +1 DES +1 COST.
    Si mostra accanto alle due caratteristiche; il modificatore calcolato dal valore resta quello. */
 const WPN_STAT={Pesante:{DES:-1,COST:2},Leggera:{DES:2,COST:-1},Bilanciata:{DES:1,COST:1}};
@@ -774,7 +790,8 @@ function ammoRender(){const box=document.getElementById("sc-ammo");if(!box)retur
  const el=document.getElementById("sc-proiettili");if(el&&String(el.value)!==String(n))el.value=n;
  box.classList.toggle("arco",arco);
  box.innerHTML=Array(AMMO_MAX).fill(0).map(function(_,i){const ok=i<n;return '<button type="button" class="sc-am'+(ok?"":" off")+'" data-i="'+i+'" '+(ok?'onclick="ammoOpen()"':'disabled')+' aria-label="'+(ok?"Usa "+ammoWord(false).toLowerCase():ammoWord(false)+" esaurito")+'">'+ammoIcon(arco)+'</button>'}).join("");
- const last=document.getElementById("sc-ammo-last"),lv=scGv("sc-ammo-log");if(last){const f=AMMO_FX.find(function(x){return x.k===lv});last.innerHTML=f?'Ultimo colpo: <b style="color:'+f.c+'">'+f.e+" "+f.n+'</b>':"";}}
+ const last=document.getElementById("sc-ammo-last"),lv=scGv("sc-ammo-log");if(last){const f=AMMO_FX.find(function(x){return x.k===lv});last.innerHTML=f?'Ultimo colpo: <b style="color:'+f.c+'">'+f.e+" "+f.n+'</b>':"";}
+ a2Render();}
 function ammoOpen(){if(ammoCount()<=0)return;AMMO_PICK=null;const ov=document.getElementById("ammo-ov");ammoPop();ov.classList.add("open");sfxPlay("paper");}
 function ammoClose(){document.getElementById("ammo-ov").classList.remove("open");AMMO_PICK=null;}
 function ammoPop(){const p=document.getElementById("am-pop");if(!p)return;const w=ammoWord(false).toLowerCase(),f=AMMO_FX.find(function(x){return x.k===AMMO_PICK});
