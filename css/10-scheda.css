@@ -233,3 +233,14 @@ a#scheda-btn.bk-btn:hover{background:#6a3fbf;color:#fff;border-color:#6a3fbf;box
 .lvup-rango{background:linear-gradient(180deg,rgba(var(--gold-rgb,212,175,55),.06),transparent)}
 .lvup-btns{display:flex;justify-content:center;margin-top:.6rem}
 #sc-a2tr{margin:.4rem 0 .2rem}
+.lvup-car{margin:.35rem 0 .5rem}
+.lvup-carh{font-size:.82rem;color:var(--text);margin-bottom:.25rem}
+.lvup-carh i{font-style:normal;color:var(--gold3,#b8933a);font-size:.74rem;margin-left:.3rem}
+.lvup-st{display:grid;grid-template-columns:1fr 1.8rem 2.2rem 1.8rem 4.2rem;align-items:center;gap:.3rem;padding:.12rem 0;font-size:.86rem}
+.lvup-st button{height:1.6rem;background:var(--bg);border:1px solid rgba(var(--gold-rgb,212,175,55),.35);color:var(--gold2,#e8c66a);cursor:pointer;font-size:1rem;line-height:1}
+.lvup-st button:disabled{opacity:.3;cursor:default}
+.lvup-st b{text-align:center;color:var(--gold2,#e8c66a)}
+.lvup-st small{text-align:right;color:var(--text2);font-size:.78rem}
+.lvup-az{display:flex;flex-direction:column;align-items:center;gap:.25rem;margin-top:.45rem}
+.lvup-b{background:rgba(var(--gold-rgb,212,175,55),.1);border:1px solid var(--gold3,#b8933a);color:var(--gold2,#e8c66a);font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.06em;padding:.4rem .8rem;cursor:pointer}
+.lvup-b:disabled{opacity:.4;cursor:default}
