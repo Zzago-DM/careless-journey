@@ -32,20 +32,20 @@
 
   /* ---------- catalogo ---------- */
   var IT = [
-    { id: "salute",      n: "Tonico di Salute",      b: "Salute",      g: "base", k: "t", c: "#d04848", e: "Recuperi 1D6 PV. Dura 1 turno." },
-    { id: "resistenza",  n: "Tonico di Resistenza",  b: "Resistenza",  g: "base", k: "t", c: "#c89040", e: "+2 COST per 1 turno." },
-    { id: "stamina",     n: "Tonico di Stamina",     b: "Stamina",     g: "base", k: "t", c: "#4fae74", e: "+2 DES per 1 turno." },
-    { id: "assalto",     n: "Tonico d'Assalto",      b: "Assalto",     g: "base", k: "t", c: "#e07030", e: "+2 FOR per 1 turno." },
-    { id: "aether",      n: "Tonico d'Aether",       b: "Aether",      g: "avanzati", k: "t", c: "#9a68e0", e: "+1 token elementale e +2 DES. Dura 3 turni." },
-    { id: "frenesia",    n: "Tonico di Frenesia",    b: "Frenesia",    g: "avanzati", k: "t", c: "#f0502e", e: "+4 FOR; quando finisce, nel turno successivo non puoi agire. Dura 3 turni." },
-    { id: "antidoto",    n: "Antidoto",              b: "Antidoto",    g: "avanzati", k: "t", c: "#4fb8a8", e: "+2 COST; se hai uno stato aetherico lo fa finire o lo riduce. Dura 3 turni." },
-    { id: "rubavita",    n: "Tonico Rubavita",       b: "Rubavita",    g: "avanzati", k: "t", c: "#b0283f", e: "Perdi 1 PV a turno, ma recuperi 5 PV ogni volta che attacchi il mostro. Dura 3 turni." },
-    { id: "ripulente",   n: "Pilone Ripulente",      b: "Ripulente",   g: "piloni", k: "p", c: "#5ab4d8", e: "Nell'area 5×5 i malus aetherici smettono di peggiorare. Dura 3 turni." },
-    { id: "inamovibile", n: "Pilone Inamovibile",    b: "Inamovibile", g: "piloni", k: "p", c: "#b89a68", e: "Immunità a sbalzi e stordimento; se vieni atterrato puoi attaccare ancora una volta. Dura 3 turni." },
-    { id: "ispirazione", n: "Pilone d'Ispirazione",  b: "Ispirazione", g: "piloni", k: "p", c: "#e0c050", e: "Chi è atterrato nell'area, o sta per cadere, torna in assetto prima del colpo fatale. Dura 3 turni." },
-    { id: "accogliente", n: "Pilone Accogliente",    b: "Accogliente", g: "piloni", k: "p", c: "#4fc878", e: "Cura 4 PV a turno a chiunque sia nell'area 5×5. Dura 3 turni." }
+    { id: "salute",      n: "Tonico di Salute",      b: "Salute",      g: "base", k: "t", c: "#d04848", e: "Recuperi 1D6 PV. Dura 1 round." },
+    { id: "resistenza",  n: "Tonico di Resistenza",  b: "Resistenza",  g: "base", k: "t", c: "#c89040", e: "+2 COST per 1 round." },
+    { id: "stamina",     n: "Tonico di Stamina",     b: "Stamina",     g: "base", k: "t", c: "#4fae74", e: "+2 DES per 1 round." },
+    { id: "assalto",     n: "Tonico d'Assalto",      b: "Assalto",     g: "base", k: "t", c: "#e07030", e: "+2 FOR per 1 round." },
+    { id: "aether",      n: "Tonico d'Aether",       b: "Aether",      g: "avanzati", k: "t", c: "#9a68e0", e: "Ogni colpo applica 1 token elementale in più, e +2 DES. Dura 3 round." },
+    { id: "frenesia",    n: "Tonico di Frenesia",    b: "Frenesia",    g: "avanzati", k: "t", c: "#f0502e", e: "+4 FOR; quando finisce, nel round dopo non puoi agire. Dura 3 round." },
+    { id: "antidoto",    n: "Antidoto",              b: "Antidoto",    g: "avanzati", k: "t", c: "#4fb8a8", e: "+2 COST. Annulla gli stati leggeri e riduce i gravi alla forma leggera; Corrotto e Sovraesposto non si tolgono. Dura 3 round." },
+    { id: "rubavita",    n: "Tonico Rubavita",       b: "Rubavita",    g: "avanzati", k: "t", c: "#b0283f", e: "Perdi 1 PV a ogni round, ma recuperi 5 PV ogni volta che colpisci il Behemoth. Dura 3 round." },
+    { id: "ripulente",   n: "Pilone Ripulente",      b: "Ripulente",   g: "piloni", k: "p", c: "#5ab4d8", e: "Nell'area 5×5 i malus aetherici smettono di peggiorare. Dura 3 round." },
+    { id: "inamovibile", n: "Pilone Inamovibile",    b: "Inamovibile", g: "piloni", k: "p", c: "#b89a68", e: "Nell'area 5×5 nessuno può essere sbalzato né stordito; chi va a terra nella zona può ancora attaccare una volta. Dura 3 round." },
+    { id: "ispirazione", n: "Pilone d'Ispirazione",  b: "Ispirazione", g: "piloni", k: "p", c: "#e0c050", e: "Finché è attivo, ogni volta che uno Slayer va a terra nell'area 5×5 torna subito in piedi con 1D6 PV. Dura 3 round." },
+    { id: "accogliente", n: "Pilone Accogliente",    b: "Accogliente", g: "piloni", k: "p", c: "#4fc878", e: "Chi sta nell'area 5×5 recupera 4 PV a ogni round. Dura 3 round." }
   ];
-  var GRUPPI = [["base", "Tonici base", "durano 1 turno"], ["avanzati", "Tonici avanzati", "durano 3 turni"], ["piloni", "Piloni", "area 5×5 · durano 3 turni"]];
+  var GRUPPI = [["base", "Tonici base", "durano 1 round"], ["avanzati", "Tonici avanzati", "durano 3 round"], ["piloni", "Piloni", "area 5×5 · durano 3 round"]];
   var EL = [
     { id: "glaciale", n: "Glaciale", c: "#7ec8e3" }, { id: "ardente", n: "Ardente", c: "#e05a20" }, { id: "folgorante", n: "Folgorante", c: "#e8c820" },
     { id: "terrestre", n: "Terrestre", c: "#4a9640" }, { id: "radiante", n: "Radiante", c: "#d4a8ff" }, { id: "oscuro", n: "Oscuro", c: "#8860d0" }

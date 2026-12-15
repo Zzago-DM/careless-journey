@@ -32,8 +32,8 @@ tcjSezione(`<section id="corone">
 
     <div class="card" style="margin-bottom:2rem">
       <div class="ct">Le Sfide Indomabili</div>
-      <p>Sono <strong>cacce di difficoltà eccezionale</strong>: non solo per la potenza del Behemoth coinvolto, ma per i vincoli e le condizioni che le governano. Si affrontano durante i periodi di <strong>timeout</strong>, quando qualcuno del gruppo decide liberamente di cimentarsi.</p>
-      <p style="margin-top:.9rem">Non vengono imposte dalla Gilda né ricompensate con riconoscimenti ufficiali: <strong>affrontarle non è obbligatorio</strong>. Sono una scelta, e come tale vanno trattate. Possono essere risolte in modo puramente meccanico oppure narrate in roleplay — la decisione spetta interamente ai Player che vogliono partecipare.</p>
+      <p>Sono <strong>cacce di difficoltà eccezionale</strong>: non solo per la potenza del Behemoth coinvolto, ma per i vincoli e le condizioni che le governano. Si affrontano durante il <strong>Time-out</strong>, quando qualcuno del gruppo decide liberamente di cimentarsi.</p>
+      <p style="margin-top:.9rem">Non vengono imposte dalla Gilda né ricompensate con riconoscimenti ufficiali: <strong>affrontarle non è obbligatorio</strong>. Sono una scelta, e come tale vanno trattate. Possono essere risolte in modo puramente meccanico oppure narrate in roleplay — la decisione spetta interamente ai giocatori che vogliono partecipare.</p>
     </div>
 
     <div class="card" style="margin-bottom:2rem">
@@ -59,6 +59,7 @@ tcjSezione(`<section id="corone">
           <tr><td><strong>Jackpot</strong></td><td>6 facce uguali</td><td style="color:var(--gold2);font-weight:bold">+7</td></tr>
         </tbody></table>
         <div class="qi">Le facce uguali vanno contate <strong>all’interno di un singolo tiro</strong>: sei dadi che mostrano tutti lo stesso numero valgono +7, sei dadi tutti diversi costano &minus;1 al totale del gruppo.</div>
+        <div class="qi"><strong>Più gruppi nello stesso tiro:</strong> due tris valgono due Critici (+2); tre coppie valgono un tris (Critico, +1); un Extreme con una coppia vale solo l’Extreme (+3).</div>
       </div>
       <div>
         <h3 style="font-family:'Cinzel',serif;font-size:.9rem;color:var(--gold2);margin-bottom:.9rem">La Preparazione</h3>
@@ -82,12 +83,12 @@ tcjSezione(`<section id="corone">
       <div class="card">
         <div class="ct">Chi ottiene la Corona</div>
         <p>Raggiunta la soglia, <strong>chi ha contribuito al maggior numero di successi individuali</strong> si aggiudica la Corona. Se quel personaggio ne possiede già una, la Corona passa al <strong>secondo classificato</strong>.</p>
-        <div class="qi">I 15 successi sono la soglia <em>iniziale</em>: man mano che le Sfide vengono superate, il valore richiesto può aumentare progressivamente.</div>
+        <div class="qi">La soglia è sempre di <strong>15 successi</strong>.</div>
       </div>
       <div class="card">
         <div class="ct">Se la Sfida fallisce</div>
-        <p>Non è tutto perduto. Una parte dei successi ottenuti <strong>abbassa la soglia richiesta per la volta seguente</strong>, come dei checkpoint che permettono di arrivare più preparati al tentativo successivo.</p>
-        <div class="qi">Lo scaglione da superare è di <strong>5 successi per volta</strong>.</div>
+        <p>Non è tutto perduto: <strong>ogni 5 successi fatti tolgono 5 alla soglia</strong> del tentativo successivo, come dei checkpoint.</p>
+        <div class="qi">Con 11 successi su 15, per esempio, la volta dopo ne servono 15 − 10 = <strong>5</strong>.</div>
       </div>
     </div>
 </div>
