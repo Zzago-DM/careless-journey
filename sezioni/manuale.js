@@ -36,7 +36,7 @@ tcjSezione(`<section id="manuale">
       </tbody></table></div>
 
       <h3 class="mn-h">Competenze</h3>
-      <p class="mn-p">Le competenze sono le attività in cui il tuo Slayer è particolarmente bravo. Ogni personaggio ne ha <b>5</b> fin dall'inizio. Quando fai un tiro che rientra in una tua competenza, aggiungi il tuo <b>bonus di competenza</b> (+2 al livello 1, poi +1 ogni 4 livelli) oltre al normale bonus della caratteristica.</p>
+      <p class="mn-p">Le competenze sono le attività in cui il tuo Slayer è particolarmente bravo. Ogni personaggio ne ha <b>5</b> fin dall'inizio. Quando fai un tiro che rientra in una tua competenza, aggiungi il tuo <b>bonus di competenza</b> (+2 ai livelli 1–4, poi +1 ai livelli 5, 9, 13 e 17) oltre al normale bonus della caratteristica.</p>
       <div class="mn-skills">
         <div>Acrobatica <span class="mn-chip">DES</span></div>
         <div>Ammaestrare creature <span class="mn-chip">SAG</span></div>
@@ -327,8 +327,8 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">A ogni livello</h3>
       <ul class="mn-list">
         <li><b>Punti Vita:</b> si ricalcolano: 20 + (5 + il tuo Bonus COST attuale) × il tuo livello.</li>
-        <li><b>Ogni 2 livelli:</b> assegni 2 punti alle caratteristiche, alternando due gruppi: ai livelli 2, 6, 10, 14 e 18 <b>SAG, INT, CAR</b>; ai livelli 4, 8, 12, 16 e 20 <b>FOR, DES, COST</b>.</li>
-        <li><b>Ogni 4 livelli</b> il bonus di competenza sale di 1: +3 al livello 4, +4 all'8, +5 al 12, +6 al 16, +7 al 20. Poi si ferma.</li>
+        <li><b>Ogni 2 livelli:</b> assegni 2 punti alle caratteristiche, alternando due gruppi: ai livelli 2, 6, 10, 14 e 18 <b>FOR, DES, COST</b>; ai livelli 4, 8, 12, 16 e 20 <b>SAG, INT, CAR</b>.</li>
+        <li><b>Bonus di competenza:</b> sale di 1 ogni 4 livelli: +2 ai livelli 1–4, +3 dal 5, +4 dal 9, +5 dal 13, +6 dal 17. Poi si ferma.</li>
         <li><b>Dal livello 20</b> le caratteristiche non salgono più.</li>
       </ul>
       <h3 class="mn-h">Gli stadi dello Slayer</h3>

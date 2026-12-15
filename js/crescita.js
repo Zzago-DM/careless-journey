@@ -7,8 +7,8 @@
       Fenice dal 21: nessun limite
    2. Pop-up di crescita quando il livello sale: punti alle caratteristiche da assegnare lì (si scrivono nella scheda),
       PV ricalcolati con la COST nuova (pulsante per scriverli), punti alle caratteristiche
-      (ogni 2 livelli fino al 20: livelli 2, 6, 10, 14, 18 → SAG, INT, CAR; 4, 8, 12, 16, 20 → FOR, DES, COST),
-      bonus di competenza (+1 ogni 4 livelli, +7 al 20 e poi si ferma) e, a inizio rango (6, 11, 16, 21),
+      (ogni 2 livelli fino al 20: livelli 2, 6, 10, 14, 18 → FOR, DES, COST; 4, 8, 12, 16, 20 → SAG, INT, CAR),
+      bonus di competenza (+3 al 5, +4 al 9, +5 al 13, +6 al 17, come nel Manuale) e, a inizio rango (6, 11, 16, 21),
       rango, dadi dell'arma, pistola o arco e celle. Più cose allo stesso livello = un solo pop-up.
       Il livello «già visto» è salvato nella scheda (online): il pop-up compare una volta sola, sul primo sito o
       dispositivo che apre la scheda dopo la salita di livello. Il Master che guarda la scheda di un player non lo vede. */
@@ -28,12 +28,12 @@
   };
   window.cellRegoleTesto = function(ri){ return RANGHI[ri] ? RANGHI[ri].t : ""; };
 
-  /* bonus di competenza: +2, poi +1 ogni 4 livelli; al 20 arriva a +7 e si ferma */
-  function competenza(l){ return 2 + Math.floor(Math.min(l, 20) / 4); }
+  /* bonus di competenza (Manuale, come D&D): +2 ai livelli 1–4, +3 dal 5, +4 dal 9, +5 dal 13, +6 dal 17; poi si ferma */
+  function competenza(l){ return 2 + Math.floor((Math.min(l, 20) - 1) / 4); }
   /* punti alle caratteristiche (ogni 2 livelli, fino al 20) */
   var GR = { men: ["SAG", "INT", "CAR"], fis: ["FOR", "DES", "COST"] };
   var NOMI = { FOR: "Forza", DES: "Destrezza", COST: "Costituzione", SAG: "Saggezza", INT: "Intelligenza", CAR: "Carisma" };
-  function gruppo(l){ if(l % 2 || l > 20) return null; return l % 4 === 2 ? GR.men : GR.fis; }
+  function gruppo(l){ if(l % 2 || l > 20) return null; return l % 4 === 2 ? GR.fis : GR.men; }   /* Manuale: livello 2 FOR, DES, COST; livello 4 SAG, INT, CAR; e così via */
 
   var $ = function(i){ return document.getElementById(i); };
   function val(id){ var e = $(id); return e ? e.value : ""; }
@@ -110,7 +110,7 @@
     /* competenza */
     var k0 = competenza(da), k1 = competenza(a);
     if(k1 > k0) h += '<div class="lvup-sez"><b>🎯 Bonus di competenza</b><p>Da +' + k0 + ' a <b>+' + k1 + '</b>: aggiornalo nel riquadro delle competenze.</p>'
-      + (a >= 20 ? '<small>Dal livello 20 non sale più.</small>' : "") + '</div>';
+      + (a >= 17 ? '<small>È il massimo: non sale più.</small>' : "") + '</div>';
     /* nuovo rango */
     var r0 = riDi(da), r1 = riDi(a);
     if(r1 > r0){
