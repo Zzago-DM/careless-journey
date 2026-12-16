@@ -35,6 +35,9 @@
     ["salvataggi","☁","Salvataggi",false]
   ];
   var ALT_PX = { m: 360, c: 210 };   /* altezza massima nella scheda vera per Media e Compatta */
+  /* 16/12/2026: grandezza libera, come le finestre di un computer — larghezza in colonne (su 12) e altezza in pixel */
+  var SP_MIN = 3, H_MIN = 90;
+  function largo(L, k){ return L.s && L.s[k] ? (L.s[k] >= 9 ? "f" : "h") : L.w[k]; }
   var KEYS = PZ.map(function(p){ return p[0]; }), INFO = {}, DEF_W = {};
   PZ.forEach(function(p){ INFO[p[0]] = p; });
   var NOMI_ALT = { i: "Intera", m: "Media", c: "Compatta" };
@@ -50,7 +53,7 @@
     var w = wrap(); if(!w) return;
     KEYS.forEach(function(k){ var c = w.querySelector('[data-pz="' + k + '"]'); if(c && !DEF_W[k]) DEF_W[k] = c.classList.contains("sc-full") ? "f" : "h"; });
   }
-  function originale(){ var L = { o: KEYS.slice(), w: {}, a: {}, x: {} }; KEYS.forEach(function(k){ L.w[k] = DEF_W[k] || "f"; L.a[k] = "i"; L.x[k] = false; }); return L; }
+  function originale(){ var L = { o: KEYS.slice(), w: {}, a: {}, x: {}, s: {}, h: {} }; KEYS.forEach(function(k){ L.w[k] = DEF_W[k] || "f"; L.a[k] = "i"; L.x[k] = false; }); return L; }
   function copia(L){ return JSON.parse(JSON.stringify(L)); }
   /* legge la disposizione salvata e la rende sempre valida: riquadri sconosciuti via, quelli nuovi al loro posto */
   function carica(ch){
@@ -64,38 +67,47 @@
       for(var j = i - 1; j >= 0; j--){ var p = o.indexOf(KEYS[j]); if(p >= 0){ prima = p; break; } }
       o.splice(prima + 1, 0, k);
     });
-    var L = { o: o, w: {}, a: {}, x: {} };
+    var L = { o: o, w: {}, a: {}, x: {}, s: {}, h: {} };
     KEYS.forEach(function(k){
       var w = raw.w && raw.w[k], a = raw.a && raw.a[k];
       L.w[k] = (w === "h" || w === "f") ? w : def.w[k];
       L.a[k] = (INFO[k][3] && (a === "m" || a === "c")) ? a : "i";
       L.x[k] = !!(raw.x && raw.x[k]);
+      var sp = raw.s && +raw.s[k], hh = raw.h && +raw.h[k];
+      if(sp >= SP_MIN && sp <= 12) L.s[k] = sp;
+      if(hh >= H_MIN && hh <= 4000) L.h[k] = Math.round(hh);
     });
     return L;
   }
-  function uguale(a, b){ return a.o.join() === b.o.join() && KEYS.every(function(k){ return a.w[k] === b.w[k] && a.a[k] === b.a[k] && !!a.x[k] === !!b.x[k]; }); }
+  function uguale(a, b){ return a.o.join() === b.o.join() && KEYS.every(function(k){ return a.w[k] === b.w[k] && a.a[k] === b.a[k] && !!a.x[k] === !!b.x[k] && (a.s && a.s[k] || 0) === (b.s && b.s[k] || 0) && (a.h && a.h[k] || 0) === (b.h && b.h[k] || 0); }); }
   function scrivi(ch, L){
     try {
       if(uguale(L, originale())) localStorage.removeItem("tcj-lay-" + ch);
       else {   /* salvo solo ciò che serve */
-        var a = {}, x = {}; KEYS.forEach(function(k){ if(L.a[k] !== "i") a[k] = L.a[k]; if(L.x[k]) x[k] = 1; });
-        localStorage.setItem("tcj-lay-" + ch, JSON.stringify({ o: L.o, w: L.w, a: a, x: x }));
+        var a = {}, x = {}, sp = {}, hh = {}; KEYS.forEach(function(k){ if(L.a[k] !== "i") a[k] = L.a[k]; if(L.x[k]) x[k] = 1; if(L.s && L.s[k]) sp[k] = L.s[k]; if(L.h && L.h[k]) hh[k] = L.h[k]; });
+        var J = { o: L.o, w: L.w, a: a, x: x }; if(Object.keys(sp).length) J.s = sp; if(Object.keys(hh).length) J.h = hh;
+        localStorage.setItem("tcj-lay-" + ch, JSON.stringify(J));
       }
     } catch(e){}
   }
 
   /* ---------------- applica una disposizione a una scheda (vera o miniatura) ---------------- */
   function applicaA(w, L){
+    w.classList.add("am-12");
     L.o.forEach(function(k, i){
       var c = w.querySelector('[data-pz="' + k + '"]'); if(!c) return;
-      var wd = L.w[k], d = DEF_W[k], al = L.a[k], ch = !!L.x[k];
+      var wd = largo(L, k), d = DEF_W[k], al = L.a[k], ch = !!L.x[k], sp = L.s && L.s[k], hh = L.h && L.h[k];
+      if(sp) c.style.setProperty("--am-s", String(sp)); else c.style.removeProperty("--am-s");
+      c.classList.toggle("am-sp", !!sp);
       c.style.order = String(i);
       c.classList.toggle("sc-full", wd === "f");
       c.classList.toggle("am-stretta", wd === "h" && d === "f");   /* nato largo, ora a mezza riga: impaginazione compatta */
       c.classList.toggle("am-larga", wd === "f" && d === "h");
       c.classList.toggle("am-alt-m", al === "m");
       c.classList.toggle("am-alt-c", al === "c");
-      c.style.maxHeight = al === "i" ? "" : ALT_PX[al] + "px";
+      c.style.maxHeight = hh || al === "i" ? "" : ALT_PX[al] + "px";
+      c.style.height = hh && !ch ? hh + "px" : "";
+      c.classList.toggle("am-hx", !!hh && !ch);
       c.classList.toggle("am-chiuso", ch);
       var cap = c.querySelector(":scope > .am-cap");
       if(ch && !cap){
@@ -120,7 +132,7 @@
   /* ogni volta che l'area viene ricostruita (cambio personaggio, scaricamento online…) rimetto la disposizione */
   if(typeof window.scBuild === "function"){
     var _scBuild = window.scBuild;
-    window.scBuild = function(){ var r = _scBuild.apply(this, arguments); try { applica(); } catch(e){} return r; };
+    window.scBuild = function(){ var r = _scBuild.apply(this, arguments); try { if(rid && rid.k !== chi()) fineRid(false); applica(); if(rid){ applicaA(wrap(), rid.L); wrap().classList.add("am-rid"); maniglie(); } tasto(); } catch(e){} return r; };
   }
 
   /* ================= schermata di modifica ================= */
@@ -143,21 +155,22 @@
   }
   function altezzaVera(k, L){                       /* quanto occuperebbe nella scheda vera */
     if(L.x[k]) return 50;
+    if(L.h && L.h[k]) return L.h[k];
     var h = nat[k] || 200, uno = unaColonna();
-    if(!uno && natW[k] === "h" && L.w[k] === "f") h *= 0.62;
-    if(!uno && natW[k] === "f" && L.w[k] === "h") h *= 1.6;
+    if(!uno && natW[k] === "h" && largo(L, k) === "f") h *= 0.62;
+    if(!uno && natW[k] === "f" && largo(L, k) === "h") h *= 1.6;
     return L.a[k] === "i" ? h : Math.min(h, ALT_PX[L.a[k]]);
   }
   function altezzaWidget(k, L){ var uno = unaColonna(); return L.x[k] ? 46 : Math.round(Math.max(58, Math.min(uno ? 200 : 260, altezzaVera(k, L) * (uno ? 0.2 : 0.3)))); }
   function etichetta(k, L){
     var t = [];
-    if(!unaColonna()) t.push(L.w[k] === "f" ? "Riga intera" : "Mezza riga");
-    t.push(L.x[k] ? "Chiusa" : NOMI_ALT[L.a[k]]);
+    if(!unaColonna()) t.push(L.s[k] ? "Larga " + L.s[k] + "/12" : L.w[k] === "f" ? "Riga intera" : "Mezza riga");
+    t.push(L.x[k] ? "Chiusa" : L.h[k] ? "Alta " + L.h[k] + " px" : NOMI_ALT[L.a[k]]);
     return t.join(" · ");
   }
   function tile(k, L){
     var p = INFO[k];
-    return '<div class="am-t' + (L.w[k] === "f" ? " am-f" : "") + (L.x[k] ? " am-tx" : "") + (L.a[k] !== "i" && !L.x[k] ? " am-tsc" : "") + '" data-k="' + k + '" style="height:' + altezzaWidget(k, L) + 'px">' +
+    return '<div class="am-t' + (largo(L, k) === "f" ? " am-f" : "") + (L.x[k] ? " am-tx" : "") + (L.a[k] !== "i" && !L.x[k] ? " am-tsc" : "") + '" data-k="' + k + '" style="height:' + altezzaWidget(k, L) + 'px">' +
       '<button type="button" class="am-h" aria-label="Sposta: ' + esc(p[2]) + ' (frecce)" title="Trascina per spostare">⠿</button>' +
       '<button type="button" class="am-corpo" aria-label="Grandezza di ' + esc(p[2]) + ': ' + etichetta(k, L) + '"><span class="am-i" aria-hidden="true">' + p[1] + '</span>' +
       '<span class="am-tx2"><span class="am-n">' + esc(p[2]) + '</span><span class="am-sz">' + etichetta(k, L) + '</span></span></button>' +
@@ -243,6 +256,7 @@
   var fermo = null;
   window.amApri = function(){
     if(!wrap() || !chi()) return;
+    if(rid) fineRid(true);
     crea(); leggiOriginali(); colori(); misura();
     prima = carica(chi()); ora = copia(prima);
     ov.querySelector("#am-chi").textContent = "Area dello Slayer · " + nomeAttuale();
@@ -297,8 +311,8 @@
     var g = b.getAttribute("data-g"), v = b.getAttribute("data-v"), k = menuK;
     if(g === "ok"){ chiudiMenu(); return; }
     flip(function(){
-      if(g === "w") ora.w[k] = v;
-      if(g === "a"){ ora.a[k] = v; ora.x[k] = false; }
+      if(g === "w"){ ora.w[k] = v; delete ora.s[k]; }
+      if(g === "a"){ ora.a[k] = v; ora.x[k] = false; delete ora.h[k]; }
       if(g === "x") ora.x[k] = !ora.x[k];
       aggiornaTile(k);
     });
@@ -385,7 +399,7 @@
     var k = trasc.k, dx = trasc.x - trasc.x0, dy = trasc.y - trasc.y0, cambio = false;
     if(!unaColonna()){
       var w = (trasc.w0 + dx) > trasc.colW * 1.45 ? "f" : "h";
-      if(w !== ora.w[k]){ ora.w[k] = w; cambio = true; }
+      if(w !== ora.w[k] || ora.s[k]){ ora.w[k] = w; delete ora.s[k]; cambio = true; }
     }
     var scelte = [{ x: true, a: ora.a[k] }].concat((INFO[k][3] ? ["c","m","i"] : ["i"]).map(function(a){ return { x: false, a: a }; }));
     var voluta = trasc.h0 + dy, migliore = null, dist = 1e9;
@@ -393,7 +407,7 @@
       var L = { w: ora.w, a: {}, x: {} }; L.a[k] = s.a; L.x[k] = s.x;
       var d = Math.abs(altezzaWidget(k, L) - voluta); if(d < dist - 2){ dist = d; migliore = s; }
     });
-    if(migliore && (migliore.x !== !!ora.x[k] || (!migliore.x && migliore.a !== ora.a[k]))){ ora.x[k] = migliore.x; if(!migliore.x) ora.a[k] = migliore.a; cambio = true; }
+    if(migliore && (migliore.x !== !!ora.x[k] || (!migliore.x && migliore.a !== ora.a[k]))){ ora.x[k] = migliore.x; if(!migliore.x) ora.a[k] = migliore.a; delete ora.h[k]; cambio = true; }
     if(cambio){
       flip(function(){ aggiornaTile(k); });
       trasc.t = grid.querySelector('.am-t[data-k="' + k + '"]'); trasc.t.classList.add("am-ridim");
@@ -482,8 +496,134 @@
     } else stato("✓ Disposizione salvata su questo dispositivo");
   }
 
+  /* ================= ⤡ Ridimensiona: i bordi dei riquadri si trascinano direttamente sulla scheda ================= */
+  /* Come le finestre di un computer: il bordo destro cambia la larghezza (a scatti di 1/12 della scheda), il bordo in basso
+     l'altezza (libera), l'angolo tutte e due. Se il riquadro è più piccolo del contenuto, si scorre dentro con la rotella
+     o col dito. Doppio clic su una maniglia: quella misura torna come prima. Da telefono (una colonna) solo l'altezza. */
+  var rid = null;   /* { k: personaggio, prima: disposizione all'apertura, L: quella che si sta cambiando } */
+  function barraRid(){
+    var b = document.getElementById("am-rbar");
+    if(!b){
+      b = document.createElement("div"); b.id = "am-rbar"; b.className = "am-rbar"; b.setAttribute("role", "toolbar"); b.setAttribute("aria-label", "Ridimensiona i riquadri");
+      b.innerHTML = '<span class="am-rbar-t">⤡ <b>Ridimensiona</b> · trascina i bordi dei riquadri</span><span class="am-sp"></span>'
+        + '<button type="button" class="bk-btn" data-r="reset">↺ Grandezze originali</button><button type="button" class="bk-btn" data-r="annulla">Annulla</button><button type="button" class="bk-btn am-prim" data-r="ok">✓ Fatto</button>';
+      document.body.appendChild(b);
+      b.addEventListener("click", function(e){
+        var t = e.target.closest("[data-r]"); if(!t) return; var a = t.getAttribute("data-r");
+        if(a === "ok") fineRid(true); else if(a === "annulla") fineRid(false);
+        else { KEYS.forEach(function(k){ delete rid.L.s[k]; delete rid.L.h[k]; }); applicaA(wrap(), rid.L); maniglie(); suono("paper"); }
+      });
+    }
+    return b;
+  }
+  /* le maniglie stanno in un livello sopra la scheda (così non scorrono via dentro i riquadri che hanno lo scorrimento) */
+  var strato = null, ro = null;
+  function maniglie(){
+    var w = wrap(); if(!w || !rid) return;
+    if(!strato){ strato = document.createElement("div"); strato.className = "am-rlayer"; document.body.appendChild(strato); }
+    var L = rid.L, sx = window.scrollX || 0, sy = window.scrollY || 0;
+    KEYS.forEach(function(k){
+      var c = w.querySelector('[data-pz="' + k + '"]'), f = strato.querySelector('.am-rf[data-k="' + k + '"]');
+      if(!c || !c.offsetParent){ if(f) f.hidden = true; return; }
+      if(!f){
+        f = document.createElement("div"); f.className = "am-rf"; f.setAttribute("data-k", k);
+        f.innerHTML = '<span class="am-rm am-rm-e" data-d="e" title="Trascina: larghezza"></span><span class="am-rm am-rm-s" data-d="s" title="Trascina: altezza"></span><span class="am-rm am-rm-se" data-d="se" title="Trascina: larghezza e altezza"></span><span class="am-rm-et"></span>';
+        strato.appendChild(f);
+      }
+      var r = c.getBoundingClientRect();
+      f.hidden = false; f.style.left = (r.left + sx) + "px"; f.style.top = (r.top + sy) + "px"; f.style.width = r.width + "px"; f.style.height = r.height + "px";
+      f.classList.toggle("now", !!(rt && rt.k === k));
+      f.querySelector(".am-rm-et").textContent = INFO[k][1] + " " + (unaColonna() ? "" : (L.s[k] ? L.s[k] + "/12" : largo(L, k) === "f" ? "12/12" : "6/12") + " · ") + (L.h[k] ? L.h[k] + " px" : "altezza auto");
+    });
+  }
+  function togliManiglie(){ if(strato){ strato.remove(); strato = null; } if(ro){ ro.disconnect(); ro = null; } window.removeEventListener("resize", maniglie); }
+  window.amRidimensiona = function(){
+    var w = wrap(); if(!w || !chi()) return;
+    if(rid){ fineRid(true); return; }
+    leggiOriginali();
+    var L = carica(chi());
+    /* i riquadri chiusi si aprono, così si vede cosa si sta ridimensionando */
+    rid = { k: chi(), prima: copia(L), L: L };
+    w.classList.add("am-rid"); barraRid().hidden = false; document.documentElement.classList.add("am-rid-on");
+    w.querySelectorAll(".am-chiuso").forEach(function(c){ c.classList.add("am-aperto"); });
+    maniglie(); suono("paper");
+    window.addEventListener("resize", maniglie);
+    if(window.ResizeObserver){ ro = new ResizeObserver(function(){ maniglie(); }); ro.observe(w); }
+    var b = document.getElementById("am-rbtn"); if(b) b.classList.add("on");
+  };
+  function fineRid(tieni){
+    if(!rid) return;
+    var k = rid.k, L = tieni ? rid.L : rid.prima, cambiato = !uguale(rid.L, rid.prima);
+    var w = wrap(); togliManiglie(); if(w) w.classList.remove("am-rid");
+    var b = document.getElementById("am-rbar"); if(b) b.hidden = true;
+    document.documentElement.classList.remove("am-rid-on");
+    var bt = document.getElementById("am-rbtn"); if(bt) bt.classList.remove("on");
+    rid = null;
+    if(tieni && cambiato){ scrivi(k, L); applica(); salvaOnline(k); suono("on"); }
+    else applica();
+  }
+  /* trascinamento delle maniglie (mouse e dita) */
+  var rt = null;
+  document.addEventListener("pointerdown", function(e){
+    var m = e.target.closest && e.target.closest(".am-rlayer .am-rm"); if(!m || !rid) return;
+    if(e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    var k = m.parentElement.getAttribute("data-k"), w = wrap(), c = w.querySelector('[data-pz="' + k + '"]'); if(!c) return;
+    var wr = w.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    var gap = parseFloat(getComputedStyle(w).columnGap) || 20, col = (wr.width - gap * 11) / 12;
+    rt = { m: m, c: c, k: k, d: m.getAttribute("data-d"), id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: cr.width, h0: cr.height, col: col, gap: gap, left: cr.left, top: cr.top, nat: 0 };
+    /* altezza del contenuto, per capire quando si torna ad «auto» */
+    var hs = c.style.height, mh = c.style.maxHeight; c.style.height = ""; c.style.maxHeight = ""; c.classList.remove("am-hx", "am-alt-m", "am-alt-c"); rt.nat = c.scrollHeight; c.style.height = hs; c.style.maxHeight = mh; applicaA(w, rid.L);
+    try { m.setPointerCapture(e.pointerId); } catch(_){}
+    c.classList.add("am-rid-now"); document.documentElement.classList.add("am-rid-drag"); maniglie();
+  });
+  document.addEventListener("pointermove", function(e){
+    if(!rt || e.pointerId !== rt.id) return; e.preventDefault();
+    var L = rid.L, k = rt.k, dx = e.clientX - rt.x0, dy = e.clientY - rt.y0;
+    if(rt.d !== "s" && !unaColonna()){
+      var sp = Math.max(SP_MIN, Math.min(12, Math.round((rt.w0 + dx + rt.gap) / (rt.col + rt.gap))));
+      var def = DEF_W[k] === "f" ? 12 : 6;
+      if(sp === def && !L.h[k] && L.w[k] === DEF_W[k]) delete L.s[k]; else L.s[k] = sp;
+    }
+    if(rt.d !== "e"){
+      var h = Math.round(rt.h0 + dy);
+      if(Math.abs(h - rt.nat) <= 12) delete L.h[k];        /* vicino all'altezza del contenuto: si «aggancia» ad altezza automatica */
+      else { L.h[k] = Math.max(H_MIN, h); L.x[k] = false; }
+    }
+    applicaA(wrap(), L); maniglie();
+  }, { passive: false });
+  function lasciaRid(e){ if(!rt || (e && e.pointerId !== rt.id)) return; rt.c.classList.remove("am-rid-now"); document.documentElement.classList.remove("am-rid-drag"); rt = null; maniglie(); suono("paper"); }
+  document.addEventListener("pointerup", lasciaRid);
+  document.addEventListener("pointercancel", lasciaRid);
+  document.addEventListener("dblclick", function(e){
+    var m = e.target.closest && e.target.closest(".am-rlayer .am-rm"); if(!m || !rid) return;
+    var k = m.parentElement.getAttribute("data-k"), d = m.getAttribute("data-d");
+    if(d !== "s") delete rid.L.s[k]; if(d !== "e") delete rid.L.h[k];
+    applicaA(wrap(), rid.L); maniglie(); suono("paper");
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && rid && !rt) fineRid(false); });
+  /* il tasto «⤡ Ridimensiona» accanto a «✎ Modifica area» */
+  function tasto(){
+    var am = document.getElementById("am-btn"); if(!am || document.getElementById("am-rbtn")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn am-rbtn"; b.id = "am-rbtn"; b.textContent = "⤡ Ridimensiona";
+    b.title = "Trascina i bordi dei riquadri per cambiarne la grandezza";
+    b.addEventListener("click", function(){ window.amRidimensiona(); });
+    am.parentNode.insertBefore(b, am.nextSibling);
+  }
+  function salvaOnline(k){
+    var g = window.ghSync;
+    if(g && g.salvaSeLibero && g.collegato && g.collegato(k)){
+      stato("✓ Grandezze salvate · ☁ le carico online…");
+      g.salvaSeLibero(k).then(function(r){
+        if(r === "ok") stato("✓ Grandezze salvate anche online ☁");
+        else if(r === "occupato") stato("✓ Grandezze salvate · premi «☁ Salva online» quando ha finito di sincronizzare");
+        else if(r === "errore") stato("✓ Grandezze salvate su questo dispositivo · online non è riuscito");
+      });
+    } else stato("✓ Grandezze salvate su questo dispositivo");
+  }
+
   /* le larghezze originali si leggono subito, prima che qualcuno le cambi */
   try { leggiOriginali(); } catch(e){}
-  function avvio(){ try { applica(); } catch(e){} }
+  function avvio(){ try { applica(); tasto(); } catch(e){} }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvio); else avvio();
 })();
