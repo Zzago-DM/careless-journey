@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T18:01:18.197Z",
+ "aggiornato": "2026-12-16T18:01:44.893Z",
  "personaggi": [
   {
    "id": "r-arkan-drew",
@@ -430,6 +430,15 @@
    "foto": "img/incontri/pmvp737mpdbmu-1b0tal9.webp",
    "formati": [
     "16:9"
+   ]
+  },
+  {
+   "id": "pmxqfss5yykj4",
+   "nome": "Shen",
+   "continente": "ramsgate",
+   "foto": "img/incontri/pmxqfss5yykj4-7z2u6z.webp",
+   "formati": [
+    "3:4"
    ]
   },
   {
