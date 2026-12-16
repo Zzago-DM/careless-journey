@@ -168,6 +168,8 @@ textarea.ie-in{resize:vertical;line-height:1.55}
 .ie-usati span{font-size:.75rem;color:#806060;font-style:italic;margin-right:.2rem}
 .ie-u{font-size:.8rem;color:#c0a0a0;background:transparent;border:1px dashed var(--ie-b);border-radius:999px;padding:.2rem .65rem;min-height:30px;cursor:pointer;font-family:inherit}
 .ie-u:hover,.ie-u:focus-visible{border-style:solid;border-color:var(--ie-b2);color:#fff;outline:none}
+.ie-u.ie-u-az{border-style:solid;font-style:normal;opacity:.85}
+.ie-gest .ie-chip-g small{opacity:.6;font-size:.9em;margin-left:.15rem}
 .ie-vis{margin-top:1rem;padding:.9rem 1rem;border:1px solid var(--ie-b);border-radius:10px;background:rgba(200,56,56,.04)}
 .ie-vis .ie-lbl{margin-top:0}
 .ie-sw{display:flex;align-items:center;gap:.6rem;cursor:pointer;font-size:.95rem;min-height:36px}
@@ -262,3 +264,4 @@ textarea.ie-in{resize:vertical;line-height:1.55}
   .inc-win .inc-lista{padding:0 1rem 1.4rem}
 }
 @media (prefers-reduced-motion:reduce){.inc-win,.inc-win-box,.inc-apri{transition:none}}
+.ie-gest .ie-chip-g{font-size:.6rem;color:#f0dada;font-style:normal;margin-right:0}
