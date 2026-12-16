@@ -290,6 +290,14 @@
   disegna(); S.leggi();
   if(!window.LINGUE && window.tcjCarica) tcjCarica("lingue").then(function(){ disegna(); });   /* l'elenco delle lingue arriva con il gruppo «lingue» */
   function stato(t){ lavoro = t || ""; var p = box.querySelector(".mses-lav"); if(p){ p.textContent = lavoro; p.hidden = !lavoro; } else disegna(); }
+  function gruppoDalBot(){
+    var tok = tg().token || "";
+    var imp = window.crypto && crypto.subtle ? crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok)).then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }) : Promise.resolve("");
+    return imp.then(function(h){ return fetch("https://careless-bot.visonacarlo.workers.dev/gruppo?h=" + h, { cache: "no-store" }); })
+      .then(function(r){ return r.json(); }).then(function(j){ return j && j.id ? String(j.id) : ""; })
+      .catch(function(){ return ""; })
+      .then(function(id){ return id || (typeof window.grTgChat === "function" ? window.grTgChat() : ""); });
+  }
   function errore(e){ console.error(e); stato("Qualcosa non è andato: " + (e && e.status === 401 ? "il token GitHub del Master non è valido." : e && e.description ? "Telegram dice: " + e.description : "controlla la connessione e riprova.")); }
   function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function linkSito(){ return location.origin + location.pathname; }
@@ -320,7 +328,15 @@
     }
     if(az === "trova"){
       stato("Cerco i gruppi in cui hai scritto /start…");
-      tgApi("getUpdates", { allowed_updates: '["message","my_chat_member"]' }).then(function(L){
+      tgApi("getUpdates", { allowed_updates: '["message","my_chat_member"]' }).catch(function(e){
+        /* 16/12/2026: il bot risponde da Cloudflare (webhook), quindi Telegram non lascia leggere i messaggi da qui (errore 409).
+           Il gruppo lo prendo dal bot su Cloudflare, o da quello già salvato nello stato del gruppo, e chiedo il nome a Telegram. */
+        if(!e || e.error_code !== 409) throw e;
+        return gruppoDalBot().then(function(id){
+          if(!id) throw { description: "il bot è su Cloudflare e non ha ancora visto il gruppo: scrivete /help nel gruppo Telegram, aspettate la risposta del bot e riprovate" };
+          return tgApi("getChat", { chat_id: id }).then(function(c){ return [{ message: { chat: c } }]; });
+        });
+      }).then(function(L){
         var visti = {}, G = [];
         (L || []).forEach(function(u){ var m = u.message || u.my_chat_member, c = m && m.chat; if(c && (c.type === "group" || c.type === "supergroup") && !visti[c.id]){ visti[c.id] = 1; G.push(c); } });
         var g = $("mses-gruppi");

@@ -838,6 +838,16 @@ export default {
       return new Response("Bot: " + (me.result ? "@" + me.result.username : "?") + "\nWebhook: " + (w.ok ? "attivo" : JSON.stringify(w)) + "\nComandi: " + (c.ok ? "registrati" : JSON.stringify(c)) +
         (me.result && !env.BOT_NAME ? "\n\nConsiglio: aggiungi anche la variabile BOT_NAME = " + me.result.username : ""), { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    /* 16/12/2026: la Zona Master chiede l'id del gruppo (col bot su Cloudflare il sito non può leggere i messaggi).
+       Risponde solo a chi conosce il token del bot: il sito manda la sua impronta (SHA-256), mai il token. */
+    if(url.pathname === "/gruppo"){
+      const cors = { "Access-Control-Allow-Origin": "*", "content-type": "application/json; charset=utf-8" };
+      const imp = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.BOT_TOKEN || "")))).map((b) => b.toString(16).padStart(2, "0")).join("");
+      if(!env.BOT_TOKEN || url.searchParams.get("h") !== imp) return new Response(JSON.stringify({ ok: false }), { status: 403, headers: cors });
+      let sg = null; try { sg = await ghRaw(env, OWNER + "/gruppo", "stato.json"); } catch(e){}
+      const id = env.CHAT_ID || await kvGet(env, "gruppo") || (sg && sg.tgChat) || null;
+      return new Response(JSON.stringify({ ok: true, id: id }), { headers: cors });
+    }
     if(url.pathname === "/tiri"){
       const cors = { "Access-Control-Allow-Origin": "*", "content-type": "text/plain; charset=utf-8" };
       if(req.method === "OPTIONS") return new Response("", { headers: Object.assign({ "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" }, cors) });

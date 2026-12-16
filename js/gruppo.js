@@ -575,6 +575,7 @@
     return c + (i >= 0 ? String(i + 1).replace(/\d/g, function(d){ return "₀₁₂₃₄₅₆₇₈₉".charAt(+d); }) : "");
   }
   window.grIniziale = iniziale;
+  window.grTgChat = function(){ return doc && doc.tgChat ? String(doc.tgChat) : ""; };
   function iniFaccia(x){
     if(x.k){ var dd = datiDi(x.k), img = dd && dd.img; return img ? '<img src="' + esc(img) + '" alt="">' : '<span class="gi-in">' + esc(iniNome(x).charAt(0)) + '</span>'; }
     if(x.b) return typeof tcjBehToken === "function" ? tcjBehToken(x.b, "gi-beh") : '<span class="gi-in">🐉</span>';
