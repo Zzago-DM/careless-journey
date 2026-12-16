@@ -170,8 +170,9 @@
   function prossimo(){
     clearTimeout(timer);
     if(document.hidden) return;
-    if(SOLO){ if(!tokLettura()) return; timer = setTimeout(function(){ leggi().then(prossimo); }, window.tcjLento(iniDoc().on ? 4000 : 20000)); return; }
-    var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 20000 : window.tcjLento(inVista ? 3000 : 6000);
+    if(SOLO){ if(!tokLettura()) return; timer = setTimeout(function(){ leggi().then(prossimo); }, window.tcjLento(iniDoc().on ? 2000 : 20000)); return; }
+    /* 16/12/2026: durante lo scontro si ricontrolla ogni 2 secondi, così turni e PV passano subito da un sito all'altro */
+    var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 20000 : window.tcjLento(iniDoc().on ? 2000 : inVista ? 3000 : 6000);
     timer = setTimeout(function(){ leggi().then(prossimo); }, ms);
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ leggi().then(prossimo); } else clearTimeout(timer); });

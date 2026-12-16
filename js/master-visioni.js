@@ -2,7 +2,7 @@
    Il Master sceglie uno o più player, una lingua e un testo: sullo schermo di quei player, su qualunque sito della
    campagna stiano guardando, parte la «visione» (js/visione.js): lo schermo sfuma nel loro Aether, arriva il loro
    effetto (o quello dell'elemento scelto: ghiaccio, catrame, edera, luce, fiamme, scosse), poi la scritta nella lingua scelta che si trasforma nel
-   testo vero. Dura al massimo 10 secondi.
+   testo vero. Resta sullo schermo finché il player non tocca per chiuderla (16/12/2026).
    Dove va: nel repository privato di ogni player scelto, file visione.json ({ v: { id, t, elemento, lingua, testo } }),
    scritto con il token del Master. Lo legge solo quel player (js/siti-menu.js, ogni 12 secondi circa):
    arriva entro pochi secondi e solo se è stata mandata negli ultimi 3 minuti. */
@@ -73,7 +73,7 @@ function apri(){
       + '<div class="vz-l">In che lingua compare la scritta</div><select id="vz-lg"><option value="madre">Nella lingua madre di ciascuno</option><option value="">Nessuna: subito in italiano</option>'
       + lingue.map(function(l){ return '<option value="' + esc(l.k) + '">' + esc(l.n) + '</option>'; }).join("") + '</select>'
       + '<div class="vz-l">Il testo (quello vero, in italiano)</div><textarea id="vz-txt" maxlength="400" placeholder="Es. Ti vedo, Slayer."></textarea>'
-      + '<p class="vz-nota">Sullo schermo di ognuno: l\'effetto dell\'elemento, poi la scritta nella lingua scelta che si trasforma nel testo vero. Al massimo 10 secondi.</p>'
+      + '<p class="vz-nota">Sullo schermo di ognuno: l\'effetto dell\'elemento, poi la scritta nella lingua scelta che si trasforma nel testo vero. Resta lì finché il player non tocca per chiuderla.</p>'
       + '<div class="vz-az"><button type="button" class="vz-prova">👁 Prova qui</button><button type="button" class="vz-manda">🌀 Manda la visione</button></div><div class="vz-msg" id="vz-msg" aria-live="polite"></div></div>';
     ov.hidden = false;
     var t = document.getElementById("vz-txt"); if(t) t.focus();

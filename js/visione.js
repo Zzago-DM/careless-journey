@@ -1,12 +1,13 @@
 /* Visioni del Master (14/12/2026) — la parte che si vede sullo schermo del player, su qualunque sito della campagna.
    Il Master (Zona Master › «🌀 Visione», js/master-visioni.js) sceglie uno o più player, un elemento, una lingua e un testo.
-   Sullo schermo del player, in 10 secondi al massimo:
+   Sullo schermo del player (16/12/2026: la visione resta finché il player non la chiude):
      1. lo schermo sfuma nel colore dell'elemento e arriva il suo effetto (js/sblocco-zone.js):
         Glaciale ghiaccio che si crepa · Oscuro catrame dai bordi · Terrestre edera e rovi ·
         Radiante luce dal centro (l'opposto dell'Oscuro) · Ardente fiamme dal basso · Folgorante scosse dal centro;
      2. al centro compare la scritta nella lingua scelta dal Master (js/lingue.js);
      3. la scritta si trasforma, lettera per lettera, nel testo vero in italiano;
-     4. tutto si ritira e lo schermo torna com'era.
+     4. la visione resta sullo schermo; quando il testo italiano è tutto comparso, il player tocca (o preme un tasto)
+        e tutto si ritira: lo schermo torna com'era.
    Uso: tcjVisione({ pg: "athena" | "panlan" | "asonnes", elemento: "glaciale" | … | "" (= Aether del player),
                      lingua: "rune" | … | "madre" | "", testo: "…" }).
    Si carica da solo (anche sugli altri siti, dall'indirizzo del sito della campagna) quando arriva una visione. */
@@ -36,6 +37,10 @@ var CSS = '.vis{position:fixed;inset:0;z-index:2147483100;pointer-events:auto;ov
   '.vis-w{white-space:nowrap;font-weight:inherit}' +
   '.vis-it span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.25em)}' +
   '.vis-it span.on{opacity:1;filter:none;transform:none;transition:opacity .45s,filter .45s,transform .45s}' +
+  '.vis-skip{position:absolute;left:50%;bottom:calc(8vh + env(safe-area-inset-bottom));transform:translateX(-50%);font-family:"Cinzel",Georgia,serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity .8s;white-space:nowrap;pointer-events:none}' +
+  '.vis-skip.on{opacity:.85;animation:visRespiro 2.6s ease-in-out infinite}' +
+  '@keyframes visRespiro{0%,100%{opacity:.5}50%{opacity:.95}}' +
+  '.vis.pronta{cursor:pointer}' +
   '.vis .gf-blocco svg,.vis .gf-blocco img{max-height:28vh;max-width:100%}';
 function carica(src){ return new Promise(function(ok){ var s = document.createElement("script"); s.src = src; s.onload = s.onerror = function(){ ok(); }; document.head.appendChild(s); }); }
 function stile(href){ if([].some.call(document.styleSheets, function(x){ return x.href && x.href.indexOf(href) >= 0; })) return; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = BASE + href; document.head.appendChild(l); }
@@ -69,7 +74,7 @@ window.tcjVisione = function(o){
     var itHtml = testo.split("\n").map(function(riga){ return riga.split(/ +/).map(function(w){ return w ? '<b class="vis-w">' + w.split("").map(function(c){ return '<span>' + esc(c) + '</span>'; }).join("") + '</b>' : ""; }).join(" "); }).join("<br>");
     ov.innerHTML = '<div class="vis-bg"></div><canvas></canvas><div class="vis-lastra" style="background:radial-gradient(ellipse closest-side,' + A.lastra + ',transparent)"></div>'
       + '<div class="vis-txt" style="color:' + A.txt + ';text-shadow:0 0 14px ' + A.c + ',0 0 34px ' + A.c + '">'
-      + (lgHtml ? '<div class="vis-lg">' + lgHtml + '</div>' : "") + '<div class="vis-it">' + itHtml + '</div></div>';
+      + (lgHtml ? '<div class="vis-lg">' + lgHtml + '</div>' : "") + '<div class="vis-it">' + itHtml + '</div></div><div class="vis-skip" style="color:' + A.txt + '">Tocca per chiudere la visione</div>';
     document.body.appendChild(ov);
     var bg = ov.querySelector(".vis-bg"), cv = ov.querySelector("canvas"), lastra = ov.querySelector(".vis-lastra"), lg = ov.querySelector(".vis-lg"), lett = [].slice.call(ov.querySelectorAll(".vis-it span"));
     bg.style.background = "radial-gradient(ellipse at center," + A.bg + " 0%,rgba(0,0,0,.97) 100%)";
@@ -79,28 +84,34 @@ window.tcjVisione = function(o){
       cv.width = Math.round(W * d); cv.height = Math.round(H * d); G.ctx = cv.getContext("2d"); G.ctx.setTransform(d, 0, 0, d, 0, 0); G.W = W; G.H = H;
       try { G.geo = window.pgGeo ? pgGeo(el, W, H) : null; } catch(e){ G.geo = null; } }
     misura(); addEventListener("resize", misura);
-    var raf = 0, finito = false, italiano = false;
+    var raf = 0, finito = false, italiano = false, pronta = false, tc = 0, skip = ov.querySelector(".vis-skip");
     /* tempi (secondi): 0–3 lo schermo sfuma nell'Aether e arriva l'effetto, 3.2 la scritta nella lingua,
-       5.4–7.2 diventa italiano, 8.8–10 se ne va tutto */
-    var D = RM ? 7 : 10;
+       5.4–7.2 diventa italiano; poi resta lì (la visione è «pronta») finché il player non tocca:
+       allora in 2 secondi se ne va tutto */
+    var FERMO = 7.9;
     function giro(now){
       if(finito) return;
       var t = (now - G.t0) / 1000;
       if(RM) t = t * 10 / 7;
-      var op = t < 1.2 ? t / 1.2 : t < 8.8 ? 1 : 1 - (t - 8.8) / 1.2;
+      var te = tc ? 8 + (now - tc) / 1000 : Math.min(t, FERMO);
+      var op = te < 1.2 ? te / 1.2 : te < 8.8 ? 1 : 1 - (te - 8.8) / 1.2;
       ov.style.opacity = String(cl(op));
-      var p = t < .6 ? 0 : t < 3 ? ease((t - .6) / 2.4) : t < 8 ? 1 : 1 - ease((t - 8) / 1.8);
-      if(G.geo && window.pgDraw){ try { pgDraw(G, p, t); } catch(e){} }
-      lastra.style.opacity = String(t < 2.4 ? 0 : t < 3.4 ? ease(t - 2.4) : t < 8.8 ? 1 : 1 - ease((t - 8.8) / 1.2));
+      var p = te < .6 ? 0 : te < 3 ? ease((te - .6) / 2.4) : te < 8 ? 1 : 1 - ease((te - 8) / 1.8);
+      if(G.geo && window.pgDraw){ try { pgDraw(G, p, te); } catch(e){} }
+      lastra.style.opacity = String(te < 2.4 ? 0 : te < 3.4 ? ease(te - 2.4) : te < 8.8 ? 1 : 1 - ease((te - 8.8) / 1.2));
       if(lg){
-        var l = t < 3.2 ? 0 : t < 4 ? ease((t - 3.2) / .8) : t < 5.4 ? 1 : 1 - ease((t - 5.4) / 1.4);
-        lg.style.opacity = String(l); lg.style.filter = "blur(" + (t > 5.4 ? Math.min(8, (t - 5.4) * 6) : 0).toFixed(1) + "px)";
-        if(!italiano && t >= 5.6){ italiano = true; scopri(1.6); }
-      } else if(!italiano && t >= 3.2){ italiano = true; scopri(2); }
-      if(t >= 8.8) ov.querySelector(".vis-txt").style.opacity = String(cl(1 - (t - 8.8) / 1.2));
-      if(t >= 10){ fine(); return; }
+        var l = te < 3.2 ? 0 : te < 4 ? ease((te - 3.2) / .8) : te < 5.4 ? 1 : 1 - ease((te - 5.4) / 1.4);
+        lg.style.opacity = String(l); lg.style.filter = "blur(" + (te > 5.4 ? Math.min(8, (te - 5.4) * 6) : 0).toFixed(1) + "px)";
+        if(!italiano && te >= 5.6){ italiano = true; scopri(1.6); }
+      } else if(!italiano && te >= 3.2){ italiano = true; scopri(2); }
+      /* il testo italiano è tutto comparso: da qui il player può chiudere */
+      if(!pronta && !tc && t >= (lg ? 7.6 : 5.6)){ pronta = true; ov.classList.add("pronta"); skip.classList.add("on"); }
+      if(te >= 8.8) ov.querySelector(".vis-txt").style.opacity = String(cl(1 - (te - 8.8) / 1.2));
+      if(te >= 10){ fine(); return; }
       raf = requestAnimationFrame(giro);
     }
+    function chiudi(){ if(!pronta || tc) return; tc = performance.now(); skip.classList.remove("on"); ov.classList.remove("pronta"); }
+    ov.addEventListener("click", chiudi);
     /* il testo vero compare lettera per lettera, in ordine sparso, come se si ricomponesse */
     function scopri(durata){
       var ord = lett.map(function(_, i){ return i; }).sort(function(){ return Math.random() - .5; });
@@ -110,7 +121,7 @@ window.tcjVisione = function(o){
       if(finito) return; finito = true; cancelAnimationFrame(raf); removeEventListener("resize", misura); removeEventListener("keydown", tasto);
       ov.remove(); if(IN_CORSO && IN_CORSO.ov === ov) IN_CORSO = null;
     }
-    function tasto(e){ if(e.key === "Escape") fine(); }
+    function tasto(e){ chiudi(); }
     addEventListener("keydown", tasto);
     IN_CORSO = { ov: ov, fine: fine };
     raf = requestAnimationFrame(giro);

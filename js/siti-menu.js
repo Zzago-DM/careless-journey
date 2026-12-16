@@ -244,7 +244,8 @@
     var vecchioControlla = controlla;
     controlla = function(){ vecchioControlla(); visione(); };
     setTimeout(controlla, 2500);
-    setInterval(controlla, 12000);
+    setInterval(vecchioControlla, 12000);
+    setInterval(visione, 4000);   /* 16/12/2026: le visioni arrivano entro pochi secondi */
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) controlla(); });
   })();
 })();
