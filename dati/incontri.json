@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T18:01:44.893Z",
+ "aggiornato": "2026-12-16T18:02:23.277Z",
  "personaggi": [
   {
    "id": "r-arkan-drew",
@@ -496,6 +496,15 @@
    "foto": "img/xelya.webp",
    "formati": [
     "1:1"
+   ]
+  },
+  {
+   "id": "pmxqftjcmno9g",
+   "nome": "Yacha",
+   "continente": "ramsgate",
+   "foto": "img/incontri/pmxqftjcmno9g-1uhii8b.webp",
+   "formati": [
+    "3:4"
    ]
   }
  ]
