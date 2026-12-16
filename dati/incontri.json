@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T17:59:06.100Z",
+ "aggiornato": "2026-12-16T18:00:30.844Z",
  "personaggi": [
   {
    "id": "r-arkan-drew",
@@ -343,6 +343,15 @@
    "foto": "img/nonna-yaga.webp",
    "formati": [
     "1:1"
+   ]
+  },
+  {
+   "id": "pmxqfq5v8yylf",
+   "nome": "Oyuna",
+   "continente": "oscuro",
+   "foto": "img/incontri/pmxqfq5v8yylf-q1sihh.webp",
+   "formati": [
+    "3:4"
    ]
   },
   {
