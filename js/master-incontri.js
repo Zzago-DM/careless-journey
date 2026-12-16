@@ -62,7 +62,7 @@
   /* ---------- dati ---------- */
   var D = { v: 1, personaggi: [], fazioni: [], tag: [], pubblicato: null }, sha = null, sel = null, filtro = "";
   var sporco = false, timer = null, occupato = false, fi = 0, rev = 0;
-  var tagTutti = false, tagGestisci = false;   /* 16/12/2026: di solito solo gli ultimi 10 tag usati; «Gestisci» per eliminarli */
+  var tagTutti = {}, tagGestisci = {};   /* per campo: "tag" e "fazioni" */   /* 16/12/2026: di solito solo gli ultimi 10 tag usati; «Gestisci» per eliminarli */
   var TAG_MAX = 10;   /* fi = foto scelta del personaggio aperto */
   function nuovo(){
     return { id: uid(), nome: "", continente: "ramsgate", stato: "vivo", fazioni: [], tag: [], pres: "", note: "",
@@ -281,23 +281,25 @@
     var u = usati(campo); u.forEach(function(x){ h += '<option value="' + esc(x) + '">'; });
     h += '</datalist>';
     var liberi = u.filter(function(x){ return p[campo].indexOf(x) < 0; });
-    if(campo === "tag"){
-      /* prima gli ultimi usati (poi quelli più diffusi tra i personaggi), al massimo 10 se non chiedi di vederli tutti */
-      var uso = D.tagUso || {}, conta = {};
-      D.personaggi.forEach(function(q){ (q.tag || []).forEach(function(x){ conta[x] = (conta[x] || 0) + 1; }); });
+    {
+      /* 16/12/2026 (tag e fazioni): prima gli ultimi usati (poi i più diffusi tra i personaggi), al massimo 10 se non chiedi di vederli tutti.
+         «Gestisci» li mostra tutti e permette di eliminare quelli creati per sbaglio (le fazioni di base del sito restano). */
+      var uso = (campo === "tag" ? D.tagUso : D.fazUso) || {}, conta = {};
+      D.personaggi.forEach(function(q){ (q[campo] || []).forEach(function(x){ conta[x] = (conta[x] || 0) + 1; }); });
       var tutti = u.slice().sort(function(a, b){ return (uso[b] || 0) - (uso[a] || 0) || (conta[b] || 0) - (conta[a] || 0) || a.localeCompare(b, "it"); });
-      if(tagGestisci){
-        h += '<div class="ie-usati ie-gest"><span>Tocca ✕ per eliminare un tag da tutti i personaggi:</span>'
-          + (tutti.length ? tutti.map(function(x){ return '<span class="ie-chip ie-chip-g">' + esc(x) + ' <small>' + (conta[x] || 0) + '</small><button type="button" data-tagdel="' + esc(x) + '" aria-label="Elimina il tag ' + esc(x) + ' ovunque">✕</button></span>'; }).join("") : '<span>Nessun tag.</span>')
-          + '<button type="button" class="ie-u ie-u-az" data-tagaz="fine">✓ Fatto</button></div>';
+      var base = function(x){ return campo === "fazioni" && FAZ_BASE.indexOf(x) >= 0; };
+      if(tagGestisci[campo]){
+        h += '<div class="ie-usati ie-gest"><span>Tocca ✕ per eliminare ' + (campo === "tag" ? "un tag" : "una fazione") + ' da tutti i personaggi:</span>'
+          + (tutti.length ? tutti.map(function(x){ return '<span class="ie-chip ie-chip-g">' + esc(x) + ' <small>' + (conta[x] || 0) + '</small>' + (base(x) ? '<small title="Fazione di base del sito">🔒</small>' : '<button type="button" data-tagdel="' + esc(x) + '" data-campo="' + campo + '" aria-label="Elimina ' + esc(x) + ' ovunque">✕</button>') + '</span>'; }).join("") : '<span>Nessuno.</span>')
+          + '<button type="button" class="ie-u ie-u-az" data-tagaz="fine" data-campo="' + campo + '">✓ Fatto</button></div>';
         return h + '</div>';
       }
-      var ordinati = tutti.filter(function(x){ return liberi.indexOf(x) >= 0; }), vis = tagTutti ? ordinati : ordinati.slice(0, TAG_MAX);
+      var ordinati = tutti.filter(function(x){ return liberi.indexOf(x) >= 0; }), vis = tagTutti[campo] ? ordinati : ordinati.slice(0, TAG_MAX);
       if(ordinati.length || u.length){
-        h += '<div class="ie-usati"><span>' + (tagTutti ? "Tutti i tag:" : "Ultimi usati:") + '</span>';
-        vis.forEach(function(x){ h += '<button type="button" class="ie-u" data-usa="tag" data-v="' + esc(x) + '">' + esc(x) + '</button>'; });
-        if(ordinati.length > TAG_MAX) h += '<button type="button" class="ie-u ie-u-az" data-tagaz="tutti">' + (tagTutti ? "Mostra meno" : "Tutti (" + ordinati.length + ")") + '</button>';
-        if(u.length) h += '<button type="button" class="ie-u ie-u-az" data-tagaz="gest">🗑 Gestisci</button>';
+        h += '<div class="ie-usati"><span>' + (tagTutti[campo] ? "Tutti:" : "Ultimi usati:") + '</span>';
+        vis.forEach(function(x){ h += '<button type="button" class="ie-u" data-usa="' + campo + '" data-v="' + esc(x) + '">' + esc(x) + '</button>'; });
+        if(ordinati.length > TAG_MAX) h += '<button type="button" class="ie-u ie-u-az" data-tagaz="tutti" data-campo="' + campo + '">' + (tagTutti[campo] ? "Mostra meno" : "Tutti (" + ordinati.length + ")") + '</button>';
+        if(u.length) h += '<button type="button" class="ie-u ie-u-az" data-tagaz="gest" data-campo="' + campo + '">🗑 Gestisci</button>';
         h += '</div>';
       }
       return h + '</div>';
@@ -515,7 +517,7 @@
     v = String(v || "").replace(/\s+/g, " ").trim(); if(!v) return;
     var esiste = usati(campo).filter(function(x){ return norm(x) === norm(v); })[0]; if(esiste) v = esiste;
     if(p[campo].indexOf(v) < 0) p[campo].push(v);
-    if(campo === "tag"){ D.tagUso = D.tagUso || {}; D.tagUso[v] = Date.now(); }
+    var ku = campo === "tag" ? "tagUso" : "fazUso"; D[ku] = D[ku] || {}; D[ku][v] = Date.now();
     var lista = campo === "fazioni" ? "fazioni" : "tag"; D[lista] = D[lista] || [];
     if(D[lista].indexOf(v) < 0 && (campo !== "fazioni" || FAZ_BASE.indexOf(v) < 0)) D[lista].push(v);
     cambiato(); disegna();
@@ -528,14 +530,15 @@
     var p = trova(sel); if(!p) return; var b;
     if((b = e.target.closest("[data-stato]"))){ p.stato = b.getAttribute("data-stato"); cambiato(); disegnaForm(); return; }
     if((b = e.target.closest("[data-agg]"))){ var c = b.getAttribute("data-agg"), inp = form.querySelector('[data-nuovo="' + c + '"]'); aggiungi(p, c, inp && inp.value); return; }
-    if((b = e.target.closest("[data-tagaz]"))){ var az = b.getAttribute("data-tagaz"); if(az === "tutti") tagTutti = !tagTutti; else if(az === "gest") tagGestisci = true; else tagGestisci = false; disegnaForm(); return; }
+    if((b = e.target.closest("[data-tagaz]"))){ var az = b.getAttribute("data-tagaz"), cz = b.getAttribute("data-campo") || "tag"; if(az === "tutti") tagTutti[cz] = !tagTutti[cz]; else if(az === "gest") tagGestisci[cz] = true; else tagGestisci[cz] = false; disegnaForm(); return; }
     if((b = e.target.closest("[data-tagdel]"))){
-      var tg = b.getAttribute("data-tagdel"), quanti = D.personaggi.filter(function(q){ return (q.tag || []).indexOf(tg) >= 0; }).length;
-      var ok = typeof tcjConferma === "function" ? tcjConferma({ titolo: "Eliminare il tag «" + esc(tg) + "»?", testo: quanti ? "Lo tolgo da " + quanti + (quanti === 1 ? " personaggio" : " personaggi") + " e dall'elenco dei tag." : "Non lo usa nessun personaggio: sparisce dall'elenco dei tag.", si: "Sì, elimina" }) : Promise.resolve(confirm("Eliminare il tag «" + tg + "»?"));
+      var tg = b.getAttribute("data-tagdel"), cd = b.getAttribute("data-campo") || "tag", nomeC = cd === "tag" ? "il tag" : "la fazione";
+      var quanti = D.personaggi.filter(function(q){ return (q[cd] || []).indexOf(tg) >= 0; }).length;
+      var ok = typeof tcjConferma === "function" ? tcjConferma({ titolo: "Eliminare " + nomeC + " «" + esc(tg) + "»?", testo: quanti ? "La tolgo da " + quanti + (quanti === 1 ? " personaggio" : " personaggi") + " e dall'elenco." : "Non la usa nessun personaggio: sparisce dall'elenco.", si: "Sì, elimina" }) : Promise.resolve(confirm("Eliminare " + nomeC + " «" + tg + "»?"));
       ok.then(function(si){ if(!si) return;
-        D.tag = (D.tag || []).filter(function(x){ return x !== tg; });
-        D.personaggi.forEach(function(q){ q.tag = (q.tag || []).filter(function(x){ return x !== tg; }); if(!q.tag.length && q.vis) q.vis.tag = false; });
-        if(D.tagUso) delete D.tagUso[tg];
+        D[cd] = (D[cd] || []).filter(function(x){ return x !== tg; });
+        D.personaggi.forEach(function(q){ q[cd] = (q[cd] || []).filter(function(x){ return x !== tg; }); if(!q[cd].length && q.vis) q.vis[cd] = false; });
+        var ku = cd === "tag" ? "tagUso" : "fazUso"; if(D[ku]) delete D[ku][tg];
         cambiato(); disegna();
       });
       return;
