@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-11-16T17:56:15.784Z",
+ "aggiornato": "2026-12-16T17:59:06.100Z",
  "personaggi": [
   {
    "id": "r-arkan-drew",
@@ -142,6 +142,15 @@
    ]
   },
   {
+   "id": "pmxqfo6ykna51",
+   "nome": "Hattori",
+   "continente": "oscuro",
+   "foto": "img/incontri/pmxqfo6ykna51-5cvqwc.webp",
+   "formati": [
+    "3:4"
+   ]
+  },
+  {
    "id": "pmvp703qaz9jt",
    "nome": "Hellcrew",
    "continente": "ramsgate",
@@ -255,19 +264,6 @@
    ]
   },
   {
-   "id": "pmvgxaxott23o",
-   "nome": "Raylar Scolar",
-   "continente": "ramsgate",
-   "stato": "vivo",
-   "fazioni": [
-    "Professore"
-   ],
-   "foto": "img/incontri/pmvgxaxott23o-87p6fo.webp",
-   "formati": [
-    "3:4"
-   ]
-  },
-  {
    "id": "r-linnea-silver",
    "nome": "Linnea Silver",
    "continente": "ramsgate",
@@ -363,6 +359,19 @@
    "nome": "Railen Krona",
    "continente": "terrestre",
    "foto": "img/incontri/pmvfjxc3hm7yj-gg8cni.webp",
+   "formati": [
+    "3:4"
+   ]
+  },
+  {
+   "id": "pmvgxaxott23o",
+   "nome": "Raylar Scolar",
+   "continente": "ramsgate",
+   "stato": "vivo",
+   "fazioni": [
+    "Professore"
+   ],
+   "foto": "img/incontri/pmvgxaxott23o-87p6fo.webp",
    "formati": [
     "3:4"
    ]
