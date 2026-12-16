@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T18:02:23.277Z",
+ "aggiornato": "2026-12-16T18:02:52.845Z",
  "personaggi": [
   {
    "id": "r-arkan-drew",
@@ -229,6 +229,15 @@
    "foto": "img/katerin-sorrel.webp",
    "formati": [
     "1:1"
+   ]
+  },
+  {
+   "id": "pmxqfu9g5o74v",
+   "nome": "Kenta",
+   "continente": "oscuro",
+   "foto": "img/incontri/pmxqfu9g5o74v-xd3sfs.webp",
+   "formati": [
+    "3:4"
    ]
   },
   {
