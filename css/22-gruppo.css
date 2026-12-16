@@ -448,22 +448,6 @@
 .tcj-scontro-b:hover{background:rgba(255,213,106,.2)}
 .tcj-scontro-tg{margin:0 0 .8rem;padding:.3rem .7rem;border-radius:999px;border:1px solid rgba(200,56,56,.35);background:rgba(0,0,0,.2);color:var(--text2,#b9ad92);font-size:.74rem;cursor:pointer}
 .tcj-scontro-tg.on{border-color:rgba(110,200,120,.5);color:#bfe8c4}
-/* sito completo: iniziativa in piccolo, in alto, mentre si guarda il resto del sito */
-.gi-pop{position:fixed;top:calc(var(--nav-h,58px) + 8px);left:50%;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:.4rem;max-width:calc(100vw - 1.5rem);padding:.35rem .45rem;border-radius:14px;border:1px solid rgba(201,168,76,.3);background:rgba(14,11,7,.92);box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px);transition:opacity .3s,transform .3s}
-.gi-pop[hidden]{display:none}
-.gi-pop ol{display:flex;gap:.3rem;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
-.gi-pop li{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;opacity:.7}
-.gi-pop li .gi-f{width:40px;height:40px;border-radius:7px;border-width:2px}
-.gi-pop li .gi-in{font-size:1rem}
-.gi-pop li small{font-family:"Cinzel",serif;font-size:.62rem;color:var(--text2,#b9ad92);line-height:1.2}
-.gi-pop li.cur{opacity:1}
-.gi-pop li.cur .gi-f{border-color:#ffd56a;animation:giLuce 2.2s ease-in-out infinite}
-.gi-pop li.cur small{color:#ffd56a}
-.gi-pop-t,.gi-pop-x,.gi-pop-pill{border:0;background:none;color:var(--gold,#c9a84c);cursor:pointer;font-family:"Cinzel",serif;display:flex;flex-direction:column;align-items:center;font-size:1rem;padding:0 .2rem}
-.gi-pop-t small{font-size:.55rem;color:var(--text2,#b9ad92);white-space:nowrap}
-.gi-pop-x{font-size:1.1rem;color:var(--text2,#b9ad92)}
-.gi-pop.ridotto{padding:.25rem .7rem}
-.gi-pop-pill{flex-direction:row;gap:.35rem;font-size:.78rem}
 .tcj-scontro-r{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:.6rem}
 .tcj-scontro-r .tcj-scontro-b{margin:0}
 .tcj-tok-b{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .6rem;border-radius:8px;border:1px solid rgba(110,160,250,.4);background:rgba(110,160,250,.08);color:#bcd2f6;font-size:.72rem;cursor:pointer}
@@ -483,31 +467,6 @@
 /* ⚔ scontro acceso: pulsante del Master e barra fissa sul sito della scheda (sopra, sotto, a sinistra o a destra) */
 .gi-b.gi-on{border-color:rgba(255,213,106,.55);color:#ffd56a}
 .gi-b.gi-on.acceso{border-color:rgba(230,110,90,.6);color:#f3b2a2;background:rgba(200,70,40,.15)}
-.gi-pop-vuoto{font-size:.72rem;color:var(--text2,#b9ad92);font-style:italic;padding:0 .4rem;align-self:center;opacity:1!important}
-.gi-pop-pos{position:relative;display:flex}
-.gi-pop-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;gap:.2rem;padding:.25rem;border-radius:8px;background:rgba(14,11,7,.97);border:1px solid rgba(201,168,76,.3);z-index:2}
-.gi-pop.scegli .gi-pop-menu{display:flex}
-.gi-pop-menu button{width:30px;height:30px;border-radius:6px;border:1px solid rgba(201,168,76,.25);background:none;color:var(--text,#eee);cursor:pointer}
-.gi-pop-menu button.on{border-color:var(--gold,#c9a84c);background:rgba(201,168,76,.18)}
-.gi-pop.dock.pos-basso{top:auto;bottom:12px}
-.gi-pop.dock.pos-basso .gi-pop-menu{top:auto;bottom:calc(100% + 6px)}
-.gi-pop.dock.pos-sx,.gi-pop.dock.pos-dx{top:50%;left:8px;transform:translateY(-50%);flex-direction:column;max-height:calc(100vh - 120px);padding:.45rem .35rem}
-.gi-pop.dock.pos-dx{left:auto;right:8px}
-.gi-pop.dock.pos-sx ol,.gi-pop.dock.pos-dx ol{flex-direction:column;overflow-y:auto;overflow-x:hidden}
-.gi-pop.dock.pos-sx .gi-pop-menu{left:calc(100% + 6px);right:auto;top:0}
-.gi-pop.dock.pos-dx .gi-pop-menu{right:calc(100% + 6px);top:0}
-.gi-pop.dock.pos-sx.ridotto,.gi-pop.dock.pos-dx.ridotto{flex-direction:row}
-html[data-gi-pos=alto] body{padding-top:64px}
-html[data-gi-pos=basso] body{padding-bottom:76px}
-html[data-gi-pos=sx] body{padding-left:66px}
-html[data-gi-pos=dx] body{padding-right:66px}
-@media(max-width:760px){
-  .gi-pop.dock.pos-sx,.gi-pop.dock.pos-dx{top:calc(var(--nav-h,58px) + 8px);left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-height:none;padding:.35rem .45rem}
-  .gi-pop.dock.pos-sx ol,.gi-pop.dock.pos-dx ol{flex-direction:row;overflow-x:auto}
-  .gi-pop.dock.pos-basso{bottom:calc(66px + env(safe-area-inset-bottom))}
-  html[data-gi-pos=sx] body,html[data-gi-pos=dx] body{padding-left:0;padding-right:0;padding-top:64px}
-  html[data-gi-pos=basso] body{padding-bottom:140px}
-}
 /* note personali sull arma nascoste (anche qui: 10-scheda.css è caricato senza etichetta di versione) */
 #sc-abil{display:none!important}
 /* stessa scheda aperta in due siti: avviso e scelta della versione */
@@ -548,28 +507,8 @@ html[data-gi-pos=dx] body{padding-right:66px}
 /* ⚔ È il tuo turno (16/12): avviso grande e pulsante fisso «Fine del mio turno» */
 .gi-p.al .gi-f{border-color:#6fc27a;box-shadow:0 0 0 2px rgba(111,194,122,.35)}
 .gi-p.al .gi-n::after{content:" · alleato";color:#8fd99a;font-size:.8em}
-.gi-tuo{position:fixed;inset:0;z-index:6200;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,10,.7);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
-.gi-tuo.on{opacity:1;pointer-events:auto}
-.gi-tuo-box{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--bg2,#0d1018);border:1px solid #6fc27a;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 30px rgba(111,194,122,.25);padding:1.1rem 1.2rem 1rem;transform:scale(.95);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.gi-tuo.on .gi-tuo-box{transform:none}
-.gi-tuo-t{font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.35rem;color:#8fe09a;text-align:center;letter-spacing:.05em}
-.gi-tuo-n{text-align:center;font-size:.82rem;color:var(--text2);margin:.15rem 0 .7rem}
-.gi-tuo-s{border-top:1px solid rgba(111,194,122,.2);padding:.5rem 0 .3rem}
-.gi-tuo-s>b{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.1em;color:#8fe09a}
-.gi-tuo-s ul{margin:.25rem 0 0;padding-left:1.1rem;font-size:.86rem;line-height:1.45;color:var(--text)}
-.gi-tuo-d{font-size:.8rem;color:var(--text2);margin:.3rem 0}
-.gi-tuo-az{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.7rem}
-.gi-tuo-az .gi-b{padding:.5rem .9rem;font-size:.8rem}
-.gi-fisso{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6000;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem 1.3rem .6rem;border:1px solid #6fc27a;background:rgba(18,40,24,.94);color:#fff;font-family:"Cinzel",serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 18px rgba(111,194,122,.35);animation:grLottaLuce 2.4s ease-in-out infinite;--gl:rgba(110,210,120,.5)}
-.gi-fisso[hidden]{display:none}
-.gi-fisso span{font-size:.62rem;letter-spacing:.1em;color:#a8e8b0}
-.gi-fisso b{font-size:.95rem;letter-spacing:.04em}
 #gr-concludi.tocca{background:rgba(80,170,90,.3);border-color:#6fc27a;color:#fff}
-@media(prefers-reduced-motion:reduce){.gi-fisso{animation:none}}
 /* «È il tuo turno»: cosa puoi fare, in fila e senza numeri (le celle li cambiano) */
-.gi-tuo-s ul.gi-tuo-cosa{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0}
-.gi-tuo-cosa li{padding:.25rem .65rem;border:1px solid rgba(111,194,122,.35);border-radius:999px;background:rgba(80,170,90,.08);font-weight:600}
-.gi-tuo-s li.gi-sub{list-style:none;margin:.45rem 0 .1rem -1.1rem;font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.08em;color:#8fe09a}
 /* ⚔ scelta del tipo di scontro (Master): NPC, Behemoth o misto */
 .gr-scelta{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.72)}
 .gr-scelta-box{width:min(620px,100%);padding:1.2rem 1.2rem 1rem;border:1px solid rgba(var(--gold-rgb,201,168,76),.5);border-radius:14px;background:#0b0c12;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;color:var(--text,#e8e0d0)}

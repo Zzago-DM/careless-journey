@@ -35,9 +35,18 @@
   function behDes(id){ try { var b = PL_BEHEMOTHS[plState[id].behIndex]; return parseInt(b.bonus.DES, 10) || 0; } catch(e){ return 0; } }
   function behNome(id){ try { return plcBeh(plState[id]).nome; } catch(e){ try { return PL_BEHEMOTHS[plState[id].behIndex].nome; } catch(er){ return "Behemoth"; } } }
   function oggNpc(d){ return { src: "npc:" + d.id, nome: nomeNpc(d), img: d.img || "", al: d.lato === "alleato" }; }
+  /* 16/12/2026: un umanoide entra nello scontro col suo nome (quello che i player vedono nella barra dei turni, con la sua iniziale) */
+  function chiediNome(d){
+    if(d.nome) return true;
+    var n = prompt("Come si chiama? (lo vedranno i player nella barra dei turni, con la sua iniziale)", "");
+    if(n === null) return false;
+    n = n.trim().slice(0, 30); if(n){ d.nome = n; salvaNpc(d); }
+    return true;
+  }
   window.tcjScontroNpc = function(id){
     if(typeof window.grIniAggiungi !== "function") return;
     var d = trova(id); if(!d) return;
+    if(!chiediNome(d)) return;
     var v = chiedi(nomeNpc(d), bon(d.stats.DES)); if(v === undefined) return;
     window.grIniAggiungi(oggNpc(d), v);
   };
@@ -49,7 +58,9 @@
   window.tcjScontroTutti = function(){
     if(typeof window.grIniAggiungiTanti !== "function") return;
     var S = stato() || { tutti: [] }, dentro = {}; S.tutti.forEach(function(x){ if(x.src) dentro[x.src] = 1; });
-    var lista = dossier().filter(function(d){ return d.cur > 0 && !dentro["npc:" + d.id]; }).map(function(d){ return { o: oggNpc(d), v: tira(bon(d.stats.DES)).v }; });
+    var nuovi = dossier().filter(function(d){ return d.cur > 0 && !dentro["npc:" + d.id]; });
+    for(var i = 0; i < nuovi.length; i++){ if(!chiediNome(nuovi[i])) return; }
+    var lista = nuovi.map(function(d){ return { o: oggNpc(d), v: tira(bon(d.stats.DES)).v }; });
     if(!lista.length){ alert("Tutti i dossier ancora in piedi sono già nello scontro."); return; }
     window.grIniAggiungiTanti(lista);
   };
@@ -124,7 +135,7 @@
   function faccia(x){
     if(x.k) return '<span class="mt-f pg">' + esc(x.nome.charAt(0)) + '</span>';
     if(x.b) return typeof tcjBehToken === "function" ? tcjBehToken(x.b, "mt-f") : '<span class="mt-f">🐉</span>';
-    return '<span class="mt-f npc' + (x.al ? " al" : "") + '">' + esc((/#(\d+)\s*$/.exec(x.nome) || [0, x.nome.charAt(0)])[1]) + '</span>';
+    return '<span class="mt-f npc' + (x.al ? " al" : "") + '">' + esc(typeof grIniziale === "function" ? grIniziale(x) : String(x.nome || "?").charAt(0).toUpperCase()) + '</span>';
   }
   function barra(sec){
     var corpo = sec.querySelector(":scope > .msec-body") || sec; if(!corpo) return;

@@ -151,6 +151,15 @@
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", via); else via();
   window.tcjSiti = SITI;
 
+  /* ⚔ barra dei turni anche qui (16/12/2026): sui siti senza il gruppo la porta js/turni-ovunque.js */
+  function turni(){
+    if(window.TCJ_SOLO_TURNI || typeof window.grIniStato === "function") return;
+    if([].some.call(document.scripts, function(x){ return /(^|\/)(js|sezioni)\/gruppo\.js/.test(x.getAttribute("src") || ""); })) return;
+    var b = /\/careless-journey\//.test(location.pathname) ? "" : "https://zzago-dm.github.io/careless-journey/";
+    var sc = document.createElement("script"); sc.src = b + "js/turni-ovunque.js?v=" + Math.floor(Date.now() / 600000).toString(36); document.head.appendChild(sc);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(turni, 300); }); else setTimeout(turni, 300);
+
   /* ---------- ⚡ avvisi a tutti i siti (12/2026) ----------
      Quando il Master accende uno scontro o consiglia un brano dal sito della Musica, a ogni player compare per
      10 secondi un avviso in alto, su qualunque sito della campagna stia guardando. Serve il token del player su

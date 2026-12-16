@@ -15,6 +15,8 @@
   var OWNER = "Zzago-DM", REPO = OWNER + "/gruppo", FILE = "stato.json";
   var API = "https://api.github.com/repos/";
   if(typeof SC_CHARS === "undefined") return;
+  /* sugli altri siti (bestiario, traduttore, mappa 3D…) js/turni-ovunque.js carica questo file solo per la barra dei turni */
+  var SOLO = !!window.TCJ_SOLO_TURNI;
   var CH = SC_CHARS.map(function(c){ return c.k; });
   var EMO = {}; SC_CHARS.forEach(function(c){ EMO[c.k] = c.e; });
   var NOME = {}; CH.forEach(function(k){ NOME[k] = (typeof PA_FULL !== "undefined" && PA_FULL[k]) || k; });
@@ -139,6 +141,7 @@
     if(!d || typeof d !== "object") return;
     d.pg = d.pg && typeof d.pg === "object" ? d.pg : {};
     doc = d; salvaCache();
+    if(SOLO){ rendiBoard(); return; }
     /* il Master dice al bot (che rilegge stato.json) qual è il gruppo Telegram, così i tiri arrivano anche se nel gruppo non è stato scritto nessun comando */
     try { var tgc = (JSON.parse(localStorage.getItem("tcjtg") || "null") || {}).chat; if(tgc && tokMaster() && String(d.tgChat || "") !== String(tgc) && !ricevi._tg){ ricevi._tg = 1; modifica(tokMaster(), function(x){ x.tgChat = tgc; return "Gruppo · collegamento al gruppo Telegram"; }).catch(function(){ ricevi._tg = 0; }); } } catch(e){}
     try { controllaTurno(); } catch(e){ console.error(e); }
@@ -167,6 +170,7 @@
   function prossimo(){
     clearTimeout(timer);
     if(document.hidden) return;
+    if(SOLO){ if(!tokLettura()) return; timer = setTimeout(function(){ leggi().then(prossimo); }, window.tcjLento(iniDoc().on ? 4000 : 20000)); return; }
     var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 20000 : window.tcjLento(inVista ? 3000 : 6000);
     timer = setTimeout(function(){ leggi().then(prossimo); }, ms);
   }
@@ -272,7 +276,8 @@
     errore: "GitHub non risponde: riprovo tra poco."
   };
   function segnala(s){
-    accesso = s; if(s === "ok"){ ultimoOk = Date.now(); primoInvio(); if(gcVisti === null){ gcVisti = {}; var cz = cassaDi(doc); ((cz && cz.mov) || []).forEach(function(m){ if(m && m.id) gcVisti[m.id] = 1; }); } try { autoImport(); } catch(e){ console.error(e); } }
+    accesso = s; if(s === "ok" && SOLO){ ultimoOk = Date.now(); return; }
+    if(s === "ok"){ ultimoOk = Date.now(); primoInvio(); if(gcVisti === null){ gcVisti = {}; var cz = cassaDi(doc); ((cz && cz.mov) || []).forEach(function(m){ if(m && m.id) gcVisti[m.id] = 1; }); } try { autoImport(); } catch(e){ console.error(e); } }
     var w = $("gr-live"), t = $("gr-live-t"); if(!w || !t) return;
     w.setAttribute("data-s", s === "ok" ? "ok" : (s === "notoken" ? "loc" : "ko"));
     t.textContent = MSG[s] || MSG.errore;
@@ -559,13 +564,21 @@
     if(i < 0){ J.cur = L[0].id; return; }
     if(i + 1 >= L.length){ J.cur = L[0].id; J.giro = (J.giro || 1) + 1; } else J.cur = L[i + 1].id;
   }
-  function iniNome(x){ return x.k ? (NOME[x.k] || x.k).split(" ")[0] : x.b || x.nome || "?"; }
+  function iniNome(x){ return x.k ? CORTO(x.k) : x.b || x.nome || "?"; }
+  /* l'iniziale del nome dell'umanoide (il nome scelto dal Master); se due nella fila hanno la stessa iniziale, un numerino li distingue */
+  function iniziale(x){
+    var nm = String(x.nome || "?").replace(/\s*#\d+\s*$/, "").trim() || "?", c = nm.charAt(0).toUpperCase();
+    var stessi = iniLista(iniDoc()).filter(function(y){ return !y.k && !y.b && String(y.nome || "?").replace(/\s*#\d+\s*$/, "").trim().charAt(0).toUpperCase() === c; });
+    if(stessi.length < 2) return c;
+    var i = stessi.map(function(y){ return y.id; }).indexOf(x.id);
+    return c + (i >= 0 ? String(i + 1).replace(/\d/g, function(d){ return "₀₁₂₃₄₅₆₇₈₉".charAt(+d); }) : "");
+  }
+  window.grIniziale = iniziale;
   function iniFaccia(x){
     if(x.k){ var dd = datiDi(x.k), img = dd && dd.img; return img ? '<img src="' + esc(img) + '" alt="">' : '<span class="gi-in">' + esc(iniNome(x).charAt(0)) + '</span>'; }
     if(x.b) return typeof tcjBehToken === "function" ? tcjBehToken(x.b, "gi-beh") : '<span class="gi-in">🐉</span>';
     if(x.img && /^data:image\//.test(x.img)) return '<img src="' + esc(x.img) + '" alt="">';
-    var num = /#(\d+)\s*$/.exec(x.nome || "");
-    return '<span class="gi-in npc">' + (num ? "#" + num[1] : esc(String(x.nome || "?").charAt(0).toUpperCase())) + '</span>';
+    return '<span class="gi-in npc">' + esc(iniziale(x)) + '</span>';
   }
   function rendiIni(){
     try { rendiPop(); } catch(e){}
@@ -604,39 +617,68 @@
       var inp = box.querySelector(".gi-in-v"); if(inp){ inp.focus(); inp.select(); }
     }
   }
-  /* ⚔ fase di combattimento (la accende il Master): la fila dell'iniziativa resta sempre in vista.
-     Sito completo: in piccolo, in alto. Sito della scheda: ognuno sceglie dove tenerla (sopra, sotto, a sinistra, a destra). */
+  /* ⚔ Barra dei turni (16/12/2026): durante lo scontro è in vista su TUTTI i siti (campagna, scheda, Zona Master, bestiario,
+     traduttore, mappa 3D). Ognuno la sistema come vuole, e la scelta vale su tutti i siti di questo dispositivo:
+     posizione (in alto, in basso, a sinistra, a destra), grandezza (piccola, media, grande), ridotta a una pillola.
+     Il pulsante dice sempre di chi è il turno: «Fine turno di Athena». Lo può premere chi è di turno (dal suo dispositivo)
+     o il Master; per gli altri è lucchettato. Premuto, il turno passa da solo al successivo. */
   var POS = [["alto", "⬆", "In alto"], ["basso", "⬇", "In basso"], ["sx", "⬅", "A sinistra"], ["dx", "➡", "A destra"]];
+  var DIM = [["s", "Piccola"], ["m", "Media"], ["l", "Grande"]];
+  function pref(k, def, ok){ var v = ""; try { v = localStorage.getItem(k) || ""; } catch(e){} return ok.some(function(x){ return x[0] === v; }) ? v : def; }
   function popChiuso(){ try { return localStorage.getItem("tcj-gi-pop") === "0"; } catch(e){ return false; } }
-  function popPos(){ var v = ""; try { v = localStorage.getItem("tcj-gi-pos") || ""; } catch(e){} return POS.some(function(x){ return x[0] === v; }) ? v : "alto"; }
+  function popPos(){ return pref("tcj-gi-pos", "alto", POS); }
+  function popDim(){ return pref("tcj-gi-dim", "m", DIM); }
+  function puoFinire(x){ return !!x && (sonoMaster() || (!!x.k && iniMio(x.k))); }
+  function premiFine(){
+    var I = iniDoc(), ch = iniLista(I).filter(function(y){ return y.id === I.cur; })[0]; if(!ch) return;
+    if(ch.k && iniMio(ch.k)){ fineMioTurno(); return; }
+    if(sonoMaster()){ window.grIniAvanti(); return; }
+    avvisa("🔒 Il turno lo chiude <b>" + esc(iniNome(ch)) + "</b> (o il Master).");
+  }
+  window.grPremiFine = premiFine;
+  function bottoneFine(ch, corto){
+    if(!ch) return '<button type="button" class="gp-fine vuoto" disabled>⏳ In attesa delle iniziative</button>';
+    var ok = puoFinire(ch), mio = !!ch.k && iniMio(ch.k);
+    return '<button type="button" class="gp-fine' + (ok ? (mio ? " mio" : " master") : " blocco") + '" data-a="fine" title="' + (ok ? "Chiude il turno di " + esc(iniNome(ch)) + " e passa al prossimo" : "Lo chiude " + esc(iniNome(ch)) + " o il Master") + '"' + (ok ? "" : ' aria-disabled="true"') + '>'
+      + (ok ? "⏭ " : '<span aria-hidden="true">🔒</span> ') + (corto ? "Fine turno di " : "Fine turno di ") + '<b>' + esc(iniNome(ch)) + '</b></button>';
+  }
   function rendiPop(){
     var I = iniDoc(), m = sonoMaster(), ord = iniLista(I).filter(function(x){ return x.v != null && (m || !x.nas); });
     var p = $("gi-pop"), scheda = !!window.TCJ_PAGINA_SCHEDA;
     var acceso = iniLoc ? !!iniLoc.on : lottaLoc !== null ? !!lottaLoc : !!(doc && doc.ini && doc.ini.on);
     document.documentElement.classList.toggle("gi-scontro", acceso);
+    var f0 = $("gi-fisso"); if(f0) f0.remove();   /* il vecchio pulsante fisso: ora «Fine turno» sta nella barra */
     if(!acceso){ if(p) p.hidden = true; document.documentElement.removeAttribute("data-gi-pos"); return; }
     if(!p){
-      p = document.createElement("div"); p.id = "gi-pop"; p.className = "gi-pop"; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Iniziativa dello scontro");
+      p = document.createElement("div"); p.id = "gi-pop"; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Turni dello scontro");
       document.body.appendChild(p);
       p.addEventListener("click", function(e){
         var t = e.target.closest("[data-a]"); if(!t) return;
         var a = t.getAttribute("data-a");
-        if(a === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p._h = null; rendiPop(); }
-        else if(a === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); }
-        else if(a === "pos"){ p.classList.toggle("scegli"); }
-        else if(a.indexOf("pos-") === 0){ try { localStorage.setItem("tcj-gi-pos", a.slice(4)); } catch(er){} p.classList.remove("scegli"); p._h = null; rendiPop(); }
+        if(a === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p.classList.remove("scegli"); p._h = null; rendiPop(); }
+        else if(a === "fine") premiFine();
+        else if(a === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); else p.classList.toggle("scegli"); }
+        else if(a === "set"){ p.classList.toggle("scegli"); }
+        else if(a.indexOf("pos-") === 0){ try { localStorage.setItem("tcj-gi-pos", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
+        else if(a.indexOf("dim-") === 0){ try { localStorage.setItem("tcj-gi-dim", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
       });
     }
-    var chiuso = popChiuso(), pos = scheda ? popPos() : "alto", cur = ord.filter(function(x){ return x.id === I.cur; })[0];
+    var chiuso = popChiuso(), pos = popPos(), dim = popDim(), cur = ord.filter(function(x){ return x.id === I.cur; })[0];
+    var ic = ord.indexOf(cur), dopo = ic >= 0 && ord.length > 1 ? ord[(ic + 1) % ord.length] : null;
+    var set = '<div class="gp-set"><div><small>Posizione</small>' + POS.map(function(x){ return '<button type="button" data-a="pos-' + x[0] + '" class="' + (x[0] === pos ? "on" : "") + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>'; }).join("")
+      + '</div><div><small>Grandezza</small>' + DIM.map(function(x){ return '<button type="button" data-a="dim-' + x[0] + '" class="gp-d-' + x[0] + (x[0] === dim ? " on" : "") + '" title="' + x[1] + '" aria-label="' + x[1] + '">A</button>'; }).join("") + '</div></div>';
     var h = chiuso
-      ? '<button type="button" class="gi-pop-pill" data-a="riduci" title="Mostra l\'iniziativa">🎯 ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>'
-      : '<button type="button" class="gi-pop-t" data-a="vai" title="Vai alla barra dell\'iniziativa">🎯<small>Giro ' + I.giro + '</small></button><ol>' + (ord.length ? ord.map(function(x){
-          return '<li class="' + (x.id === I.cur ? "cur" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><small>' + x.v + '</small></li>';
-        }).join("") : '<li class="gi-pop-vuoto">In attesa delle iniziative</li>') + '</ol>'
-        + (scheda ? '<span class="gi-pop-pos"><button type="button" class="gi-pop-x" data-a="pos" title="Sposta la barra" aria-label="Sposta la barra">⇄</button><span class="gi-pop-menu">' + POS.map(function(x){ return '<button type="button" data-a="pos-' + x[0] + '" class="' + (x[0] === pos ? "on" : "") + '" title="' + x[2] + '">' + x[1] + '</button>'; }).join("") + '</span></span>' : "")
-        + '<button type="button" class="gi-pop-x" data-a="riduci" title="Riduci" aria-label="Riduci">–</button>';
+      ? '<button type="button" class="gp-pill" data-a="riduci" title="Apri la barra dei turni">🎯 <small>R' + I.giro + '</small> ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>' + (cur && puoFinire(cur) ? bottoneFine(cur, true) : "")
+      : '<div class="gp-testa"><button type="button" class="gp-t" data-a="vai" title="' + ($("gr-ini") ? "Vai alla fila dell'iniziativa" : "Sistema la barra") + '">🎯 <b>Round ' + I.giro + '</b></button>'
+        + '<span class="gp-ctl"><button type="button" data-a="set" title="Posizione e grandezza" aria-label="Posizione e grandezza">⚙</button><button type="button" data-a="riduci" title="Riduci" aria-label="Riduci">–</button></span></div>'
+        + set
+        + '<ol>' + (ord.length ? ord.map(function(x){
+          return '<li class="' + (x.id === I.cur ? "cur" : "") + (dopo && x.id === dopo.id ? " dopo" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + (x.al ? " al" : "") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · iniziativa " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><span class="gp-n">' + esc(iniNome(x)) + '</span><small>' + x.v + '</small></li>';
+        }).join("") : '<li class="gp-vuoto">In attesa delle iniziative</li>') + '</ol>'
+        + (dopo ? '<div class="gp-dopo">Poi: <b>' + esc(iniNome(dopo)) + '</b>' + (ic === ord.length - 1 ? " · nuovo round" : "") + '</div>' : "")
+        + bottoneFine(cur);
     if(p._h !== h){ p._h = h; p.innerHTML = h; }
-    p.className = "gi-pop" + (scheda ? " dock pos-" + pos : "") + (chiuso ? " ridotto" : "") + (p.classList.contains("scegli") ? " scegli" : "");
+    p.className = "gi-pop gp pos-" + pos + " dim-" + dim + (chiuso ? " ridotto" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") && !chiuso ? " scegli" : "");
     if(scheda && !chiuso) document.documentElement.setAttribute("data-gi-pos", pos); else document.documentElement.removeAttribute("data-gi-pos");
     p.hidden = false;
   }
@@ -764,12 +806,6 @@
   window.grTiriTesto = tiriTesto;
   function avvisoTurno(){
     var k = mioTurnoK(), I = iniDoc();
-    /* pulsante fisso «Fine del mio turno» finché tocca a lui */
-    var f = $("gi-fisso");
-    if(k){
-      if(!f){ f = document.createElement("button"); f.type = "button"; f.id = "gi-fisso"; f.className = "gi-fisso"; f.addEventListener("click", fineMioTurno); document.body.appendChild(f); }
-      f.innerHTML = '<span>⚔ Tocca a te · ' + esc(iniNome({ k: k })) + '</span><b>✓ Fine del mio turno</b>'; f.hidden = false;
-    } else if(f) f.hidden = true;
     if(I.cur === ultimoCur && I.giro === ultimoGiro) return;
     ultimoCur = I.cur; ultimoGiro = I.giro;
     try { window.dispatchEvent(new CustomEvent("tcj-turno", { detail: { cur: I.cur, giro: I.giro, on: I.on } })); } catch(e){}
@@ -1504,6 +1540,7 @@
   /* ---------- avvio ---------- */
   CH.forEach(function(k){ base[k] = firma(daScheda(k)); });
   function avvia(){
+    if(SOLO){ rendiBoard(); if(tokLettura()) leggi().then(prossimo); return; }
     rendiScheda(); rendiBoard();
     var sez = [$("gruppo"), $("scheda")].filter(Boolean);
     if("IntersectionObserver" in window && sez.length){
