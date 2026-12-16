@@ -50,6 +50,14 @@ Le parti pesanti che non servono nei primi secondi arrivano in sottofondo appena
 
 Per aggiungere un file a un gruppo basta metterlo nell'elenco, nella posizione giusta.
 
+## Alleggerimento (16/12/2026)
+
+- **Animazione d'apertura una volta al giorno** su ogni dispositivo (chiave `tcj-intro-giorno`), non a ogni apertura. Resta il pulsante per spegnerla del tutto (menu ⚔ Slayer).
+- **Computer molto deboli** (2 processori o 2 GB di memoria al massimo): se nessuno ha ancora scelto il dispositivo, parte la versione leggera. Chi ha già scelto resta com'è.
+- **Mappe ingrandite:** sul computer i loro file si scaricano in anticipo solo quando la Mappa del Mondo è sullo schermo (prima: dopo 6 secondi per tutti).
+- **three.js minificato** (`lib/three/three.module.min.js`, la stessa versione 160): le armi 3D della scheda scaricano circa la metà.
+- Tolte `nave_d.png` e `nave_m.png`, che nessuna pagina usava più.
+
 ## Aree dei giocatori online (js/sync-giocatori.js)
 
 Ogni personaggio ha il suo "pacchetto" (scheda, licenza, ritratto, sigillo, note personali, alloggio, tema) che può essere salvato online in un repository privato tutto suo. Il token si incolla nel sito una volta per dispositivo e resta solo in quel browser.
@@ -117,17 +125,15 @@ Prima di tutto il resto (anche dell'animazione d'apertura, che aspetta) compaion
    **Regola:** a ogni modifica che i giocatori vedono si aggiunge subito la sua schermata. Mai Zona Master, segreti, lore nascosta o sorprese (per esempio le animazioni di sblocco delle zone); nel dubbio, chiedere al Master.
 2. **Il dispositivo** (solo la prima volta, chiave `tcj-dispositivo`): «📱 Telefono — versione leggera» o «💻 Computer — versione completa», con già segnata quella adatta. Si cambia quando si vuole dal menu ⚔ Slayer → «Dispositivo» (la pagina si ricarica allo stesso punto, senza animazione d'apertura).
 
-## Versione leggera (telefono) — html[data-leggero], css/39-leggero.css
+## Qualità del sito: Bassa / Media / Alta (16/12/2026) — html[data-qualita], css/39-leggero.css
 
-Il primo script di `index.html` decide la versione (la scelta salvata, altrimenti quella adatta al dispositivo) e mette `data-leggero` sulla pagina. Nella versione leggera:
-- **tutto resta com'è ma fermo**: le animazioni e le transizioni CSS finiscono subito, i disegni SVG animati (bagliori della mappa, nuvole, rotta della nave) vengono fermati, e il sito risponde «sì» alla domanda «riduci il movimento», che tutti gli script animati rispettano già (niente animazioni a canvas);
-- **unica eccezione: l'isola che compare dopo un minuto nella vista del Maelstrom** (e la sua mappa), che resta animata;
-- niente animazione d'apertura (`js/intro.js` non si scarica), temi del sito, aspetti dell'area (solo la scheda classica), effetti laterali, particelle di sfondo, creature e suoni; il Maelstrom è sempre «Bassa» e fermo (`…?fermo=1`); i ritratti dell'animazione di sblocco (`dati/ritratti-giocatori.js`, 500 KB) non si scaricano;
-- restano il colore del sito scelto per ogni personaggio (Impostazioni sfondo → Colore del sito) e, per il Master, la Zona Master sempre in Oro;
-- il Gruppo mostra tutto (barre, stati, Fine turno con i danni) senza effetti: i valori si aggiornano e basta;
-- nel menu ⚔ Slayer spariscono le righe Suoni, Effetti laterali, Particelle, Animazione del Maelstrom e Tema del sito.
-
-Misure su un iPhone simulato (pagina ferma 5 s / 120 scatti di scorrimento): completa 1,9 s / 2,7 s di lavoro, leggera 0,02 s / 0,35 s.
+Prende il posto della scelta «telefono / computer». La scelta è in `tcj-qualita`; **di partenza, per tutti, è Bassa** (anche per chi aveva scelto «computer»). La prima volta compare un riquadro che lo spiega (js/novita.js, chiave `tcj-avviso-qualita`, una volta per dispositivo: vale per tutti i siti zzago-dm.github.io). Si cambia dal menu in alto a destra **⚔ Slayer → Qualità e suoni → Qualità del sito**; la pagina si ricarica nello stesso punto.
+- **Bassa** (`TCJ_LEGGERO`, `html[data-leggero]`, la vecchia versione «telefono»): animazioni e transizioni finiscono subito, SVG animati fermi, «riduci il movimento» sempre attivo; niente effetti laterali, particelle, scintille in cima e animazione d'apertura; Maelstrom «Bassa» e fermo. **Tema, colore del sito e aspetto dell'area restano** come li ha scelti il giocatore, solo fermi (lo sfondo non cambia). Nella scheda: arma 3D ferma (si gira col dito, si ridisegna solo allora), giro a 360° fermo.
+- **Media**: le animazioni del sito restano; niente effetti laterali, particelle, scintille in cima, animazione d'apertura; Maelstrom al massimo «Media». Arma 3D che gira da sola, senza particelle dell'elemento.
+- **Alta**: tutto, come la vecchia versione «computer» (animazione d'apertura una volta al giorno). Solo qui il menu mostra Animazione d'apertura, Effetti laterali e Particelle.
+- **Animazioni singole** (menu → Qualità e suoni → «Animazioni singole»): Animazioni del sito, Animazione d'apertura, Effetti laterali, Particelle di sfondo, Scintille in cima, Arma e giro 3D nella scheda, più la qualità del Maelstrom. Di base seguono il livello (tabella `TCJ_ANIM_DEF` nel primo script di index.html; `window.tcjAnim(nome)` dice se è accesa); ognuna si può alzare anche in Bassa: se è sopra il livello compare un avviso che può appesantire il sito (`tcjAnimSet` in js/novita.js, chiavi `tcj-q-<nome>` = "1"/"0", Maelstrom `tcj-q-mael`). Cambiando livello, le scelte singole si azzerano.
+- I suoni non dipendono dalla qualità: si accendono e spengono dal menu in tutte e tre.
+- La Mappa 3D (mappa_espansa) ha la sua qualità e non cambia. Bestiario e Traduttore sono già senza animazioni (al bestiario è stata tolta la sfocatura della barra in alto).
 
 ## Effetti laterali sul telefono
 

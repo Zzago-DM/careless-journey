@@ -1,4 +1,5 @@
-/* Zona Master — capitolo «Sessione di gioco»: Inizia sessione, Fine sessione, bot Telegram, Diario e Messaggi.
+/* Zona Master — capitolo «Telegram e messaggi» (prima «Sessione di gioco»): bot Telegram, Diario e Messaggi.
+   Inizia sessione e Fine sessione sono stati tolti il 16/12/2026 (le note qui sotto su di loro restano solo come storia).
    La parte che gira sui dispositivi dei giocatori (scena nel nero, Diario di bordo, chat) è in js/sessioni.js.
 
    INIZIA SESSIONE
@@ -29,11 +30,11 @@
 
   var sec = document.createElement("div");
   sec.className = "msec"; sec.id = "m-sessione"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
-  sec.innerHTML = '<div class="msecsub">Al tavolo</div><div class="msect">Sessione di gioco</div><div class="msecl"></div><div id="mses"></div>';
+  sec.innerHTML = '<div class="msecsub">Al tavolo</div><div class="msect">Telegram e messaggi</div><div class="msecl"></div><div id="mses"></div>';
   var tutte = ms.querySelectorAll(".msec"), ultima = tutte[tutte.length - 1];
   ultima.insertAdjacentElement("afterend", sec);
   var nav = ms.querySelector(".msnav");
-  if(nav){ var a = document.createElement("a"); a.href = "#m-sessione"; a.textContent = "Sessione di gioco"; nav.appendChild(a); }
+  if(nav){ var a = document.createElement("a"); a.href = "#m-sessione"; a.textContent = "Telegram e messaggi"; nav.appendChild(a); }
   var box = document.getElementById("mses");
 
   /* ---------- Telegram ---------- */
@@ -272,41 +273,12 @@
   function disegna(){
     var d = S.doc(), c = d.corrente, ul = d.diario.length ? d.diario[d.diario.length - 1] : null;
     var prossimo = Math.max(c ? int(c.n) : 0, ul ? int(ul.n) : 0) + (c ? 0 : 1);
-    var html = '<p class="mses-intro">Due pulsanti per la serata: <b>Inizia sessione</b> mostra a tutti il riassunto della volta scorsa, <b>Fine sessione</b> fa il conto di bottino, monete e risorse. '
-      + 'Ogni sessione chiusa diventa una cassetta del <b>Diario di bordo</b> nell\'Area dello Slayer.</p>';
-    if(!S.tokMaster()) html += '<p class="mses-err">Per usare le sessioni serve il token GitHub del Master su questo dispositivo (capitolo «Aree dei giocatori online»).</p>';
-    if(c){
-      html += '<div class="mses-on"><span class="mses-pallino"></span>Sessione ' + int(c.n) + ' in corso dalle ' + esc(S.oraIt(c.inizio)) + ' del ' + esc(S.dataIt(c.inizio)) + '</div>';
-      if(bozza){
-        html += '<div class="mses-card"><div class="mses-g">Riepilogo della sessione ' + int(c.n) + '</div><div class="mses-anteprima">' + bozza.blocchi.map(function(b){
-          return '<div class="mses-bl"><b>' + esc(b.i + " " + b.t) + '</b>' + (b.righe.length ? '<ul>' + b.righe.map(function(r){ return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" : '<p>' + esc(b.vuoto || "") + '</p>') + '</div>';
-        }).join("") + '</div>'
-          + '<label class="mses-l">Titolo della cassetta (facoltativo)<input type="text" id="mses-ftit" maxlength="80" placeholder="Es. La caduta di Kharabak" value="' + esc(bozza.titolo || "") + '"></label>'
-          + '<label class="mses-l">Le tue righe (facoltative)<textarea id="mses-fnote" rows="3" placeholder="Cosa è successo, in due righe">' + esc(bozza.note || "") + '</textarea></label>'
-          + '<label class="mses-ck"><input type="checkbox" id="mses-ftg"' + (tg().chat ? " checked" : " disabled") + '> Avvisa su Telegram che la sessione è finita (il riepilogo lo chiedono con /parti, /monete, /risorse)</label>'
-          + '<div class="mses-riga"><button type="button" class="bk-btn mses-big" data-az="chiudi">⏹ Mostra ai giocatori e chiudi la sessione</button><button type="button" class="bk-btn mses-sec" data-az="annullaBozza">Indietro</button></div></div>';
-      } else {
-        html += '<div class="mses-riga"><button type="button" class="bk-btn mses-big" data-az="fine">⏹ Fine sessione</button><button type="button" class="bk-btn mses-sec" data-az="annulla">Annulla la sessione in corso</button></div>';
-      }
-    } else {
-      var prec = d.diario.filter(function(x){ return int(x.n) === prossimo - 1; })[0];
-      html += '<div class="mses-card"><div class="mses-g">Prossima sessione</div>'
-        + '<div class="mses-riga"><label class="mses-l mses-num">Numero<input type="number" id="mses-n" min="1" value="' + prossimo + '"></label>'
-        + '<label class="mses-l mses-grow">Titolo della sessione precedente (facoltativo)<input type="text" id="mses-tit" maxlength="80" placeholder="Es. Il cielo sopra Ramsgate" value="' + esc(prec && prec.titolo || "") + '"></label></div>'
-        + '<label class="mses-l">Riassunto della sessione precedente<textarea id="mses-ria" rows="6" placeholder="Lo scriviamo insieme in chat e lo incolli qui. Lascia una riga vuota tra un paragrafo e l\'altro.">' + esc(prec && prec.riassunto || "") + '</textarea></label>'
-        + '<div class="mses-lg"><label class="mses-l">✒ Lingua del riassunto<select id="mses-lg">'
-          + [["", "Lingua comune per tutti"], ["sua", "Nella lingua di ogni Slayer (Athena in rune, Asonnes in gallifreyano, Pan Lan nella lingua delle Terre Oscure)"]].concat(window.LINGUE ? LINGUE.elenco().map(function(l){ return [l.k, "Tutti in " + l.n]; }) : [])
-            .map(function(o){ var v = bozzaLg.on === true ? "sua" : (bozzaLg.on || ""); return '<option value="' + o[0] + '"' + (v === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>'; }).join("") + '</select></label>'
-        + '<label class="mses-ck mses-sub"><input type="checkbox" id="mses-bl"' + (bozzaLg.blocca ? " checked" : "") + '> 🔒 Da decifrare: niente pulsante «Traduci»</label>'
-        + '<label class="mses-l mses-sub">Immagine in gallifreyano (facoltativa: dal traduttore ufficiale, al posto del disegno automatico)<input type="file" id="mses-gf" accept="image/*"></label>'
-        + (bozzaLg.gf ? '<div class="mses-gfv"><img src="' + bozzaLg.gf + '" alt=""><button type="button" class="bk-btn mses-sec" data-az="togliGf">✕ Togli immagine</button></div>' : "")
-        + '<div class="mses-riga"><label class="mses-l mses-num">Vedi come<select id="mses-come"><option value="">Lingua comune</option>' + CH.map(function(k){ return '<option value="' + k + '"' + (bozzaLg.come === k ? " selected" : "") + '>' + esc(S.CORTO[k]) + '</option>'; }).join("") + '</select></label></div></div>'
-        + '<label class="mses-ck"><input type="checkbox" id="mses-itg"' + (tg().chat ? " checked" : " disabled") + '> Avvisa su Telegram che la sessione sta per iniziare</label>'
-        + '<div class="mses-riga"><button type="button" class="bk-btn mses-big" data-az="inizia">▶ Inizia sessione</button><button type="button" class="bk-btn mses-sec" data-az="anteprima">👁 Prova la scena solo qui</button></div></div>';
-    }
+    /* 16/12/2026: tolti «Inizia sessione» e «Fine sessione» (non servivano). Restano Telegram, Diario di bordo e Messaggi. */
+    var html = '<p class="mses-intro">Qui colleghi il <b>bot di Telegram</b> e apri il <b>Diario di bordo</b> e i <b>Messaggi</b> con gli Slayer.</p>';
+    if(!S.tokMaster()) html += '<p class="mses-err">Per Diario e Messaggi serve il token GitHub del Master su questo dispositivo (capitolo «Aree dei giocatori online»).</p>';
     html += lavoro ? '<p class="mses-lav">' + esc(lavoro) + '</p>' : "";
     html += '<div class="mses-riga mses-alt"><button type="button" class="bk-btn" data-az="diario">📼 Apri il Diario di bordo</button><button type="button" class="bk-btn" data-az="msg">✉ Messaggi agli Slayer</button>'
-      + (d.scena ? '<button type="button" class="bk-btn" data-az="rivedi">↺ Rivedi l\'ultima scena qui</button>' : "") + '</div>';
+      + '</div>';
     html += tgBox();
     var att = document.activeElement, idA = att && att.id, val = {};
     ["mses-tit", "mses-ria", "mses-n", "mses-ftit", "mses-fnote", "mses-tok"].forEach(function(i){ var x = document.getElementById(i); if(x) val[i] = x.value; });
@@ -337,68 +309,6 @@
     var az = b.getAttribute("data-az"), d = S.doc();
     if(az === "diario"){ if(window.sesDiario) sesDiario(); return; }
     if(az === "msg"){ S.apriMessaggi(); return; }
-    if(az === "rivedi"){ if(d.scena) S.mostra(d.scena); return; }
-    if(az === "anteprima"){
-      S.mostra({ id: "prova-" + rid(), tipo: "inizio", n: int(($("mses-n") || {}).value) || 1, titolo: (($("mses-tit") || {}).value || "").trim(), testo: (($("mses-ria") || {}).value || "").trim(), t: Date.now(),
-        lingue: bozzaLg.on, blocca: bozzaLg.blocca, gfImg: bozzaLg.gf || "" }, bozzaLg.come || "");
-      return;
-    }
-    if(az === "inizia"){
-      var n = int($("mses-n").value) || 1, tit = $("mses-tit").value.trim(), ria = $("mses-ria").value.trim(), avvisa = $("mses-itg").checked;
-      var lgv = bozzaLg.on, lg = !!lgv && !!ria, bl = lg && bozzaLg.blocca, gfDati = lg ? bozzaLg.gf : "", gfPath = gfDati ? "lingue/sessione-" + n + "-gallifreyano.jpg" : "";
-      b.disabled = true; stato("Fotografo la situazione di partenza (stiva, cassa, equipaggiamento)…");
-      (gfDati ? S.caricaImmagine(gfPath, gfDati) : Promise.resolve()).then(foto).then(function(f){
-        stato("Salvo e mostro la scena ai giocatori…");
-        var scena = { id: rid(), tipo: "inizio", n: n, titolo: tit, testo: ria, t: Date.now() };
-        if(lg){ scena.lingue = lgv; if(bl) scena.blocca = true; if(gfPath) scena.gfImg = gfPath; }
-        return S.modifica(function(x){
-          x.corrente = { n: n, inizio: new Date().toISOString(), foto: f };
-          if(n > 1 && (ria || tit)){
-            var c = x.diario.filter(function(z){ return int(z.n) === n - 1; })[0];
-            if(!c){ c = { n: n - 1 }; x.diario.push(c); }
-            if(ria) c.riassunto = ria; if(tit) c.titolo = tit;
-            if(ria){ if(lg) c.lingue = lgv; else delete c.lingue; if(bl) c.blocca = true; else delete c.blocca; if(gfPath) c.gfImg = gfPath; else delete c.gfImg; }
-          }
-          x.scena = scena;
-        }, "Sessione " + n + " · inizio").then(function(){
-          S.mostra(scena);
-          if(avvisa) return tgInvia("🎬 <b>The Careless Journey</b>\nLa sessione " + n + " sta per iniziare!\n\n" + h(linkSito())).catch(function(e){ stato("Sessione iniziata, ma Telegram non ha ricevuto il messaggio" + (e && e.description ? ": " + e.description : ".")); throw "tg"; });
-        });
-      }).then(function(){ stato("Sessione " + n + " iniziata."); bozzaLg = { on: false, blocca: false, gf: "", come: "" }; }).catch(function(e){ if(e !== "tg") errore(e); }).then(function(){ b.disabled = false; disegna(); });
-      return;
-    }
-    if(az === "fine"){
-      if(!d.corrente || !d.corrente.foto){ stato("Non trovo la foto di inizio sessione: premi «Annulla la sessione in corso» e poi «Inizia sessione»."); return; }
-      b.disabled = true; stato("Confronto la situazione di adesso con quella di inizio sessione…");
-      foto().then(function(f){ bozza = { blocchi: riepilogo(d.corrente.foto, f), foto: f, note: "", titolo: "" }; stato(""); disegna(); }).catch(function(e){ errore(e); b.disabled = false; });
-      return;
-    }
-    if(az === "annullaBozza"){ bozza = null; disegna(); return; }
-    if(az === "togliGf"){ bozzaLg.gf = ""; disegna(); return; }
-    if(az === "chiudi"){
-      if(!bozza || !d.corrente) return;
-      var c0 = d.corrente, note = $("mses-fnote").value.trim(), titf = $("mses-ftit").value.trim(), manda = $("mses-ftg").checked, bl = bozza.blocchi;
-      b.disabled = true; stato("Chiudo la sessione e la mostro ai giocatori…");
-      var scena = { id: rid(), tipo: "fine", n: int(c0.n), titolo: titf, blocchi: bl, note: note, t: Date.now() };
-      S.modifica(function(x){
-        var c = x.diario.filter(function(z){ return int(z.n) === int(c0.n); })[0];
-        if(!c){ c = { n: int(c0.n) }; x.diario.push(c); }
-        c.data = c0.inizio; if(titf) c.titolo = titf;
-        c.fine = { blocchi: bl, note: note, data: new Date().toISOString() };
-        x.corrente = null; x.scena = scena;
-      }, "Sessione " + int(c0.n) + " · fine").then(function(){
-        S.mostra(scena); bozza = null;
-        if(!manda) return;
-        var testi = ["🏁 <b>Fine della sessione " + int(c0.n) + "</b>" + (titf ? " · " + h(titf) : "") + "\n\nIl riepilogo lo chiedete a me: /parti · /monete · /risorse · /riepilogo\n/incontri Nome per rivedere un personaggio · /help per tutti i comandi"];
-        return tgInviaTutti(testi).catch(function(e){ stato("Sessione chiusa, ma Telegram non ha ricevuto il riepilogo" + (e && e.description ? ": " + e.description : ".")); throw "tg"; });
-      }).then(function(){ stato("Sessione " + int(c0.n) + " chiusa: la cassetta è nel Diario di bordo."); }).catch(function(e){ if(e !== "tg") errore(e); }).then(function(){ disegna(); });
-      return;
-    }
-    if(az === "annulla"){
-      (typeof tcjConferma === "function" ? tcjConferma({ titolo: "Annullare la sessione in corso?", testo: "La sessione " + int(d.corrente.n) + " torna «non iniziata». Il riassunto già mostrato resta nel Diario; il riepilogo di fine sessione non verrà fatto.", si: "Sì, annulla", attesa: 1 }) : Promise.resolve(true))
-        .then(function(ok){ if(!ok) return; bozza = null; S.modifica(function(x){ x.corrente = null; }, "Sessione annullata").then(function(){ stato("Sessione annullata."); }).catch(errore); });
-      return;
-    }
     /* Telegram */
     if(az === "tok"){
       var v = ($("mses-tok").value || "").trim();

@@ -3,7 +3,7 @@
      e lo mette nella barra dell'iniziativa del gruppo (la stessa sul sito completo e sul sito della scheda).
      Se c'è già, cambia solo l'iniziativa.
    - I tiri dei Behemoth (attacchi e 1D20) e degli umanoidi (Attacca, Spara/Scocca) vanno anche nel gruppo Telegram,
-     con il bot collegato nel capitolo «Sessione di gioco» (window.TCJTG). Si può spegnere con «📣 Telegram».
+     con il bot collegato nel capitolo «Telegram e messaggi» (window.TCJTG). Si può spegnere con «📣 Telegram».
    Solo sui dispositivi del Master (index.html: tcjSoloMaster). */
 (function(){
   "use strict";
@@ -16,7 +16,7 @@
     try { TCJTG.testo(html).catch(function(){}); } catch(e){}
   }
   function behNome(id){ try { return plcBeh(plState[id]).nome; } catch(e){ return "Behemoth"; } }
-  function npcNome(d){ return (d.role || "Umanoide") + (d.num ? " #" + d.num : ""); }
+  function npcNome(d){ return typeof window.tcjNpcNome === "function" ? window.tcjNpcNome(d) : (d.nome || ((d.role || "Umanoide") + (d.num ? " #" + d.num : ""))); }
 
   /* ---------- aggiungi allo scontro ---------- */
   function chiediIni(nome){
@@ -140,7 +140,7 @@
     var on = tgAcceso();
     document.querySelectorAll(".tcj-scontro-tg").forEach(function(b){
       b.textContent = on ? "📣 Tiri su Telegram: sì" : "🔕 Tiri su Telegram: no"; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on);
-      b.title = (window.TCJTG && TCJTG.pronto()) ? "Tocca per accendere o spegnere" : "Il bot non è collegato su questo dispositivo (capitolo «Sessione di gioco»)";
+      b.title = (window.TCJTG && TCJTG.pronto()) ? "Tocca per accendere o spegnere" : "Il bot non è collegato su questo dispositivo (capitolo «Telegram e messaggi»)";
     });
   }
   document.addEventListener("click", function(e){

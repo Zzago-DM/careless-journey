@@ -1,18 +1,16 @@
-/* Versione leggera del sito (telefono): html[data-leggero], scelta in js/novita.js o dal menu ⚔ Slayer → Dispositivo.
+/* Qualità del sito (16/12/2026): html[data-qualita=bassa|media|alta]. Bassa = html[data-leggero] (la vecchia versione «telefono»),
+   scelta nel riquadro iniziale (js/novita.js) o dal menu ⚔ Slayer → «Qualità e suoni».
    Tutto resta com'è, ma fermo: le animazioni e le transizioni finiscono subito (le cose si aggiornano senza movimento).
    Fa eccezione solo l'isola che compare nella vista del Maelstrom (e la sua mappa), che resta animata.
-   Niente aspetti dell'area, effetti laterali, particelle, creature e animazione d'apertura. Il tema del sito già scelto resta, ma fermo. */
+   Niente effetti laterali, particelle, scintille in cima e animazione d'apertura. Tema del sito, colore e aspetto dell'area
+   dello Slayer restano come li ha scelti il giocatore, solo fermi (lo sfondo non cambia). */
 html[data-leggero]{scroll-behavior:auto!important}
-html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *),
-html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *)::before,
-html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *)::after{
+html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *, .hero-motes, .hero-motes *),
+html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *, .hero-motes, .hero-motes *)::before,
+html[data-leggero] :not(#cj-maelstrom .vr-isle, #cj-maelstrom .vr-isle *, #cj-maelstrom .vr-flash, #cj-vecchia, #cj-vecchia *, .hero-motes, .hero-motes *)::after{
   animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:0s!important;transition-delay:0s!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-leggero] #intro,
-html[data-leggero] .fx-side,
-html[data-leggero] #bgfx,
-html[data-leggero] #mh-cielo,
-html[data-leggero] #ar-stazione,
-html[data-leggero] .hero-motes,
-html[data-leggero] .ar-bar,html[data-leggero] .ar-ed,html[data-leggero] .ar-v,html[data-leggero] .ar-testa{display:none!important}
+/* effetti laterali, particelle e animazione d'apertura li accendono e spengono i loro script (window.tcjAnim);
+   le scintille in cima sono solo CSS: html.q-no-motes */
+html.q-no-motes .hero-motes{display:none!important}

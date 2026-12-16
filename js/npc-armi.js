@@ -73,21 +73,37 @@ function npcColpoHTML(dado, bonus){
   var x = npcTiraDanni(dado, false), dn = Math.max(0, x.s + bonus);
   return {dn: dn, t: dado.t + " (" + x.v.join("+") + ")" + (bonus ? " " + npcSegno(bonus) : "") + " = <b>" + dn + "</b>"};
 }
+/* contro chi combatte il dossier (16/12): «npc» = contro Slayer o NPC (regole del cap. 21), «beh» = contro un Behemoth (regole degli Slayer) */
+function npcContro(d){ return d.contro === "beh" ? "beh" : "npc"; }
+function npcAttaccaBeh(d){
+  var dado = npcDadoArma(d), forB = npcB(d.stats.FOR), desB = npcB(d.stats.DES), el = NPC_ELK[d.el], colpi = NPC_LEGGERE[d.arma] ? 2 : 1, righe = [];
+  for(var c = 1; c <= colpi; c++){
+    var t = npcD(20), x = npcTiraDanni(dado, t === 20), crit = t === 20 || x.v.every(function(v){ return v === dado.f; });
+    righe.push((colpi > 1 ? c + "° colpo: " : "") + "per colpire 1D20 " + npcSegno(desB) + " = <b>" + (t + desB) + "</b>" + (t === 20 ? " (20 naturale)" : t === 1 ? " (1 naturale)" : "")
+      + " · danni " + dado.t + " (" + x.v.join("+") + ")" + (crit ? " <b>critico</b>" : "") + ": mirato/lacerante <b>" + Math.max(0, x.s + desB) + "</b>, stordente <b>" + Math.max(0, x.s + forB) + "</b>");
+  }
+  npcLog(d, NPC_ICO[d.arma] + " <b>" + d.arma + "</b> contro il Behemoth<br>" + righe.join("<br>")
+    + '<br><span class="npc-sch">Va a segno se arriva a CD 5 + DES del Behemoth. Poi le percentuali.</span> <span class="npc-tk" style="--c:' + el.c + '">' + el.i + " 1 token " + el.n.toLowerCase() + " per colpo a segno</span>");
+  if(window.sfxPlay) sfxPlay("dice");
+  npcRidisegna(d);
+}
 function npcAttacca(id){
   var d = npcTrova(id); if(!d) return;
+  if(npcContro(d) === "beh") return npcAttaccaBeh(d);
   var dado = npcDadoArma(d), forB = npcB(d.stats.FOR), el = NPC_ELK[d.el], colpi = NPC_LEGGERE[d.arma] ? 2 : 1, righe = [];
   for(var c = 1; c <= colpi; c++){ var k = npcColpoHTML(dado, forB); righe.push((colpi > 1 ? c + "° colpo: " : "") + k.t); }
   npcLog(d, NPC_ICO[d.arma] + " <b>" + d.arma + "</b><br>" + righe.join("<br>")
-    + '<br><span class="npc-sch">Lo Slayer tira per schivare (CD 13)' + (colpi > 1 ? ", un tiro per colpo" : "") + '.</span> <span class="npc-tk" style="--c:' + el.c + '">' + el.i + " 1 token " + el.n.toLowerCase() + " per colpo a segno</span>");
+    + '<br><span class="npc-sch">' + (d.lato === "alleato" ? "Il bersaglio" : "Lo Slayer") + ' tira per schivare (CD 13)' + (colpi > 1 ? ", un tiro per colpo" : "") + '.</span> <span class="npc-tk" style="--c:' + el.c + '">' + el.i + " 1 token " + el.n.toLowerCase() + " per colpo a segno</span>");
   if(window.sfxPlay) sfxPlay("dice");
   npcRidisegna(d);
 }
 function npcSupporto(id){
   var d = npcTrova(id); if(!d) return;
+  if(npcContro(d) === "beh"){ npcLog(d, NPC_ICO[d.sup] + " <b>" + d.sup + "</b>: le armi di supporto non servono contro i Behemoth."); npcRidisegna(d); return; }
   if(d.sup === "Pistola" && npcStatoAttivo(d, "noBonus")){ npcLog(d, "🔫 <b>Pistola</b>: niente azioni bonus finché è elettrificato o fulminato."); npcRidisegna(d); return; }
   var dado = npcDadoSup(d), k = npcColpoHTML(dado, 0);
   npcLog(d, NPC_ICO[d.sup] + " <b>" + d.sup + "</b> (" + (d.sup === "Pistola" ? "azione bonus" : "azione principale") + ", " + dado.nota + ")<br>" + k.t
-    + '<br><span class="npc-sch">Lo Slayer tira per schivare (CD 13). Niente token.</span>');
+    + '<br><span class="npc-sch">' + (d.lato === "alleato" ? "Il bersaglio" : "Lo Slayer") + ' tira per schivare (CD 13). Niente token.</span>');
   if(window.sfxPlay) sfxPlay("dice");
   npcRidisegna(d);
 }
@@ -135,15 +151,17 @@ function npcTogliStato(id, sid){
 function npcCombHTML(d){
   npcArmi(d);
   var dado = npcDadoArma(d), sup = npcDadoSup(d), el = NPC_ELK[d.el], df = NPC_ELK[d.dif], op = NPC_ELK[NPC_OPP[d.dif]], forB = npcB(d.stats.FOR);
-  var noB = d.sup === "Pistola" && npcStatoAttivo(d, "noBonus");
+  var noB = d.sup === "Pistola" && npcStatoAttivo(d, "noBonus"), beh = npcContro(d) === "beh";
   var h = '<div class="npc-armi">'
-    + '<div class="npc-arma"><span class="npc-ai">' + NPC_ICO[d.arma] + '</span><span><b>' + d.arma + '</b>' + (NPC_LEGGERE[d.arma] ? " <i>(2 colpi)</i>" : "") + '<br><small>' + dado.t + " " + npcSegno(forB) + " FOR</small></span></div>"
+    + '<div class="npc-arma"><span class="npc-ai">' + NPC_ICO[d.arma] + '</span><span><b>' + d.arma + '</b>' + (NPC_LEGGERE[d.arma] ? " <i>(2 colpi)</i>" : "") + '<br><small>' + dado.t + " " + (beh ? npcSegno(npcB(d.stats.DES)) + " DES / " + npcSegno(forB) + " FOR" : npcSegno(forB) + " FOR") + "</small></span></div>"
     + '<div class="npc-arma"><span class="npc-ai">' + NPC_ICO[d.sup] + '</span><span><b>' + d.sup + '</b><br><small>' + sup.t + " · " + (d.sup === "Pistola" ? "azione bonus" : "azione principale") + "</small></span></div>"
     + '<div class="npc-arma" style="--c:' + el.c + '"><span class="npc-ai">' + el.i + '</span><span><b>Attacco ' + el.n.toLowerCase() + '</b><br><small>1 token a ogni colpo</small></span></div>'
     + '<div class="npc-arma" style="--c:' + df.c + '"><span class="npc-ai">🛡️' + df.i + '</span><span><b>Difesa ' + df.n.toLowerCase() + '</b><br><small>¼ danni in meno da ' + df.i + ", ¼ in più da " + op.i + "</small></span></div>"
     + "</div>"
+    + '<div class="npc-regole">' + (beh ? "🐉 <b>Contro un Behemoth</b>: tira per colpire 1D20 + DES contro CD 5 + DES del Behemoth; danni + DES (mirato, lacerante) o + FOR (stordente). Pistola e arco non servono."
+        : "🗡 <b>Contro Slayer o NPC</b>: tira solo i danni (dado + FOR); il bersaglio schiva con CD 13 o respinge con CD 17.") + "</div>"
     + '<div class="npc-btns"><button type="button" onclick="npcAttacca(\'' + d.id + '\')">' + NPC_ICO[d.arma] + " Attacca</button>"
-    + '<button type="button" onclick="npcSupporto(\'' + d.id + '\')"' + (noB ? ' disabled title="Niente azioni bonus"' : "") + ">" + NPC_ICO[d.sup] + " " + (d.sup === "Pistola" ? "Spara" : "Scocca") + "</button>"
+    + '<button type="button" onclick="npcSupporto(\'' + d.id + '\')"' + (noB || beh ? ' disabled title="' + (beh ? "Non serve contro i Behemoth" : "Niente azioni bonus") + '"' : "") + ">" + NPC_ICO[d.sup] + " " + (d.sup === "Pistola" ? "Spara" : "Scocca") + "</button>"
     + '<button type="button" onclick="npcFineRound(\'' + d.id + '\')" title="Gli stati scendono di un round e fanno i loro danni">⏳ Fine round</button></div>'
     + '<div class="npc-tokr"><span class="npc-tokl">Token subiti</span>' + NPC_EL.map(function(e){
         var n = d.tok[e.k] || 0;

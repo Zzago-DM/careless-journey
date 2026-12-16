@@ -1,4 +1,4 @@
-/* Schermate iniziali: le novità del sito e la scelta del dispositivo.
+/* Schermate iniziali: le novità del sito e l'avviso sulla qualità del sito (prima: la scelta del dispositivo).
 
    1. NOVITÀ — riquadri a lato, uno alla volta dopo l'animazione d'apertura (30 secondi l'uno, › successiva, ✕ chiude),
       con icona, titolo e una riga breve. Ognuna si vede una volta sola per dispositivo (tcj-novita-viste).
@@ -31,22 +31,64 @@
   function viste(){ try { var a = JSON.parse(leggi(KV) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function segna(id){ var a = viste(); if(a.indexOf(id) < 0){ a.push(id); scrivi(KV, JSON.stringify(a)); } }
 
-  var leggero = !!window.TCJ_LEGGERO, tel = !!window.TCJ_TEL;
-  window.tcjDispositivo = function(){ var d = leggi(KD); return d === "telefono" || d === "computer" ? d : (tel ? "telefono" : "computer"); };
-  /* salva la scelta; se cambia versione la pagina si ricarica (stesso punto della pagina) */
-  window.tcjDispositivoSet = function(v){
-    if(v !== "telefono" && v !== "computer") return;
-    scrivi(KD, v);
-    if((v === "telefono") !== leggero){ try { sessionStorage.setItem("tcj-scroll", String(window.scrollY || 0)); sessionStorage.setItem("tcj-no-intro", "1"); } catch(e){} location.reload(); return true; }
+  var leggero = !!window.TCJ_LEGGERO, tel = !!window.TCJ_TEL, KQ = "tcj-qualita", KA = "tcj-avviso-qualita";
+  /* il dispositivo non si sceglie più (16/12/2026): resta solo per chi chiede «è un telefono?» (es. la Zona Master) */
+  window.tcjDispositivo = function(){ return tel ? "telefono" : "computer"; };
+  /* Qualità del sito: Bassa (di partenza), Media, Alta. Se cambia, la pagina si ricarica nello stesso punto. */
+  var QUAL = [["bassa", "🌙 Bassa", "Tutto fermo: il sito più leggero e scorrevole. Tema, colore e aspetto dell'area restano."],
+              ["media", "🌗 Media", "Le animazioni del sito sì, ma niente effetti laterali, particelle e animazione d'apertura."],
+              ["alta", "☀ Alta", "Tutto: animazione d'apertura, effetti laterali, particelle e Maelstrom in alta qualità."]];
+  window.tcjQualita = function(){ return window.TCJ_QUALITA || "bassa"; };
+  window.tcjQualitaSet = function(v){
+    if(!QUAL.some(function(q){ return q[0] === v; })) return false;
+    scrivi(KQ, v);
+    if(v !== tcjQualita()){
+      /* nuovo livello: le singole animazioni tornano quelle del livello */
+      try { Object.keys(localStorage).forEach(function(k){ if(k.indexOf("tcj-q-") === 0) localStorage.removeItem(k); }); ["tcj-intro", "tcj_fx", "tcj_bgfx"].forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} try { sessionStorage.setItem("tcj-scroll", String(window.scrollY || 0)); sessionStorage.setItem("tcj-no-intro", "1"); } catch(e){} location.reload(); return true; }
     return false;
   };
-  /* riga del menu ⚔ Slayer (la inserisce slRender in js/area-giocatori.js) */
-  window.tcjDispositivoRiga = function(){
-    var v = tcjDispositivo();
-    return '<div class="sl-row sl-mq"><div><span>Dispositivo</span><small>' + (leggero ? "Versione leggera, senza animazioni né effetti" : "Versione completa, con animazioni, temi ed effetti") + '</small></div>' +
-      '<select class="sl-mqsel" aria-label="Dispositivo" onchange="tcjDispositivoSet(this.value)">' +
-      '<option value="telefono"' + (v === "telefono" ? " selected" : "") + '>📱 Telefono</option>' +
-      '<option value="computer"' + (v === "computer" ? " selected" : "") + '>💻 Computer</option></select></div>';
+  /* singole animazioni (16/12/2026): si possono alzare anche in qualità Bassa, con un avviso che il sito può diventare più pesante */
+  var ANIM = { anim: "Animazioni del sito", intro: "Animazione d'apertura", fx: "Effetti laterali", bgfx: "Particelle di sfondo", motes: "Scintille in cima", arma: "Arma e giro 3D nella scheda" };
+  function defA(k){ var D = window.TCJ_ANIM_DEF || {}; return !!((D[tcjQualita()] || {})[k]); }
+  function applica(k){
+    if(k === "anim"){ try { sessionStorage.setItem("tcj-scroll", String(window.scrollY || 0)); sessionStorage.setItem("tcj-no-intro", "1"); } catch(e){} location.reload(); return; }
+    if(k === "motes"){ document.documentElement.classList.toggle("q-no-motes", !tcjAnim("motes")); if(tcjAnim("motes") && window.heroMotes) heroMotes(); }
+    if(k === "fx" && typeof fxSet === "function" && typeof paFxEl === "function") try { fxSet(paFxEl()); } catch(e){}
+    if(k === "bgfx" && window.bgfxAggiorna) bgfxAggiorna();
+    if(k === "arma" && window.TCJ_PAGINA_SCHEDA){ try { sessionStorage.setItem("tcj-scroll", String(window.scrollY || 0)); } catch(e){} location.reload(); return; }
+    if(typeof slRender === "function") try { slRender(); } catch(e){}
+  }
+  window.tcjAnimSet = function(k, val){
+    var nuovo = val == null ? !tcjAnim(k) : !!val;
+    function salva(){ try { if(nuovo === defA(k)) localStorage.removeItem("tcj-q-" + k); else localStorage.setItem("tcj-q-" + k, nuovo ? "1" : "0");
+      if(k === "intro" && nuovo) localStorage.removeItem("tcj-intro"); if(k === "fx" && nuovo) localStorage.removeItem("tcj_fx"); if(k === "bgfx" && nuovo) localStorage.removeItem("tcj_bgfx"); } catch(e){}
+      applica(k); }
+    if(nuovo && !defA(k) && typeof tcjConferma === "function"){
+      return tcjConferma({ titolo: "Accendere «" + (ANIM[k] || k) + "»?", attesa: 0, si: "Accendi lo stesso", no: "Lascia spenta",
+        testo: "Con la qualità <b>" + tcjQualita().replace(/^./, function(c){ return c.toUpperCase(); }) + "</b> questa animazione è spenta per tenere il sito leggero. Accenderla <b>potrebbe appesantire il sito</b> e renderlo più lento, soprattutto su telefoni e computer meno potenti." })
+        .then(function(ok){ if(ok) salva(); else if(typeof slRender === "function") slRender(); });
+    }
+    salva();
+  };
+  /* le righe delle singole animazioni nel menu */
+  window.tcjAnimRighe = function(){
+    var sw = function(k, nota){ var on = tcjAnim(k);
+      return '<div class="sl-row"><div><span>' + ANIM[k] + '</span><small>' + nota + (on !== defA(k) ? ' · <i>scelta a mano</i>' : '') + '</small></div><button type="button" class="sl-sw" role="switch" aria-checked="' + on + '" aria-label="' + ANIM[k] + '" onclick="tcjAnimSet(\'' + k + '\')"></button></div>'; };
+    var h = '<div class="sl-sub">Animazioni singole</div>';
+    h += sw("anim", "Comparse, bagliori, mappe e disegni che si muovono");
+    if(!window.TCJ_PAGINA_SCHEDA) h += sw("intro", "Il mondo che esplode all'apertura (una volta al giorno)");
+    h += sw("fx", "Particelle animate ai lati della pagina, col colore dello Slayer");
+    if(typeof bgfxOn === "function") h += sw("bgfx", "Scintille che scendono lungo la pagina");
+    if(document.querySelector(".hero-motes")) h += sw("motes", "Le scintille che salgono nell'intestazione");
+    h += sw("arma", "Nella scheda: l'arma e il personaggio che girano da soli");
+    return h;
+  };
+  /* riga del menu ⚔ Slayer → «Qualità e suoni» (la inserisce slRender in js/area-giocatori.js) */
+  window.tcjQualitaRiga = function(){
+    var v = tcjQualita(), d = QUAL.filter(function(q){ return q[0] === v; })[0];   /* cambiando livello le singole animazioni tornano quelle del livello */
+    return '<div class="sl-row sl-mq"><div><span>Qualità del sito</span><small>' + d[2] + '</small></div>' +
+      '<select class="sl-mqsel" aria-label="Qualità del sito" onchange="tcjQualitaSet(this.value)">' +
+      QUAL.map(function(q){ return '<option value="' + q[0] + '"' + (q[0] === v ? " selected" : "") + '>' + q[1] + '</option>'; }).join("") + '</select></div>';
   };
   /* dopo il ricaricamento per il cambio di versione torno dove si era */
   try { var y = sessionStorage.getItem("tcj-scroll"); if(y !== null){ sessionStorage.removeItem("tcj-scroll"); window.addEventListener("load", function(){ setTimeout(function(){ window.scrollTo(0, parseInt(y, 10) || 0); }, 50); }); } } catch(e){}
@@ -81,8 +123,8 @@
   function fine(){ if(finito) return; finito = true; var a = attese; attese = []; a.forEach(function(cb){ try { cb(); } catch(e){} }); }
 
   var gia = viste(), daMostrare = L ? NOVITA.filter(function(n){ return gia.indexOf(n.id) < 0; }) : [];
-  var chiediDisp = !!L && !leggi(KD);
-  var ov = null, prima = "", scelta = tcjDispositivo();
+  var chiediDisp = !!L && !leggi(KA);   /* l'avviso sulla qualità: una volta sola per dispositivo */
+  var ov = null, prima = "", scelta = tcjQualita();
   function $(id){ return document.getElementById(id); }
 
   /* ---------- scelta del dispositivo (solo la prima volta, prima dell'animazione d'apertura) ---------- */
@@ -96,26 +138,27 @@
       var op = e.target.closest(".nov-op");
       if(op){ scelta = op.getAttribute("data-v"); ov.querySelectorAll(".nov-op").forEach(function(b){ var on = b === op; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }); return; }
       var b = e.target.closest("button[data-a=entra]"); if(!b) return;
-      if(tcjDispositivoSet(scelta)) return;
+      scrivi(KA, "1");
+      if(tcjQualitaSet(scelta)) return;
       ov.remove(); ov = null; document.body.style.overflow = prima; fine();
     });
     ov.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.preventDefault(); } });
     mostraDisp();
   }
   function mostraDisp(){
-    function opz(v, ic, nm, ds){
-      return '<button type="button" class="nov-op' + (scelta === v ? ' on' : '') + '" data-v="' + v + '" aria-pressed="' + (scelta === v) + '">' +
-        '<span class="nov-opi" aria-hidden="true">' + ic + '</span><span class="nov-opt"><b>' + nm + '</b><small>' + ds + '</small>' +
-        ((v === "telefono") === tel ? '<em>Consigliata per questo dispositivo</em>' : '') + '</span></button>';
+    function opz(q){
+      return '<button type="button" class="nov-op' + (scelta === q[0] ? ' on' : '') + '" data-v="' + q[0] + '" aria-pressed="' + (scelta === q[0]) + '">' +
+        '<span class="nov-opi" aria-hidden="true">' + q[1].split(" ")[0] + '</span><span class="nov-opt"><b>' + q[1].split(" ").slice(1).join(" ") + '</b><small>' + q[2] + '</small>' +
+        (q[0] === "bassa" ? '<em>Consigliata</em>' : '') + '</span></button>';
     }
-    $("nov-cap").innerHTML = "<span>Un'ultima cosa</span>";
-    $("nov-corpo").innerHTML = '<h2 class="nov-t" id="nov-tit">Da dove aprite il sito?</h2><p>Scegliete la versione da usare su questo dispositivo.</p>' +
-      '<div class="nov-ops">' +
-      opz("telefono", "📱", "Telefono — versione leggera", "Senza animazioni, temi, effetti e suoni: più veloce. Tutti i contenuti restano.") +
-      opz("computer", "💻", "Computer — versione completa", "Con l'animazione d'apertura, i temi del sito, gli effetti e i suoni.") +
-      '</div><p><small>Potete cambiarla quando volete dal menu ⚔ Slayer → «Dispositivo».</small></p>';
+    $("nov-cap").innerHTML = "<span>Avviso</span>";
+    $("nov-corpo").innerHTML = '<h2 class="nov-t" id="nov-tit">Un sito più leggero</h2>' +
+      '<p>Per alleggerire i siti, la <b>qualità</b> è stata abbassata: animazioni ed effetti sono ridotti al minimo, così il sito è più veloce e si naviga meglio. ' +
+      'Il vostro sfondo, il colore e l\'aspetto dell\'area restano come li avete scelti.</p>' +
+      '<div class="nov-ops">' + QUAL.map(opz).join("") + '</div>' +
+      '<p><small>La potete cambiare quando volete dal menu in alto a destra: <b>⚔ Slayer → Qualità e suoni → Qualità del sito</b>.</small></p>';
     $("nov-pie").innerHTML = '<span></span>' +
-      '<button type="button" class="nov-b nov-ok" data-a="entra">Entra →</button>';
+      '<button type="button" class="nov-b nov-ok" data-a="entra">Ho capito →</button>';
     $("nov-corpo").scrollTop = 0; fuoco();
   }
   function fuoco(){ setTimeout(function(){ var b = ov && ov.querySelector(".nov-ok"); if(b) try { b.focus({ preventScroll: true }); } catch(e){ b.focus(); } }, 30); }

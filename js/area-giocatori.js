@@ -578,10 +578,10 @@ function mThemeActive(){return paMaster()&&mPref().on;}
 /* colore della Zona Master: dal 14/12/2026 è sempre l'Oro · Golden Sun (il Cremisi è stato tolto); vedi js/tema-oro.js */
 document.documentElement.setAttribute("data-zm","oro");
 /* ==== Suoni: interruttore ==== */
-function sfxOn(){if(window.TCJ_LEGGERO)return false;try{return localStorage.getItem("tcj_sfx")!=="0"}catch(e){return true}} /* versione leggera: niente suoni */
-function introOn(){try{return localStorage.getItem("tcj-intro")!=="0"}catch(e){return true}}
+function sfxOn(){try{return localStorage.getItem("tcj_sfx")!=="0"}catch(e){return true}} /* versione leggera: niente suoni */
+function introOn(){return window.tcjAnim?tcjAnim("intro"):true}
 /* animazione d'apertura: spenta, il sito non la scarica nemmeno (vale dalla prossima apertura) */
-function introToggle(){try{localStorage.setItem("tcj-intro",introOn()?"0":"1")}catch(e){}slRender();}
+function introToggle(){if(window.tcjAnimSet)return tcjAnimSet("intro");try{localStorage.setItem("tcj-intro",introOn()?"0":"1")}catch(e){}slRender();}
 function sfxToggle(){try{localStorage.setItem("tcj_sfx",sfxOn()?"0":"1")}catch(e){}slRender();if(sfxOn())sfxPlay("on");}
 function sfxPlay(n,a){try{if(window.__sfx&&window.__sfx[n])window.__sfx[n](a)}catch(e){}}
 
@@ -888,22 +888,20 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  const TRU=temaSenzaElementi();
  if(act&&TRU)asp+='<p class="sl-nota">Con il tema Truasilia il sito usa i suoi colori: niente elemento e niente effetti laterali.</p>';
  else if(!TRU&&!paMaster()){const pf=sfPref(),opt=function(v){return PA_SCELTE.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")};
-  asp+='<div class="sl-bg"><div class="sl-sub">Sfondo del sito</div><label>Colore del sito<select onchange="sfSet(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(LG?'':'<label>Effetti laterali<select onchange="sfSet(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.c!=="neutro"||pf.fx!=="neutro"?'<button type="button" class="sl-act" onclick="sfReset()">↺ Torna ai colori classici</button>':'<small>Resta così anche quando apri la scheda di uno Slayer</small>')+'</div>';}
+  asp+='<div class="sl-bg"><div class="sl-sub">Sfondo del sito</div><label>Colore del sito<select onchange="sfSet(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(!fxOn()?'':'<label>Effetti laterali<select onchange="sfSet(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.c!=="neutro"||pf.fx!=="neutro"?'<button type="button" class="sl-act" onclick="sfReset()">↺ Torna ai colori classici</button>':'<small>Resta così anche quando apri la scheda di uno Slayer</small>')+'</div>';}
  if(typeof tcjModulareRiga==="function")asp+=tcjModulareRiga();
- if(typeof tcjDispositivoRiga==="function")asp+=tcjDispositivoRiga();
  R.push(["asp","🎨","Aspetto del sito",asp]);
- /* 3. Effetti e suoni (non nella versione leggera) */
- if(!LG){let fx='';
+ /* 3. Qualità del sito (Bassa / Media / Alta, 16/12/2026) e suoni; gli effetti pesanti si accendono solo in Alta */
+ {let fx='';
+  if(typeof tcjQualitaRiga==="function")fx+=tcjQualitaRiga();
   fx+=sw("Suoni","Effetti sonori del sito",sfxOn(),"sfxToggle()");
-  fx+=sw("Animazione d'apertura",introOn()?"Il mondo che esplode all'apertura del sito":"Spenta: il sito si apre subito, più leggero",introOn(),"introToggle()");
-  if(!TRU)fx+=sw("Effetti laterali",(act||mThemeActive())?"Particelle animate ai lati della pagina":"Visibili quando un personaggio è attivo",fxOn(),"fxToggle()");
-  if(typeof bgfxOn==="function")fx+=sw("Particelle di sfondo","Scintille che scendono lungo la pagina",bgfxOn(),"bgfxToggle()");
+  if(typeof tcjAnimRighe==="function")fx+=tcjAnimRighe(); /* ognuna si alza anche in Bassa, con un avviso (js/novita.js) */
   if(typeof maelQRiga==="function")fx+=maelQRiga();
-  R.push(["fx","✨","Effetti e suoni",fx]);}
+  R.push(["fx","⚙","Qualità e suoni",fx]);}
  /* 4. Zona Master, solo per il Master */
  if(paMaster()){
   const mo=function(L,v){return L.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")},mp=mPref();
-  let ms=TRU?'<div class="sl-bg"><small>Con il tema Truasilia il colore del sito non cambia</small></div>':'<div class="sl-bg"><label>Colore del sito<select onchange="mSetPref(\'c\',this.value)">'+mo(M_C,mp.c)+'</select></label>'+(LG?'':'<label>Effetti laterali<select onchange="mSetPref(\'fx\',this.value)">'+mo(M_FX,mp.fx)+'</select></label>')+(mp.custom?'<button type="button" class="sl-act" onclick="mResetPref()">↺ Torna a Oro e Cremisi del Master</button>':'<small>Oro del Master, con il Sigillo Cremisi ai lati</small>')+'</div>';
+  let ms=TRU?'<div class="sl-bg"><small>Con il tema Truasilia il colore del sito non cambia</small></div>':'<div class="sl-bg"><label>Colore del sito<select onchange="mSetPref(\'c\',this.value)">'+mo(M_C,mp.c)+'</select></label>'+(!fxOn()?'':'<label>Effetti laterali<select onchange="mSetPref(\'fx\',this.value)">'+mo(M_FX,mp.fx)+'</select></label>')+(mp.custom?'<button type="button" class="sl-act" onclick="mResetPref()">↺ Torna a Oro e Cremisi del Master</button>':'<small>Oro del Master, con il Sigillo Cremisi ai lati</small>')+'</div>';
   R.push(["ms","👑","Zona Master",ms]);}
  if(!R.some(r=>r[0]===slTab))slTab="pg";
  let h='<div class="sl-tabs" role="tablist">'+R.map(r=>`<button type="button" role="tab" class="sl-tab${slTab===r[0]?" on":""}" aria-selected="${slTab===r[0]}" onclick="event.stopPropagation();slSetTab('${r[0]}')"><span>${r[1]}</span> ${r[2]}</button>`).join("")+'</div>';
@@ -922,12 +920,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&slMenuOpen(
 const FX={k:"",raf:0,bw:0,H:0,dpr:1,t:0,last:0,mob:false,still:false,side:[]};
 /* Effetti laterali: accesi di base sul computer, spenti di base sul telefono (chi vuole li accende dal menu ⚔ Slayer) */
 function fxTel(){try{return matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){return false}}
-function fxOn(){if(window.TCJ_LEGGERO)return false;try{var v=localStorage.getItem("tcj_fx");return v===null?!fxTel():v!=="0"}catch(e){return !fxTel()}}
-function fxToggle(){try{localStorage.setItem("tcj_fx",fxOn()?"0":"1")}catch(e){}fxSet(paFxEl());slRender();}
+function fxOn(){return window.tcjAnim?tcjAnim("fx"):false} /* qualità del sito: di base solo in Alta, ma si accende anche a mano (js/novita.js) */
+function fxToggle(){if(window.tcjAnimSet)return tcjAnimSet("fx");try{localStorage.setItem("tcj_fx",fxOn()?"0":"1")}catch(e){}fxSet(paFxEl());slRender();}
 function fxRnd(a,b){return a+Math.random()*(b-a)}
 function fxSet(k){const on=!!k&&fxOn();document.documentElement.classList.toggle("fx-on",on);cancelAnimationFrame(FX.raf);FX.raf=0;
  if(!on){FX.k="";return;}
- FX.k=k;FX.still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);fxInit();
+ FX.k=k;FX.still=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)&&localStorage.getItem("tcj-q-fx")!=="1"; /* acceso a mano: si muove anche in qualità Bassa */fxInit();
  if(FX.still){fxFrame(0);}else{FX.last=performance.now();FX.raf=requestAnimationFrame(fxLoop);}}
 function fxInit(){const W=window.innerWidth,H=window.innerHeight;FX.mob=W<700;FX.H=H;
  FX.bw=FX.mob?18:Math.round(Math.min(150,Math.max(64,W*0.085)));FX.dpr=Math.min(window.devicePixelRatio||1,1.5);

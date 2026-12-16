@@ -210,7 +210,7 @@
         var I = d && d.ini; if(!I || !I.on || !I.t0) return;
         var id = "scontro-" + I.t0; if(visto(id) || Date.now() - I.t0 > RECENTE) return;
         segna(id);
-        mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
+        mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "misto" ? "Il Master ha aperto un combattimento misto: Behemoth e NPC insieme. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
       });
       leggi("musica.json").then(function(d){
         var o = d && d.ora; if(!o || !o.yt || !o.t) return;

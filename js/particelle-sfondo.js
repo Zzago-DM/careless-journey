@@ -7,8 +7,9 @@
   var AREA = 16000;          // una particella ogni tanti pixel quadrati di schermo
   var VEL = [12, 50];        // velocità di caduta (pixel al secondo): lontane, vicine
 
-  function on(){ if(window.TCJ_LEGGERO) return false; try { return localStorage.getItem(KEY) !== "0"; } catch(e){ return true; } }
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function on(){ return window.tcjAnim ? tcjAnim("bgfx") : true; }   /* qualità del sito: di base solo in Alta, ma si accende anche a mano */
+  var reduce0 = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function ridotto(){ try { if(localStorage.getItem("tcj-q-bgfx") === "1") return false; } catch(e){} return reduce0; }   /* accese a mano: si muovono anche in qualità Bassa */
 
   var cv = document.createElement("canvas");
   cv.id = "bgfx"; cv.setAttribute("aria-hidden", "true");
@@ -74,7 +75,7 @@
     ctx.globalCompositeOperation = "source-over";
   }
   function start(){
-    if (raf || reduce || !on()) return;
+    if (raf || ridotto() || !on()) return;
     cv.style.display = ""; readColor(); size(); last = performance.now(); raf = requestAnimationFrame(frame);
   }
   function stop(){
@@ -83,7 +84,9 @@
   }
 
   window.bgfxOn = on;
+  window.bgfxAggiorna = function(){ on() ? start() : stop(); };
   window.bgfxToggle = function(){
+    if(window.tcjAnimSet) return tcjAnimSet("bgfx");
     try { localStorage.setItem(KEY, on() ? "0" : "1"); } catch(e){}
     on() ? start() : stop();
     if (typeof slRender === "function") slRender();
@@ -94,5 +97,5 @@
   new MutationObserver(readColor).observe(document.documentElement, {attributes: true, attributeFilter: ["data-el", "data-pg", "class", "style"]});
   setInterval(function(){ if (raf) readColor(); }, 2000);
 
-  if (on() && !reduce) start(); else cv.style.display = "none";
+  if (on() && !ridotto()) start(); else cv.style.display = "none";
 })();

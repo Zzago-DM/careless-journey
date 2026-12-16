@@ -12,9 +12,13 @@
     return (tocco || poca) ? "bassa" : "alta";
   }
   window.maelQ = function(){
-    if(window.TCJ_LEGGERO) return "bassa";          /* versione leggera: sempre la più semplice, e ferma */
-    var v = null; try { v = localStorage.getItem("tcj_mael"); } catch(e){}
-    return (v === "alta" || v === "media" || v === "bassa") ? v : predefinita();
+    var v = null, mano = false; try { v = localStorage.getItem("tcj_mael"); mano = localStorage.getItem("tcj-q-mael") === "1"; } catch(e){}
+    v = (v === "alta" || v === "media" || v === "bassa") ? v : predefinita();
+    if(!mano){   /* se non l'ha alzata a mano: qualità del sito Bassa → sempre Bassa (e ferma), Media → al massimo Media */
+      if(window.TCJ_LEGGERO) return "bassa";
+      if(window.TCJ_QUALITA === "media" && v === "alta") v = "media";
+    }
+    return v;
   };
   /* l'indirizzo della scena da caricare nella vista del Maelstrom */
   window.maelScena = function(f){
@@ -23,7 +27,15 @@
     var s = f.getAttribute("data-src");
     return q === "media" ? s + (s.indexOf("?") >= 0 ? "&" : "?") + "q=media" : s;
   };
+  var ORD = { bassa: 0, media: 1, alta: 2 };
   window.maelQSet = function(v){
+    var tetto = window.TCJ_LEGGERO ? "bassa" : window.TCJ_QUALITA === "media" ? "media" : "alta", mano = false;
+    try { mano = localStorage.getItem("tcj-q-mael") === "1"; } catch(e){}
+    if(!mano && ORD[v] > ORD[tetto] && typeof tcjConferma === "function"){   /* sopra il livello del sito: prima l'avviso */
+      return tcjConferma({ titolo: "Alzare l'animazione del Maelstrom?", attesa: 0, si: "Alza lo stesso", no: "Lascia com'è",
+        testo: "Con questa qualità del sito il Maelstrom resta più semplice per tenere il sito leggero. Alzarla <b>potrebbe appesantire il sito</b>, soprattutto su telefoni e computer meno potenti." })
+        .then(function(ok){ if(ok){ try { localStorage.setItem("tcj-q-mael", "1"); } catch(e){} maelQSet(v); } else try { slRender(); } catch(e){} });
+    }
     try { localStorage.setItem("tcj_mael", v); } catch(e){}
     var o = document.getElementById("cj-maelstrom"), f = o && o.querySelector("iframe[data-src]");
     if(f && f.getAttribute("src")){                      /* già caricata: la cambio subito se la vista è aperta, altrimenti alla prossima apertura */

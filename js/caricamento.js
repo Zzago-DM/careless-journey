@@ -65,7 +65,12 @@
       var via = function(){ if(fatto) return; fatto = true; ["pointerover", "touchstart", "focusin"].forEach(function(t){ m.removeEventListener(t, via, true); }); avvia(gruppi.mappe); };
       if(m) ["pointerover", "touchstart", "focusin"].forEach(function(t){ m.addEventListener(t, via, { capture: true, passive: true }); });
       else avvia(gruppi.mappe);
-      if(!window.TCJ_LEGGERO) setTimeout(function(){ prescarica(gruppi.mappe); }, 6000);
+      /* sul computer i file delle mappe si scaricano in anticipo solo quando la Mappa del Mondo è sullo schermo
+         (prima partivano dopo 6 secondi per tutti, anche per chi la mappa non la apriva: ~580 KB in meno) */
+      if(!window.TCJ_LEGGERO){
+        if(m && "IntersectionObserver" in window){ var io = new IntersectionObserver(function(v){ if(v.some(function(x){ return x.isIntersecting; })){ io.disconnect(); prescarica(gruppi.mappe); } }, { threshold: 0.25 }); io.observe(m); }
+        else setTimeout(function(){ prescarica(gruppi.mappe); }, 6000);
+      }
     }
   });
 

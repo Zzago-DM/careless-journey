@@ -1,11 +1,26 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<script>/* Versione leggera (telefono) o completa (computer): la scelta è in tcj-dispositivo (schermata iniziale o menu ⚔ Slayer → Dispositivo).
-   Se nessuno ha ancora scelto, vale quella adatta al dispositivo. Nella leggera: niente animazioni, temi, effetti e suoni (vedi js/novita.js e css/39-leggero.css). */
-try{(function(){var L=localStorage,h=document.documentElement,d=L.getItem("tcj-dispositivo"),tel=false;
+<script>/* Qualità del sito: Bassa, Media o Alta (16/12/2026: prende il posto di «telefono / computer»).
+   La scelta è in tcj-qualita (menu ⚔ Slayer → «Qualità e suoni», o il riquadro che compare la prima volta, js/novita.js).
+   Di partenza, per tutti, è Bassa. Bassa: tutto fermo, ma tema, colore e aspetto dell'area dello Slayer restano.
+   Media: le animazioni del sito sì, ma niente effetti laterali, particelle, scintille in cima e animazione d'apertura.
+   Alta: tutto (come la vecchia versione «computer»). Vedi css/39-leggero.css. */
+try{(function(){var L=localStorage,h=document.documentElement,tel=false;
 try{tel=matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){}
-var lg=d?d==="telefono":tel;window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
+var qa=L.getItem("tcj-qualita");if(["bassa","media","alta"].indexOf(qa)<0)qa="bassa";
+h.setAttribute("data-qualita",qa);window.TCJ_QUALITA=qa;
+/* le singole animazioni: di base quelle del livello, ma ognuna si può alzare o abbassare dal menu (chiavi tcj-q-<nome>, "1"/"0") */
+var DEF={bassa:{anim:0,intro:0,fx:0,bgfx:0,motes:0,arma:0},media:{anim:1,intro:0,fx:0,bgfx:0,motes:0,arma:1},alta:{anim:1,intro:1,fx:1,bgfx:1,motes:1,arma:1}};
+window.TCJ_ANIM_DEF=DEF;
+window.tcjAnim=function(k){try{var v=localStorage.getItem("tcj-q-"+k);if(v==="1")return true;if(v==="0")return false;
+ var vec={intro:"tcj-intro",fx:"tcj_fx",bgfx:"tcj_bgfx"}[k];if(vec&&localStorage.getItem(vec)==="0")return false;}catch(e){}
+ return !!(DEF[window.TCJ_QUALITA||"bassa"]||DEF.bassa)[k];};
+var lg=!tcjAnim("anim");if(!tcjAnim("motes"))h.classList.add("q-no-motes");
+window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
+/* animazione d'apertura: solo se accesa (di base in Alta), e una volta al giorno su ogni dispositivo */
+if(!tcjAnim("intro"))window.TCJ_NO_INTRO=true;
+try{var oggi=new Date().toDateString();if(!window.TCJ_NO_INTRO){if(L.getItem("tcj-intro-giorno")===oggi)window.TCJ_NO_INTRO=true;else L.setItem("tcj-intro-giorno",oggi);}}catch(e){}
 if(lg){h.setAttribute("data-leggero","");
  /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
  var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
@@ -30,11 +45,11 @@ if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!==
 <title>The Careless Journey — Manuale del Mondo</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
 function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
-<script src="js/caricamento.js?v=a7626247"></script>
+<script src="js/caricamento.js?v=8a670b8a"></script>
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="b2e4b82d";
+var TCJ_VERSIONE="479eb24e";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -95,7 +110,7 @@ var TCJ_VERSIONE="b2e4b82d";
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
 <link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
-<link rel="stylesheet" href="css/39-leggero.css?v=166eccde">
+<link rel="stylesheet" href="css/39-leggero.css?v=005ce113">
 <link rel="stylesheet" href="css/40-novita.css?v=355faf34">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
 <script src="dati/corone-immagini.js?v=65836a22"></script>
@@ -120,7 +135,7 @@ var TCJ_VERSIONE="b2e4b82d";
   <div id="introHint">Clicca per entrare</div>
   <button id="introSkip" type="button">Salta ›</button>
 </div>
-<script src="js/novita.js?v=3f0f875d"></script>
+<script src="js/novita.js?v=c3c48d9c"></script>
 <script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno */
 if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/intro.js?v=6f82d441"><\/script>');</script>
 
@@ -157,7 +172,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
 <script src="sezioni/hero.js?v=e8d914bf"></script>
-<script src="js/siti-menu.js?v=28c85e43"></script>
+<script src="js/siti-menu.js?v=f14582f1"></script>
 
 <script src="sezioni/mondo.js?v=c723b73c"></script>
 
@@ -182,14 +197,14 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 
 <script src="sezioni/nave.js?v=f74ab32d"></script>
 
-<link rel="stylesheet" href="css/22-gruppo.css?v=b6ff1fb2">
+<link rel="stylesheet" href="css/22-gruppo.css?v=a2e101cd">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=7dc63c03"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=e955a552"></script>
+<script src="js/area-giocatori.js?v=7652a290"></script>
 <script src="js/crescita.js?v=d9700703"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
-<script src="js/maelstrom-qualita.js?v=e91b462a"></script>
+<script src="js/maelstrom-qualita.js?v=af617813"></script>
 <link rel="stylesheet" href="css/27-maelstrom-qualita.css?v=0ded168d">
 
 <footer style="background:var(--bg);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;position:relative;z-index:1">
@@ -202,10 +217,10 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=562fae85">
 
-<script src="js/contenuti-e-master.js?v=edfc4db0"></script>
-<script src="js/npc-armi.js?v=c9f32e93"></script>
+<script src="js/contenuti-e-master.js?v=10d82e1a"></script>
+<script src="js/npc-armi.js?v=b6bea900"></script>
 <script src="js/plancia-combattimento.js?v=3eddda58"></script>
-<script src="js/suoni.js?v=5854fe5d"></script>
+<script src="js/suoni.js?v=e2e5ea47"></script>
 
 <!-- ===== Viste dettagliate dei continenti, Maelstrom e isola sconosciuta =====
      Arrivano in sottofondo appena la pagina è aperta (vedi js/caricamento.js), inserite qui, in questo ordine. -->
@@ -234,7 +249,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/17-mappe-effetti.css?v=3b13b2be">
 <link rel="stylesheet" href="css/18-sync-giocatori.css?v=f5b75f69">
 <link rel="stylesheet" href="css/14-isola-vecchia.css?v=0dfc6e72" id="vr-css">
-<script src="js/hero-animazione.js?v=34d3e1d0" id="hero-anim-js"></script>
+<script src="js/hero-animazione.js?v=df7299e7" id="hero-anim-js"></script>
 <div class="mae-ov" id="mae-ov" role="dialog" aria-modal="true" aria-labelledby="mae-n" hidden>
  <div class="mae-box">
   <button type="button" class="mae-x" id="mae-x" aria-label="Chiudi la scheda">✕</button>
@@ -267,7 +282,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/sync-giocatori.js?v=683462f2"></script>
 <script src="js/sync-siti.js?v=71a6b8bc"></script>
 <script src="js/atterrato.js?v=2423b203"></script>
-<script src="js/gruppo.js?v=6c33b9d7"></script>
+<script src="js/gruppo.js?v=bcfe7519"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=b1bf7ce8"></script>
@@ -300,14 +315,16 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<script src="js/master-stiva.js?v=e37d5cb5"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
 <script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
-<script src="js/sessioni.js?v=afe322f4"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=cb5a4d72"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-telegram.js?v=11ae4d2e"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-scontro.js?v=b079f62d"><\/script>')</script>
-<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-plancia.css?v=29bfdbf6">')</script>
+<script src="js/sessioni.js?v=3ee9f3a2"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=1e83bde8"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-telegram.js?v=5420b11a"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-scontro.js?v=f2ac6091"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-turni.js?v=f6d3c73d"><\/script>')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/21-master-turni.css?v=6d86b823">')</script>
+<script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-plancia.css?v=640524d3">')</script>
 <link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
 <script>tcjSoloMaster('<script src="js/master-traduttore.js?v=d294e2ea"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-plancia.js?v=62e14875"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-plancia.js?v=97df1df8"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-visioni.js?v=d7c94b06"><\/script>')</script>
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=9662033c">
 <link rel="stylesheet" href="css/30-tema-oro.css?v=8d014694">
@@ -319,7 +336,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/nave-reliquie.js?v=808b76f7"></script>
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script>tcjSoloMaster('<script src="js/master-incontri.js?v=434307da"><\/script>')</script>
-<script src="js/particelle-sfondo.js?v=51bcbc83"></script>
+<script src="js/particelle-sfondo.js?v=d037e4dc"></script>
 <script src="js/risparmio.js?v=7a45fb6b"></script>
 <script>/* Stili dei temi del sito: si scarica solo quello del tema scelto (gli altri non pesano sulla pagina).
    Qui viene caricato subito, nello stesso punto di sempre; se si cambia tema, js/tema-sito.js aggiunge quello nuovo. */
@@ -331,6 +348,6 @@ var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=bd11f0c3","css/37-cara
 <script src="js/tema-arena.js?v=d5ead527"></script>
 <script src="js/modulare.js?v=ec7fa630"></script>
 <link rel="stylesheet" href="css/33-area-aspetto.css?v=88c13931">
-<script src="js/area-aspetto.js?v=4351bd0f"></script>
+<script src="js/area-aspetto.js?v=466dd00e"></script>
 </body>
 </html>

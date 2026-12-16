@@ -552,7 +552,7 @@
       if(!panel) return;
       t = panel.querySelector("#msg-txt"); if(t) t.value = ""; panel._bozza = "";
       disegnaPanel(); suono("ping");
-      if(esito === "no") errore("Messaggio inviato sul sito, ma non su Telegram: controlla il bot nella sezione Sessione di gioco.");
+      if(esito === "no") errore("Messaggio inviato sul sito, ma non su Telegram: controlla il bot nel capitolo Telegram e messaggi della Zona Master.");
     }).catch(function(e){
       inviando = false;
       var st = e && e.status;

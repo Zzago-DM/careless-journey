@@ -94,6 +94,16 @@
 .zm-lato-x:hover,.zm-lato-x:focus-visible{color:#fff;border-color:var(--master2);outline:none}
 .zm-corpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:.6rem .8rem 1.2rem;scrollbar-width:thin;container-type:inline-size;container-name:zmlato}
 .zm-corpo>.msec{margin:0!important;max-width:none!important;padding-left:.2rem!important;padding-right:.2rem!important}
+/* 16/12/2026: nella doppia schermata le parti «ferme in alto» dei capitoli (barre, colonne laterali, pulsanti di stato)
+   usavano l'altezza della barra del sito e si fermavano a metà riquadro, sopra il contenuto: dentro un lato si fermano in cima.
+   clip-path taglia davvero tutto al bordo del riquadro, anche le parti che il browser disegna a parte mentre si scorre. */
+.zm-lato{--lato-h:calc(100vh - var(--mb-top,58px) - 4.2rem);clip-path:inset(0 round 12px);isolation:isolate}
+.zm-corpo{--mb-top:0px}
+.zm-corpo .mt-barra{top:0}
+.zm-corpo .ie-side{top:.4rem;max-height:calc(var(--lato-h) - 5rem)}
+.zm-corpo .plc-col-dx{top:.4rem;max-height:calc(var(--lato-h) - 5rem)}
+.zm-corpo .plc-st{top:.4rem}
+.zm-corpo .plc-st+.plc-st{top:5.1rem}
 .zm-scegli p{font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2,#908878);margin:.3rem 0 .8rem}
 .zm-scegli h4{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--master2);margin:1rem 0 .45rem}
 .zm-scegli-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.45rem}

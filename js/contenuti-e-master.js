@@ -146,6 +146,8 @@ function npcRollStats(level){
 function npcSyncLvl(){
   document.getElementById("npc-lvl-val").textContent=document.getElementById("npc-lvl").value;
 }
+/* − e + accanto al livello (16/12/2026: i pulsanti chiamavano npcStep, che non esisteva, e non facevano nulla) */
+function npcStep(d){const r=document.getElementById("npc-lvl");if(!r)return;const mn=+r.min||1,mx=+r.max||30;r.value=Math.max(mn,Math.min(mx,(parseInt(r.value,10)||mn)+d));npcSyncLvl();}
 /* Quantità: un numero da scrivere (1–99), con − e + accanto */
 const NPC_QMAX=99;
 function npcSetQty(q){

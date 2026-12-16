@@ -81,7 +81,6 @@
     [].forEach.call(plancia.querySelectorAll(".pc-stato"), function(el){
       var id = el.getAttribute("data-id"), t = "";
       try {
-        if(id === "m-sessione" && window.SESS){ var c = SESS.doc().corrente; t = c ? "● Sessione " + c.n + " in corso" : ""; }
         if(id === "m-telegram" && window.TCJTG) t = TCJTG.pronto() ? "● Bot collegato" : "○ Bot da collegare";
       } catch(_){}
       if(el.textContent !== t) el.textContent = t;
@@ -243,7 +242,9 @@
   function prendi(id){
     var el = document.getElementById(id); if(!el || el.parentNode === turniCorpo) return;
     if(!turniPosti[id]){ var segno = document.createComment("posto di " + id); el.parentNode.insertBefore(segno, el); turniPosti[id] = segno; }
-    if(id === "gr-turnbar") turniCorpo.insertBefore(el, turniCorpo.firstChild); else turniCorpo.appendChild(el);
+    if(id === "gr-lotta") turniCorpo.insertBefore(el, turniCorpo.firstChild);
+    else if(id === "gr-turnbar"){ var lo = document.getElementById("gr-lotta"); if(lo && lo.parentNode === turniCorpo) lo.insertAdjacentElement("afterend", el); else turniCorpo.insertBefore(el, turniCorpo.firstChild); }
+    else turniCorpo.appendChild(el);
   }
   function restituisci(id){
     var el = document.getElementById(id), segno = turniPosti[id];
@@ -257,11 +258,11 @@
     [].forEach.call(document.querySelectorAll(".zm-b-turni"), function(b){ b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", !!on); });
     clearInterval(turniTimer);
     if(on){
-      prendi("gr-turnbar"); prendi("gr-ini");
+      prendi("gr-lotta"); prendi("gr-turnbar"); prendi("gr-ini");
       /* l'iniziativa viene creata dal quadro del Gruppo solo quando serve: la si prende appena compare */
-      turniTimer = setInterval(function(){ prendi("gr-turnbar"); prendi("gr-ini"); misuraCima(); }, 1000);
+      turniTimer = setInterval(function(){ prendi("gr-lotta"); prendi("gr-turnbar"); prendi("gr-ini"); misuraCima(); }, 1000);
       if(!document.getElementById("gr-turnbar")) turniCorpo.innerHTML = '<div class="zm-t-vuoto">Il quadro del Gruppo non è ancora pronto…</div>';
-    } else { restituisci("gr-ini"); restituisci("gr-turnbar"); }
+    } else { restituisci("gr-ini"); restituisci("gr-turnbar"); restituisci("gr-lotta"); }
     misuraCima();
   }
   turniBox.addEventListener("click", function(e){
@@ -302,9 +303,14 @@
     misuraCima();
   }
   /* il quadro del Gruppo accende/spegne lo scontro mettendo la classe gi-scontro sulla pagina */
+  /* 16/12/2026: prima, fuori dallo scontro, «⛶ Solo turni» si richiudeva all'istante (questo controllo parte a ogni cambio
+     di classe della pagina, anche quello fatto da soloTurni stesso). Ora si chiude da solo solo quando uno scontro FINISCE. */
+  var eraScontro = false;
   function guardaScontro(){
-    if(scontro()){ if(telefono() && !solo && !nonDaSolo) soloTurni(true); }
-    else { nonDaSolo = false; if(solo) soloTurni(false); }
+    var ora = scontro();
+    if(ora){ if(!eraScontro && telefono() && !solo && !nonDaSolo) soloTurni(true); }
+    else if(eraScontro){ nonDaSolo = false; if(solo) soloTurni(false); }
+    eraScontro = ora;
   }
   new MutationObserver(guardaScontro).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   setTimeout(guardaScontro, 1200);

@@ -15,7 +15,7 @@
      così valgono su tutti i dispositivi; la scelta di una cartella vale anche per le sue sottocartelle, salvo scelte loro.
    - le cartelle non ancora assegnate stanno in «Da sistemare»; «Non mostrare» le toglie dalle categorie
      (restano solo nella scheda Cartella).
-   L'invio passa dal bot collegato nel capitolo «Sessione di gioco» (window.TCJTG, js/master-sessioni.js). */
+   L'invio passa dal bot collegato nel capitolo «Telegram e messaggi» (window.TCJTG, js/master-sessioni.js). */
 (function(){
   "use strict";
   var ms = document.getElementById("ms");
@@ -116,8 +116,8 @@
     if(scheda === "pers") disegnaPers(); else if(scheda === "cartella") disegnaCartella(); else disegnaCategoria(scheda);
   }
   function statoBot(){
-    if(!window.TCJTG) return '<p class="mtg-err">Manca il capitolo «Sessione di gioco»: ricarica la pagina.</p>';
-    if(!bot()) return '<p class="mtg-err">Il bot non è ancora collegato su questo dispositivo: collegalo nel capitolo <b>«Sessione di gioco»</b> (token di @BotFather e «Trova il gruppo»).</p>';
+    if(!window.TCJTG) return '<p class="mtg-err">Manca il capitolo «Telegram e messaggi»: ricarica la pagina.</p>';
+    if(!bot()) return '<p class="mtg-err">Il bot non è ancora collegato su questo dispositivo: collegalo nel capitolo <b>«Telegram e messaggi»</b> (token di @BotFather e «Trova il gruppo»).</p>';
     return '<p class="mtg-st">🤖 Le foto vanno nel gruppo <b>«' + esc(TCJTG.gruppo() || "della campagna") + '»</b>.</p>';
   }
   function corpo(){ return document.getElementById("mtg-corpo"); }
@@ -444,7 +444,7 @@
       + '<div class="mtg-prev"><img alt="Anteprima"><span class="mtg-n">Preparo l\'anteprima…</span></div>'
       + (o.foti ? '<div class="mtg-scelte">' + o.foti.map(function(_, k){ return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === 0) + '">Foto ' + (k + 1) + '</button>'; }).join("") + '</div>' : "")
       + (o.opzioni || "")
-      + (bot() ? "" : '<p class="mtg-err">Il bot non è collegato: collegalo nel capitolo «Sessione di gioco».</p>')
+      + (bot() ? "" : '<p class="mtg-err">Il bot non è collegato: collegalo nel capitolo «Telegram e messaggi».</p>')
       + '<div class="mtg-riga"><button type="button" class="bk-btn mtg-big" data-az="manda"' + (bot() ? "" : " disabled") + '>📤 Manda nel gruppo</button><button type="button" class="bk-btn mtg-sec" data-az="annulla">Annulla</button></div></div>';
     document.body.appendChild(ov); document.documentElement.classList.add("mtg-aperta");
     var img = ov.querySelector(".mtg-prev img"), att = ov.querySelector(".mtg-prev .mtg-n"), inviando = false;

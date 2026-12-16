@@ -545,3 +545,42 @@ html[data-gi-pos=dx] body{padding-right:66px}
 .ko-ri .ko-d6{border-color:rgba(201,168,76,.35);background:none;color:var(--text,#eee)}
 .ko-cd.ko-sv{border-color:rgba(255,120,90,.55);background:rgba(120,20,10,.35)}
 .gr-lotta.libera button{cursor:pointer;opacity:.8}.gr-lotta.libera button:hover{opacity:1}
+/* ⚔ È il tuo turno (16/12): avviso grande e pulsante fisso «Fine del mio turno» */
+.gi-p.al .gi-f{border-color:#6fc27a;box-shadow:0 0 0 2px rgba(111,194,122,.35)}
+.gi-p.al .gi-n::after{content:" · alleato";color:#8fd99a;font-size:.8em}
+.gi-tuo{position:fixed;inset:0;z-index:6200;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,10,.7);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.gi-tuo.on{opacity:1;pointer-events:auto}
+.gi-tuo-box{width:min(440px,100%);max-height:88vh;overflow:auto;background:var(--bg2,#0d1018);border:1px solid #6fc27a;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 30px rgba(111,194,122,.25);padding:1.1rem 1.2rem 1rem;transform:scale(.95);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.gi-tuo.on .gi-tuo-box{transform:none}
+.gi-tuo-t{font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.35rem;color:#8fe09a;text-align:center;letter-spacing:.05em}
+.gi-tuo-n{text-align:center;font-size:.82rem;color:var(--text2);margin:.15rem 0 .7rem}
+.gi-tuo-s{border-top:1px solid rgba(111,194,122,.2);padding:.5rem 0 .3rem}
+.gi-tuo-s>b{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.1em;color:#8fe09a}
+.gi-tuo-s ul{margin:.25rem 0 0;padding-left:1.1rem;font-size:.86rem;line-height:1.45;color:var(--text)}
+.gi-tuo-d{font-size:.8rem;color:var(--text2);margin:.3rem 0}
+.gi-tuo-az{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.7rem}
+.gi-tuo-az .gi-b{padding:.5rem .9rem;font-size:.8rem}
+.gi-fisso{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6000;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem 1.3rem .6rem;border:1px solid #6fc27a;background:rgba(18,40,24,.94);color:#fff;font-family:"Cinzel",serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 18px rgba(111,194,122,.35);animation:grLottaLuce 2.4s ease-in-out infinite;--gl:rgba(110,210,120,.5)}
+.gi-fisso[hidden]{display:none}
+.gi-fisso span{font-size:.62rem;letter-spacing:.1em;color:#a8e8b0}
+.gi-fisso b{font-size:.95rem;letter-spacing:.04em}
+#gr-concludi.tocca{background:rgba(80,170,90,.3);border-color:#6fc27a;color:#fff}
+@media(prefers-reduced-motion:reduce){.gi-fisso{animation:none}}
+/* «È il tuo turno»: cosa puoi fare, in fila e senza numeri (le celle li cambiano) */
+.gi-tuo-s ul.gi-tuo-cosa{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0}
+.gi-tuo-cosa li{padding:.25rem .65rem;border:1px solid rgba(111,194,122,.35);border-radius:999px;background:rgba(80,170,90,.08);font-weight:600}
+.gi-tuo-s li.gi-sub{list-style:none;margin:.45rem 0 .1rem -1.1rem;font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.08em;color:#8fe09a}
+/* ⚔ scelta del tipo di scontro (Master): NPC, Behemoth o misto */
+.gr-scelta{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.72)}
+.gr-scelta-box{width:min(620px,100%);padding:1.2rem 1.2rem 1rem;border:1px solid rgba(var(--gold-rgb,201,168,76),.5);border-radius:14px;background:#0b0c12;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;color:var(--text,#e8e0d0)}
+.gr-scelta-t{font-family:"Cinzel",serif;font-size:1.15rem;letter-spacing:.06em;color:var(--gold2,#e8c870)}
+.gr-scelta-box p{margin:.4rem 0 1rem;font-size:.88rem;color:var(--text2,#a89f8c)}
+.gr-scelta-b{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+@media (max-width:600px){.gr-scelta-b{grid-template-columns:1fr}}
+.gr-scelta-b button{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.9rem .6rem;border:1px solid rgba(var(--gold-rgb,201,168,76),.4);border-radius:10px;background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
+.gr-scelta-b button:hover,.gr-scelta-b button:focus-visible{border-color:var(--gold2,#e8c870);background:rgba(var(--gold-rgb,201,168,76),.1);outline:none}
+.gr-scelta-b span{font-size:1.8rem}
+.gr-scelta-b b{font-family:"Cinzel",serif;font-size:.8rem;letter-spacing:.05em}
+.gr-scelta-b small{font-size:.74rem;color:var(--text2,#a89f8c)}
+.gr-scelta-x{margin-top:.9rem;padding:.4rem 1rem;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:transparent;color:var(--text2,#a89f8c);cursor:pointer;font:inherit}
+.gr-lotta button.misto.on{background:rgba(200,150,40,.26);border-color:#e0b040;--gl:rgba(240,190,70,.5)}
