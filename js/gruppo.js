@@ -624,11 +624,15 @@
      posizione (in alto, in basso, a sinistra, a destra), grandezza (piccola, media, grande), ridotta a una pillola.
      Il pulsante dice sempre di chi è il turno: «Fine turno di Athena». Lo può premere chi è di turno (dal suo dispositivo)
      o il Master; per gli altri è lucchettato. Premuto, il turno passa da solo al successivo. */
-  var POS = [["alto", "⬆", "In alto"], ["basso", "⬇", "In basso"], ["sx", "⬅", "A sinistra"], ["dx", "➡", "A destra"]];
+  var POS = [["alto", "⬆", "In alto"], ["basso", "⬇", "In basso"], ["sx", "⬅", "A sinistra"], ["dx", "➡", "A destra"], ["libera", "✥", "Dove l'hai messa tu"]];
+  /* 17/12/2026: con «✎ Modifica» la barra si trascina dove vuoi e si allarga/allunga dai bordi (posizione «libera»,
+     salvata in tcj-gi-libera come frazioni dello schermo); orizzontale o verticale (tcj-gi-ori: o | v) */
+  function libera(){ try { var j = JSON.parse(localStorage.getItem("tcj-gi-libera") || "null"); return j && j.w ? j : null; } catch(e){ return null; } }
+  function popOri(pos){ var o = ""; try { o = localStorage.getItem("tcj-gi-ori") || ""; } catch(e){} return o === "o" || o === "v" ? o : (pos === "sx" || pos === "dx" ? "v" : "o"); }
   var DIM = [["s", "Piccola"], ["m", "Media"], ["l", "Grande"]];
   function pref(k, def, ok){ var v = ""; try { v = localStorage.getItem(k) || ""; } catch(e){} return ok.some(function(x){ return x[0] === v; }) ? v : def; }
   function popChiuso(){ try { return localStorage.getItem("tcj-gi-pop") === "0"; } catch(e){ return false; } }
-  function popPos(){ return pref("tcj-gi-pos", "alto", POS); }
+  function popPos(){ var p = pref("tcj-gi-pos", "alto", POS); return p === "libera" && !libera() ? "alto" : p; }
   function popDim(){ return pref("tcj-gi-dim", "m", DIM); }
   function puoFinire(x){ return !!x && (sonoMaster() || (!!x.k && iniMio(x.k))); }
   function premiFine(){
@@ -659,31 +663,75 @@
         var a = t.getAttribute("data-a");
         if(a === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p.classList.remove("scegli"); p._h = null; rendiPop(); }
         else if(a === "fine") premiFine();
-        else if(a === "vai"){ var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); else p.classList.toggle("scegli"); }
+        else if(a === "vai"){ if(p.classList.contains("gp-mod")) return; var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); else p.classList.toggle("scegli"); }
         else if(a === "set"){ p.classList.toggle("scegli"); }
+        else if(a === "mod"){ p.classList.toggle("gp-mod"); p.classList.remove("scegli"); p._h = null; rendiPop(); }
+        else if(a === "ori-o" || a === "ori-v"){ try { localStorage.setItem("tcj-gi-ori", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
         else if(a.indexOf("pos-") === 0){ try { localStorage.setItem("tcj-gi-pos", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
         else if(a.indexOf("dim-") === 0){ try { localStorage.setItem("tcj-gi-dim", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
       });
     }
-    var chiuso = popChiuso(), pos = popPos(), dim = popDim(), cur = ord.filter(function(x){ return x.id === I.cur; })[0];
+    var chiuso = popChiuso(), pos = popPos(), dim = popDim(), ori = popOri(pos), mod = p.classList.contains("gp-mod"), cur = ord.filter(function(x){ return x.id === I.cur; })[0];
     var ic = ord.indexOf(cur), dopo = ic >= 0 && ord.length > 1 ? ord[(ic + 1) % ord.length] : null;
     var set = '<div class="gp-set"><div><small>Posizione</small>' + POS.map(function(x){ return '<button type="button" data-a="pos-' + x[0] + '" class="' + (x[0] === pos ? "on" : "") + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>'; }).join("")
-      + '</div><div><small>Grandezza</small>' + DIM.map(function(x){ return '<button type="button" data-a="dim-' + x[0] + '" class="gp-d-' + x[0] + (x[0] === dim ? " on" : "") + '" title="' + x[1] + '" aria-label="' + x[1] + '">A</button>'; }).join("") + '</div></div>';
+      + '</div><div><small>Grandezza</small>' + DIM.map(function(x){ return '<button type="button" data-a="dim-' + x[0] + '" class="gp-d-' + x[0] + (x[0] === dim ? " on" : "") + '" title="' + x[1] + '" aria-label="' + x[1] + '">A</button>'; }).join("")
+      + '</div><div><small>Verso</small><button type="button" data-a="ori-o" class="' + (ori === "o" ? "on" : "") + '" title="Orizzontale" aria-label="Orizzontale">↔</button><button type="button" data-a="ori-v" class="' + (ori === "v" ? "on" : "") + '" title="Verticale" aria-label="Verticale">↕</button></div></div>';
     var h = chiuso
       ? '<button type="button" class="gp-pill" data-a="riduci" title="Apri la barra dei turni">🎯 <small>R' + I.giro + '</small> ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>' + (cur && puoFinire(cur) ? bottoneFine(cur, true) : "")
       : '<div class="gp-testa"><button type="button" class="gp-t" data-a="vai" title="' + ($("gr-ini") ? "Vai alla fila dell'iniziativa" : "Sistema la barra") + '">🎯 <b>Round ' + I.giro + '</b></button>'
-        + '<span class="gp-ctl"><button type="button" data-a="set" title="Posizione e grandezza" aria-label="Posizione e grandezza">⚙</button><button type="button" data-a="riduci" title="Riduci" aria-label="Riduci">–</button></span></div>'
+        + '<span class="gp-ctl"><button type="button" data-a="mod" class="' + (mod ? "on" : "") + '" title="' + (mod ? "Fatto: blocca la barra" : "Modifica: trascina la barra dove vuoi e cambia la grandezza dai bordi") + '" aria-label="Modifica la barra">' + (mod ? "✓" : "✎") + '</button><button type="button" data-a="set" title="Posizione, grandezza e verso" aria-label="Posizione, grandezza e verso">⚙</button><button type="button" data-a="riduci" title="Riduci" aria-label="Riduci">–</button></span></div>'
         + set
         + '<ol>' + (ord.length ? ord.map(function(x){
           return '<li class="' + (x.id === I.cur ? "cur" : "") + (dopo && x.id === dopo.id ? " dopo" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + (x.al ? " al" : "") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · iniziativa " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><span class="gp-n">' + esc(iniNome(x)) + '</span><small>' + x.v + '</small></li>';
         }).join("") : '<li class="gp-vuoto">In attesa delle iniziative</li>') + '</ol>'
         + (dopo ? '<div class="gp-dopo">Poi: <b>' + esc(iniNome(dopo)) + '</b>' + (ic === ord.length - 1 ? " · nuovo round" : "") + '</div>' : "")
-        + bottoneFine(cur);
+        + bottoneFine(cur)
+        + (mod ? '<span class="gp-rz gp-rz-e" data-rz="e" aria-hidden="true"></span><span class="gp-rz gp-rz-s" data-rz="s" aria-hidden="true"></span><span class="gp-rz gp-rz-se" data-rz="se" aria-hidden="true"></span><span class="gp-rz gp-rz-w" data-rz="w" aria-hidden="true"></span><span class="gp-rz gp-rz-n" data-rz="n" aria-hidden="true"></span>' : "");
     if(p._h !== h){ p._h = h; p.innerHTML = h; }
-    p.className = "gi-pop gp pos-" + pos + " dim-" + dim + (chiuso ? " ridotto" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") && !chiuso ? " scegli" : "");
+    p.className = "gi-pop gp pos-" + pos + " dim-" + dim + " or-" + ori + (chiuso ? " ridotto" : "") + (mod && !chiuso ? " gp-mod" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") && !chiuso ? " scegli" : "");
+    var lb = pos === "libera" && !chiuso ? libera() : null;
+    if(lb){
+      var W = innerWidth, H = innerHeight, w = Math.min(lb.w, W - 8), hh = lb.h ? Math.min(lb.h, H - 8) : 0;
+      var x = Math.max(4, Math.min(W - w - 4, lb.x * W)), y = Math.max(4, Math.min(H - (hh || 80) - 4, lb.y * H));
+      p.style.left = x + "px"; p.style.top = y + "px"; p.style.width = w + "px"; p.style.height = hh ? hh + "px" : "";
+      /* le facce crescono con la barra */
+      var f = ori === "v" ? Math.max(28, Math.min(64, (w - 40) * 0.2)) : hh ? Math.max(28, Math.min(96, hh - 128)) : 0;
+      if(f) p.style.setProperty("--gp-f", Math.round(f) + "px"); else p.style.removeProperty("--gp-f");
+      p.style.maxHeight = (H - 8) + "px"; p.hidden = false;
+      var rr = p.getBoundingClientRect(); if(rr.bottom > H - 4) p.style.top = Math.max(4, H - 4 - rr.height) + "px";
+    } else { p.style.left = p.style.top = p.style.width = p.style.height = p.style.maxHeight = ""; p.style.removeProperty("--gp-f"); }
     if(scheda && !chiuso) document.documentElement.setAttribute("data-gi-pos", pos); else document.documentElement.removeAttribute("data-gi-pos");
     p.hidden = false;
   }
+  /* ✎ Modifica: trascina la barra (da un punto vuoto o dal titolo) e i suoi bordi */
+  var gpT = null;
+  document.addEventListener("pointerdown", function(e){
+    var p = $("gi-pop"); if(!p || !p.classList.contains("gp-mod") || !p.contains(e.target)) return;
+    var rz = e.target.closest("[data-rz]");
+    if(!rz && e.target.closest("button,a,input,select") && !e.target.closest(".gp-t")) return;
+    e.preventDefault();
+    var r = p.getBoundingClientRect();
+    gpT = { id: e.pointerId, rz: rz ? rz.getAttribute("data-rz") : "", x0: e.clientX, y0: e.clientY, r: { x: r.left, y: r.top, w: r.width, h: r.height } };
+    try { localStorage.setItem("tcj-gi-pos", "libera"); localStorage.setItem("tcj-gi-libera", JSON.stringify({ x: r.left / innerWidth, y: r.top / innerHeight, w: r.width, h: lib0(p) ? r.height : 0 })); } catch(er){}
+    try { (rz || p).setPointerCapture(e.pointerId); } catch(er){}
+    document.documentElement.classList.add("gp-trascino");
+  });
+  function lib0(p){ var lb = libera(); return !!(lb && lb.h); }
+  document.addEventListener("pointermove", function(e){
+    if(!gpT || e.pointerId !== gpT.id) return; e.preventDefault();
+    var r = gpT.r, dx = e.clientX - gpT.x0, dy = e.clientY - gpT.y0, x = r.x, y = r.y, w = r.w, h = r.h, d = gpT.rz;
+    if(!d){ x = Math.max(0, Math.min(innerWidth - w, x + dx)); y = Math.max(0, Math.min(innerHeight - 60, y + dy)); }
+    if(d.indexOf("e") >= 0) w = Math.max(150, r.w + dx);
+    if(d.indexOf("w") >= 0){ w = Math.max(150, r.w - dx); x = r.x + r.w - w; }
+    if(d.indexOf("s") >= 0) h = Math.max(90, r.h + dy);
+    if(d === "n"){ h = Math.max(90, r.h - dy); y = r.y + r.h - h; }
+    var lb = libera() || {}, keepH = d.indexOf("s") >= 0 || d === "n" || !!lb.h;
+    try { localStorage.setItem("tcj-gi-libera", JSON.stringify({ x: x / innerWidth, y: y / innerHeight, w: Math.round(w), h: keepH ? Math.round(h) : 0 })); } catch(er){}
+    rendiPop();
+  }, { passive: false });
+  function gpLascia(e){ if(!gpT || (e && e.pointerId !== gpT.id)) return; gpT = null; document.documentElement.classList.remove("gp-trascino"); }
+  document.addEventListener("pointerup", gpLascia); document.addEventListener("pointercancel", gpLascia);
+  window.addEventListener("resize", function(){ var p = $("gi-pop"); if(p && !p.hidden) rendiPop(); });
   function iniSalvaVal(id, v){
     iniEdit = null;
     var I = iniDoc(), x = iniLista(I).filter(function(y){ return y.id === id; })[0]; if(!x){ rendiIni(); return; }

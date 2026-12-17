@@ -1,7 +1,7 @@
 /* ⚔ Barra dei turni (16/12/2026) — in vista durante lo scontro su tutti i siti (campagna, scheda, Zona Master,
    bestiario, traduttore, mappa 3D). Stili completi qui dentro: sugli altri siti non c'è il resto del sito.
    Classi: .gp + pos-alto|basso|sx|dx + dim-s|m|l (+ ridotto, scegli, tocca-me). */
-.gp{--gp-oro:#e8c870;--gp-testo:#eee6d4;--gp-testo2:#b9ad92;--gp-f:46px;--gp-fs:.8rem;
+.gp{--gp-oro:#e8c870;z-index:2147482900!important;--gp-testo:#eee6d4;--gp-testo2:#b9ad92;--gp-f:46px;--gp-fs:.8rem;
   position:fixed;z-index:9000;display:flex;flex-direction:column;gap:.35rem;box-sizing:border-box;
   max-width:calc(100vw - 16px);padding:.45rem .55rem .55rem;border-radius:14px;
   border:1px solid rgba(232,200,112,.35);background:rgba(12,10,8,.94);color:var(--gp-testo);
@@ -36,9 +36,10 @@
 /* la fila */
 .gp ol{display:flex;gap:.35rem;list-style:none;margin:0;padding:.35rem .3rem;overflow-x:auto;scrollbar-width:none}
 .gp ol::-webkit-scrollbar{display:none}
-.gp.pos-sx ol,.gp.pos-dx ol{flex-direction:column;overflow-x:hidden;overflow-y:auto;min-height:0}
+.gp.or-v ol{flex-direction:column;overflow-x:hidden;overflow-y:auto;min-height:0}
+.gp.or-o ol{flex-direction:row}
 .gp li{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.1rem;opacity:.62;min-width:var(--gp-f)}
-.gp.pos-sx li,.gp.pos-dx li{flex-direction:row;gap:.4rem;min-width:0}
+.gp.or-v li{flex-direction:row;gap:.4rem;min-width:0}
 .gp li.cur{opacity:1}
 .gp li.dopo{opacity:.85}
 .gp .gi-f{width:var(--gp-f);height:var(--gp-f);flex:0 0 auto;border-radius:9px;overflow:hidden;border:2px solid var(--c,rgba(232,200,112,.4));background:#14110b;display:flex;align-items:center;justify-content:center}
@@ -55,7 +56,7 @@
 .gp-n{max-width:calc(var(--gp-f) + 22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86em;color:var(--gp-testo2)}
 .gp li.cur .gp-n{color:#ffd56a}
 .gp.dim-s .gp-n{display:none}
-.gp.pos-sx .gp-n,.gp.pos-dx .gp-n{display:block;max-width:none;flex:1;min-width:0}
+.gp.or-v .gp-n{display:block;max-width:none;flex:1;min-width:0}
 .gp li small{font-size:.78em;color:var(--gp-testo2)}
 .gp li.cur small{color:#ffd56a}
 .gp-vuoto{opacity:1!important;font-style:italic;color:var(--gp-testo2);padding:.3rem .4rem}
@@ -82,7 +83,7 @@
   .gp{--gp-f:40px;--gp-fs:.74rem}
   .gp.dim-s{--gp-f:30px;--gp-fs:.66rem}
   .gp.dim-l{--gp-f:54px;--gp-fs:.84rem}
-  .gp.pos-alto:not(.ridotto),.gp.pos-basso:not(.ridotto){width:calc(100vw - 16px)}
+  .gp.pos-alto.or-o:not(.ridotto),.gp.pos-basso.or-o:not(.ridotto){width:calc(100vw - 16px)}
 }
 @media(prefers-reduced-motion:reduce){.gp li.cur .gi-f,.gp-fine.mio{animation:none}}
 /* sito della scheda: la pagina si sposta per far posto alla barra */
@@ -91,7 +92,7 @@ html[data-gi-pos=basso] body{padding-bottom:130px}
 @media(min-width:761px){html[data-gi-pos=sx] body{padding-left:230px}html[data-gi-pos=dx] body{padding-right:230px}}
 
 /* ⚔ «È il tuo turno»: avviso grande quando tocca al player di questo dispositivo */
-.gi-tuo{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,10,.7);opacity:0;pointer-events:none;transition:opacity .25s;font-family:Georgia,serif;color:#eee6d4}
+.gi-tuo{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,10,.7);opacity:0;pointer-events:none;transition:opacity .25s;font-family:Georgia,serif;color:#eee6d4}
 .gi-tuo.on{opacity:1;pointer-events:auto}
 .gi-tuo-box{width:min(440px,100%);max-height:88vh;overflow:auto;background:#0d1018;border:1px solid #6fc27a;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 30px rgba(111,194,122,.25);padding:1.1rem 1.2rem 1rem;transform:scale(.95);transition:transform .3s cubic-bezier(.3,1.4,.5,1);text-align:left}
 .gi-tuo.on .gi-tuo-box{transform:none}
@@ -114,3 +115,23 @@ html.tcj-solo-turni .gr-toast.on{opacity:1;transform:translate(-50%,0)}
 html.tcj-solo-turni .gr-toast.err{border-color:rgba(255,120,100,.6)}
 html:not(.tcj-solo-turni) .gp.pos-alto{top:calc(var(--nav-h,58px) + 8px)}
 html.tcj-solo-turni .gp.pos-alto{top:40px}
+
+/* 17/12/2026: verso e posizione libera (✎ Modifica) */
+.gp.pos-alto.or-v,.gp.pos-basso.or-v{max-height:calc(100vh - 24px);max-width:min(240px,60vw)}
+.gp.pos-sx.or-o,.gp.pos-dx.or-o{max-width:calc(100vw - 16px)}
+.gp.pos-libera{transform:none;max-width:none;max-height:none}
+.gp.pos-libera ol{flex:1 1 auto;min-height:0}
+.gp.pos-libera.or-o ol{align-items:center}
+.gp-ctl button.on{color:#1a1408;background:var(--gp-oro);border-color:var(--gp-oro)}
+.gp.gp-mod{outline:2px dashed var(--gp-oro);outline-offset:3px;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+.gp.gp-mod .gp-t{cursor:move}
+.gp-rz{position:absolute;z-index:2;touch-action:none}
+.gp-rz-e{top:12px;bottom:12px;right:-8px;width:14px;cursor:ew-resize}
+.gp-rz-w{top:12px;bottom:12px;left:-8px;width:14px;cursor:ew-resize}
+.gp-rz-s{left:12px;right:12px;bottom:-8px;height:14px;cursor:ns-resize}
+.gp-rz-n{left:12px;right:12px;top:-8px;height:14px;cursor:ns-resize}
+.gp-rz-se{right:-10px;bottom:-10px;width:20px;height:20px;border-radius:50%;background:var(--gp-oro);box-shadow:0 0 0 3px rgba(0,0,0,.6);cursor:nwse-resize}
+.gp-rz-e::after,.gp-rz-w::after,.gp-rz-s::after,.gp-rz-n::after{content:"";position:absolute;background:var(--gp-oro);border-radius:3px}
+.gp-rz-e::after,.gp-rz-w::after{left:5px;top:50%;width:4px;height:34px;transform:translateY(-50%)}
+.gp-rz-s::after,.gp-rz-n::after{top:5px;left:50%;height:4px;width:34px;transform:translateX(-50%)}
+html.gp-trascino,html.gp-trascino *{user-select:none!important;-webkit-user-select:none!important}

@@ -35,9 +35,15 @@
     ["salvataggi","☁","Salvataggi",false]
   ];
   var ALT_PX = { m: 360, c: 210 };   /* altezza massima nella scheda vera per Media e Compatta */
-  /* 16/12/2026: grandezza libera, come le finestre di un computer — larghezza in colonne (su 12) e altezza in pixel */
-  var SP_MIN = 3, H_MIN = 90;
-  function largo(L, k){ return L.s && L.s[k] ? (L.s[k] >= 9 ? "f" : "h") : L.w[k]; }
+  /* 16–17/12/2026: grandezza libera, come le finestre di un computer, su una griglia di quadrati:
+     la scheda è larga 24 quadrati (mezza riga = 12, riga intera = 24) e alta quanti quadrati servono.
+     L.s = larghezza in quadrati, L.h = altezza in quadrati (vuota = quella del contenuto), L.p = posizione libera. */
+  var N = 24, SP_MIN = 4, H_MIN = 2, H_MAX = 120;
+  function largo(L, k){ return L.s && L.s[k] ? (L.s[k] >= 18 ? "f" : "h") : L.w[k]; }
+  function spanDi(L, k){ return (L.s && L.s[k]) || (L.w[k] === "f" ? N : N / 2); }
+  /* lato di un quadrato in pixel (larghezza della scheda + spazio, diviso 24): la griglia si adatta allo schermo */
+  function gapDi(w){ return parseFloat(getComputedStyle(w).columnGap) || 20; }
+  function passo(w){ return (w.clientWidth + gapDi(w)) / N; }
   var KEYS = PZ.map(function(p){ return p[0]; }), INFO = {}, DEF_W = {};
   PZ.forEach(function(p){ INFO[p[0]] = p; });
   var NOMI_ALT = { i: "Intera", m: "Media", c: "Compatta" };
@@ -73,27 +79,89 @@
       L.w[k] = (w === "h" || w === "f") ? w : def.w[k];
       L.a[k] = (INFO[k][3] && (a === "m" || a === "c")) ? a : "i";
       L.x[k] = !!(raw.x && raw.x[k]);
-      var sp = raw.s && +raw.s[k], hh = raw.h && +raw.h[k];
-      if(sp >= SP_MIN && sp <= 12) L.s[k] = sp;
-      if(hh >= H_MIN && hh <= 4000) L.h[k] = Math.round(hh);
+      /* prima del 17/12 le larghezze erano su 12 colonne e le altezze in pixel: le converto ai quadrati */
+      var vec = raw.g !== N, sp = raw.s && +raw.s[k] * (vec ? 2 : 1), hh = raw.h && +raw.h[k];
+      if(hh && vec) hh = Math.round((hh + 20) / 38);
+      if(sp >= SP_MIN && sp <= N) L.s[k] = Math.round(sp);
+      if(hh >= H_MIN && hh <= H_MAX) L.h[k] = Math.round(hh);
     });
+    /* 17/12/2026: posizione libera { k: { c: prima colonna 1–24, s: quadrati di larghezza } } — l'ordine è L.o */
+    if(raw.p && typeof raw.p === "object"){
+      L.p = {}; var vp = raw.g !== N;
+      KEYS.forEach(function(k){
+        var q = raw.p[k] || {}, c0 = +q.c || 1, s0 = +q.s;
+        if(vp){ c0 = (c0 - 1) * 2 + 1; s0 = s0 * 2; }
+        var sp = Math.max(SP_MIN, Math.min(N, s0 || spanDi(L, k)));
+        L.p[k] = { c: Math.max(1, Math.min(N + 1 - sp, c0)), s: sp };
+      });
+    }
     return L;
   }
-  function uguale(a, b){ return a.o.join() === b.o.join() && KEYS.every(function(k){ return a.w[k] === b.w[k] && a.a[k] === b.a[k] && !!a.x[k] === !!b.x[k] && (a.s && a.s[k] || 0) === (b.s && b.s[k] || 0) && (a.h && a.h[k] || 0) === (b.h && b.h[k] || 0); }); }
+  function uguale(a, b){ return a.o.join() === b.o.join() && KEYS.every(function(k){ return a.w[k] === b.w[k] && a.a[k] === b.a[k] && !!a.x[k] === !!b.x[k] && (a.s && a.s[k] || 0) === (b.s && b.s[k] || 0) && (a.h && a.h[k] || 0) === (b.h && b.h[k] || 0); }) && JSON.stringify(a.p || null) === JSON.stringify(b.p || null); }
   function scrivi(ch, L){
     try {
       if(uguale(L, originale())) localStorage.removeItem("tcj-lay-" + ch);
       else {   /* salvo solo ciò che serve */
         var a = {}, x = {}, sp = {}, hh = {}; KEYS.forEach(function(k){ if(L.a[k] !== "i") a[k] = L.a[k]; if(L.x[k]) x[k] = 1; if(L.s && L.s[k]) sp[k] = L.s[k]; if(L.h && L.h[k]) hh[k] = L.h[k]; });
-        var J = { o: L.o, w: L.w, a: a, x: x }; if(Object.keys(sp).length) J.s = sp; if(Object.keys(hh).length) J.h = hh;
+        var J = { g: N, o: L.o, w: L.w, a: a, x: x }; if(Object.keys(sp).length) J.s = sp; if(Object.keys(hh).length) J.h = hh;
+        if(L.p){ allinea(L); J.p = L.p; }
         localStorage.setItem("tcj-lay-" + ch, JSON.stringify(J));
       }
     } catch(e){}
   }
 
+  /* con la posizione libera, le larghezze scelte altrove (✎ Modifica area, ⇔) restano d'accordo con le colonne */
+  function allinea(L){
+    if(!L.p) return;
+    KEYS.forEach(function(k){
+      var q = L.p[k] || (L.p[k] = { c: 1, s: N }), sp = spanDi(L, k);
+      q.s = sp; q.c = Math.max(1, Math.min(N + 1 - sp, q.c));
+    });
+  }
+
+  /* ---------------- posizione libera: ogni riquadro sta sotto a quello che lo precede nelle sue colonne ----------------
+     Come le finestre affiancate: i riquadri si mettono in ordine (L.o), ognuno nelle sue colonne (c, s), il più in alto
+     possibile. Così due riquadri impilati possono stare accanto a uno solo più alto. La scheda è una griglia di righe da
+     4 px: ogni riquadro occupa quante righe gli servono per la sua altezza (che resta quella del contenuto, o quella scelta). */
+  function impacca(w, L){
+    if(!w || !L.p || unaColonna()){ return; }
+    var gap = gapDi(w), U = passo(w), sky = [], i;
+    for(i = 0; i < N; i++) sky.push(0);
+    w.style.setProperty("--am-gap", gap + "px"); w.style.setProperty("--am-q", U + "px");
+    var figli = [].slice.call(w.children).filter(function(el){ return el.nodeType === 1 && !el.classList.contains("am-cap"); });
+    var noti = L.o.map(function(k){ return w.querySelector(':scope > [data-pz="' + k + '"]'); }).filter(Boolean);
+    var tutti = noti.concat(figli.filter(function(el){ return noti.indexOf(el) < 0; }));
+    tutti.forEach(function(el){
+      var k = el.getAttribute("data-pz"), q = (k && L.p[k]) || { c: 1, s: N };
+      el.style.setProperty("--am-c", String(q.c)); el.style.setProperty("--am-s", String(q.s));
+      el.style.minHeight = "";
+    });
+    /* prima le colonne (cambiano l'altezza del testo), poi le misure, poi le righe: ogni riquadro occupa quadrati interi */
+    tutti.forEach(function(el){
+      var k = el.getAttribute("data-pz"), q = (k && L.p[k]) || { c: 1, s: N };
+      if(getComputedStyle(el).display === "none"){ el.style.setProperty("--am-r", "1"); el.style.setProperty("--am-hh", "1"); return; }
+      var hq = k && L.h && L.h[k] && !L.x[k] ? L.h[k] : 0;
+      var n = hq || Math.max(1, Math.ceil((el.offsetHeight + gap) / U)), y = 0;
+      for(i = q.c - 1; i < q.c - 1 + q.s; i++) y = Math.max(y, sky[i]);
+      el.style.setProperty("--am-r", String(y + 1)); el.style.setProperty("--am-hh", String(n));
+      if(!hq) el.style.minHeight = (n * U - gap) + "px";   /* anche i riquadri «auto» arrivano al bordo del loro ultimo quadrato */
+      el._amY = y; el._amN = n;
+      for(i = q.c - 1; i < q.c - 1 + q.s; i++) sky[i] = y + n;
+    });
+  }
+  var oss = null, ossRaf = 0;
+  function osserva(w, L){
+    if(oss){ oss.disconnect(); oss = null; }
+    if(!w || !L.p || !window.ResizeObserver) return;
+    oss = new ResizeObserver(function(){ cancelAnimationFrame(ossRaf); ossRaf = requestAnimationFrame(function(){ var L2 = rid ? rid.L : carica(chi()); impacca(wrap(), L2); if(rid) maniglie(); }); });
+    [].slice.call(w.children).forEach(function(el){ oss.observe(el); });
+  }
+
   /* ---------------- applica una disposizione a una scheda (vera o miniatura) ---------------- */
   function applicaA(w, L){
     w.classList.add("am-12");
+    w.classList.toggle("am-libera", !!L.p);
+    if(!L.p) [].slice.call(w.children).forEach(function(el){ ["--am-c","--am-r","--am-hh"].forEach(function(v){ el.style.removeProperty(v); }); el.style.minHeight = ""; });
     L.o.forEach(function(k, i){
       var c = w.querySelector('[data-pz="' + k + '"]'); if(!c) return;
       var wd = largo(L, k), d = DEF_W[k], al = L.a[k], ch = !!L.x[k], sp = L.s && L.s[k], hh = L.h && L.h[k];
@@ -106,7 +174,7 @@
       c.classList.toggle("am-alt-m", al === "m");
       c.classList.toggle("am-alt-c", al === "c");
       c.style.maxHeight = hh || al === "i" ? "" : ALT_PX[al] + "px";
-      c.style.height = hh && !ch ? hh + "px" : "";
+      c.style.height = hh && !ch ? (hh * (unaColonna() ? 38 : passo(w)) - gapDi(w)) + "px" : "";   /* da telefono i quadrati restano di 38 px */
       c.classList.toggle("am-hx", !!hh && !ch);
       c.classList.toggle("am-chiuso", ch);
       var cap = c.querySelector(":scope > .am-cap");
@@ -118,8 +186,9 @@
       if(!ch){ if(cap) cap.remove(); c.classList.remove("am-aperto"); }
       if(cap) cap.setAttribute("aria-expanded", String(c.classList.contains("am-aperto")));
     });
+    impacca(w, L);
   }
-  function applica(){ var w = wrap(); if(!w) return; leggiOriginali(); applicaA(w, carica(chi())); }
+  function applica(){ var w = wrap(); if(!w) return; leggiOriginali(); var L = carica(chi()); applicaA(w, L); osserva(w, L); }
   window.amApplica = applica;
 
   /* i riquadri chiusi si aprono e chiudono col tocco sul titolo (solo per questa visita: la disposizione non cambia) */
@@ -155,7 +224,7 @@
   }
   function altezzaVera(k, L){                       /* quanto occuperebbe nella scheda vera */
     if(L.x[k]) return 50;
-    if(L.h && L.h[k]) return L.h[k];
+    if(L.h && L.h[k]) return L.h[k] * 38;
     var h = nat[k] || 200, uno = unaColonna();
     if(!uno && natW[k] === "h" && largo(L, k) === "f") h *= 0.62;
     if(!uno && natW[k] === "f" && largo(L, k) === "h") h *= 1.6;
@@ -164,8 +233,8 @@
   function altezzaWidget(k, L){ var uno = unaColonna(); return L.x[k] ? 46 : Math.round(Math.max(58, Math.min(uno ? 200 : 260, altezzaVera(k, L) * (uno ? 0.2 : 0.3)))); }
   function etichetta(k, L){
     var t = [];
-    if(!unaColonna()) t.push(L.s[k] ? "Larga " + L.s[k] + "/12" : L.w[k] === "f" ? "Riga intera" : "Mezza riga");
-    t.push(L.x[k] ? "Chiusa" : L.h[k] ? "Alta " + L.h[k] + " px" : NOMI_ALT[L.a[k]]);
+    if(!unaColonna()) t.push(L.s[k] ? "Larga " + L.s[k] + " quadrati" : L.w[k] === "f" ? "Riga intera" : "Mezza riga");
+    t.push(L.x[k] ? "Chiusa" : L.h[k] ? "Alta " + L.h[k] + " quadrati" : NOMI_ALT[L.a[k]]);
     return t.join(" · ");
   }
   function tile(k, L){
@@ -496,22 +565,41 @@
     } else stato("✓ Disposizione salvata su questo dispositivo");
   }
 
-  /* ================= ⤡ Ridimensiona: i bordi dei riquadri si trascinano direttamente sulla scheda ================= */
-  /* Come le finestre di un computer: il bordo destro cambia la larghezza (a scatti di 1/12 della scheda), il bordo in basso
-     l'altezza (libera), l'angolo tutte e due. Se il riquadro è più piccolo del contenuto, si scorre dentro con la rotella
-     o col dito. Doppio clic su una maniglia: quella misura torna come prima. Da telefono (una colonna) solo l'altezza. */
+  /* ================= ⤡ Sistema (e ✥ Componi del sito della scheda): spostare e ridimensionare i riquadri ================= */
+  /* La scheda diventa una griglia di quadrati (24 in larghezza, quanti ne servono in altezza), disegnata sullo sfondo:
+     - ✥ in alto a sinistra: trascini il riquadro dove vuoi; gli altri si spostano per fargli posto
+       (così due riquadri uno sotto l'altro possono stare accanto a uno più alto);
+     - bordo destro: larghezza, bordo in basso: altezza, angolo: tutte e due — sempre a quadrati interi;
+     - 🔍 − / +: la scheda si rimpicciolisce per vederla tutta mentre la sistemi (solo durante la modifica).
+     Se un riquadro è più basso del suo contenuto, si scorre dentro con la rotella o col dito.
+     Doppio clic su una maniglia: quella misura torna come prima. Da telefono (una colonna) solo l'altezza e l'ordine.
+     Tutto si salva nella disposizione del personaggio (tcj-lay-<pg>) e va online come «✎ Modifica area». */
   var rid = null;   /* { k: personaggio, prima: disposizione all'apertura, L: quella che si sta cambiando } */
+  var ZOOM = [1, .85, .7, .55, .45, .35], zi = 2;
+  try { var z0 = +localStorage.getItem("tcj-am-zoom"); if(ZOOM.indexOf(z0) >= 0) zi = ZOOM.indexOf(z0); } catch(e){}
+  function zs(){ return rid && !unaColonna() ? ZOOM[zi] : 1; }
+  function zoom(){
+    var w = wrap(); if(!w) return;
+    var z = zs();
+    w.style.setProperty("--am-lw", (1 / z).toFixed(2) + "px");   /* le righe dei quadretti restano visibili anche da lontano */
+    if(z === 1 || !rid){ w.style.transform = ""; w.style.marginBottom = ""; w.style.transformOrigin = ""; }
+    else { w.style.transformOrigin = "top center"; w.style.transform = "scale(" + z + ")"; w.style.marginBottom = (-(1 - z) * w.offsetHeight) + "px"; }
+    var et = document.querySelector("#am-rbar .am-z-et"); if(et) et.textContent = Math.round(z * 100) + "%";
+    maniglie();
+  }
   function barraRid(){
     var b = document.getElementById("am-rbar");
     if(!b){
-      b = document.createElement("div"); b.id = "am-rbar"; b.className = "am-rbar"; b.setAttribute("role", "toolbar"); b.setAttribute("aria-label", "Ridimensiona i riquadri");
-      b.innerHTML = '<span class="am-rbar-t">⤡ <b>Ridimensiona</b> · trascina i bordi dei riquadri</span><span class="am-sp"></span>'
-        + '<button type="button" class="bk-btn" data-r="reset">↺ Grandezze originali</button><button type="button" class="bk-btn" data-r="annulla">Annulla</button><button type="button" class="bk-btn am-prim" data-r="ok">✓ Fatto</button>';
+      b = document.createElement("div"); b.id = "am-rbar"; b.className = "am-rbar"; b.setAttribute("role", "toolbar"); b.setAttribute("aria-label", "Sistema i riquadri");
+      b.innerHTML = '<span class="am-rbar-t">⤡ <b>Sistema la scheda</b> · ✥ sposta · bordi: grandezza a quadrati</span>'
+        + '<span class="am-z"><button type="button" class="bk-btn" data-r="z-" aria-label="Rimpicciolisci la scheda">🔍−</button><span class="am-z-et">100%</span><button type="button" class="bk-btn" data-r="z+" aria-label="Ingrandisci la scheda">🔍+</button></span><span class="am-sp"></span>'
+        + '<button type="button" class="bk-btn" data-r="reset">↺ Originale</button><button type="button" class="bk-btn" data-r="annulla">Annulla</button><button type="button" class="bk-btn am-prim" data-r="ok">✓ Fatto</button>';
       document.body.appendChild(b);
       b.addEventListener("click", function(e){
         var t = e.target.closest("[data-r]"); if(!t) return; var a = t.getAttribute("data-r");
         if(a === "ok") fineRid(true); else if(a === "annulla") fineRid(false);
-        else { KEYS.forEach(function(k){ delete rid.L.s[k]; delete rid.L.h[k]; }); applicaA(wrap(), rid.L); maniglie(); suono("paper"); }
+        else if(a === "z-" || a === "z+"){ zi = Math.max(0, Math.min(ZOOM.length - 1, zi + (a === "z-" ? 1 : -1))); try { localStorage.setItem("tcj-am-zoom", String(ZOOM[zi])); } catch(er){} zoom(); suono("paper"); }
+        else { var o = originale(); KEYS.forEach(function(k){ o.x[k] = rid.L.x[k]; o.a[k] = rid.L.a[k]; }); rid.L = o; if(!unaColonna()) daQuelloCheSiVede(o, true); applicaA(wrap(), o); osserva(wrap(), o); zoom(); suono("paper"); }
       });
     }
     return b;
@@ -521,36 +609,51 @@
   function maniglie(){
     var w = wrap(); if(!w || !rid) return;
     if(!strato){ strato = document.createElement("div"); strato.className = "am-rlayer"; document.body.appendChild(strato); }
-    var L = rid.L, sx = window.scrollX || 0, sy = window.scrollY || 0;
+    var L = rid.L, sx = window.scrollX || 0, sy = window.scrollY || 0, uno = unaColonna();
     KEYS.forEach(function(k){
       var c = w.querySelector('[data-pz="' + k + '"]'), f = strato.querySelector('.am-rf[data-k="' + k + '"]');
       if(!c || !c.offsetParent){ if(f) f.hidden = true; return; }
       if(!f){
         f = document.createElement("div"); f.className = "am-rf"; f.setAttribute("data-k", k);
-        f.innerHTML = '<span class="am-rm am-rm-e" data-d="e" title="Trascina: larghezza"></span><span class="am-rm am-rm-s" data-d="s" title="Trascina: altezza"></span><span class="am-rm am-rm-se" data-d="se" title="Trascina: larghezza e altezza"></span><span class="am-rm-et"></span>';
+        f.innerHTML = '<span class="am-rm am-rm-mv" data-d="mv" title="Trascina per spostare il riquadro">✥</span><span class="am-rm am-rm-e" data-d="e" title="Trascina: larghezza"></span><span class="am-rm am-rm-s" data-d="s" title="Trascina: altezza"></span><span class="am-rm am-rm-se" data-d="se" title="Trascina: larghezza e altezza"></span><span class="am-rm-et"></span>';
         strato.appendChild(f);
       }
       var r = c.getBoundingClientRect();
       f.hidden = false; f.style.left = (r.left + sx) + "px"; f.style.top = (r.top + sy) + "px"; f.style.width = r.width + "px"; f.style.height = r.height + "px";
-      f.classList.toggle("now", !!(rt && rt.k === k));
-      f.querySelector(".am-rm-et").textContent = INFO[k][1] + " " + (unaColonna() ? "" : (L.s[k] ? L.s[k] + "/12" : largo(L, k) === "f" ? "12/12" : "6/12") + " · ") + (L.h[k] ? L.h[k] + " px" : "altezza auto");
+      f.classList.toggle("now", !!(rt && rt.k === k)); f.classList.toggle("piccolo", r.width < 150);
+      var sp = L.p ? L.p[k].s : spanDi(L, k), hq = L.h[k] || c._amN;
+      f.querySelector(".am-rm-et").textContent = INFO[k][1] + " " + (uno ? "" : sp + " × ") + (L.h[k] ? L.h[k] : (hq ? hq + " auto" : "auto"));
     });
   }
   function togliManiglie(){ if(strato){ strato.remove(); strato = null; } if(ro){ ro.disconnect(); ro = null; } window.removeEventListener("resize", maniglie); }
+  /* la posizione libera parte da quella che si vede adesso (le colonne si leggono dalla scheda a grandezza piena) */
+  function daQuelloCheSiVede(L, ordineDato){
+    var w = wrap(), z = zs(), wr = w.getBoundingClientRect(), U = passo(w) * z;
+    var pos = {};
+    KEYS.forEach(function(k){
+      var c = w.querySelector('[data-pz="' + k + '"]'), sp = spanDi(L, k), r = c && c.offsetParent ? c.getBoundingClientRect() : null;
+      var cc = r ? Math.round((r.left - wr.left) / U) + 1 : 1;
+      pos[k] = { c: Math.max(1, Math.min(N + 1 - sp, cc)), s: sp, top: r ? r.top : 1e9, left: r ? r.left : 0 };
+    });
+    L.p = {}; KEYS.forEach(function(k){ L.p[k] = { c: pos[k].c, s: pos[k].s }; L.s[k] = pos[k].s; });
+    if(!ordineDato) L.o = L.o.slice().sort(function(a, b){ return (pos[a].top - pos[b].top) || (pos[a].left - pos[b].left); });
+  }
   window.amRidimensiona = function(){
     var w = wrap(); if(!w || !chi()) return;
     if(rid){ fineRid(true); return; }
     leggiOriginali();
     var L = carica(chi());
-    /* i riquadri chiusi si aprono, così si vede cosa si sta ridimensionando */
     rid = { k: chi(), prima: copia(L), L: L };
+    if(!L.p && !unaColonna()){ daQuelloCheSiVede(L); applicaA(w, L); osserva(w, L); }
     w.classList.add("am-rid"); barraRid().hidden = false; document.documentElement.classList.add("am-rid-on");
-    w.querySelectorAll(".am-chiuso").forEach(function(c){ c.classList.add("am-aperto"); });
-    maniglie(); suono("paper");
+    w.querySelectorAll(".am-chiuso").forEach(function(c){ c.classList.add("am-aperto"); });   /* i chiusi si aprono, così si vede cosa si sistema */
+    applicaA(w, L); zoom(); suono("paper");
+    var sez = document.getElementById("scheda") || w; try { w.scrollIntoView({ block: "start" }); scrollBy(0, -90); } catch(e){}
     window.addEventListener("resize", maniglie);
     if(window.ResizeObserver){ ro = new ResizeObserver(function(){ maniglie(); }); ro.observe(w); }
     var b = document.getElementById("am-rbtn"); if(b) b.classList.add("on");
   };
+  window.amSistemaAttivo = function(){ return !!rid; };
   function fineRid(tieni){
     if(!rid) return;
     var k = rid.k, L = tieni ? rid.L : rid.prima, cambiato = !uguale(rid.L, rid.prima);
@@ -558,68 +661,110 @@
     var b = document.getElementById("am-rbar"); if(b) b.hidden = true;
     document.documentElement.classList.remove("am-rid-on");
     var bt = document.getElementById("am-rbtn"); if(bt) bt.classList.remove("on");
-    rid = null;
+    rid = null; zoom();
     if(tieni && cambiato){ scrivi(k, L); applica(); salvaOnline(k); suono("on"); }
     else applica();
+    try { document.dispatchEvent(new CustomEvent("tcj-am-fine")); } catch(e){}
   }
-  /* trascinamento delle maniglie (mouse e dita) */
+  /* trascinamento delle maniglie (mouse e dita); le misure sullo schermo vanno divise per lo zoom */
   var rt = null;
   document.addEventListener("pointerdown", function(e){
     var m = e.target.closest && e.target.closest(".am-rlayer .am-rm"); if(!m || !rid) return;
     if(e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     var k = m.parentElement.getAttribute("data-k"), w = wrap(), c = w.querySelector('[data-pz="' + k + '"]'); if(!c) return;
-    var wr = w.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    var gap = parseFloat(getComputedStyle(w).columnGap) || 20, col = (wr.width - gap * 11) / 12;
-    rt = { m: m, c: c, k: k, d: m.getAttribute("data-d"), id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: cr.width, h0: cr.height, col: col, gap: gap, left: cr.left, top: cr.top, nat: 0 };
-    /* altezza del contenuto, per capire quando si torna ad «auto» */
-    var hs = c.style.height, mh = c.style.maxHeight; c.style.height = ""; c.style.maxHeight = ""; c.classList.remove("am-hx", "am-alt-m", "am-alt-c"); rt.nat = c.scrollHeight; c.style.height = hs; c.style.maxHeight = mh; applicaA(w, rid.L);
+    var cr = c.getBoundingClientRect(), z = zs();
+    rt = { m: m, c: c, k: k, d: m.getAttribute("data-d"), id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: cr.width, h0: cr.height, z: z, U: unaColonna() ? 38 : passo(w), gap: gapDi(w), gx: e.clientX - cr.left, gy: e.clientY - cr.top, nat: 0 };
+    if(rt.d !== "mv"){   /* altezza del contenuto, per capire quando si torna ad «auto» */
+      var hs = c.style.height, mh = c.style.maxHeight, mn = c.style.minHeight; c.style.height = ""; c.style.maxHeight = ""; c.style.minHeight = ""; c.classList.remove("am-hx", "am-alt-m", "am-alt-c");
+      rt.nat = Math.max(1, Math.ceil((c.offsetHeight + rt.gap) / rt.U)); c.style.height = hs; c.style.maxHeight = mh; c.style.minHeight = mn; applicaA(w, rid.L);
+    }
     try { m.setPointerCapture(e.pointerId); } catch(_){}
-    c.classList.add("am-rid-now"); document.documentElement.classList.add("am-rid-drag"); maniglie();
+    c.classList.add("am-rid-now"); document.documentElement.classList.add("am-rid-drag"); if(rt.d === "mv") document.documentElement.classList.add("am-rid-mv");
+    maniglie(); scorriRid();
   });
+  /* scorrimento automatico vicino ai bordi della finestra mentre si sposta */
+  function scorriRid(){
+    if(!rt) return;
+    var v = 0; if(rt.y != null){ if(rt.y < 80) v = -Math.ceil((80 - rt.y) / 5); else if(rt.y > innerHeight - 80) v = Math.ceil((rt.y - innerHeight + 80) / 5); }
+    if(v){ scrollBy(0, v); if(rt.d === "mv") sposta(); maniglie(); }
+    rt.raf = requestAnimationFrame(scorriRid);
+  }
+  function sposta(){
+    var L = rid.L, k = rt.k, w = wrap(); if(!L.p) return;
+    var wr = w.getBoundingClientRect(), q = L.p[k], Us = rt.U * rt.z;
+    rt.c.style.transform = "";
+    q.c = Math.max(1, Math.min(N + 1 - q.s, Math.round((rt.x - rt.gx - wr.left) / Us) + 1));
+    /* il posto nell'ordine: dopo tutti i riquadri che cominciano più in alto del punto in cui lo stai portando */
+    var cima = (rt.y - rt.gy - wr.top) / Us, resto = L.o.filter(function(x){ return x !== k; }), i = 0;
+    for(; i < resto.length; i++){
+      var el = w.querySelector('[data-pz="' + resto[i] + '"]');
+      var yy = el && el.offsetParent ? (el._amY || 0) : -1;
+      if(yy > cima + .3) break;
+    }
+    resto.splice(i, 0, k);
+    var cambio = resto.join() !== L.o.join() || q._c !== q.c; q._c = q.c;
+    if(cambio){ L.o = resto; applicaA(w, L); }
+    var c = rt.c, r = c.getBoundingClientRect();
+    c.style.transform = "translate(" + ((rt.x - rt.gx - r.left) / rt.z) + "px," + ((rt.y - rt.gy - r.top) / rt.z) + "px)";
+  }
   document.addEventListener("pointermove", function(e){
     if(!rt || e.pointerId !== rt.id) return; e.preventDefault();
-    var L = rid.L, k = rt.k, dx = e.clientX - rt.x0, dy = e.clientY - rt.y0;
+    rt.x = e.clientX; rt.y = e.clientY;
+    var L = rid.L, k = rt.k, dx = e.clientX - rt.x0, dy = e.clientY - rt.y0, Us = rt.U * rt.z;
+    if(rt.d === "mv"){ if(unaColonna()) muoviUna(); else sposta(); maniglie(); return; }
     if(rt.d !== "s" && !unaColonna()){
-      var sp = Math.max(SP_MIN, Math.min(12, Math.round((rt.w0 + dx + rt.gap) / (rt.col + rt.gap))));
-      var def = DEF_W[k] === "f" ? 12 : 6;
-      if(sp === def && !L.h[k] && L.w[k] === DEF_W[k]) delete L.s[k]; else L.s[k] = sp;
+      var sp = Math.max(SP_MIN, Math.min(N, Math.round((rt.w0 + dx + rt.gap * rt.z) / Us)));
+      if(L.p){ L.p[k].s = sp; L.p[k].c = Math.min(L.p[k].c, N + 1 - sp); L.s[k] = sp; }
+      else { var def = DEF_W[k] === "f" ? N : N / 2; if(sp === def && L.w[k] === DEF_W[k]) delete L.s[k]; else L.s[k] = sp; }
     }
     if(rt.d !== "e"){
-      var h = Math.round(rt.h0 + dy);
-      if(Math.abs(h - rt.nat) <= 12) delete L.h[k];        /* vicino all'altezza del contenuto: si «aggancia» ad altezza automatica */
-      else { L.h[k] = Math.max(H_MIN, h); L.x[k] = false; }
+      var hq = Math.max(H_MIN, Math.min(H_MAX, Math.round((rt.h0 + dy + rt.gap * rt.z) / Us)));
+      if(hq === rt.nat) delete L.h[k];        /* quanto il contenuto: torna ad altezza automatica */
+      else { L.h[k] = hq; L.x[k] = false; }
     }
-    applicaA(wrap(), L); maniglie();
+    applicaA(wrap(), L); zoom();
   }, { passive: false });
-  function lasciaRid(e){ if(!rt || (e && e.pointerId !== rt.id)) return; rt.c.classList.remove("am-rid-now"); document.documentElement.classList.remove("am-rid-drag"); rt = null; maniglie(); suono("paper"); }
+  /* da telefono: si sposta solo su e giù nell'ordine */
+  function muoviUna(){
+    var L = rid.L, k = rt.k, w = wrap(), resto = L.o.filter(function(x){ return x !== k; }), i = 0;
+    for(; i < resto.length; i++){ var el = w.querySelector('[data-pz="' + resto[i] + '"]'); if(!el || !el.offsetParent) continue; var r = el.getBoundingClientRect(); if(rt.y < r.top + r.height / 2) break; }
+    resto.splice(i, 0, k); if(resto.join() !== L.o.join()){ L.o = resto; applicaA(w, L); }
+  }
+  function lasciaRid(e){
+    if(!rt || (e && e.pointerId !== rt.id)) return;
+    cancelAnimationFrame(rt.raf); rt.c.style.transform = "";
+    rt.c.classList.remove("am-rid-now"); document.documentElement.classList.remove("am-rid-drag", "am-rid-mv"); rt = null; zoom(); suono("paper");
+  }
   document.addEventListener("pointerup", lasciaRid);
   document.addEventListener("pointercancel", lasciaRid);
   document.addEventListener("dblclick", function(e){
     var m = e.target.closest && e.target.closest(".am-rlayer .am-rm"); if(!m || !rid) return;
-    var k = m.parentElement.getAttribute("data-k"), d = m.getAttribute("data-d");
-    if(d !== "s") delete rid.L.s[k]; if(d !== "e") delete rid.L.h[k];
-    applicaA(wrap(), rid.L); maniglie(); suono("paper");
+    var k = m.parentElement.getAttribute("data-k"), d = m.getAttribute("data-d"), L = rid.L;
+    if(d === "e" || d === "se"){ var def = DEF_W[k] === "f" ? N : N / 2; delete L.s[k]; L.w[k] = DEF_W[k]; if(L.p){ L.p[k].s = def; L.p[k].c = Math.min(L.p[k].c, N + 1 - def); } }
+    if(d === "s" || d === "se") delete L.h[k];
+    applicaA(wrap(), L); zoom(); suono("paper");
   });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && rid && !rt) fineRid(false); });
-  /* il tasto «⤡ Ridimensiona» accanto a «✎ Modifica area» */
+  window.addEventListener("resize", function(){ clearTimeout(window._amRs); window._amRs = setTimeout(function(){ if(rid){ applicaA(wrap(), rid.L); zoom(); } else applica(); }, 150); });
+  /* il tasto «⤡ Sistema» accanto a «✎ Modifica area» */
   function tasto(){
     var am = document.getElementById("am-btn"); if(!am || document.getElementById("am-rbtn")) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn am-rbtn"; b.id = "am-rbtn"; b.textContent = "⤡ Ridimensiona";
-    b.title = "Trascina i bordi dei riquadri per cambiarne la grandezza";
+    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn am-rbtn"; b.id = "am-rbtn"; b.textContent = "⤡ Sistema";
+    b.title = "Sposta i riquadri e trascina i loro bordi per cambiarne la grandezza";
     b.addEventListener("click", function(){ window.amRidimensiona(); });
     am.parentNode.insertBefore(b, am.nextSibling);
   }
   function salvaOnline(k){
     var g = window.ghSync;
     if(g && g.salvaSeLibero && g.collegato && g.collegato(k)){
-      stato("✓ Grandezze salvate · ☁ le carico online…");
+      stato("✓ Scheda sistemata · ☁ la carico online…");
       g.salvaSeLibero(k).then(function(r){
-        if(r === "ok") stato("✓ Grandezze salvate anche online ☁");
-        else if(r === "occupato") stato("✓ Grandezze salvate · premi «☁ Salva online» quando ha finito di sincronizzare");
-        else if(r === "errore") stato("✓ Grandezze salvate su questo dispositivo · online non è riuscito");
+        if(r === "ok") stato("✓ Scheda sistemata, salvata anche online ☁");
+        else if(r === "occupato") stato("✓ Scheda sistemata · premi «☁ Salva online» quando ha finito di sincronizzare");
+        else if(r === "errore") stato("✓ Scheda sistemata su questo dispositivo · online non è riuscito");
       });
-    } else stato("✓ Grandezze salvate su questo dispositivo");
+    } else stato("✓ Scheda sistemata su questo dispositivo");
   }
 
   /* le larghezze originali si leggono subito, prima che qualcuno le cambi */
