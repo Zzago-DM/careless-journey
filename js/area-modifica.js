@@ -779,24 +779,26 @@
       L.p = {}; KEYS.forEach(function(k){ var sp = spanDi(L, k); L.p[k] = { c: uno ? 1 : pos[k].c, s: sp }; L.s[k] = sp; });
       L.o = L.o.slice().sort(function(a, b){ return (pos[a].top - pos[b].top) || (pos[a].left - pos[b].left); });
     }
-    ed = { auto: {}, k: chi(), L: L, prima: prima, nat: nat, w0: w0, vis: vis, U: U, gap: gap, uno: uno, W: uno ? w.clientWidth : N * U - gap };
+    ed = { storia: [], avanti: [], auto: {}, k: chi(), L: L, prima: prima, nat: nat, w0: w0, vis: vis, U: U, gap: gap, uno: uno, W: uno ? w.clientWidth : N * U - gap };
     var ov = document.createElement("div"); ov.className = "am-ed2"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Componi la scheda");
     ov.innerHTML = '<div class="am-ed2-top"><b>✥ Componi la scheda</b><span>Sposta e ridimensiona i rettangoli: la scheda vera cambia quando salvi.</span></div>'
       + '<div class="am-ed2-area"><div class="am-ed2-tela"></div></div>'
       + '<div class="am-rbar am-ed2-bar" role="toolbar" aria-label="Componi la scheda">'
       + '<span class="am-z"><button type="button" class="bk-btn" data-r="z-" aria-label="Rimpicciolisci">🔍−</button><span class="am-z-et">100%</span><button type="button" class="bk-btn" data-r="z+" aria-label="Ingrandisci">🔍+</button></span><span class="am-sp"></span>'
-      + '<button type="button" class="bk-btn" data-r="tut" title="Tutorial" aria-label="Tutorial">🎓</button><button type="button" class="bk-btn" data-r="reset">↺ Originale</button><button type="button" class="bk-btn" data-r="annulla">Annulla</button><button type="button" class="bk-btn am-prim" data-r="ok">💾 Salva impostazioni</button></div>';
+      + '<button type="button" class="bk-btn" data-r="undo" title="Annulla l\'ultima mossa (Ctrl+Z)" aria-label="Annulla l\'ultima mossa">↶ Indietro</button><button type="button" class="bk-btn" data-r="redo" title="Rifai (Ctrl+Y)" aria-label="Rifai">↷</button>'
+      + '<button type="button" class="bk-btn" data-r="tut" title="Tutorial" aria-label="Tutorial">🎓</button><button type="button" class="bk-btn" data-r="reset">↺ Originale</button><button type="button" class="bk-btn" data-r="annulla">✕ Esci senza salvare</button><button type="button" class="bk-btn am-prim" data-r="ok">💾 Salva impostazioni</button></div>';
     document.body.appendChild(ov); document.documentElement.classList.add("am-ed2-on");
     ed.ov = ov; ed.tela = ov.querySelector(".am-ed2-tela"); ed.area = ov.querySelector(".am-ed2-area");
     /* zoom di partenza: la copia entra in larghezza */
     var spazio = ed.area.clientWidth - 40; zi = 2; while(zi < ZOOM.length - 1 && ed.W * ZOOM[zi] > spazio) zi++;   /* si parte dal 70% (o meno, se serve per farla entrare) */
-    disegnaClone(true); zoomClone();
+    disegnaClone(true); zoomClone(); tastiStoria();
     ov.addEventListener("click", function(e){
       var t = e.target.closest("[data-r]"); if(!t) return; var a = t.getAttribute("data-r");
       if(a === "ok") chiudiClone(true); else if(a === "annulla") chiudiClone(false);
       else if(a === "tut"){ if(!tut) tutorial(); }
+      else if(a === "undo") indietro(); else if(a === "redo") rifai();
       else if(a === "z-" || a === "z+"){ zi = Math.max(0, Math.min(ZOOM.length - 1, zi + (a === "z-" ? 1 : -1))); zoomClone(); suono("paper"); }
-      else { var o = originale(); KEYS.forEach(function(k){ o.x[k] = ed.L.x[k]; o.a[k] = ed.L.a[k]; }); o.p = {}; var cx = {}; KEYS.forEach(function(k){ var sp = spanDi(o, k); o.p[k] = { c: 1, s: sp }; o.s[k] = sp; });
+      else { ricorda(); var o = originale(); KEYS.forEach(function(k){ o.x[k] = ed.L.x[k]; o.a[k] = ed.L.a[k]; }); o.p = {}; var cx = {}; KEYS.forEach(function(k){ var sp = spanDi(o, k); o.p[k] = { c: 1, s: sp }; o.s[k] = sp; });
         /* come all'inizio: le mezze righe una accanto all'altra */
         var col = 1; o.o.forEach(function(k){ var sp = o.p[k].s; if(col + sp - 1 > N) col = 1; o.p[k].c = ed.uno ? 1 : col; col += sp; if(col > N) col = 1; });
         ed.L = o; disegnaClone(); suono("paper"); }
@@ -804,6 +806,19 @@
     suono("paper");
     setTimeout(chiediTutorial, 300);
   }
+  /* ↶ / ↷: ogni mossa (spostare, allargare, allungare, doppio clic, Originale) si può annullare una alla volta */
+  function istantanea(){ return JSON.stringify({ L: ed.L, auto: ed.auto }); }
+  function ricorda(){ if(!ed) return; ed.storia.push(istantanea()); if(ed.storia.length > 80) ed.storia.shift(); ed.avanti = []; tastiStoria(); }
+  function ripristina(j){ var o = JSON.parse(j); ed.L = o.L; ed.auto = o.auto || {}; disegnaClone(); tastiStoria(); suono("paper"); }
+  function indietro(){ if(!ed || !ed.storia.length) return; ed.avanti.push(istantanea()); ripristina(ed.storia.pop()); }
+  function rifai(){ if(!ed || !ed.avanti.length) return; ed.storia.push(istantanea()); ripristina(ed.avanti.pop()); }
+  function tastiStoria(){ if(!ed) return; var u = ed.ov.querySelector('[data-r="undo"]'), r = ed.ov.querySelector('[data-r="redo"]'); if(u) u.disabled = !ed.storia.length; if(r) r.disabled = !ed.avanti.length; }
+  document.addEventListener("keydown", function(e){
+    if(!ed || tut || !(e.ctrlKey || e.metaKey)) return;
+    var k = e.key.toLowerCase();
+    if(k === "z" && !e.shiftKey){ e.preventDefault(); indietro(); }
+    else if(k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); rifai(); }
+  });
   /* altezza in quadretti di un rettangolo: quella scelta, o una stima di quella del contenuto */
   function altezzaQ(k){
     var L = ed.L; if(L.x[k]) return 1;
@@ -872,6 +887,7 @@
     if(!f) return; if(e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     var k = f.getAttribute("data-k"), r = f.getBoundingClientRect();
+    ed.prova = istantanea();
     ct = { f: f, k: k, d: m ? m.getAttribute("data-d") : "mv", id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, gx: e.clientX - r.left, gy: e.clientY - r.top, nat: altezzaQ(k) };
     if(ed.L.h[k]){ var hh = ed.L.h[k]; delete ed.L.h[k]; ct.nat = altezzaQ(k); ed.L.h[k] = hh; }
     try { (m || f).setPointerCapture(e.pointerId); } catch(_){}
@@ -901,12 +917,16 @@
   function lasciaClone(e){
     if(!ct || (e && e.pointerId !== ct.id)) return;
     ct.f.style.transform = ""; ct.f.classList.remove("now"); ct = null;
+    if(ed && ed.prova && ed.prova !== istantanea()){ ed.storia.push(ed.prova); if(ed.storia.length > 80) ed.storia.shift(); ed.avanti = []; tastiStoria(); }
+    if(ed) ed.prova = null;
     document.documentElement.classList.remove("am-rid-drag", "am-rid-mv"); if(ed) disegnaClone(); suono("paper");
   }
   document.addEventListener("pointerup", lasciaClone); document.addEventListener("pointercancel", lasciaClone);
   document.addEventListener("dblclick", function(e){
     if(!ed) return; var m = e.target.closest && e.target.closest(".am-ed2 .am-rm"); if(!m) return;
     var k = m.parentElement.getAttribute("data-k"), d = m.getAttribute("data-d"), L = ed.L;
+    /* il doppio clic arriva dopo due clic che non hanno cambiato niente: ricordo lo stato di prima */
+    ricorda();
     if(d === "e" || d === "se"){ var def = DEF_W[k] === "f" ? N : N / 2; delete L.s[k]; L.w[k] = DEF_W[k]; L.p[k].s = def; L.p[k].c = Math.min(L.p[k].c, N + 1 - def); }
     if(d === "s" || d === "se"){ delete L.h[k]; ed.auto[k] = true; }   /* «auto» scelto apposta: resta alto quanto il contenuto */
     disegnaClone(); suono("paper");
@@ -951,7 +971,8 @@
       { el: q(".am-rm-se"), t: "⤡ Tutte e due insieme", x: "Il <b>pallino nell'angolo</b> cambia larghezza e altezza insieme, in diagonale.", g: "xy" },
       { el: q(".am-rm-et"), t: "La misura", x: "Qui leggi la grandezza del riquadro: <b>larghezza × altezza</b> in quadretti. «≈ auto» vuol dire alto quanto il suo contenuto (nella copia è una stima). <br>Un <b>doppio clic</b> su una maniglia rimette quella misura com'era.", g: "" },
       { el: function(){ return document.querySelector(".am-ed2 .am-z"); }, t: "🔍 Vedere tutta la copia", x: "Con <b>🔍−</b> la copia si rimpicciolisce, così la vedi quasi tutta; con <b>🔍+</b> torna grande.", g: "tap" },
-      { el: function(){ return document.querySelector('.am-ed2 [data-r="reset"]'); }, t: "↺ Originale e Annulla", x: "<b>↺ Originale</b> rimette la copia come la scheda di partenza. <b>Annulla</b> (o il tasto Esc) chiude senza cambiare niente.", g: "" },
+      { el: function(){ return document.querySelector('.am-ed2 [data-r="undo"]'); }, t: "↶ Tornare indietro", x: "Hai sbagliato una mossa? <b>↶ Indietro</b> (o Ctrl+Z) la annulla, una alla volta, fino all'inizio. <b>↷</b> (o Ctrl+Y) la rifà.", g: "tap" },
+      { el: function(){ return document.querySelector('.am-ed2 [data-r="reset"]'); }, t: "↺ Originale ed Esci", x: "<b>↺ Originale</b> rimette la copia come la scheda di partenza (si può annullare con ↶). <b>✕ Esci senza salvare</b> (o il tasto Esc) chiude senza cambiare niente.", g: "" },
       { el: function(){ return document.querySelector('.am-ed2 [data-r="ok"]'); }, t: "💾 Salva impostazioni", x: "Quando ti piace, premi <b>💾 Salva impostazioni</b>: la scheda vera copia la disposizione e la salva sulla tua scheda (e online, se il salvataggio è collegato).<br>Il tutorial lo ritrovi da <b>🎓</b> nella barra in basso.", g: "tap" }
     ];
     if(unaColonna()) passi.splice(2, 1);
