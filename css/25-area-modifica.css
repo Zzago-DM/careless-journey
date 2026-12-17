@@ -241,3 +241,12 @@ html.am-ed2-on{overflow:hidden}
 .am-ed2-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100vw - 20px)}
 .am-ed2-salvo{padding:.4rem .8rem;color:#f0d68a}
 @media(max-width:640px){.am-ed2-area{padding:16px 10px 140px}.am-t2-n{font-size:.78rem}}
+/* alone luminoso: dove andrà il riquadro che stai spostando (17/12/2026) */
+.am-alone{position:absolute;box-sizing:border-box;border-radius:8px;border:2px solid rgba(240,214,138,.95);background:rgba(226,194,106,.14);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 22px rgba(240,214,138,.55),inset 0 0 18px rgba(240,214,138,.25);pointer-events:none;z-index:1;
+  transition:left .12s ease-out,top .12s ease-out,width .12s ease-out,height .12s ease-out;animation:amAlone 1.6s ease-in-out infinite}
+.am-alone[hidden]{display:none}
+@keyframes amAlone{0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 14px rgba(240,214,138,.4),inset 0 0 12px rgba(240,214,138,.18)}50%{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 28px rgba(240,214,138,.7),inset 0 0 22px rgba(240,214,138,.32)}}
+.am-t2{transition:left .18s cubic-bezier(.2,.8,.3,1),top .18s cubic-bezier(.2,.8,.3,1),width .12s ease,height .12s ease}
+.am-t2.now{z-index:5;opacity:.85}
+@media(prefers-reduced-motion:reduce){.am-alone{animation:none}.am-t2,.am-alone{transition:none}}

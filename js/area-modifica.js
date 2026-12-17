@@ -827,16 +827,24 @@
     if(!ed.uno && sp !== w0) n = Math.max(2, Math.round(n * Math.sqrt(w0 / sp)));
     return n;
   }
-  function disegnaClone(primo){
-    var L = ed.L, U = ed.U, gap = ed.gap, sky = [], i, alto = 0;
+  /* dove va ogni rettangolo, solo coi numeri (nessuna misura sulla pagina): ognuno il più in alto possibile nelle sue colonne */
+  function impila(ordine, salta){
+    var L = ed.L, sky = [], i, pos = {}, alto = 0;
     for(i = 0; i < N; i++) sky.push(0);
-    ed.tela.style.width = ed.W + "px"; ed.tela.style.setProperty("--am-q", U + "px");
-    L.o.forEach(function(k){
-      if(!ed.vis[k]) return;
+    ordine.forEach(function(k){
+      if(!ed.vis[k] || k === salta) return;
       var q = L.p[k], c = ed.uno ? 1 : q.c, sp = ed.uno ? N : q.s, n = altezzaQ(k), y = 0;
       for(i = c - 1; i < c - 1 + sp; i++) y = Math.max(y, sky[i]);
       for(i = c - 1; i < c - 1 + sp; i++) sky[i] = y + n;
-      alto = Math.max(alto, y + n);
+      pos[k] = { c: c, sp: sp, n: n, y: y }; alto = Math.max(alto, y + n);
+    });
+    return { pos: pos, alto: alto };
+  }
+  function disegnaClone(primo){
+    var L = ed.L, U = ed.U, gap = ed.gap, P = impila(L.o), mv = ct && ct.d === "mv" ? ct.k : "";
+    ed.tela.style.width = ed.W + "px"; ed.tela.style.setProperty("--am-q", U + "px");
+    L.o.forEach(function(k){
+      var p = P.pos[k]; if(!p) return;
       var f = ed.tela.querySelector('.am-rf[data-k="' + k + '"]');
       if(!f){
         f = document.createElement("div"); f.className = "am-rf am-t2"; f.setAttribute("data-k", k);
@@ -844,14 +852,24 @@
           + '<span class="am-rm am-rm-e" data-d="e" title="Larghezza"></span><span class="am-rm am-rm-s" data-d="s" title="Altezza"></span><span class="am-rm am-rm-se" data-d="se" title="Larghezza e altezza"></span><span class="am-rm-et"></span>';
         ed.tela.appendChild(f);
       }
-      f.style.left = (ed.uno ? 0 : (c - 1) * U) + "px"; f.style.top = (y * U) + "px";
-      f.style.width = (ed.uno ? ed.W : sp * U - gap) + "px"; f.style.height = Math.max(24, n * U - gap) + "px";
+      var x = ed.uno ? 0 : (p.c - 1) * U, y = p.y * U, w = ed.uno ? ed.W : p.sp * U - gap, h = Math.max(24, p.n * U - gap);
+      if(k === mv){
+        /* quello che stai spostando segue il puntatore; l'alone luminoso mostra dove andrà, grande com'è adesso */
+        var g = ed.alone || (ed.alone = ed.tela.appendChild(Object.assign(document.createElement("div"), { className: "am-alone" })));
+        g.hidden = false; g.style.left = x + "px"; g.style.top = y + "px"; g.style.width = w + "px"; g.style.height = h + "px";
+        f.style.width = w + "px"; f.style.height = h + "px";
+      } else {
+        f.style.left = x + "px"; f.style.top = y + "px"; f.style.width = w + "px"; f.style.height = h + "px";
+      }
       f.classList.toggle("now", !!(ct && ct.k === k)); f.classList.toggle("auto", !L.h[k]);
-      f.querySelector(".am-rm-et").textContent = (ed.uno ? "" : sp + " × ") + (L.h[k] ? L.h[k] : "≈" + n + " auto");
-      f._y = y;
+      f.querySelector(".am-rm-et").textContent = (ed.uno ? "" : p.sp + " × ") + (L.h[k] ? L.h[k] : "≈" + p.n + " auto");
+      f._y = p.y;
     });
-    ed.tela.style.height = (alto * U + 80) + "px";
-    zoomClone();
+    if(!mv && ed.alone) ed.alone.hidden = true;
+    /* durante lo spostamento la tela non si accorcia (niente salti dello scorrimento) */
+    var hh = P.alto * U + 80; if(ct) hh = Math.max(hh, parseFloat(ed.tela.style.height) || 0);
+    ed.tela.style.height = hh + "px";
+    if(primo) zoomClone();
   }
   function zoomClone(){
     if(!ed) return;
@@ -899,13 +917,14 @@
     var L = ed.L, k = ct.k, z = ed.z, Us = ed.U * z, dx = e.clientX - ct.x0, dy = e.clientY - ct.y0;
     if(ct.d === "mv"){
       var tr = ed.tela.getBoundingClientRect(), q = L.p[k];
-      if(!ed.uno) q.c = Math.max(1, Math.min(N + 1 - q.s, Math.round((e.clientX - ct.gx - tr.left) / Us) + 1));
-      var cima = (e.clientY - ct.gy - tr.top) / Us, resto = L.o.filter(function(x){ return x !== k; }), i = 0;
-      for(; i < resto.length; i++){ var g = ed.tela.querySelector('.am-rf[data-k="' + resto[i] + '"]'); if(g && g._y > cima + .3) break; }
-      resto.splice(i, 0, k); L.o = resto;
-      disegnaClone();
-      var r = ct.f.getBoundingClientRect();
-      ct.f.style.transform = "translate(" + ((e.clientX - ct.gx - r.left) / z) + "px," + ((e.clientY - ct.gy - r.top) / z) + "px)";
+      /* il rettangolo segue il puntatore senza animazioni */
+      ct.f.style.left = ((e.clientX - ct.gx - tr.left) / z) + "px"; ct.f.style.top = ((e.clientY - ct.gy - tr.top) / z) + "px";
+      var nc = ed.uno ? 1 : Math.max(1, Math.min(N + 1 - q.s, Math.round((e.clientX - ct.gx - tr.left) / Us) + 1));
+      /* il posto nell'ordine si calcola sugli ALTRI rettangoli (senza quello che sposti): così non oscilla */
+      var cima = (e.clientY - ct.gy - tr.top) / Us, resto = L.o.filter(function(x){ return x !== k; }), Pa = impila(resto), i = 0;
+      for(; i < resto.length; i++){ var pa = Pa.pos[resto[i]]; if(!pa) continue; var tocca = ed.uno || (pa.c < nc + q.s && nc < pa.c + pa.sp); if(pa.y > cima + .5 && (tocca || pa.y > cima + 2)) break; }
+      resto.splice(i, 0, k);
+      if(resto.join() !== L.o.join() || nc !== q.c){ L.o = resto; q.c = nc; disegnaClone(); }
       scorriArea(e.clientY);
       return;
     }
@@ -917,6 +936,7 @@
   function lasciaClone(e){
     if(!ct || (e && e.pointerId !== ct.id)) return;
     ct.f.style.transform = ""; ct.f.classList.remove("now"); ct = null;
+    if(ed && ed.alone) ed.alone.hidden = true;
     if(ed && ed.prova && ed.prova !== istantanea()){ ed.storia.push(ed.prova); if(ed.storia.length > 80) ed.storia.shift(); ed.avanti = []; tastiStoria(); }
     if(ed) ed.prova = null;
     document.documentElement.classList.remove("am-rid-drag", "am-rid-mv"); if(ed) disegnaClone(); suono("paper");
