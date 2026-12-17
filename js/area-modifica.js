@@ -188,7 +188,10 @@
     });
     impacca(w, L);
   }
-  function applica(){ var w = wrap(); if(!w) return; leggiOriginali(); var L = carica(chi()); applicaA(w, L); osserva(w, L); }
+  /* 17/12/2026: sul sito completo la scheda resta com'è stata pensata (non si modifica); la si sistema solo dal sito della scheda */
+  var SCHEDA = !!window.TCJ_PAGINA_SCHEDA;
+  if(SCHEDA) document.documentElement.classList.add("am-scheda");
+  function applica(){ var w = wrap(); if(!w) return; leggiOriginali(); var L = SCHEDA ? carica(chi()) : originale(); applicaA(w, L); osserva(w, L); }
   window.amApplica = applica;
 
   /* i riquadri chiusi si aprono e chiudono col tocco sul titolo (solo per questa visita: la disposizione non cambia) */
@@ -747,11 +750,175 @@
     if(d === "s" || d === "se") delete L.h[k];
     applicaA(wrap(), L); zoom(); suono("paper");
   });
+  /* ================= ✥ Componi (17/12/2026, sera): si sistema una COPIA semplificata della scheda ================= */
+  /* Per non far fatica al sito, mentre si sistema non si tocca la scheda vera: si apre una schermata con una copia leggera
+     (un rettangolo per ogni riquadro, con nome e misura, sulla griglia di quadretti). Si spostano e ridimensionano quelli;
+     con «💾 Salva impostazioni» la scheda vera copia la disposizione della copia, una volta sola. */
+  var ed = null;   /* { k, L, prima, nat: {k: quadretti auto}, w0: {k: larghezza misurata}, U, gap, z } */
+  function apriClone(){
+    var w = wrap(); if(!w || !chi() || ed) return;
+    leggiOriginali();
+    var L = carica(chi()), prima = copia(L), uno = unaColonna();
+    /* misure dalla scheda vera, una volta sola */
+    var U = uno ? 38 : passo(w), gap = gapDi(w), nat = {}, w0 = {}, vis = {};
+    KEYS.forEach(function(k){
+      var c = w.querySelector('[data-pz="' + k + '"]');
+      vis[k] = !!c;   /* anche i riquadri nascosti in questo momento (pagine da telefono, modalità combattimento) */
+      if(!c || !c.offsetParent){ if(c){ nat[k] = 6; w0[k] = spanDi(L, k); } return; }
+      var hs = c.style.height, mh = c.style.maxHeight, mn = c.style.minHeight; c.style.height = ""; c.style.maxHeight = ""; c.style.minHeight = "";
+      nat[k] = Math.max(1, Math.ceil((c.offsetHeight + gap) / U)); w0[k] = Math.max(1, Math.round((c.offsetWidth + gap) / U));
+      c.style.height = hs; c.style.maxHeight = mh; c.style.minHeight = mn;
+    });
+    if(!L.p){
+      /* la posizione libera parte da quella che si vede adesso */
+      var wr = w.getBoundingClientRect(), pos = {};
+      KEYS.forEach(function(k){
+        var c = w.querySelector('[data-pz="' + k + '"]'), sp = spanDi(L, k), r = c && c.offsetParent ? c.getBoundingClientRect() : null;
+        pos[k] = { c: Math.max(1, Math.min(N + 1 - sp, r ? Math.round((r.left - wr.left) / U) + 1 : 1)), top: r ? r.top : 1e9, left: r ? r.left : 0 };
+      });
+      L.p = {}; KEYS.forEach(function(k){ var sp = spanDi(L, k); L.p[k] = { c: uno ? 1 : pos[k].c, s: sp }; L.s[k] = sp; });
+      L.o = L.o.slice().sort(function(a, b){ return (pos[a].top - pos[b].top) || (pos[a].left - pos[b].left); });
+    }
+    ed = { auto: {}, k: chi(), L: L, prima: prima, nat: nat, w0: w0, vis: vis, U: U, gap: gap, uno: uno, W: uno ? w.clientWidth : N * U - gap };
+    var ov = document.createElement("div"); ov.className = "am-ed2"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Componi la scheda");
+    ov.innerHTML = '<div class="am-ed2-top"><b>✥ Componi la scheda</b><span>Sposta e ridimensiona i rettangoli: la scheda vera cambia quando salvi.</span></div>'
+      + '<div class="am-ed2-area"><div class="am-ed2-tela"></div></div>'
+      + '<div class="am-rbar am-ed2-bar" role="toolbar" aria-label="Componi la scheda">'
+      + '<span class="am-z"><button type="button" class="bk-btn" data-r="z-" aria-label="Rimpicciolisci">🔍−</button><span class="am-z-et">100%</span><button type="button" class="bk-btn" data-r="z+" aria-label="Ingrandisci">🔍+</button></span><span class="am-sp"></span>'
+      + '<button type="button" class="bk-btn" data-r="tut" title="Tutorial" aria-label="Tutorial">🎓</button><button type="button" class="bk-btn" data-r="reset">↺ Originale</button><button type="button" class="bk-btn" data-r="annulla">Annulla</button><button type="button" class="bk-btn am-prim" data-r="ok">💾 Salva impostazioni</button></div>';
+    document.body.appendChild(ov); document.documentElement.classList.add("am-ed2-on");
+    ed.ov = ov; ed.tela = ov.querySelector(".am-ed2-tela"); ed.area = ov.querySelector(".am-ed2-area");
+    /* zoom di partenza: la copia entra in larghezza */
+    var spazio = ed.area.clientWidth - 40; zi = 2; while(zi < ZOOM.length - 1 && ed.W * ZOOM[zi] > spazio) zi++;   /* si parte dal 70% (o meno, se serve per farla entrare) */
+    disegnaClone(true); zoomClone();
+    ov.addEventListener("click", function(e){
+      var t = e.target.closest("[data-r]"); if(!t) return; var a = t.getAttribute("data-r");
+      if(a === "ok") chiudiClone(true); else if(a === "annulla") chiudiClone(false);
+      else if(a === "tut"){ if(!tut) tutorial(); }
+      else if(a === "z-" || a === "z+"){ zi = Math.max(0, Math.min(ZOOM.length - 1, zi + (a === "z-" ? 1 : -1))); zoomClone(); suono("paper"); }
+      else { var o = originale(); KEYS.forEach(function(k){ o.x[k] = ed.L.x[k]; o.a[k] = ed.L.a[k]; }); o.p = {}; var cx = {}; KEYS.forEach(function(k){ var sp = spanDi(o, k); o.p[k] = { c: 1, s: sp }; o.s[k] = sp; });
+        /* come all'inizio: le mezze righe una accanto all'altra */
+        var col = 1; o.o.forEach(function(k){ var sp = o.p[k].s; if(col + sp - 1 > N) col = 1; o.p[k].c = ed.uno ? 1 : col; col += sp; if(col > N) col = 1; });
+        ed.L = o; disegnaClone(); suono("paper"); }
+    });
+    suono("paper");
+    setTimeout(chiediTutorial, 300);
+  }
+  /* altezza in quadretti di un rettangolo: quella scelta, o una stima di quella del contenuto */
+  function altezzaQ(k){
+    var L = ed.L; if(L.x[k]) return 1;
+    if(L.h[k]) return L.h[k];
+    var n = ed.nat[k] || 4, sp = ed.uno ? N : L.p[k].s, w0 = ed.w0[k] || sp;
+    if(!ed.uno && sp !== w0) n = Math.max(2, Math.round(n * Math.sqrt(w0 / sp)));
+    return n;
+  }
+  function disegnaClone(primo){
+    var L = ed.L, U = ed.U, gap = ed.gap, sky = [], i, alto = 0;
+    for(i = 0; i < N; i++) sky.push(0);
+    ed.tela.style.width = ed.W + "px"; ed.tela.style.setProperty("--am-q", U + "px");
+    L.o.forEach(function(k){
+      if(!ed.vis[k]) return;
+      var q = L.p[k], c = ed.uno ? 1 : q.c, sp = ed.uno ? N : q.s, n = altezzaQ(k), y = 0;
+      for(i = c - 1; i < c - 1 + sp; i++) y = Math.max(y, sky[i]);
+      for(i = c - 1; i < c - 1 + sp; i++) sky[i] = y + n;
+      alto = Math.max(alto, y + n);
+      var f = ed.tela.querySelector('.am-rf[data-k="' + k + '"]');
+      if(!f){
+        f = document.createElement("div"); f.className = "am-rf am-t2"; f.setAttribute("data-k", k);
+        f.innerHTML = '<div class="am-t2-n"><span>' + INFO[k][1] + '</span> ' + esc(INFO[k][2]) + '</div><span class="am-rm am-rm-mv" data-d="mv" title="Trascina per spostare">✥</span>'
+          + '<span class="am-rm am-rm-e" data-d="e" title="Larghezza"></span><span class="am-rm am-rm-s" data-d="s" title="Altezza"></span><span class="am-rm am-rm-se" data-d="se" title="Larghezza e altezza"></span><span class="am-rm-et"></span>';
+        ed.tela.appendChild(f);
+      }
+      f.style.left = (ed.uno ? 0 : (c - 1) * U) + "px"; f.style.top = (y * U) + "px";
+      f.style.width = (ed.uno ? ed.W : sp * U - gap) + "px"; f.style.height = Math.max(24, n * U - gap) + "px";
+      f.classList.toggle("now", !!(ct && ct.k === k)); f.classList.toggle("auto", !L.h[k]);
+      f.querySelector(".am-rm-et").textContent = (ed.uno ? "" : sp + " × ") + (L.h[k] ? L.h[k] : "≈" + n + " auto");
+      f._y = y;
+    });
+    ed.tela.style.height = (alto * U + 80) + "px";
+    zoomClone();
+  }
+  function zoomClone(){
+    if(!ed) return;
+    var z = ed.uno ? 1 : ZOOM[zi];
+    ed.z = z; ed.tela.style.zoom = String(z);   /* zoom vero: la copia occupa davvero meno spazio */
+    ed.tela.style.setProperty("--am-lw", (1 / z).toFixed(2) + "px");
+    var et = ed.ov.querySelector(".am-z-et"); if(et) et.textContent = Math.round(z * 100) + "%";
+  }
+  function chiudiClone(salva){
+    if(!ed) return;
+    var k = ed.k, L = ed.L, cambiato = !uguale(L, ed.prima);
+    if(tut){ tut.remove(); tut = null; }
+    /* 17/12/2026: la scheda vera prende ESATTAMENTE le misure della copia: anche le sezioni «auto» restano alte come le
+       vedi; se il contenuto è più lungo, dentro si scende con la rotella e la barra laterale */
+    if(salva){ KEYS.forEach(function(x){ if(ed.vis[x] && !L.x[x] && !L.h[x] && !ed.auto[x]) L.h[x] = altezzaQ(x); }); cambiato = !uguale(L, ed.prima); }
+    if(salva && cambiato){
+      ed.ov.querySelector(".am-ed2-bar").innerHTML = '<span class="am-ed2-salvo">💾 Salvo le impostazioni e sistemo la scheda…</span>';
+      setTimeout(function(){
+        scrivi(k, L); applica(); salvaOnline(k); suono("on");
+        if(ed){ ed.ov.remove(); ed = null; } document.documentElement.classList.remove("am-ed2-on");
+        try { document.dispatchEvent(new CustomEvent("tcj-am-fine")); } catch(e){}
+      }, 60);
+      return;
+    }
+    ed.ov.remove(); ed = null; document.documentElement.classList.remove("am-ed2-on");
+    try { document.dispatchEvent(new CustomEvent("tcj-am-fine")); } catch(e){}
+  }
+  /* trascinamento nella copia: solo numeri e rettangoli, niente scheda vera */
+  var ct = null;
+  document.addEventListener("pointerdown", function(e){
+    if(!ed) return;
+    var m = e.target.closest && e.target.closest(".am-ed2 .am-rm"); var f = m ? m.parentElement : (e.target.closest && e.target.closest(".am-ed2 .am-t2"));
+    if(!f) return; if(e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    var k = f.getAttribute("data-k"), r = f.getBoundingClientRect();
+    ct = { f: f, k: k, d: m ? m.getAttribute("data-d") : "mv", id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, gx: e.clientX - r.left, gy: e.clientY - r.top, nat: altezzaQ(k) };
+    if(ed.L.h[k]){ var hh = ed.L.h[k]; delete ed.L.h[k]; ct.nat = altezzaQ(k); ed.L.h[k] = hh; }
+    try { (m || f).setPointerCapture(e.pointerId); } catch(_){}
+    document.documentElement.classList.add("am-rid-drag"); if(ct.d === "mv") document.documentElement.classList.add("am-rid-mv");
+    f.classList.add("now");
+  });
+  document.addEventListener("pointermove", function(e){
+    if(!ct || e.pointerId !== ct.id || !ed) return; e.preventDefault();
+    var L = ed.L, k = ct.k, z = ed.z, Us = ed.U * z, dx = e.clientX - ct.x0, dy = e.clientY - ct.y0;
+    if(ct.d === "mv"){
+      var tr = ed.tela.getBoundingClientRect(), q = L.p[k];
+      if(!ed.uno) q.c = Math.max(1, Math.min(N + 1 - q.s, Math.round((e.clientX - ct.gx - tr.left) / Us) + 1));
+      var cima = (e.clientY - ct.gy - tr.top) / Us, resto = L.o.filter(function(x){ return x !== k; }), i = 0;
+      for(; i < resto.length; i++){ var g = ed.tela.querySelector('.am-rf[data-k="' + resto[i] + '"]'); if(g && g._y > cima + .3) break; }
+      resto.splice(i, 0, k); L.o = resto;
+      disegnaClone();
+      var r = ct.f.getBoundingClientRect();
+      ct.f.style.transform = "translate(" + ((e.clientX - ct.gx - r.left) / z) + "px," + ((e.clientY - ct.gy - r.top) / z) + "px)";
+      scorriArea(e.clientY);
+      return;
+    }
+    if(ct.d !== "s" && !ed.uno){ var sp = Math.max(SP_MIN, Math.min(N, Math.round((ct.w0 + dx + ed.gap * z) / Us))); L.p[k].s = sp; L.p[k].c = Math.min(L.p[k].c, N + 1 - sp); L.s[k] = sp; }
+    if(ct.d !== "e"){ var hq = Math.max(H_MIN, Math.min(H_MAX, Math.round((ct.h0 + dy + ed.gap * z) / Us))); delete ed.auto[k]; if(hq === ct.nat) delete L.h[k]; else { L.h[k] = hq; L.x[k] = false; } }
+    disegnaClone();
+  }, { passive: false });
+  function scorriArea(y){ var a = ed.area, r = a.getBoundingClientRect(); if(y < r.top + 60) a.scrollTop -= 14; else if(y > r.bottom - 60) a.scrollTop += 14; }
+  function lasciaClone(e){
+    if(!ct || (e && e.pointerId !== ct.id)) return;
+    ct.f.style.transform = ""; ct.f.classList.remove("now"); ct = null;
+    document.documentElement.classList.remove("am-rid-drag", "am-rid-mv"); if(ed) disegnaClone(); suono("paper");
+  }
+  document.addEventListener("pointerup", lasciaClone); document.addEventListener("pointercancel", lasciaClone);
+  document.addEventListener("dblclick", function(e){
+    if(!ed) return; var m = e.target.closest && e.target.closest(".am-ed2 .am-rm"); if(!m) return;
+    var k = m.parentElement.getAttribute("data-k"), d = m.getAttribute("data-d"), L = ed.L;
+    if(d === "e" || d === "se"){ var def = DEF_W[k] === "f" ? N : N / 2; delete L.s[k]; L.w[k] = DEF_W[k]; L.p[k].s = def; L.p[k].c = Math.min(L.p[k].c, N + 1 - def); }
+    if(d === "s" || d === "se"){ delete L.h[k]; ed.auto[k] = true; }   /* «auto» scelto apposta: resta alto quanto il contenuto */
+    disegnaClone(); suono("paper");
+  });
+  /* «✥ Componi» (sito della scheda) e «⤡ Sistema» aprono la copia; sul sito completo non si modifica */
+  window.amRidimensiona = function(){ if(!SCHEDA) return; if(ed) chiudiClone(true); else apriClone(); };
+  window.amSistemaAttivo = function(){ return !!ed; };
   /* ================= 🎓 Tutorial (17/12/2026) ================= */
   /* A ogni «⤡ Sistema» / «✥ Componi» un piccolo pop-up chiede se si vuole il tutorial (si può dire «non chiederlo più»).
      Il tutorial illumina un pezzo alla volta sulla scheda vera e una manina mostra il gesto da fare. */
   function chiediTutorial(){
-    if(!rid) return;
+    if(!ed) return;
     try { if(localStorage.getItem("tcj-am-tut") === "mai") return; } catch(e){}
     var d = document.createElement("div"); d.className = "am-tq"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
     d.innerHTML = '<div class="am-tq-box"><div class="am-tq-t">🎓 Vuoi il tutorial?</div><p>Ti mostro in un minuto come si sistema adesso la scheda: spostare i riquadri, cambiarne la grandezza, i quadretti e lo zoom.</p>'
@@ -765,27 +932,27 @@
     });
     setTimeout(function(){ var b = d.querySelector('[data-t="si"]'); if(b) b.focus(); }, 50);
   }
-  window.amTutorial = function(){ if(!rid) window.amRidimensiona(); setTimeout(tutorial, 400); };
+  window.amTutorial = function(){ if(!ed) window.amRidimensiona(); setTimeout(tutorial, 400); };
   var tut = null;
   function primoRiquadro(){
-    var fs = [].slice.call(document.querySelectorAll(".am-rlayer .am-rf:not([hidden])"));
+    var fs = [].slice.call(document.querySelectorAll(".am-ed2 .am-rf"));
     fs.sort(function(a, b){ var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return (Math.abs(ra.top - 140) - Math.abs(rb.top - 140)); });
     return fs.filter(function(f){ var r = f.getBoundingClientRect(); return r.top > 60 && r.top < innerHeight - 200 && r.width > 120; })[0] || fs[0];
   }
   function tutorial(){
-    if(!rid) return;
+    if(!ed) return;
     var f0 = primoRiquadro(), nome = f0 ? INFO[f0.getAttribute("data-k")][2] : "un riquadro";
     var q = function(sel){ return function(){ var f = primoRiquadro(); return f ? f.querySelector(sel) : null; }; };
     var passi = [
-      { el: function(){ return wrap(); }, t: "La scheda è fatta di quadretti", x: "Mentre la sistemi, sullo sfondo vedi una griglia: la scheda è larga <b>24 quadretti</b> e alta quanti ne servono. Ogni riquadro occupa quadretti interi, così i bordi si allineano sempre.", g: "" },
+      { el: function(){ return document.querySelector(".am-ed2-tela"); }, t: "Una copia leggera della scheda", x: "Qui non tocchi la scheda vera: ogni rettangolo è una sua sezione, con nome e misura. Sistemi la copia, poi con <b>💾 Salva impostazioni</b> la scheda vera prende la stessa disposizione.<br>Sullo sfondo i <b>quadretti</b>: la scheda è larga <b>24 quadretti</b> e alta quanti ne servono.", g: "" },
       { el: q(".am-rm-mv"), t: "✥ Spostare un riquadro", x: "Tieni premuta la maniglia <b>✥</b> in alto a sinistra e trascina il riquadro dove vuoi. Gli altri si spostano per fargli posto. Puoi anche mettere due riquadri uno sotto l'altro accanto a uno più alto.", g: "xy" },
       { el: q(".am-rm-e"), t: "↔ Larghezza", x: "Trascina il <b>bordo destro</b> per allargare o stringere il riquadro, a scatti di un quadretto. Mezza scheda sono 12 quadretti, tutta la scheda 24.", g: "x" },
       { el: q(".am-rm-s"), t: "↕ Altezza", x: "Trascina il <b>bordo in basso</b> per allungarlo o accorciarlo. Se lo fai più basso del contenuto, dentro si scorre con la rotella del mouse o col dito. Se lo porti all'altezza del contenuto torna «auto».", g: "y" },
       { el: q(".am-rm-se"), t: "⤡ Tutte e due insieme", x: "Il <b>pallino nell'angolo</b> cambia larghezza e altezza insieme, in diagonale.", g: "xy" },
-      { el: q(".am-rm-et"), t: "La misura", x: "Qui leggi la grandezza del riquadro: <b>larghezza × altezza</b> in quadretti («auto» = alto quanto il suo contenuto). <br>Un <b>doppio clic</b> su una maniglia rimette quella misura com'era.", g: "" },
-      { el: function(){ return document.querySelector("#am-rbar .am-z"); }, t: "🔍 Vedere tutta la scheda", x: "Con <b>🔍−</b> la scheda si rimpicciolisce, così la vedi quasi tutta mentre la sistemi; con <b>🔍+</b> torna grande. Lo zoom vale solo mentre modifichi.", g: "tap" },
-      { el: function(){ return document.querySelector('#am-rbar [data-r="reset"]'); }, t: "↺ Originale e Annulla", x: "<b>↺ Originale</b> rimette tutta la scheda come all'inizio. <b>Annulla</b> (o il tasto Esc) esce senza salvare quello che hai cambiato adesso.", g: "" },
-      { el: function(){ return document.querySelector('#am-rbar [data-r="ok"]'); }, t: "✓ Fatto", x: "Premi <b>✓ Fatto</b> per salvare: la disposizione resta sulla tua scheda e, se il tuo salvataggio online è collegato, ti segue anche sugli altri dispositivi.<br>Il tutorial lo ritrovi quando vuoi da <b>🎓</b> nella barra in basso.", g: "tap" }
+      { el: q(".am-rm-et"), t: "La misura", x: "Qui leggi la grandezza del riquadro: <b>larghezza × altezza</b> in quadretti. «≈ auto» vuol dire alto quanto il suo contenuto (nella copia è una stima). <br>Un <b>doppio clic</b> su una maniglia rimette quella misura com'era.", g: "" },
+      { el: function(){ return document.querySelector(".am-ed2 .am-z"); }, t: "🔍 Vedere tutta la copia", x: "Con <b>🔍−</b> la copia si rimpicciolisce, così la vedi quasi tutta; con <b>🔍+</b> torna grande.", g: "tap" },
+      { el: function(){ return document.querySelector('.am-ed2 [data-r="reset"]'); }, t: "↺ Originale e Annulla", x: "<b>↺ Originale</b> rimette la copia come la scheda di partenza. <b>Annulla</b> (o il tasto Esc) chiude senza cambiare niente.", g: "" },
+      { el: function(){ return document.querySelector('.am-ed2 [data-r="ok"]'); }, t: "💾 Salva impostazioni", x: "Quando ti piace, premi <b>💾 Salva impostazioni</b>: la scheda vera copia la disposizione e la salva sulla tua scheda (e online, se il salvataggio è collegato).<br>Il tutorial lo ritrovi da <b>🎓</b> nella barra in basso.", g: "tap" }
     ];
     if(unaColonna()) passi.splice(2, 1);
     var i = 0, ov = document.createElement("div"); ov.className = "am-tut";
@@ -828,10 +995,11 @@
     mostra(); setTimeout(function(){ ov.querySelector('[data-u="av"]').focus(); }, 80);
   }
 
-  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && rid && !rt && !tut) fineRid(false); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !tut){ if(ed && !ct) chiudiClone(false); else if(rid && !rt) fineRid(false); } });
   window.addEventListener("resize", function(){ clearTimeout(window._amRs); window._amRs = setTimeout(function(){ if(rid){ applicaA(wrap(), rid.L); zoom(); } else applica(); }, 150); });
   /* il tasto «⤡ Sistema» accanto a «✎ Modifica area» */
   function tasto(){
+    if(!SCHEDA) return;
     var am = document.getElementById("am-btn"); if(!am || document.getElementById("am-rbtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn am-rbtn"; b.id = "am-rbtn"; b.textContent = "⤡ Sistema";
     b.title = "Sposta i riquadri e trascina i loro bordi per cambiarne la grandezza";
