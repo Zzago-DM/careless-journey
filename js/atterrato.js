@@ -4,7 +4,7 @@
    - la scheda si blocca finché non si rialza: può solo
        🎲 «Tira per rialzarti»: 1D20 puro, CD 7 → 13 → 15 → 19 (sale a ogni tentativo, anche riuscito). Riesce: torna con 1D6 PV. Fallisce: resta a terra.
           Al 3° tiro fallito nello stesso scontro sviene: non può più rialzarsi da solo, lo rialza solo un compagno (Manuale, cap. 14).
-          Costa l'azione principale. Nello stesso scontro la CD non riparte: continua da dove era arrivata.
+          Costa l'azione. Nello stesso scontro la CD non riparte: continua da dove era arrivata.
        ✚ «Rianima»: se il tiro l'ha fatto col bot di Telegram, o se un compagno lo ha rianimato (1D6 PV, o di più con Medico):
           scrive i PV con cui torna (o li tira qui con 1D6).
    - il tiro va nel quadro del Gruppo e su Telegram come tutti gli altri. */
@@ -38,7 +38,7 @@
       + (svenuto ? '<div class="ko-cd ko-sv">😵 <b>Svenuto</b><small>3 tiri falliti in questo scontro: non puoi più rialzarti da solo, ti rialza solo un compagno</small></div>'
                  : '<div class="ko-cd">Prossimo tentativo: <b>CD ' + cdOra() + '</b><small>' + (s.n ? "tiri falliti: " + s.n + " su 3" : (s.t ? "tentativo n° " + (s.t + 1) : "primo tentativo")) + ' · 7 → 13 → 15 → 19</small></div>')
       + (msg ? '<div class="ko-msg">' + msg + '</div>' : "")
-      + (svenuto ? "" : '<div class="ko-az"><button type="button" class="ko-tira">🎲 Tira per rialzarti <small>1D20 puro · costa l\'azione principale</small></button></div>')
+      + (svenuto ? "" : '<div class="ko-az"><button type="button" class="ko-tira">🎲 Tira per rialzarti <small>1D20 puro · costa l\'azione</small></button></div>')
       + '<div class="ko-ri"><span>' + (svenuto ? "Quando un compagno ti rianima:" : "Hai tirato col bot di Telegram o ti ha rianimato un compagno?") + '</span>'
       + '<span class="ko-ri-r"><input type="text" inputmode="numeric" maxlength="3" placeholder="PV" aria-label="PV con cui torni"><button type="button" class="ko-d6" title="Tira 1D6 qui">🎲 1D6</button><button type="button" class="ko-riani">✚ Rianima</button></span></div></div>';
     wrap.classList.add("ko-bloccata"); wrap.setAttribute("inert", "");

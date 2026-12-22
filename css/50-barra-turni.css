@@ -135,3 +135,17 @@ html.tcj-solo-turni .gp.pos-alto{top:40px}
 .gp-rz-e::after,.gp-rz-w::after{left:5px;top:50%;width:4px;height:34px;transform:translateY(-50%)}
 .gp-rz-s::after,.gp-rz-n::after{top:5px;left:50%;height:4px;width:34px;transform:translateX(-50%)}
 html.gp-trascino,html.gp-trascino *{user-select:none!important;-webkit-user-select:none!important}
+
+/* azioni del turno: pallino arancione (secondaria), tratto verde (azione), freccina per dividerla (22/12) */
+.gaz{display:flex;align-items:flex-start;justify-content:center;gap:2px;line-height:0}
+.gaz button{margin:0;padding:4px;border:0;background:none;box-shadow:none;min-width:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gaz i{display:block;height:24px;border-radius:12px;transition:background .2s,box-shadow .2s}
+.gaz-p i{width:24px;background:#f28a2c;box-shadow:0 0 7px rgba(242,138,44,.5)}
+.gaz-t i{width:56px;background:#46c46a;box-shadow:0 0 7px rgba(70,196,106,.5)}
+.gaz-p.usata i{background:transparent;box-shadow:inset 0 0 0 2px rgba(242,138,44,.55)}
+.gaz-t.usata i{background:transparent;box-shadow:inset 0 0 0 2px rgba(70,196,106,.55)}
+.gaz-g{display:inline-flex;flex-direction:column;align-items:center}.gaz-r{display:inline-flex}
+.gaz .gaz-f{width:64px;height:18px;padding:0;font-size:15px;line-height:16px;color:#e8c870}
+.gaz .gaz-f:disabled{opacity:.3;cursor:default}
+.gaz button:focus-visible{outline:2px solid #fff;outline-offset:-1px;border-radius:14px}
+.gp.ridotto .gaz{align-items:center}.gp.ridotto .gaz-g{flex-direction:row}.gp.ridotto .gaz .gaz-f{width:26px;height:30px}

@@ -542,7 +542,7 @@ function plcDadiHTML(id, s, cb, sc, v){
     + "</div>"
     + (v.rotte.length ? "<div class='plc-rotte'>Parti rotte: " + plEsc(v.rotte.join(", ")) + "</div>" : "");
   return "<div class='plc-sez plc-dadi'><span class='pl-lbl'>Livello e dadi</span>"
-    + "<div class='plc-lvrow'><span>Livello</span>" + liv + "<small>Per Slayer di livello " + PL_LV_SLAYER[cb.lv] + ". Ogni livello aggiunge un dado agli attacchi (" + (plcLeggendario(s) ? "1" : "2") + " al Pesante)" + (s.multAuto ? " e alza i PV consigliati: ora ×" + plMultTx(s.mult) : "") + ".</small></div>"
+    + "<div class='plc-lvrow'><span>Livello</span>" + liv + "<small>Per Slayer di livello " + PL_LV_SLAYER[cb.lv] + ". Ogni livello aggiunge un dado agli attacchi (" + (plcLeggendario(s) ? "1 anche" : "2") + " al Pesante e agli speciali a colpo singolo)" + (s.multAuto ? " e alza i PV consigliati: ora ×" + plMultTx(s.mult) : "") + ".</small></div>"
     + val
     + "<div class='plc-lgbar'><button class='plc-d20' onclick=\"plcTiraD20('" + id + "')\">🎲 1D20</button>"
     + (cb.log.length ? "<button class='plc-lgclr' onclick=\"plcLogClear('" + id + "')\">pulisci</button>" : "<small>Premi 🎲 accanto a un attacco: conta da solo livello, stati e parti rotte.</small>") + "</div>"

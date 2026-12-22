@@ -120,7 +120,7 @@ tcjSezione(`<section id="manuale">
         <div><b>Carica Aetherica</b>L'energia che accumuli combattendo, legata agli attacchi speciali delle armi.</div>
         <div><b>Token elementale</b>Segnalino elementale: sul Behemoth a 10 dello stesso elemento scatta il malus; su uno Slayer a 5 arriva lo stato leggero.</div>
         <div><b>Respingere</b>Affrontare un colpo a viso aperto e rimandarlo indietro (vedi Combattimento).</div>
-        <div><b>Azione bonus</b>La seconda azione del turno, più leggera: tonici, piloni, pistola, mossa bonus dell'arma, scatto.</div>
+        <div><b>Azione secondaria</b>La seconda azione del turno, più leggera: tonici, piloni, pistola, mossa bonus dell'arma, scatto.</div>
         <div><b>Vantaggio / Svantaggio</b>Tiri due D20 e tieni il più alto (vantaggio) o il più basso (svantaggio).</div>
         <div><b>Atterrato</b>Uno Slayer a 0 PV: non è morto, ma è a terra finché non si rialza.</div>
         <div><b>Nucleo</b>Il cristallo elementale montato su arma e armatura, scelto prima di partire.</div>
@@ -141,8 +141,8 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">Cosa puoi fare nel tuo turno</h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:24%">Cosa</th><th>Quanto e come</th></tr></thead><tbody>
         <tr><td><b>Movimento</b></td><td>6 quadretti.</td></tr>
-        <tr><td><b>Azione principale</b></td><td>Di solito un attacco con l'arma. Oppure usare l'arco, rianimare un compagno, rialzarti da terra o fare qualcos'altro che richiede impegno.</td></tr>
-        <tr><td><b>Azione bonus</b></td><td>Bere un tonico, piantare un pilone, sparare con la pistola, usare la mossa bonus della tua arma, oppure scattare (+3 quadretti di movimento).</td></tr>
+        <tr><td><b>Azione</b></td><td>Di solito un attacco con l'arma. Oppure usare l'arco, rianimare un compagno, rialzarti da terra o fare qualcos'altro che richiede impegno. Puoi anche <b>dividerla in due azioni secondarie</b>.</td></tr>
+        <tr><td><b>Azione secondaria</b></td><td>Bere un tonico, piantare un pilone, sparare con la pistola, usare la mossa bonus della tua arma, oppure scattare (+3 quadretti di movimento).</td></tr>
       </tbody></table></div>
       <p class="mn-p">Puoi anche fare cose veloci, come parlare o raccogliere un oggetto, se il Master è d'accordo.</p>
       <div class="mn-note"><span class="mn-k">Quando attacchi, dichiara sempre</span>1) con quale <b>arma</b>, 2) quale <b>parte</b> del Behemoth colpisci, 3) che <b>tipo di attacco</b> fai: mirato, lacerante o stordente.</div>
@@ -186,10 +186,10 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">A 0 PV: a terra</h3>
       <p class="mn-p">Quando arrivi a 0 Punti Vita non muori: vai <b>a terra</b>. Sei fuori combattimento finché non ti rialzi, e il Behemoth non colpisce chi è a terra.</p>
       <ul class="mn-list">
-        <li>Nel tuo turno puoi provare a <b>rialzarti</b> spendendo l'azione principale: tiri <b>1D20 puro</b> contro una CD che sale a ogni tentativo: <b>7</b>, poi <b>13</b>, <b>15</b> e <b>19</b>. Se ci riesci torni in piedi con <b>1D6 PV</b>.</li>
+        <li>Nel tuo turno puoi provare a <b>rialzarti</b> spendendo l'azione: tiri <b>1D20 puro</b> contro una CD che sale a ogni tentativo: <b>7</b>, poi <b>13</b>, <b>15</b> e <b>19</b>. Se ci riesci torni in piedi con <b>1D6 PV</b>.</li>
         <li>La CD non riparte da capo durante lo scontro: se cadi di nuovo, riprendi da dove eri arrivato.</li>
         <li><b>Al terzo tiro fallito nello stesso scontro svieni</b>: non puoi più rialzarti da solo e resti a terra finché un compagno non ti rianima.</li>
-        <li>Un compagno può <b>rianimarti</b> spendendo la sua azione: torni in piedi con 1D6 PV, o di più con la cella Medico. In quel turno hai solo l'azione bonus.</li>
+        <li>Un compagno può <b>rianimarti</b> spendendo la sua azione: torni in piedi con 1D6 PV, o di più con la cella Medico. In quel turno hai solo l'azione secondaria.</li>
         <li>Il pilone <b>Ispirazione</b> ti rimette in piedi da solo con 1D6 PV, ogni volta che vai a terra nella sua zona.</li>
         <li>Il <b>tonico Salute non rimette in piedi</b> chi è a terra.</li>
       </ul>
@@ -246,7 +246,7 @@ tcjSezione(`<section id="manuale">
       <p class="mn-p">Nel suo turno spende <b>punti azione</b>, quanti ne dice la sua scheda: di solito 6, i colossi più lenti 4, i più rapidi (come il Kharabak) 8. Il movimento è scritto nella scheda e non costa punti: si muove prima, dopo o in mezzo agli attacchi.</p>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:24%">Attacco</th><th>Costo</th><th>Cos'è</th></tr></thead><tbody>
         <tr><td><b>Leggero</b></td><td>1 punto</td><td>Colpi rapidi: morsi, zampate, colpi di coda.</td></tr>
-        <tr><td><b>Pesante</b></td><td>2 punti</td><td>Colpi che fanno tremare il terreno: cariche, testate, schianti.</td></tr>
+        <tr><td><b>Pesante</b></td><td>2 punti</td><td>Colpi che fanno tremare il terreno: cariche, testate, schianti. Tira <b>2 dadi</b>.</td></tr>
         <tr><td><b>Speciale</b></td><td>I punti della scheda + 1 carica</td><td>Quello che rende unico ogni Behemoth: torrette, teletrasporti, vortici. Ne ha almeno tre, i leggendari cinque.</td></tr>
       </tbody></table></div>
       <p class="mn-p">Alcuni <b>effetti passivi</b> non costano niente e scattano da soli quando il Behemoth è in un certo stato (per esempio i getti di fiamme del Charrogg quando è aethercaricato).</p>
@@ -254,13 +254,13 @@ tcjSezione(`<section id="manuale">
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th>Taglia</th><th>Leggero</th><th>Pesante</th></tr></thead><tbody>
         <tr><td><b>Piccola</b></td><td>D6</td><td>D8</td></tr><tr><td><b>Media</b></td><td>D8</td><td>D10</td></tr><tr><td><b>Grande</b></td><td>D10</td><td>D12</td></tr><tr><td><b>Leggendaria</b></td><td>D12</td><td>D20</td></tr>
       </tbody></table></div>
-      <p class="mn-p">Gli speciali usano gli stessi dadi. Ogni <b>livello</b> sopra il primo aggiunge un dado a ogni attacco: al livello 3 il leggero di un Behemoth medio fa 3D8. Ogni attacco va a segno, a meno che lo Slayer non lo schivi o lo respinga; negli attacchi a più colpi ogni colpo si schiva a parte.</p>
+      <p class="mn-p">Il pesante tira <b>2 dadi</b>; gli speciali usano gli stessi tipi di dado. Ogni <b>livello</b> sopra il primo aggiunge un dado al leggero e <b>due</b> al pesante e agli speciali da un colpo solo: al livello 3 un Behemoth medio fa 3D8 col leggero e 6D10 col pesante. Con gli speciali a più colpi, e con i leggendari, il dado in più è sempre uno. I <b>PV</b> sono COST × 10 × un moltiplicatore scelto dal Master, che di norma segue il livello. Ogni attacco va a segno, a meno che lo Slayer non lo schivi o lo respinga; negli attacchi a più colpi ogni colpo si schiva a parte.</p>
       <h3 class="mn-h">Cariche, aethercarica e furia</h3>
       <ul class="mn-list">
         <li>Ogni Behemoth entra in combattimento con <b>1 carica</b> e ne guadagna <b>1 per ogni Slayer che colpisce</b>, fino a 5. Ogni speciale costa 1 carica: senza cariche, niente speciali.</li>
         <li><b>Aethercarica:</b> con 5 cariche può spenderle tutte. Per 3 round ogni colpo dà agli Slayer <b>2 token</b> invece di 1, e alcuni Behemoth hanno effetti in più.</li>
         <li><b>Furia:</b> quando i PV scendono al <b>75%</b> e poi al <b>30%</b>, il Master guadagna una furia da usare quando vuole. Per 3 round ogni attacco fa i suoi dadi <b>più il bonus di FOR</b>, e molti Behemoth si muovono più veloci. Furia e aethercarica si possono sommare.</li>
-        <li><b>Leggendari:</b> fino a 10 cariche, partono con 3, cinque speciali e una <b>mossa finale</b> da 10 cariche: 4 dadi pesanti su tutta l'arena, e chi schiva prende comunque metà danno.</li>
+        <li><b>Leggendari:</b> fino a 10 cariche, partono con 3, cinque speciali e una <b>mossa finale</b> da 10 cariche: 6 dadi pesanti su tutta l'arena, e chi schiva prende comunque metà danno.</li>
       </ul>
       <h3 class="mn-h">Evocazioni</h3>
       <p class="mn-p">Molti speciali creano qualcosa in campo: torrette, cloni, bombe, muri, radici. Ognuna ha i suoi PV e si colpisce come un bersaglio normale; alcune hanno un conto alla rovescia (una bomba oscura esplode dopo 3 round se nessuno la distrugge).</p>
@@ -389,8 +389,8 @@ tcjSezione(`<section id="manuale">
           <div><b>Ghiacciato</b><span>−3 mod. DES</span><i>3 round</i></div><div class="arr">→</div>
           <div><b>Ibernato</b><span>−5 mod. DES</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Elettricità</div><div class="mn-pair">
-          <div><b>Elettrificato</b><span>−1 PV a round, niente azioni bonus</span><i>3 round</i></div><div class="arr">→</div>
-          <div><b>Fulminato</b><span>−3 PV a round, niente azioni bonus</span><i>3 round</i></div></div></div>
+          <div><b>Elettrificato</b><span>−1 PV a round, niente azioni secondarie</span><i>3 round</i></div><div class="arr">→</div>
+          <div><b>Fulminato</b><span>−3 PV a round, niente azioni secondarie</span><i>3 round</i></div></div></div>
         <div class="mn-c el" style="--c:var(--earth)"><div class="ct">🌍 Terra</div><div class="mn-pair">
           <div><b>Drenato</b><span>Movimento dimezzato, −1D6 PV a round</span><i>3 round</i></div><div class="arr">→</div>
           <div><b>Avvelenato</b><span>Movimento a ⅓, −2D8 PV a round</span><i>3 round</i></div></div></div>
@@ -433,7 +433,7 @@ tcjSezione(`<section id="manuale">
         <tr><td><b>Rubavita</b></td><td>Perdi 1 PV a ogni round, ma recuperi 5 PV ogni volta che colpisci il Behemoth</td></tr>
       </tbody></table></div>
       <h3 class="mn-h">Piloni <small>durano 3 round · area 5×5</small></h3>
-      <p class="mn-p">Si piantano a terra e creano una zona di 5×5 quadretti. Hanno effetto solo sugli Slayer, mai sul Behemoth, anche se ci sta dentro. Bere un tonico o piantare un pilone costa l'azione bonus.</p>
+      <p class="mn-p">Si piantano a terra e creano una zona di 5×5 quadretti. Hanno effetto solo sugli Slayer, mai sul Behemoth, anche se ci sta dentro. Bere un tonico o piantare un pilone costa l'azione secondaria.</p>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:30%">Pilone</th><th>Effetto</th></tr></thead><tbody>
         <tr><td><b>Ripulente</b></td><td>Nell'area i malus aetherici smettono di peggiorare</td></tr>
         <tr><td><b>Inamovibile</b></td><td>Chi sta nella zona non può essere sbalzato né stordito. Chi va a terra nella zona può ancora attaccare una volta</td></tr>
@@ -447,7 +447,7 @@ tcjSezione(`<section id="manuale">
       <p class="mn-lead">Pistole e archi aetherici non servono ad abbattere i Behemoth: sono pensati per gli scontri contro <b>avversari umani e creature minori</b> e per controllare il campo. Li ha progettati il Maestro delle Pistole <b>Janek Zai</b>.</p>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:22%"></th><th>🔫 Pistola Aetherica</th><th>🏹 Arco Aetherico</th></tr></thead><tbody>
         <tr><td><b>Ideale per</b></td><td>Gruppi di avversari e effetti di controllo</td><td>Controllo del territorio e supporto da lontano</td></tr>
-        <tr><td><b>Azione</b></td><td>Azione <b>bonus</b></td><td>Azione <b>principale</b> (più lento, ma più potente)</td></tr>
+        <tr><td><b>Azione</b></td><td>Azione <b>secondaria</b></td><td><b>Azione</b> (più lento, ma più potente)</td></tr>
         <tr><td><b>Gittata</b></td><td>Fino a 10 quadretti</td><td>Fino a 30 quadretti. Sotto i 5 la freccia <b>non lascia token</b></td></tr>
         <tr><td><b>Token elementali</b></td><td><b>1 token</b> a raffica: dei proiettili sparati uno solo è elementale, gli altri sono normali</td><td><b>3 token</b> a freccia (nessuno sotto i 5 quadretti)</td></tr>
         <tr><td><b>Per colpire</b><span class="mn-sub">contro NPC</span></td><td colspan="2">Tiri <b>1D20 + Bonus DES</b> e devi superare <b>13</b>. Oltre la gittata la CD sale di <b>+4</b>, e di altri +4 ogni 10 quadretti in più.</td></tr>
@@ -518,7 +518,7 @@ tcjSezione(`<section id="manuale">
         <div class="mn-c el" style="--c:var(--ice)"><div class="ct">❄️ Controllo</div><p>Scegli te stesso o un alleato, anche lontano: per 2 round è immune a qualunque danno o effetto negativo. Se sei tu e continui ad attaccare, i tuoi colpi diventano Radianti. Si può usare anche fuori dal combattimento, per rimettere in sesto un alleato.</p></div>
         <div class="mn-c el" style="--c:var(--fire)"><div class="ct">🔥 Disciplina</div><p>Reazione quando un attacco del Behemoth ti colpisce: non subisci danni, il danno torna al Behemoth come danno Ardente e gli dà subito Bruciato. Il suo turno si interrompe e il mostro è Stordito, senza tiro salvezza.</p></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Tempesta</div><p>Ti lanci verso il Behemoth fino al doppio del movimento e tiri <b>20D6</b> di danno Folgorante, diviso in parti uguali (per difetto) tra tutte le parti ancora intere.</p></div>
-        <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Legame</div><p>Il Behemoth resta bloccato per questo round e subisce 5D6 di danno Oscuro; finché è bloccato tutta la squadra lo attacca con vantaggio. Per tenerlo nei round dopo spendi l'azione bonus e superi una prova a CD 15, poi 17, poi 19.</p></div>
+        <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Legame</div><p>Il Behemoth resta bloccato per questo round e subisce 5D6 di danno Oscuro; finché è bloccato tutta la squadra lo attacca con vantaggio. Per tenerlo nei round dopo spendi l'azione secondaria e superi una prova a CD 15, poi 17, poi 19.</p></div>
         <div class="mn-c el" style="--c:var(--radiant)"><div class="ct">✨ Paradosso</div><p>Il tempo torna indietro di 2 round per la squadra: gli Slayer hanno vantaggio per colpire e schivare, il Behemoth rifà le stesse mosse ma tiene danni e stati già subiti. Chi l'ha usata si toglie i suoi stati e, se è sotto metà PV, sale a metà.</p></div>
       </div>
       <h3 class="mn-h">Gli AMP</h3>
@@ -543,7 +543,7 @@ tcjSezione(`<section id="manuale">
         <tr><td>Precisione Chirurgica</td><td>Quando rompi una parte, il tuo attacco successivo è un critico sicuro.</td></tr>
         <tr><td colspan="2"><b>Per i token</b></td></tr>
         <tr><td>Mantello Tonante e Mantello Oscuro</td><td>Se usi tutto il movimento prima di attaccare, il colpo dà al Behemoth 2 token elementali in più.</td></tr>
-        <tr><td>Colpo Rovente</td><td>A 10 o più quadretti dal Behemoth, con un'azione bonus lanci una sfera elementale che gli dà 1 token in più.</td></tr>
+        <tr><td>Colpo Rovente</td><td>A 10 o più quadretti dal Behemoth, con un'azione secondaria lanci una sfera elementale che gli dà 1 token in più.</td></tr>
         <tr><td>Sferzata del Vuoto</td><td>Ogni proiettile che spari a un Behemoth gli dà 1 token elementale in più.</td></tr>
         <tr><td colspan="2"><b>Per proiettili e piloni</b></td></tr>
         <tr><td>Colpi Zelanti</td><td>Ogni colpo che spari a un nemico che non è un Behemoth tira anche 1D8: con un 8, il bersaglio cade subito a terra.</td></tr>

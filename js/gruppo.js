@@ -27,7 +27,7 @@
   var AE = [
     { f:"fuoco",    n:"Fuoco",       i:"🔥", c:"#ff6a2a", forme:[{id:"scottato", n:"Scottato", fx:"−2 PV a round", t:3, dot:2}, {id:"bruciato", n:"Bruciato", fx:"−5 PV a round", t:3, dot:5}] },
     { f:"ghiaccio", n:"Ghiaccio",    i:"❄️", c:"#7ec8e3", forme:[{id:"ghiacciato", n:"Ghiacciato", fx:"−3 al modificatore di DES", t:3}, {id:"ibernato", n:"Ibernato", fx:"−5 al modificatore di DES", t:3}] },
-    { f:"fulmine",  n:"Elettricità", i:"⚡", c:"#f0d020", forme:[{id:"elettrificato", n:"Elettrificato", fx:"−1 PV a round · niente azioni bonus", t:3, dot:1}, {id:"fulminato", n:"Fulminato", fx:"−3 PV a round · niente azioni bonus", t:3, dot:3}] },
+    { f:"fulmine",  n:"Elettricità", i:"⚡", c:"#f0d020", forme:[{id:"elettrificato", n:"Elettrificato", fx:"−1 PV a round · niente azioni secondarie", t:3, dot:1}, {id:"fulminato", n:"Fulminato", fx:"−3 PV a round · niente azioni secondarie", t:3, dot:3}] },
     { f:"terra",    n:"Terra",       i:"🌍", c:"#5fae50", forme:[{id:"interrato", n:"Drenato", fx:"Movimento dimezzato · −1D6 PV a round (tiralo e toglili da solo)", t:3}, {id:"drenato", n:"Avvelenato", fx:"Movimento a ⅓ · −2D8 PV a round (tiralo e toglili da solo)", t:3}] },
     { f:"oscurita", n:"Oscurità",    i:"🌑", c:"#a57cf0", forme:[{id:"corrotto", n:"Corrotto", fx:"−5 PV a round · svantaggio ai tiri di COST", t:5, dot:5}] },
     { f:"luce",     n:"Luce",        i:"✨", c:"#e2c2ff", forme:[{id:"abbagliato", n:"Sovraesposto", fx:"−5 PV a round · svantaggio ai tiri di DES", t:5, dot:5}] }
@@ -642,6 +642,32 @@
     avvisa("🔒 Il turno lo chiude <b>" + esc(iniNome(ch)) + "</b> (o il Master).");
   }
   window.grPremiFine = premiFine;
+  /* Azioni del turno (22/12/2026): pallino arancione = azione secondaria, tratto verde = azione, che la freccina divide
+     in due azioni secondarie. Un tocco usa, un altro annulla. Solo per chi è di turno, sopra a «Fine turno»; resta su
+     questo dispositivo (tcj-gi-az) e si azzera da solo al turno dopo. */
+  function azChiave(k){ var I = iniDoc(); return k + "|" + (I.t0 || "") + "|" + I.giro; }
+  function azLeggi(k){
+    var a = null; try { a = JSON.parse(localStorage.getItem("tcj-gi-az") || "null"); } catch(e){}
+    return a && a.t === azChiave(k) ? a : (azLeggi.m && azLeggi.m.t === azChiave(k) ? azLeggi.m : { t: azChiave(k), s: 0, a: 0, d: 0, x: 0, y: 0 });
+  }
+  function azHTML(k){
+    var a = azLeggi(k), b = function(c, w, nome){
+      return '<button type="button" class="' + c + (a[w] ? " usata" : "") + '" data-az="' + w + '" aria-pressed="' + !!a[w] + '" title="' + nome + '" aria-label="' + nome + (a[w] ? ": usata, tocca per annullare" : ": tocca per usarla") + '"><i></i></button>'; };
+    var bl = a.d ? a.x || a.y : a.a, fr = a.d ? "Torna a un'azione intera" : "Dividi l'azione in due azioni secondarie";
+    return '<div class="gaz" data-gaz="' + k + '" role="group" aria-label="Azioni del turno">' + b("gaz-p", "s", "Azione secondaria")
+      + '<span class="gaz-g"><span class="gaz-r">' + (a.d ? b("gaz-p", "x", "Azione secondaria") + b("gaz-p", "y", "Azione secondaria") : b("gaz-t", "a", "Azione")) + '</span>'
+      + '<button type="button" class="gaz-f" data-az="d"' + (bl ? " disabled" : "") + ' title="' + fr + '" aria-label="' + fr + '">' + (a.d ? "▴" : "▾") + '</button></span></div>';
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest("[data-az]"), g = t && t.closest("[data-gaz]"); if(!g || t.disabled) return;
+    var k = g.getAttribute("data-gaz"), w = t.getAttribute("data-az"), a = azLeggi(k);
+    a[w] = a[w] ? 0 : 1; azLeggi.m = a;
+    try { localStorage.setItem("tcj-gi-az", JSON.stringify(a)); } catch(er){}
+    suono(w === "d" ? "flip" : a[w] ? "on" : "off");
+    var dove = g.parentElement && g.parentElement.id; rendiPop();
+    var n = document.querySelector((dove ? "#" + dove + " " : "") + '[data-gaz] [data-az="' + w + '"]'); if(n) n.focus({ preventScroll: true });
+  });
+  window.addEventListener("storage", function(e){ if(e.key === "tcj-gi-az") rendiPop(); });
   function bottoneFine(ch, corto){
     if(!ch) return '<button type="button" class="gp-fine vuoto" disabled>⏳ In attesa delle iniziative</button>';
     var ok = puoFinire(ch), mio = !!ch.k && iniMio(ch.k);
@@ -677,7 +703,7 @@
       + '</div><div><small>Grandezza</small>' + DIM.map(function(x){ return '<button type="button" data-a="dim-' + x[0] + '" class="gp-d-' + x[0] + (x[0] === dim ? " on" : "") + '" title="' + x[1] + '" aria-label="' + x[1] + '">A</button>'; }).join("")
       + '</div><div><small>Verso</small><button type="button" data-a="ori-o" class="' + (ori === "o" ? "on" : "") + '" title="Orizzontale" aria-label="Orizzontale">↔</button><button type="button" data-a="ori-v" class="' + (ori === "v" ? "on" : "") + '" title="Verticale" aria-label="Verticale">↕</button></div></div>';
     var h = chiuso
-      ? '<button type="button" class="gp-pill" data-a="riduci" title="Apri la barra dei turni">🎯 <small>R' + I.giro + '</small> ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>' + (cur && puoFinire(cur) ? bottoneFine(cur, true) : "")
+      ? '<button type="button" class="gp-pill" data-a="riduci" title="Apri la barra dei turni">🎯 <small>R' + I.giro + '</small> ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>' + (cur && puoFinire(cur) ? (cur.k && iniMio(cur.k) && !sonoMaster() ? azHTML(cur.k) : "") + bottoneFine(cur, true) : "")
       : '<div class="gp-testa"><button type="button" class="gp-t" data-a="vai" title="' + ($("gr-ini") ? "Vai alla fila dell'iniziativa" : "Sistema la barra") + '">🎯 <b>Round ' + I.giro + '</b></button>'
         + '<span class="gp-ctl"><button type="button" data-a="mod" class="' + (mod ? "on" : "") + '" title="' + (mod ? "Fatto: blocca la barra" : "Modifica: trascina la barra dove vuoi e cambia la grandezza dai bordi") + '" aria-label="Modifica la barra">' + (mod ? "✓" : "✎") + '</button><button type="button" data-a="set" title="Posizione, grandezza e verso" aria-label="Posizione, grandezza e verso">⚙</button><button type="button" data-a="riduci" title="Riduci" aria-label="Riduci">–</button></span></div>'
         + set
@@ -685,7 +711,7 @@
           return '<li class="' + (x.id === I.cur ? "cur" : "") + (dopo && x.id === dopo.id ? " dopo" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + (x.al ? " al" : "") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · iniziativa " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><span class="gp-n">' + esc(iniNome(x)) + '</span><small>' + x.v + '</small></li>';
         }).join("") : '<li class="gp-vuoto">In attesa delle iniziative</li>') + '</ol>'
         + (dopo ? '<div class="gp-dopo">Poi: <b>' + esc(iniNome(dopo)) + '</b>' + (ic === ord.length - 1 ? " · nuovo round" : "") + '</div>' : "")
-        + bottoneFine(cur)
+        + (cur && cur.k && iniMio(cur.k) && !sonoMaster() ? azHTML(cur.k) : "") + bottoneFine(cur)
         + (mod ? '<span class="gp-rz gp-rz-e" data-rz="e" aria-hidden="true"></span><span class="gp-rz gp-rz-s" data-rz="s" aria-hidden="true"></span><span class="gp-rz gp-rz-se" data-rz="se" aria-hidden="true"></span><span class="gp-rz gp-rz-w" data-rz="w" aria-hidden="true"></span><span class="gp-rz gp-rz-n" data-rz="n" aria-hidden="true"></span>' : "");
     if(p._h !== h){ p._h = h; p.innerHTML = h; }
     p.className = "gi-pop gp pos-" + pos + " dim-" + dim + " or-" + ori + (chiuso ? " ridotto" : "") + (mod && !chiuso ? " gp-mod" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") && !chiuso ? " scegli" : "");
@@ -847,7 +873,7 @@
   var ultimoCur = null, ultimoGiro = null;
   function tiriTesto(){
     var l = window.grLotta ? window.grLotta() : "";
-    var NPC = '<li><b>Colpire</b> 1D20 + DES contro CD 13</li><li><b>Danni</b> dado dell’arma + FOR</li><li><b>Pistola</b> (azione bonus) o <b>arco</b> (azione principale)</li><li>Se ti attaccano: <b>schivare</b> CD 13 o <b>respingere</b> CD 17</li><li>Niente celle e niente cariche contro gli umani</li>';
+    var NPC = '<li><b>Colpire</b> 1D20 + DES contro CD 13</li><li><b>Danni</b> dado dell’arma + FOR</li><li><b>Pistola</b> (azione secondaria) o <b>arco</b> (azione)</li><li>Se ti attaccano: <b>schivare</b> CD 13 o <b>respingere</b> CD 17</li><li>Niente celle e niente cariche contro gli umani</li>';
     var BEH = '<li><b>Colpire</b> 1D20 + DES (mirato o lacerante) o FOR (stordente) contro CD 5 + DES del Behemoth</li><li><b>Danni</b> dado dell’arma + lo stesso bonus, poi le percentuali</li><li><b>Speciale</b> con 3 cariche</li><li>Se ti attacca: <b>schivare</b> CD 15 o <b>respingere</b> CD 13 + FOR del Behemoth</li><li>Pistola e arco non servono contro i Behemoth</li>';
     if(l === "npc") return NPC;
     if(l === "misto") return '<li class="gi-sub">🗡 Contro gli NPC</li>' + NPC + '<li class="gi-sub">🐉 Contro il Behemoth</li>' + BEH;
@@ -870,7 +896,7 @@
     }
     var l = window.grLotta ? window.grLotta() : "", ord = iniLista(I).filter(function(x){ return x.v != null && !x.nas; }), i = ord.map(function(x){ return x.id; }).indexOf(I.cur), dopo = i >= 0 && ord.length > 1 ? ord[(i + 1) % ord.length] : null;
     o.innerHTML = '<div class="gi-tuo-box"><div class="gi-tuo-t">⚔ È il tuo turno</div><div class="gi-tuo-n">' + esc(NOME[k] || k) + ' · round ' + I.giro + (l ? " · " + (l === "npc" ? "contro NPC" : l === "misto" ? "scontro misto" : "contro un Behemoth") : "") + '</div>'
-      + '<div class="gi-tuo-s"><b>Nel tuo turno</b><ul class="gi-tuo-cosa"><li>Movimento</li><li>Azione principale</li><li>Azione bonus</li></ul></div>'
+      + '<div class="gi-tuo-s"><b>Nel tuo turno</b><ul class="gi-tuo-cosa"><li>Movimento</li><li>Azione</li><li>Azione secondaria</li></ul></div>'
       + '<div class="gi-tuo-s"><b>I tiri' + (l === "npc" ? " contro gli NPC" : l === "misto" ? " · scontro misto" : l ? " contro il Behemoth" : "") + '</b><ul>' + tiriTesto() + '</ul></div>'
       + (dopo ? '<div class="gi-tuo-d">Dopo di te: <b>' + esc(iniNome(dopo)) + '</b></div>' : "")
       + '<div class="gi-tuo-az"><button type="button" class="gi-b" data-gt="ok">Ok, gioco</button><button type="button" class="gi-b gi-fine" data-gt="fine">✓ Ho finito il mio turno</button></div></div>';

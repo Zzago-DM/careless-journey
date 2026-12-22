@@ -1196,3 +1196,18 @@ PL_COMB["Noctylume Foscomanto"].rottura = Object.assign({}, PL_COMB["Noctylume"]
 ["Embermane", "Fenroar", "Koshai Alboreo", "Koshai Foscomanto", "Stormclaw", "Valomyr", "Valomyr Regnante", "Yondrake", "Yondrake Tuonante", "Noctylume", "Noctylume Foscomanto", "Quillshot", "Quillshot Fiammeggiante"].forEach(function(n){
   var c = PL_COMB[n]; c.note = (c.note || []).concat(["I colpi mirati alla testa rompono prima " + ({ Corno: "il corno", Corna: "le corna", Antenna: "l'antenna", Zanne: "le zanne" })[c.cornaSuTesta] + " e poi la testa. Lacerante e stordente vanno sempre alla testa."]);
 });
+
+/* SPECIALI RADDOPPIATI (22/12): le schede qui sopra tengono i dadi di prima; questo blocco li aggiorna, una volta sola.
+   - speciali a colpo singolo (e gli effetti collegati in dadi pesanti, come il Risucchio): dadi raddoppiati, +2 dadi a livello;
+   - leggendari: dadi raddoppiati, +1 dado a livello; la mossa finale passa da 4 a 6 dadi;
+   - restano com'erano gli speciali a più colpi, quelli con dadi fissi (1D4, 4D8…) e gli altri effetti collegati. */
+Object.keys(PL_COMB).forEach(function(nome){
+  var legg = PL_TAGLIA[nome] === "leggendaria";
+  (PL_COMB[nome].speciali || []).forEach(function(a){
+    var m = /^(\d*)([LP])$/.exec(a.d || "");
+    if(!m || a.perLv || a.colpi > 1 || a.colpiDado || a.colpiParte || a.colpiEvoc || a.colpiFuria || a.cura) return;
+    if(typeof a.c !== "number" && m[2] !== "P") return;
+    var n = parseInt(m[1] || "1", 10);
+    a.d = (a.fin ? 6 : n * 2) + m[2]; a.perLv = legg ? 1 : 2;
+  });
+});
