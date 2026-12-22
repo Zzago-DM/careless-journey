@@ -25,7 +25,8 @@ function plcAttacchi(s){
   var sc = plcScheda(s), out = [];
   if(plcTaglia(s)){
     out.push({ n: "Leggero", c: 1, d: "L", q: "sempre", note: sc.leggeri ? "Es.: " + sc.leggeri + "." : "", rot: sc.rotL, colpi: sc.colpiL, base: true });
-    out.push({ n: "Pesante", c: 2, d: "P", q: "sempre", note: sc.pesanti ? "Es.: " + sc.pesanti + "." : "", rot: sc.rotP, base: true });
+    /* Pesante (22/12): 2 dadi a ogni livello, così vale quanto due Leggeri; i leggendari (D20) partono da 2 dadi e ne aggiungono 1 a livello */
+    out.push({ n: "Pesante", c: 2, d: "2P", perLv: plcLeggendario(s) ? 1 : 2, q: "sempre", note: sc.pesanti ? "Es.: " + sc.pesanti + "." : "", rot: sc.rotP, base: true });
   }
   /* colpiParte: tanti colpi quanti pezzi di quella parte sono ancora interi (es. 7 aculei del Quillshot, 25/11) */
   return out.concat((sc.speciali || []).map(function(x){
@@ -36,7 +37,7 @@ function plcAttacchi(s){
     return y;
   }));
 }
-function plcPvMax(s){ return plcBeh(s).pv[s.mult]; }
+function plcPvMax(s){ return plPvMassimi(plcBeh(s), s); }
 /* testa = dove va lo stordimento: "Testa", oppure la parte frontale indicata nella scheda (sc.testa) */
 function plcIsTesta(label, s){ var sc = s ? plcScheda(s) : null; return sc && sc.testa ? label === sc.testa : /^testa/i.test(label); }
 /* parti "sovrastanti" (corno sopra la testa, antenne, gemma sulla coda…): 5% mirato e 1% lacerante */
@@ -75,7 +76,7 @@ function plcCornaNascono(s, cb){
   cb.pp[ic + "-0"] = { mir: t.mir || 0, lac: t.lac || 0, sc: 0, rotta: false };
 }
 function plcMaxParte(s, label, tipo){
-  var scF = plcScheda(s); if(scF && scF.pvFissi && scF.pvFissi[label]) return scF.pvFissi[label][tipo] || 0;   /* PV fissi (es. 20 per aculeo del Quillshot) */ return Math.ceil(plcPvMax(s) * plcPerc(s, label)[tipo] / 100); }
+  var scF = plcScheda(s); if(scF && scF.pvFissi && scF.pvFissi[label]) return scF.pvFissi[label][tipo] || 0;   /* PV fissi (es. 20 per aculeo del Quillshot) */ return Math.ceil(plPv(plcBeh(s), s.mult) * plcPerc(s, label)[tipo] / 100); }
 
 /* soglie di stordimento (28/11): 3 × COST, poi +5% dell'ultima a ogni stordimento, per difetto */
 function plcSoglia(s, n){
@@ -287,7 +288,7 @@ function plcStatiHTML(id, s, cb, sc, v){
 
 /* ---------- livello, rotture e valori in combattimento ---------- */
 var PLC_LV_MAX = 6;
-function plcLivello(id, n){ var cb = plcCb(plState[id]); cb.lv = Math.max(1, Math.min(PLC_LV_MAX, n)); if(typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
+function plcLivello(id, n){ var cb = plcCb(plState[id]); cb.lv = Math.max(1, Math.min(PLC_LV_MAX, n)); if(plState[id].multAuto) plCambiaMult(plState[id], plMultLv(plState[id])); if(typeof sfxPlay === "function") sfxPlay("on"); plRender(); }
 function plcBonus(v){ return Math.floor((v - 10) / 2); }
 function plcSegno(n){ return (n >= 0 ? "+" : "−") + Math.abs(n); }
 
@@ -335,12 +336,12 @@ function plcBlocco(s, cb, a){
   if(a.rot) for(var pt in a.rot) if(a.rot[pt] === "tutti"){ var dmT = PL_DROPS[plcBeh(s).nome], qT = 0; if(dmT) dmT.p.forEach(function(p){ if(p.l === pt) qT += p.q || 1; }); if(qT && plcRotteN(s, pt) >= qT) return pt + ": tutti rotti"; }
   return "";
 }
-/* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado */
+/* dadi dell'attacco al livello scelto: ogni livello sopra l'1 aggiunge un dado (perLv: quanti, per il Pesante 2) */
 function plcDadi(a, lv, facce, tg){
   var d = a.d || "", m = /^(\d*)\s*([LP])$/.exec(d.trim()), n, f, extra = "";
   if(m){ if(!tg) return null; n = parseInt(m[1] || "1", 10); f = tg[m[2]]; }
   else { m = /(\d+)\s*D\s*(\d+)/i.exec(d); if(!m) return null; n = parseInt(m[1], 10); f = parseInt(m[2], 10); extra = d.replace(m[0], "").trim(); }
-  return { n: n + (lv - 1), f: facce || f, base: f, extra: extra };
+  return { n: n + (lv - 1) * (a.perLv || 1), f: facce || f, base: f, extra: extra };
 }
 /* dado scelto a mano dal Master per un attacco (cb.dado[k] = facce) */
 var PLC_FACCE = [4, 6, 8, 10, 12, 20];
@@ -541,7 +542,7 @@ function plcDadiHTML(id, s, cb, sc, v){
     + "</div>"
     + (v.rotte.length ? "<div class='plc-rotte'>Parti rotte: " + plEsc(v.rotte.join(", ")) + "</div>" : "");
   return "<div class='plc-sez plc-dadi'><span class='pl-lbl'>Livello e dadi</span>"
-    + "<div class='plc-lvrow'><span>Livello</span>" + liv + "<small>ogni livello aggiunge un dado a ogni attacco</small></div>"
+    + "<div class='plc-lvrow'><span>Livello</span>" + liv + "<small>Per Slayer di livello " + PL_LV_SLAYER[cb.lv] + ". Ogni livello aggiunge un dado agli attacchi (" + (plcLeggendario(s) ? "1" : "2") + " al Pesante)" + (s.multAuto ? " e alza i PV consigliati: ora ×" + plMultTx(s.mult) : "") + ".</small></div>"
     + val
     + "<div class='plc-lgbar'><button class='plc-d20' onclick=\"plcTiraD20('" + id + "')\">🎲 1D20</button>"
     + (cb.log.length ? "<button class='plc-lgclr' onclick=\"plcLogClear('" + id + "')\">pulisci</button>" : "<small>Premi 🎲 accanto a un attacco: conta da solo livello, stati e parti rotte.</small>") + "</div>"

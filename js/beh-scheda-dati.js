@@ -62,7 +62,7 @@
     };
     if(tg){
       o.attacchi.push({ n: "Leggero", punti: 1, dadi: dadi("L", tg), colpi: sc.colpiL > 1 ? sc.colpiL + " colpi" : "", es: sc.leggeri || "" });
-      o.attacchi.push({ n: "Pesante", punti: 2, dadi: dadi("P", tg), colpi: "", es: sc.pesanti || "" });
+      o.attacchi.push({ n: "Pesante", punti: 2, dadi: dadi("2P", tg), colpi: "", es: sc.pesanti || "" });
     }
     (sc.speciali || []).forEach(function(a){
       o.speciali.push({ n: a.n, punti: typeof a.c === "number" ? a.c : null, cariche: costoCa(a), finale: !!a.fin,

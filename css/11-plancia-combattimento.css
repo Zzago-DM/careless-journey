@@ -205,3 +205,16 @@
 .plc-cdn{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(232,216,216,.75)}
 .plc-cd b{font-family:'Cinzel',serif;font-size:1.15rem;color:#fff}
 .plc-cd small{font-size:.62rem;line-height:1.2;color:rgba(232,216,216,.55)}
+
+/* moltiplicatore dei PV scritto dal Master (22/12) */
+.pl-multx{display:inline-flex;align-items:center;gap:.2rem;color:#e8d8d8}
+.pl-multx input{width:3.8rem;height:2.6rem;text-align:center;font-size:1.2rem}
+.pl-multx b{font-size:1.3rem}
+.pl-multn{font-size:.8rem;line-height:1.6;color:rgba(232,216,216,.7);margin-top:.4rem}
+.pl-multn button{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:#e8d8d8;border-radius:4px;padding:.3rem .55rem;cursor:pointer;font-size:.85rem;margin-right:.3rem}
+/* PV gestiti a mano dal Master (22/12) */
+.pl-pvman{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin:.55rem 0}
+.pl-pvman .pl-lbl{flex-basis:100%;margin:0}
+.pl-pvman button{min-width:2.6rem;height:2.3rem;padding:0 .45rem;border-radius:4px;cursor:pointer;font-size:.9rem;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:#e8d8d8}
+.pl-pvman input{width:4.6rem;height:2.3rem;text-align:center;font-size:1rem}
+.pl-pvman small{font-size:.8rem;color:rgba(232,216,216,.7)}

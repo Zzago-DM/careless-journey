@@ -39,19 +39,71 @@ function buildC(){let h="";for(const[cat,items] of Object.entries(CD)){h+=`<div 
 /* PL_BEHEMOTHS: spostato in dati/plancia.js */
 
 const PL_ELEMENTS=[{k:"Glaciale",c:"#7ec8e3"},{k:"Ardente",c:"#e05a20"},{k:"Folgorante",c:"#f0d020"},{k:"Terrestre",c:"#8b9d6b"},{k:"Radiante",c:"#d4a8ff"},{k:"Oscuro",c:"#a888d8"}];
-const PL_MULTS=["1.2","1.3","1.4","1.5","1.8","1.9","2.0"];
+/* Moltiplicatori dei PV (22/12): di base seguono il livello del Behemoth (PL_MULT_LV); il Master può scriverne uno suo, da 0,1 a 9,9. PV = COST × 10 × moltiplicatore. */
+const PL_MULT_LV={1:"1.5",2:"2.0",3:"3.0",4:"4.0",5:"5.0",6:"8.0"};
+const PL_LV_SLAYER={1:"1–4",2:"5–8",3:"9–12",4:"13–16",5:"17–20",6:"21 e oltre"};
+function plPv(beh,m){return Math.ceil(Math.round(beh.stats.COST*(parseFloat(m)||1)*1000)/100);}
+function plMultLv(s){return PL_MULT_LV[(s.cb&&s.cb.lv)||1];}
 const PL_STAT_ORDER=["FOR","DES","COST","INT","SAG","CAR"];
 let plCounter=0;
 let plState={};
 function plAdd(){
   const id="pl"+(plCounter++);
-  plState[id]={behIndex:0,mult:"1.5",pvCurrent:"",tokens:{},malus:{},brokenParts:{},variazioni:""};
+  plState[id]={behIndex:0,mult:PL_MULT_LV[1],multAuto:true,pvCurrent:"",tokens:{},malus:{},brokenParts:{},variazioni:""};
   PL_ELEMENTS.forEach(e=>{plState[id].tokens[e.k]=0;plState[id].malus[e.k]=false;});
   plRender();
 }
 function plDel(id){const s=plState[id],bn=(s&&typeof PL_BEHEMOTHS!=="undefined"&&PL_BEHEMOTHS[s.behIndex])?PL_BEHEMOTHS[s.behIndex].nome:"";tcjConferma({titolo:"Togliere questo Behemoth dalla Plancia?",testo:"La scheda"+(bn?" di <b>"+String(bn).replace(/</g,"&lt;")+"</b>":"")+" verrà tolta dalla Plancia, con i suoi PV e le parti rotte.",si:"Sì, togli",attesa:0}).then(function(ok){if(!ok)return;sfxPlay("drop");delete plState[id];plRender();});}
-function plSetBeh(id,idx){plState[id].behIndex=parseInt(idx);plState[id].brokenParts={};delete plState[id].cb;plRender();}
-function plSetMult(id,m){plState[id].mult=m;if(plState[id].cb)plState[id].cb.pp={};plRender();}
+function plSetBeh(id,idx){plState[id].behIndex=parseInt(idx);plState[id].brokenParts={};delete plState[id].cb;plState[id].pvMan=0;plState[id].pvCurrent="";if(plState[id].multAuto){plState[id].mult=plMultLv(plState[id]);}plRender();}
+/* PV massimi: quelli del moltiplicatore, oppure quelli scritti a mano dal Master (s.pvMan) */
+function plPvMassimi(beh,s){return s.pvMan>0?s.pvMan:plPv(beh,s.mult);}
+function plTieniDanni(s,prima){
+  const cur=parseInt(s.pvCurrent,10);
+  if(!isNaN(cur))s.pvCurrent=String(Math.max(0,plPvMassimi(PL_BEHEMOTHS[s.behIndex],s)-Math.max(0,prima-cur)));
+}
+/* PV gestiti a mano (22/12): cambiano solo la vita; livello, dadi e PV delle parti restano com'erano */
+function plSetPvMan(id,v){
+  const s=plState[id],b=PL_BEHEMOTHS[s.behIndex],prima=plPvMassimi(b,s),n=parseInt(v,10);
+  if(v===null||v==="")s.pvMan=0;else if(n>0)s.pvMan=Math.min(99999,n);
+  if(s.pvMan===plPv(b,s.mult))s.pvMan=0;
+  plTieniDanni(s,prima);plRender();
+}
+function plPvPiu(id,q){const s=plState[id],b=PL_BEHEMOTHS[s.behIndex];plSetPvMan(id,Math.max(1,plPvMassimi(b,s)+q));}
+function plPvCampo(id,s,beh){
+  const c=plPv(beh,s.mult),t=[-50,-10,10,50].map(q=>`<button type="button" onclick="plPvPiu('${id}',${q})" aria-label="${q>0?"Aggiungi":"Togli"} ${Math.abs(q)} PV">${q>0?"+":"−"}${Math.abs(q)}</button>`);
+  return `<div class="pl-pvman"><span class="pl-lbl">PV a mano</span>${t[0]}${t[1]}<input type="text" inputmode="numeric" value="${plPvMassimi(beh,s)}" aria-label="PV massimi scritti dal Master" onchange="plSetPvMan('${id}',this.value)">${t[2]}${t[3]}${s.pvMan?`<button type="button" class="pl-pvtorna" onclick="plSetPvMan('${id}','')">↺ Dal moltiplicatore: ${c}</button>`:`<small>Dal moltiplicatore: ${c}</small>`}</div>`;
+}
+/* cambia il moltiplicatore tenendo i danni già fatti al Behemoth */
+function plCambiaMult(s,m){
+  const b=PL_BEHEMOTHS[s.behIndex],prima=plPvMassimi(b,s);
+  s.mult=m;plTieniDanni(s,prima);
+}
+/* Moltiplicatore scritto dal Master: da 0,1 a 9,9, con la virgola o col punto; vuoto = torna a seguire il livello */
+function plMultNum(v){
+  const n=parseFloat(String(v).trim().replace(",","."));
+  return n>0?Math.min(9.9,Math.max(.1,Math.round(n*10)/10)).toFixed(1):null;
+}
+function plMultTx(m){return String(m).replace(/\.0$/,"").replace(".",",");}
+function plSetMult(id,v){
+  const s=plState[id],n=plMultNum(v),prima=plPvMassimi(PL_BEHEMOTHS[s.behIndex],s);
+  if(!n&&String(v).trim()!==""){plRender();return;}
+  s.multAuto=!n||n===plMultLv(s);s.mult=n||plMultLv(s);s.pvMan=0;
+  plTieniDanni(s,prima);plRender();
+}
+/* mentre scrivi: i PV si calcolano subito */
+function plMultVedi(id,v){
+  const n=plMultNum(v),el=document.getElementById("pl-pvn-"+id);
+  if(n&&el)el.textContent=plPv(PL_BEHEMOTHS[plState[id].behIndex],n);
+}
+function plMultCampo(id,s){
+  const lv=(s.cb&&s.cb.lv)||1,sug=PL_MULT_LV[lv];
+  return `<label class="pl-multx"><b>×</b><input id="pl-mult-${id}" type="text" inputmode="decimal" autocomplete="off" value="${plMultTx(s.mult)}" aria-label="Moltiplicatore dei PV, da 0,1 a 9,9" oninput="plMultVedi('${id}',this.value)" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="plSetMult('${id}',this.value)"></label>`;
+}
+/* sotto i campi: il moltiplicatore consigliato per il livello */
+function plMultNota(id,s){
+  const lv=(s.cb&&s.cb.lv)||1,sug=PL_MULT_LV[lv];
+  return `<div class="pl-multn">${s.multAuto?`Consigliato per il livello ${lv}.`:`<button type="button" onclick="plSetMult('${id}','')">↺ Livello ${lv}: ×${plMultTx(sug)}</button>`} Da 0,1 a 9,9, con la virgola o col punto.</div>`;
+}
 function plSetPvCur(id,v){plState[id].pvCurrent=v;}
 function plSetVar(id,v){plState[id].variazioni=v;}
 function plSetToken(id,elem,val){const cur=plState[id].tokens[elem];plState[id].tokens[elem]=(cur===val)?val-1:val;const v=plState[id].tokens[elem];plState[id].malus[elem]=v>=10;plRender();}
@@ -87,20 +139,19 @@ function plDrops(id,soloRiepilogo){
 }
 function plRender(){const el=document.getElementById("pl-list");if(!el)return;el.innerHTML=Object.keys(plState).map(id=>plCard(id)).join("");}
 function plCard(id){
-  const s=plState[id];const beh=PL_BEHEMOTHS[s.behIndex];const pvMax=beh.pv[s.mult];
+  const s=plState[id];const beh=PL_BEHEMOTHS[s.behIndex];const pvMax=plPvMassimi(beh,s);
   const options=PL_BEHEMOTHS.map((b,i)=>`<option value="${i}" ${i===s.behIndex?"selected":""}>${b.nome}</option>`).join("");
-  const multOpts=PL_MULTS.map(m=>`<option value="${m}" ${m===s.mult?"selected":""}>×${m} → ${beh.pv[m]} PV</option>`).join("");
   const statsHTML=PL_STAT_ORDER.map(sk=>{const val=beh.stats[sk];const bon=beh.bonus[sk];const bs=bon>=0?"+"+bon:bon;return `<div class="pl-stat"><div class="sk">${sk}</div><div class="sv">${val}</div><div class="sb">${bs}</div></div>`;}).join("");
   const tokensHTML=PL_ELEMENTS.map(e=>{const val=s.tokens[e.k];const on=s.malus[e.k];let dots="";for(let n=1;n<=10;n++){const filled=n<=val;const bg=filled?e.c:"rgba(0,0,0,.25)";const bd=filled?e.c:"rgba(255,255,255,.18)";dots+=`<button class="pl-dot" style="background:${bg};border-color:${bd}" onclick="plSetToken('${id}','${e.k}',${n})" title="${n}"></button>`;}return `<div class="pl-trow"><span class="pl-tname" style="color:${e.c}">${e.k}</span><div class="pl-tdots">${dots}</div><span class="pl-malus ${on?'on':''}" style="color:${e.c}" onclick="plToggleMalus('${id}','${e.k}')">Malus</span></div>`;}).join("");
   const dropsHTML=plDrops(id);
-  if(typeof plcSinistra==="function")return plCardLarga(id,s,beh,pvMax,multOpts,statsHTML,tokensHTML);
+  if(typeof plcSinistra==="function")return plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML);
   const dropsHTML2=dropsHTML;
   return `<div class="pl-card">
     <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
     <div style="margin-bottom:.7rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div>
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Statistiche</span><div class="pl-stats">${statsHTML}</div></div>
     <hr class="pl-sep">
-    <div style="margin-bottom:.9rem"><span class="pl-lbl">Punti Vita</span><div class="pl-pv"><select onchange="plSetMult('${id}',this.value)">${multOpts}</select><div class="pl-pvmax"><div class="n">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" oninput="plSetPvCur('${id}',this.value)"></div></div></div>
+    <div style="margin-bottom:.9rem"><span class="pl-lbl">Punti Vita</span><div class="pl-pv">${plMultCampo(id,s)}<div class="pl-pvmax"><div class="n" id="pl-pvn-${id}">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" oninput="plSetPvCur('${id}',this.value)"></div></div></div>
     <hr class="pl-sep">
     <div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
     <hr class="pl-sep">
@@ -110,7 +161,7 @@ function plCard(id){
   </div>`;
 }
 /* Plancia larga: due colonne (combattimento a sinistra, parti con PV e loot a destra) */
-function plCardLarga(id,s,beh,pvMax,multOpts,statsHTML,tokensHTML){
+function plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML){
   const cbs=s.cb||{};
   const pvCur=(parseInt(s.pvCurrent,10)>=0)?parseInt(s.pvCurrent,10):pvMax;
   const pct=Math.max(0,Math.min(100,Math.round(pvCur/pvMax*100)));
@@ -118,8 +169,8 @@ function plCardLarga(id,s,beh,pvMax,multOpts,statsHTML,tokensHTML){
     <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
     <div class="plc-top">
       <div class="plc-top-a"><div style="margin-bottom:.5rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div><div class="pl-stats">${statsHTML}</div>${typeof plcTiriHTML==="function"?plcTiriHTML(id):""}</div>
-      <div class="plc-top-b"><span class="pl-lbl">Punti Vita</span><div class="pl-pv"><select onchange="plSetMult('${id}',this.value)">${multOpts}</select><div class="pl-pvmax"><div class="n">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" onchange="plSetPvCur('${id}',this.value);plRender()"></div></div>
-        <div class="plc-pvbar"><div style="width:${pct}%"></div><span>${pvCur} / ${pvMax}</span><i style="left:50%"></i></div></div>
+      <div class="plc-top-b"><span class="pl-lbl">Punti Vita</span><div class="pl-pv">${plMultCampo(id,s)}<div class="pl-pvmax"><div class="n" id="pl-pvn-${id}">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" onchange="plSetPvCur('${id}',this.value);plRender()"></div></div>
+        ${plMultNota(id,s)}${plPvCampo(id,s,beh)}<div class="plc-pvbar"><div style="width:${pct}%"></div><span>${pvCur} / ${pvMax}</span><i style="left:50%"></i></div></div>
     </div>
     <div class="plc-grid">
       <div class="plc-col">${plcSinistra(id)}
