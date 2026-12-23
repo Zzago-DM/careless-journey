@@ -2,7 +2,8 @@
    - Primo accesso: si incolla il token nella finestra «Accesso Master»; il sito scarica i contenuti
      dal repository privato tcj-master, li tiene in questo browser e ricarica la pagina.
    - Accessi successivi: sui dispositivi con il token la Zona Master si apre da sola.
-   - In background controlla se su tcj-master c'è una versione più recente e propone di aggiornare. */
+   - In background controlla se su tcj-master c'è una versione più recente e propone di aggiornare.
+   - «Scollega questo dispositivo» toglie da questo browser tutto quello che è del Master (tcjMasterScollega, 23/12/2026). */
 (function(){
   var REPO = "Zzago-DM/tcj-master", API = "https://api.github.com/repos/" + REPO + "/contents/";
   var FILES = { html: "zona-master.html", schede: "schede.json" };
@@ -55,6 +56,37 @@
     return true;
   };
 
+  /* ---------- «Scollega questo dispositivo» ----------
+     Prima mette online le modifiche rimaste indietro (Note, Plancia, Incontri, Reliquie), poi toglie da questo browser tutto quello
+     che è del Master: token, contenuti della Zona, note, Plancia, Incontri, Reliquie, messaggi, cartelle di Telegram e chiave del bot.
+     Le schede dei player restano: su questo dispositivo potrebbe giocare uno di loro. */
+  var DEL_MASTER = ["tcjgh_master", "tcjgh_mcache", "tcjgh_mlock", "tcjgh_mfirst", "tcjgh_msync_note", "tcjgh_msync_plancia",
+    "tcj-mnote", "tcj-mplancia", "tcj-mincontri", "tcj-mreliquie", "tcj-mtg", "tcjtg", "tcjmsg_athena", "tcjmsg_panlan", "tcjmsg_asonnes", "tcjmsg_gruppo"];
+  function sospesi(){ return (window.tcjMasterSospesi || []).filter(function(x){ return x.sporco(); }); }
+  function togliTutto(){
+    window.TCJ_SCOLLEGO = true;   /* da qui in poi nessun programma del Master riscrive la sua copia */
+    try { Object.keys(localStorage).forEach(function(k){ if(DEL_MASTER.indexOf(k) >= 0 || k.indexOf("tcj-mn-") === 0) localStorage.removeItem(k); }); } catch(e){}
+    var fatto = false, esci = function(){ if(fatto) return; fatto = true; location.href = "https://zzago-dm.github.io/careless-journey/"; };
+    try {   /* la cartella del computer scelta per «Mostra su Telegram» */
+      var q = indexedDB.open("tcj-mtg", 1);
+      q.onupgradeneeded = function(){ q.result.createObjectStore("h"); };
+      q.onsuccess = function(){ try { var tx = q.result.transaction("h", "readwrite"); tx.objectStore("h").clear(); tx.oncomplete = tx.onerror = esci; } catch(e){ esci(); } };
+      q.onerror = esci;
+    } catch(e){ esci(); }
+    setTimeout(esci, 1200);
+  }
+  window.tcjMasterScollega = function(){
+    sospesi().forEach(function(x){ x.salva(); });   /* si comincia a salvare mentre leggi la domanda */
+    tcjConferma({titolo:"Scollegare questo dispositivo?",testo:"Da questo dispositivo verranno tolti il <b>token del Master</b> e tutto quello che la <b>Zona Master</b> tiene qui: segreti, note, Plancia, Incontri, Reliquie, messaggi e chiave del bot.<br><br>Niente viene cancellato online: i dati restano su GitHub. Per riaprire la Zona Master qui dovrai però incollare di nuovo il token.",si:"Sì, scollega"}).then(function(ok){
+      if(!ok) return;
+      var r = sospesi(); if(!r.length){ togliTutto(); return; }
+      Promise.race([Promise.all(r.map(function(x){ return x.salva(); })), new Promise(function(v){ setTimeout(v, 6000); })]).then(function(){
+        var n = sospesi().map(function(x){ return x.nome; }); if(!n.length){ togliTutto(); return; }
+        tcjConferma({titolo:"Non tutto è salvato online",testo:"Non riesco a salvare online: <b>" + n.join(", ") + "</b>.<br><br>Se scolleghi adesso, le ultime modifiche fatte qui si perdono.",si:"Scollega lo stesso",no:"Aspetta"}).then(function(ok2){ if(ok2) togliTutto(); });
+      });
+    });
+  };
+
   /* ---------- nel sito della campagna: il pulsante «Master» apre il sito della Zona Master ---------- */
   if(!TCJ_SITO_MASTER){
     if(typeof openpw === "function"){
@@ -65,29 +97,14 @@
     if(mb0 && TCJ_MASTER && token()){ mb0.textContent = "👑 Zona Master ↗"; mb0.title = "Apre il sito della Zona Master in una nuova scheda"; }
     return;
   }
-  /* ---------- barra in cima alla Zona Master: chiudi / scollega ---------- */
+  /* ---------- barra in cima alla Zona Master: scollega ---------- */
   var ms = document.getElementById("ms");
   if(ms && TCJ_MASTER){
     var bar = document.createElement("div"); bar.className = "mst-bar";
     bar.innerHTML = '<span class="mst-st">🔑 Aperta con il token del Master su questo dispositivo</span>'
-      
       + '<button type="button" class="bk-btn" data-mt="scollega">Scollega questo dispositivo</button>';
     ms.insertBefore(bar, ms.firstChild);
-    bar.addEventListener("click", function(e){
-      var b = e.target.closest("[data-mt]"); if(!b) return;
-      if(b.getAttribute("data-mt") === "chiudi"){
-        mOpen = false; ms.style.display = "none"; salva("tcjgh_mlock", "1");
-        var mb = document.getElementById("mbtn"); if(mb){ mb.textContent = "🔒 Master"; mb.classList.remove("unlocked"); }
-        try{ paRefresh(); paTheme(); slRender(); sfxPlay("off"); }catch(_){}
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        tcjConferma({titolo:"Scollegare questo dispositivo?",testo:"Da questo dispositivo verranno tolti il <b>token del Master</b> e i contenuti della <b>Zona Master</b>.<br><br>Niente viene cancellato online: i dati restano su GitHub. Per riaprire la Zona Master qui dovrai però incollare di nuovo il token.",si:"Sì, scollega"}).then(function(ok){
-          if(!ok) return;
-          ["tcjgh_master","tcjgh_mcache","tcjgh_mlock","tcjgh_mfirst"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(_){} });
-          location.href = "https://zzago-dm.github.io/careless-journey/";
-        });
-      }
-    });
+    bar.addEventListener("click", function(e){ if(e.target.closest("[data-mt]")) window.tcjMasterScollega(); });
   }
   /* «🔒 Master» nella barra in alto: riapre senza password se c'è il token */
   if(typeof openpw === "function"){
@@ -120,9 +137,11 @@
       document.body.appendChild(t);
     }).catch(function(e){
       if(e === 401 || e === 404){
-        var t = document.createElement("div"); t.className = "gh-toast on err"; t.setAttribute("role","status");
-        t.textContent = "Il token del Master non apre più tcj-master: " + msgErr(e);
-        document.body.appendChild(t); setTimeout(function(){ t.classList.remove("on"); }, 8000);
+        /* il token è scaduto o revocato: si può cambiare qui, senza scollegare (le modifiche non ancora salvate restano) */
+        var t = document.createElement("div"); t.className = "gh-toast on err mst-upd"; t.setAttribute("role","status");
+        t.innerHTML = (e === 401 ? "Il token del Master è scaduto o è stato revocato: creane uno nuovo su GitHub." : "Il token del Master non apre più tcj-master.") + ' <button type="button" class="bk-btn">🔑 Incolla il token nuovo</button>';
+        t.querySelector("button").onclick = function(){ t.remove(); var o = document.getElementById("pwo"); if(o){ o.classList.add("open"); if(pwe) pwe.textContent = ""; if(pwi){ pwi.value = ""; try{ pwi.focus(); }catch(_){} } } };
+        document.body.appendChild(t);
       }
     });
   }

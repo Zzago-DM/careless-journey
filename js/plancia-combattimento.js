@@ -198,7 +198,7 @@ function plcBarra(val, max, col, etichetta){
 /* ---------- cariche aetheriche del Behemoth (24/11) ----------
    Parte con 1 carica (25/11). +1 per ogni Slayer che colpisce, massimo 5. Ogni speciale costa 1 carica.
    Con 5 cariche può spenderle tutte per entrare in aethercarica.
-   La furia invece arriva dai PV: si infuria al 50% e al 25%. */
+   La furia invece arriva dai PV: si sblocca al 75% e al 30%. */
 var PLC_CA_MAX = 5, PLC_CA_AETHER = 5;
 /* i leggendari hanno 10 cariche, partono con 3; la mossa finale ne costa 10 */
 function plcLeggendario(s){ return typeof PL_TAGLIA !== "undefined" && PL_TAGLIA[plcBeh(s).nome] === "leggendaria"; }
@@ -626,7 +626,7 @@ function plcPartiHTML(id, s, cb, sc){
     for(var c2 = 1; c2 <= 3; c2++){ var x = celle[r + "-" + c2]; if(x) piena = true; riga += "<div class='plc-cella c" + c2 + "'>" + (x ? x.join("") : "") + "</div>"; }
     if(piena) mappa += "<div class='plc-riga r" + r + "'>" + riga + "</div>";
   }
-  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato (M)</span><span style='color:" + C.lac + "'>■ Lacerante (L)</span><span style='color:" + C.sto + "'>■ Stordente (S, solo testa)</span>"
+  var leg = "<div class='plc-leg'><span style='color:" + C.mir + "'>■ Mirato (M)</span><span style='color:" + C.lac + "'>■ Lacerante (L)</span><span style='color:" + C.sto + "'>■ Stordente (S, sulla testa +50%)</span>"
     + (sc.scudo ? "<span style='color:" + C.scudo + "'>■ Scudo</span>" : "") + "</div>";
   return "<div class='plc-sez plc-partisez'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti del Behemoth <button class='pl-dcreset' onclick=\"plPartsReset('" + id + "')\">Azzera parti</button></span>" + leg
     + "<div class='plc-help'>Le parti sono disposte come sul corpo, visto dall'alto: testa in cima, coda in fondo. Scrivi i danni e premi M, L o S (Invio = mirato).</div>"

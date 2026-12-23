@@ -6,6 +6,7 @@
    - «Pubblica sul sito» copia nel sito pubblico SOLO le reliquie segnate «Mostra ai giocatori»:
        dati/reliquie.json (nome, descrizione, immagine) e le immagini in img/reliquie/, in un'unica modifica.
      Le note del Master non lasciano mai tcj-master.
+   - Salvataggio, apertura e unione delle modifiche fatte su due dispositivi: js/master-unisci.js (23/12/2026).
    Il capitolo viene aggiunto qui alla Zona Master (prima che i capitoli diventino riquadri della plancia), solo dove c'è il token del Master. */
 (function(){
   "use strict";
@@ -42,11 +43,14 @@
     var d = document.createElement("div"); d.className = "gh-toast on" + (err ? " err" : ""); d.setAttribute("role", "status"); d.textContent = t;
     document.body.appendChild(d); setTimeout(function(){ d.classList.remove("on"); setTimeout(function(){ d.remove(); }, 400); }, err ? 7000 : 3500);
   }
-  function gh(repo, metodo, percorso, corpo, raw){
+  function gh(repo, metodo, percorso, corpo, raw, chiudo){
     var h = { "Authorization": "Bearer " + token(), "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
     if(corpo) h["Content-Type"] = "application/json";
-    if(metodo === "GET") percorso += (percorso.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now().toString(36);
-    return fetch("https://api.github.com/repos/" + repo + percorso, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" });
+    if(metodo === "GET" && !raw) percorso += (percorso.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now().toString(36);
+    /* le immagini (raw) restano nella memoria del browser: GitHub le rimanda solo se sono cambiate */
+    var o = { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: raw ? "default" : "no-store" };
+    if(chiudo && o.body && o.body.length < 60000) o.keepalive = true;   /* la pagina si sta chiudendo: la richiesta arriva lo stesso */
+    return fetch("https://api.github.com/repos/" + repo + percorso, o);
   }
   function ok(r){ if(!r.ok) throw r.status; return r; }
   function msgErr(e, dove){
@@ -60,47 +64,18 @@
   function sole(cls){ return '<svg class="' + cls + '" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg>'; }
 
   /* ---------- dati ---------- */
-  var D = { v: 1, reliquie: [], pubblicato: null }, sha = null, sel = null, sporco = false, timer = null, occupato = false, rev = 0;
+  var D = { v: 1, reliquie: [], pubblicato: null }, sel = null;
   function nuova(nome, foto){ return { id: uid(), nome: nome || "", descr: "", note: "", foto: foto || "", mostra: false }; }
   function pulisci(r){ var n = nuova(); Object.keys(n).forEach(function(k){ if(r[k] === undefined) r[k] = n[k]; }); r.mostra = !!r.mostra; return r; }
   function trova(id){ for(var i = 0; i < D.reliquie.length; i++) if(D.reliquie[i].id === id) return D.reliquie[i]; return null; }
-  function salvaLocale(){ try { localStorage.setItem(LOC, JSON.stringify({ d: D, sha: sha, sporco: sporco })); } catch(e){} }
-  function cambiato(){ sporco = true; rev++; salvaLocale(); stato(); clearTimeout(timer); timer = setTimeout(salva, 1500); }
-  function carica(){
-    stato("Scarico l'elenco…");
-    return gh(PRIV, "GET", "/contents/" + F_DATI).then(function(r){ if(r.status === 404) return null; return ok(r).json(); })
-      .then(function(j){
-        /* modifiche di questo dispositivo non ancora arrivate su GitHub: hanno la precedenza, e si salvano subito */
-        var loc = null; try { loc = JSON.parse(localStorage.getItem(LOC) || "null"); } catch(_){}
-        if(j) sha = j.sha;
-        if(loc && loc.sporco && loc.d){ D = loc.d; D.reliquie = (D.reliquie || []).map(pulisci); sporco = true; rev++; disegna(); stato(); return salva(); }
-        if(j) D = Object.assign({ v: 1, reliquie: [], pubblicato: null }, JSON.parse(b64d(j.content || "")));
-        D.reliquie = (D.reliquie || []).map(pulisci);
-        sporco = false; salvaLocale(); disegna(); stato();
-      }).catch(function(e){
-        try { var c = JSON.parse(localStorage.getItem(LOC) || "null"); if(c && c.d){ D = c.d; sha = c.sha; D.reliquie = (D.reliquie || []).map(pulisci); } } catch(_){}
-        disegna(); stato(msgErr(e), true);
-      });
-  }
-  function salva(){
-    if(occupato || !sporco) return Promise.resolve();
-    clearTimeout(timer); occupato = true; stato("Salvo…");
-    var mia = rev;
-    var corpo = { message: "Reliquie: elenco aggiornato", content: b64e(JSON.stringify(D, null, 1)) };
-    if(sha) corpo.sha = sha;
-    return gh(PRIV, "PUT", "/contents/" + F_DATI, corpo).then(ok).then(function(r){ return r.json(); }).then(function(j){
-      sha = j.content && j.content.sha; occupato = false;
-      if(rev !== mia){ salvaLocale(); stato(); return salva(); }   /* hai scritto mentre salvavo: salvo di nuovo */
-      sporco = false; salvaLocale(); stato();
-    }).catch(function(e){
-      occupato = false;
-      if(e === 409 || e === 422){
-        return gh(PRIV, "GET", "/contents/" + F_DATI).then(ok).then(function(r){ return r.json(); }).then(function(j){ sha = j.sha; return salva(); })
-          .catch(function(e2){ stato(msgErr(e2), true); });
-      }
-      stato(msgErr(e), true);
-    });
-  }
+  /* il salvataggio: vedi tcjArchivio in js/master-unisci.js */
+  var arch = window.tcjArchivio({ nome: "Reliquie", loc: LOC, file: F_DATI, messaggio: "Reliquie: elenco aggiornato", attesa: 1500,
+    regole: { elenco: "reliquie", testi: ["note"], altrove: { descr: "Descrizione" }, date: ["pubblicato"] },
+    gh: function(metodo, percorso, corpo, chiudo){ return gh(PRIV, metodo, percorso, corpo, false, chiudo); }, b64e: b64e, b64d: b64d, token: token,
+    pulisci: function(d){ d = Object.assign({ v: 1, reliquie: [], pubblicato: null }, d); d.reliquie = (d.reliquie || []).map(function(r){ return pulisci(r); }); return d; },
+    dati: function(){ return D; }, metti: function(d){ D = d; }, disegna: function(){ disegna(); }, unito: function(){ disegnaLista(); disegnaFormFermo(); },
+    stato: function(t, err){ stato(t, err); }, avviso: avviso, errore: msgErr });
+  function cambiato(){ arch.cambiato(); }
 
   /* ---------- immagini (in tcj-master, si scaricano con il token) ---------- */
   var imm = {}, coda = [], attive = 0;
@@ -166,12 +141,15 @@
     if(t){ el.textContent = t; el.classList.toggle("err", !!err); return; }
     el.classList.remove("err");
     var pub = D.pubblicato ? "Ultima pubblicazione: " + new Date(D.pubblicato).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Mai pubblicato sul sito";
-    el.textContent = (sporco ? "● Modifiche da salvare · " : "✓ Salvato · ") + pub;
+    el.textContent = (arch.sporco ? "● Modifiche da salvare · " : "✓ Salvato · ") + pub;
   }
+  /* le immagini arrivano solo quando sono sullo schermo; quelle già prese si mettono subito */
+  var vista = "IntersectionObserver" in window ? new IntersectionObserver(function(L){
+    L.forEach(function(x){ if(x.isIntersecting){ vista.unobserve(x.target); miniatura(x.target); } });
+  }, { rootMargin: "150px", scrollMargin: "150px" }) : null;
+  function miniatura(im){ immagine(im.getAttribute("data-f")).then(function(u){ im.src = u; im.classList.add("ok"); }).catch(function(){}); }
   function miniature(root){
-    root.querySelectorAll("img[data-f]").forEach(function(im){
-      immagine(im.getAttribute("data-f")).then(function(u){ im.src = u; im.classList.add("ok"); }).catch(function(){});
-    });
+    root.querySelectorAll("img[data-f]").forEach(function(im){ if(!vista || imm[im.getAttribute("data-f")]) miniatura(im); else vista.observe(im); });
   }
   var filtro = "";
   function disegnaLista(){
@@ -204,6 +182,12 @@
       + '</div></div>';
     $("re-nome").value = r.nome; $("re-descr").value = r.descr; $("re-note").value = r.note;
     miniature(f);
+  }
+  /* ridisegna la scheda aperta senza togliere il cursore a chi sta scrivendo */
+  function disegnaFormFermo(){
+    var a = document.activeElement, id = a && /^re-(nome|descr|note)$/.test(a.id) ? a.id : "", i = id ? a.selectionStart : 0, f = id ? a.selectionEnd : 0;
+    disegnaForm();
+    var n = id && $(id); if(n) try { n.focus({ preventScroll: true }); n.setSelectionRange(i, f); } catch(_){}
   }
   function disegna(){ disegnaLista(); disegnaForm(); stato(); }
 
@@ -322,6 +306,13 @@
   $("re-pub").addEventListener("click", function(){
     var bt = this; if(bt.disabled) return;
     bt.disabled = true; stato("Preparo la pubblicazione…");
+    arch.aggiornato().then(pubblicaOra).catch(function(e){
+      var t = e && typeof e === "object" && "salva" in e ? msgErr(e.salva) : msgErr(e, "sito");
+      bt.disabled = false; suono("deny"); stato(t, true); avviso(t, true);
+    });
+  });
+  function pubblicaOra(){
+    var bt = $("re-pub"); stato("Preparo la pubblicazione…");
     var visibili = D.reliquie.filter(function(r){ return r.mostra && (r.nome || "").trim(); });
     var dati = { aggiornato: new Date().toISOString(), reliquie: [] }, servono = {};
     visibili.forEach(function(r){
@@ -331,7 +322,7 @@
       dati.reliquie.push(o);
     });
     var base, albero, esistenti = [];
-    salva().then(function(){ return gitJson("GET", "/git/ref/heads/" + RAMO); })
+    return gitJson("GET", "/git/ref/heads/" + RAMO)
     .then(function(ref){ base = ref.object.sha; return gitJson("GET", "/git/commits/" + base); })
     .then(function(c){ albero = c.tree.sha; return gh(SITO, "GET", "/contents/" + P_FOTO + "?ref=" + RAMO).then(function(r){ return r.status === 404 ? [] : ok(r).json(); }); })
     .then(function(l){
@@ -354,10 +345,9 @@
     .then(function(){
       D.pubblicato = dati.aggiornato; cambiato(); bt.disabled = false; suono("on");
       avviso("Pubblicato: " + dati.reliquie.length + (dati.reliquie.length === 1 ? " reliquia" : " reliquie") + " sui piedistalli. Il sito si aggiorna entro un paio di minuti.");
-    }).catch(function(e){ bt.disabled = false; suono("deny"); stato(msgErr(e, "sito"), true); avviso(msgErr(e, "sito"), true); });
-  });
+    });
+  }
 
-  window.addEventListener("beforeunload", function(e){ if(sporco){ salva(); e.preventDefault(); e.returnValue = ""; } });
   disegna();
-  if(token()) carica(); else stato("Serve il token del Master.", true);
+  if(token()) arch.apri(); else stato("Serve il token del Master.", true);
 })();

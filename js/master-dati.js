@@ -2,7 +2,8 @@
    - Si salvano subito in questo browser e, dopo un paio di secondi, nel repository privato tcj-master
      (note.json, plancia.json) con il token del Master.
    - All'apertura del sito scaricano l'ultima versione: li ritrovi uguali su ogni dispositivo con il token.
-   - Se lo stesso file è stato cambiato su due dispositivi, chiede quale versione tenere. */
+   - Se lo stesso file è stato cambiato su due dispositivi, chiede quale versione tenere.
+   - Se cade la linea riprova da solo: ogni mezzo minuto, quando la linea torna e alla riapertura (23/12/2026). */
 (function(){
   if(typeof TCJ_MASTER === "undefined" || !TCJ_MASTER) return;      // solo dove la Zona Master è presente
   var API = "https://api.github.com/repos/Zzago-DM/tcj-master/contents/";
@@ -18,10 +19,12 @@
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function b64e(str){ var by = new TextEncoder().encode(str), bin = ""; for(var i=0;i<by.length;i+=0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i+0x8000)); return btoa(bin); }
   function b64d(b){ var bin = atob(String(b).replace(/\s/g,"")), by = new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) by[i] = bin.charCodeAt(i); return new TextDecoder().decode(by); }
-  function gh(metodo, nome, corpo){
+  function gh(metodo, nome, corpo, chiudo){
     var h = { "Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
     if(corpo) h["Content-Type"] = "application/json";
-    return fetch(API + nome, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" });
+    var o = { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" };
+    if(chiudo && o.body && o.body.length < 60000) o.keepalive = true;   /* la pagina si sta chiudendo: la richiesta arriva lo stesso */
+    return fetch(API + nome, o);
   }
 
   /* ---------- dati <-> pagina ---------- */
@@ -44,9 +47,12 @@
   }
   function locale(f){ try { return JSON.parse(localStorage.getItem(LOC[f]) || "null"); } catch(e){ return null; } }
   function cambio(f){
-    if(muto || !pronto) return;
-    var ora = new Date().toISOString();
-    try { localStorage.setItem(LOC[f], JSON.stringify({ salvato: ora, data: raccogli(f) })); } catch(e){}
+    if(muto || !pronto || window.TCJ_SCOLLEGO) return;
+    var ora = new Date().toISOString(), dati = raccogli(f), c = locale(f);
+    /* ridisegnata, ma uguale a quella già salvata: niente da salvare. Prima bastava aprire la Zona su un altro dispositivo per riscriverla
+       online con una data nuova, e su questo compariva «due versioni» senza motivo */
+    if(c && !meta(f).dirty && JSON.stringify(c.data) === JSON.stringify(dati)) return;
+    try { localStorage.setItem(LOC[f], JSON.stringify({ salvato: ora, data: dati })); } catch(e){}
     var m = meta(f); m.dirty = true; m.loc = ora; salvaMeta(f, m); stato(f);
     clearTimeout(timer[f]); timer[f] = setTimeout(function(){ invia(f); }, 2500);
   }
@@ -60,19 +66,30 @@
       return r.json().then(function(j){ return { dati: JSON.parse(b64d(j.content || "")), sha: j.sha }; });
     });
   }
-  function invia(f, forza){
-    if(!token() || occupato[f]) return;
+  function segnaSalvato(f, quale, sha){ var m = meta(f); m.sha = sha; m.at = quale; m.err = 0; if(m.loc === quale) m.dirty = false; salvaMeta(f, m); stato(f); }
+  function riprova(f){ clearTimeout(timer[f]); timer[f] = setTimeout(function(){ if(meta(f).dirty) invia(f); }, 30000); }   /* linea caduta: si riprova da soli */
+  function invia(f, forza, chiudo){
+    clearTimeout(timer[f]);
+    if(!token() || occupato[f] || window.TCJ_SCOLLEGO) return;
     var loc = locale(f); if(!loc) return;
     var m = meta(f), corpo = { message: NOMI[f] + " — " + quando(loc.salvato), content: b64e(JSON.stringify(loc)) };
     if(m.sha) corpo.sha = m.sha;
     occupato[f] = 1; stato(f);
     var prima = forza ? leggi(f).then(function(r){ if(r.sha) corpo.sha = r.sha; }) : Promise.resolve();
-    prima.then(function(){ return gh("PUT", FILE[f], corpo); }).then(function(r){
+    prima.then(function(){ return gh("PUT", FILE[f], corpo, chiudo); }).then(function(r){
       occupato[f] = 0;
-      if(r.status === 409 || r.status === 422){ return leggi(f).then(function(res){ if(res.dati) scegli(f, res.dati, res.sha); }); }
+      if(r.status === 409 || r.status === 422){ return leggi(f).then(function(res){
+        if(!res.dati) return;
+        if(res.dati.salvato === loc.salvato){ segnaSalvato(f, loc.salvato, res.sha); return; }   /* la stessa versione l'ha già salvata un'altra scheda del browser */
+        scegli(f, res.dati, res.sha);
+      }); }
       if(!r.ok) throw r.status;
-      return r.json().then(function(j){ var m2 = meta(f); m2.sha = j.content && j.content.sha; m2.at = loc.salvato; if(m2.loc === loc.salvato) m2.dirty = false; salvaMeta(f, m2); stato(f); if(meta(f).dirty) cambio(f); });
-    }).catch(function(){ occupato[f] = 0; var m3 = meta(f); m3.err = 1; salvaMeta(f, m3); stato(f); });
+      return r.json().then(function(j){ segnaSalvato(f, loc.salvato, j.content && j.content.sha); if(meta(f).dirty) cambio(f); });
+    }).catch(function(e){
+      if(window.TCJ_SCOLLEGO) return;
+      occupato[f] = 0; var m3 = meta(f); m3.err = typeof e === "number" && e < 500 ? e : 1; salvaMeta(f, m3); stato(f);
+      if(m3.err === 1) riprova(f);
+    });
   }
   function scarica(f){
     if(!token()) return;
@@ -81,11 +98,12 @@
       occupato[f] = 0;
       var m = meta(f);
       if(res.vuoto){ if(locale(f)) invia(f); stato(f); return; }
-      var rem = res.dati;
-      if(rem.salvato === m.at){ m.sha = res.sha; salvaMeta(f, m); stato(f); return; }
+      var rem = res.dati, loc = locale(f);
+      if(loc && rem.salvato === loc.salvato){ segnaSalvato(f, loc.salvato, res.sha); return; }   /* online c'è già proprio questa (salvata mentre la pagina si chiudeva) */
+      if(rem.salvato === m.at){ m.sha = res.sha; salvaMeta(f, m); stato(f); if(m.dirty) invia(f); return; }   /* online c'è la versione che conosco: se qui ci sono modifiche rimaste indietro, partono adesso */
       if(!m.dirty || !locale(f)){ applicaOnline(f, rem, res.sha); return; }
       scegli(f, rem, res.sha);
-    }).catch(function(){ occupato[f] = 0; stato(f); });
+    }).catch(function(){ occupato[f] = 0; stato(f); if(meta(f).dirty) riprova(f); });
   }
   function applicaOnline(f, rem, sha){
     try { localStorage.setItem(LOC[f], JSON.stringify(rem)); } catch(e){}
@@ -114,7 +132,7 @@
     var el = document.getElementById("mdat-st-" + f); if(!el) return;
     var m = meta(f), t = !token() ? "Salvato su questo dispositivo"
       : occupato[f] ? "⟳ Sincronizzo…"
-      : m.err && m.dirty ? "⚠ Non salvato online: riprovo alla prossima modifica"
+      : m.err && m.dirty ? (m.err > 1 ? "⚠ Non salvato online: GitHub ha rifiutato il salvataggio (" + m.err + ")" : "⚠ Non salvato online: riprovo da solo appena torna la linea")
       : m.dirty ? "● Salvataggio…"
       : m.at ? "☁ Salvato su tutti i tuoi dispositivi · " + quando(m.at) : "☁ Pronto";
     el.textContent = t; el.className = "mdat-st" + (m.dirty ? " warn" : (m.at ? " ok" : ""));
@@ -179,6 +197,14 @@
   var lp = locale("plancia"); if(lp) metti("plancia", lp.data);
   var pq = document.getElementById("pl-list"); if(pq) aggiungiStato("plancia", pq.parentNode);
   if(token()){ scarica("note"); scarica("plancia"); }
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden && token()){ ["note","plancia"].forEach(function(f){ if(!meta(f).dirty) scarica(f); }); } });
-  window.addEventListener("pagehide", function(){ ["note","plancia"].forEach(function(f){ if(meta(f).dirty){ clearTimeout(timer[f]); invia(f); } }); });
+  function torna(){ if(token() && !window.TCJ_SCOLLEGO) ["note", "plancia"].forEach(function(f){ if(meta(f).dirty) invia(f); else scarica(f); }); }
+  function esce(){ ["note", "plancia"].forEach(function(f){ if(meta(f).dirty) invia(f, false, true); }); }
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) esce(); else torna(); });
+  window.addEventListener("online", torna);
+  window.addEventListener("pagehide", esce);
+  /* per «Scollega questo dispositivo» (js/master-accesso.js): cosa manca online, e come salvarlo */
+  ["note", "plancia"].forEach(function(f){
+    (window.tcjMasterSospesi = window.tcjMasterSospesi || []).push({ nome: NOMI[f], sporco: function(){ return !!meta(f).dirty; },
+      salva: function(){ invia(f); return new Promise(function(ris){ var n = 0, iv = setInterval(function(){ if(!meta(f).dirty || ++n > 40){ clearInterval(iv); ris(); } }, 150); }); } });
+  });
 })();

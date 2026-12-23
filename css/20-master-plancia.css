@@ -13,13 +13,6 @@
 .mb-torna-b:hover,.mb-torna-b:focus-visible{border-color:var(--master2);color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--master2) 40%,transparent);outline:none}
 
 
-/* ---------- capitolo «Schede dei Mael»: i sei tasti ---------- */
-.mv-scelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin-top:1.4rem}
-.mv-tasto{--c:#ff6060;font-family:"Cinzel Decorative","Cinzel",serif;font-size:1.05rem;font-weight:700;color:var(--c);text-align:center;
-  background:rgba(255,255,255,.02);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px;padding:1.05rem .8rem;min-height:72px;cursor:pointer;transition:all .25s}
-.mv-tasto small{display:block;margin-top:.35rem;font-family:"Cinzel",serif;font-size:.52rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:#b09090}
-.mv-tasto:hover,.mv-tasto:focus-visible{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-2px);outline:none}
-
 /* ---------- finestra delle schede ---------- */
 .mv-ov{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.95);display:flex;flex-direction:column}
 .mv-ov[hidden]{display:none}
@@ -27,7 +20,18 @@
 .mv-tab{--c:#ff6060;font-family:"Cinzel",serif;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#d8c8c8;background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.45rem .9rem;min-height:38px;cursor:pointer;transition:all .2s}
 .mv-tab:hover,.mv-tab:focus-visible{color:var(--c);border-color:var(--c);outline:none}
 .mv-tab[aria-current="true"]{color:var(--c);border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
-.mv-x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(200,56,56,.45);background:transparent;color:#ffb0b0;font-size:1.1rem;cursor:pointer}
+.mv-x,.mv-zoom{width:44px;height:44px;border-radius:50%;border:1px solid rgba(200,56,56,.45);background:transparent;color:#ffb0b0;font-size:1.1rem;cursor:pointer}
+.mv-x{margin-left:auto}
+/* 🔍 solo quando la pagina intera è troppo piccola per leggerla (telefono) */
+.mv-zoom{display:none}
+.mv-piccola .mv-zoom{display:block;margin-left:auto}.mv-piccola .mv-x{margin-left:0}
+.mv-zoom[aria-pressed="true"]{border-color:#ffd27a;background:rgba(255,210,122,.16)}
+.mv-piccola .mv-pag{cursor:zoom-in}.mv-grande .mv-pag{cursor:zoom-out}
+.mv-grande .mv-corpo{justify-content:flex-start}
+.mv-aiuto{display:none;position:absolute;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:90%;padding:.55rem 1rem;border-radius:999px;background:rgba(10,3,5,.92);border:1px solid rgba(255,210,122,.45);color:#ffe2a8;font-size:.85rem;text-align:center;pointer-events:none}
+.mv-piccola:not(.mv-toccata) .mv-aiuto{display:block}
+/* la linguetta «Siti» sta sopra a tutto: qui coprirebbe i nomi dei Mael */
+html.mv-aperta .tcjs-lingua{display:none!important}
 .mv-x:hover,.mv-x:focus-visible{border-color:#ff6060;color:#fff;outline:none}
 .mv-corpo{flex:1;overflow:auto;padding:1rem;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:1.2rem;-webkit-overflow-scrolling:touch}
 .mv-pag{position:relative;flex:none;overflow:hidden;border-radius:16px}

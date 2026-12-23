@@ -1,15 +1,6 @@
 /* Plancia: parti rompibili e drop */
 
 .pl-drops{margin-bottom:.4rem}
-.pl-dcparts{margin:.5rem 0 .3rem}
-.pl-dcpart{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid rgba(200,56,56,.07)}
-.pl-dcpart:last-child{border-bottom:none}
-.pl-dcinfo{flex:1;min-width:0}
-.pl-dcl{color:#e8dcd8;font-size:.85rem;font-family:'Cinzel',serif}
-.pl-dcm{color:#98887e;font-size:.78rem;font-family:'EB Garamond',Georgia,serif}
-.pl-dcm b,.pl-dcl b{color:var(--master2);font-weight:600}
-.pl-dcchk{flex-shrink:0;width:24px;height:24px;border:2px solid rgba(200,56,56,.4);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:transparent;font-size:.9rem;transition:all .15s}
-.pl-dcchk.on{background:var(--master);border-color:var(--master);color:#fff}
 .pl-dcstep{flex-shrink:0;display:flex;align-items:center;border:1px solid rgba(200,56,56,.3);border-radius:4px;overflow:hidden}
 .pl-dcstep button{width:26px;height:26px;background:rgba(200,56,56,.12);border:none;color:var(--master2);font-family:'Cinzel',serif;font-size:.95rem;cursor:pointer;line-height:1}
 .pl-dcstep button:hover{background:rgba(200,56,56,.28)}

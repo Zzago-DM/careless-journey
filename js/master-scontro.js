@@ -18,7 +18,9 @@
   function behNome(id){ try { return plcBeh(plState[id]).nome; } catch(e){ return "Behemoth"; } }
   function npcNome(d){ return typeof window.tcjNpcNome === "function" ? window.tcjNpcNome(d) : (d.nome || ((d.role || "Umanoide") + (d.num ? " #" + d.num : ""))); }
 
-  /* ---------- aggiungi allo scontro ---------- */
+  /* ---------- aggiungi allo scontro ----------
+     Nella Zona Master queste due funzioni sono sostituite da quelle di js/master-turni.js (che propongono l'iniziativa già tirata),
+     ma servono nel sito della scheda, linguetta «👑 Master», dove master-turni.js non c'è: non toglierle. */
   function chiediIni(nome){
     var v = prompt("Iniziativa di " + nome + "?\n(lascia vuoto per scriverla dopo nella barra)", "");
     if(v === null) return undefined;

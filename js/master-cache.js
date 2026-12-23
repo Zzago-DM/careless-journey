@@ -19,7 +19,8 @@ var TCJ_SITO_MASTER = !!window.TCJ_SITO_MASTER, TCJ_URL_MASTER = "https://zzago-
 })();
 /* chiamata nel punto della pagina dove stava la Zona Master */
 function tcjMasterSezione(){
-  tcjSezione(TCJ_MASTER && TCJ_SITO_MASTER ? TCJ_MASTER.html : '<div id="ms" style="display:none"></div>');
+  tcjSezione(TCJ_MASTER && TCJ_SITO_MASTER ? TCJ_MASTER.html : '<div id="ms" style="display:none">' + (TCJ_SITO_MASTER
+    ? '<div class="zm-chiusa"><b>🔒 Zona Master</b><p>Su questo dispositivo la Zona è chiusa.</p><button type="button" class="bk-btn" onclick="openpw()">🔑 Entra con il token</button><a href="https://zzago-dm.github.io/careless-journey/">Torna al sito della campagna</a></div>' : '') + '</div>');
 }
 /* il Master con il token su questo dispositivo: nel sito della campagna tiene i suoi comandi dentro le sezioni dei player
    (aprire le aree, Gruppo, sessioni), anche se la Zona Master è nell'altro sito */
@@ -36,7 +37,9 @@ if(TCJ_SITO_MASTER){
   document.documentElement.classList.add("tcj-sito-master");
   document.write('<style>html.tcj-sito-master body>section:not(#ms),html.tcj-sito-master body>footer,html.tcj-sito-master .fx-side,html.tcj-sito-master #intro,'
     + 'html.tcj-sito-master nav .nav-links,html.tcj-sito-master nav .sk-btn,html.tcj-sito-master nav .sl-dd,html.tcj-sito-master #mbtn,html.tcj-sito-master #nov-avv{display:none!important}'
-    + 'html.tcj-sito-master #ms{display:block!important;min-height:100vh}</style>');
+    + 'html.tcj-sito-master #ms{display:block!important;min-height:100vh}'
+    + '.zm-chiusa{max-width:26rem;margin:22vh auto 0;padding:1.6rem 1.2rem;text-align:center;color:#d8ccb0;border:1px solid rgba(200,168,75,.35);border-radius:12px;background:rgba(0,0,0,.35)}'
+    + '.zm-chiusa b{font:700 1.1rem Cinzel,Georgia,serif;letter-spacing:.12em;color:#e8c870}.zm-chiusa p{margin:.7rem 0 1.1rem}.zm-chiusa .bk-btn{min-height:44px}.zm-chiusa a{display:block;margin-top:1rem;color:#c8a84b;font-size:.9rem}</style>');
   /* il ritorno al sito della campagna e gli altri siti sono nella tendina «I siti della campagna» (js/siti-menu.js) */
 
   document.addEventListener("DOMContentLoaded", function(){

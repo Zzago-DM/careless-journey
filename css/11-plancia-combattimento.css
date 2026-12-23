@@ -29,7 +29,6 @@
 .plc-sez{margin-top:.9rem}
 .plc-stati .plc-cons{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:.55rem .7rem;font-size:.88rem;line-height:1.5;color:#e8d8d8;margin-bottom:.5rem}
 .plc-cons b{color:#fff}
-.plc-avv{background:rgba(255,90,70,.12);border:1px solid rgba(255,90,70,.4);color:#ffc2b8;border-radius:4px;padding:.4rem .6rem;font-size:.85rem;margin-bottom:.5rem}
 .plc-note{margin:.2rem 0 0;padding-left:1.1rem;font-size:.82rem;color:rgba(232,216,216,.7);line-height:1.45}
 .plc-sinfo{font-size:.82rem;color:rgba(232,216,216,.7);margin:.1rem 0 .5rem}
 
@@ -47,7 +46,6 @@
 
 .plc-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.75rem;font-family:'Cinzel',serif;margin:.1rem 0 .35rem}
 .plc-help{font-size:.78rem;color:rgba(232,216,216,.6);margin-bottom:.5rem;line-height:1.4}
-.plc-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.55rem}
 .plc-part{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:.55rem .6rem}
 .plc-part.rotta{border-color:rgba(255,90,70,.5);background:rgba(255,90,70,.06)}
 .plc-pn{font-family:'Cinzel',serif;font-size:.85rem;color:#f0e4e4;margin-bottom:.35rem}
@@ -72,7 +70,6 @@
 @media(max-width:560px){
   .pl-card.plc-con-lato{padding-left:3.1rem}
   .plc-lato{left:.3rem;width:2.4rem}
-  .plc-parts{grid-template-columns:1fr}
 }
 
 /* livello, valori e dadi */
@@ -132,10 +129,6 @@
 .plc-gl{font-size:.8rem;color:rgba(232,216,216,.8);margin-top:.1rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
 .plc-gstep{flex:0 0 auto}
 .plc-grp .plc-rott{margin:.3rem 0 .1rem}
-.plc-ist{display:grid;gap:.45rem;margin-top:.45rem}
-.plc-ist.multi{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-.plc-ist .plc-part{padding:.45rem .5rem}
-.plc-ist .plc-pn{font-size:.75rem;margin-bottom:.2rem}
 .plc-riep{margin-top:.8rem}
 /* attacchi in due colonne quando c'è spazio */
 @media(min-width:1300px){.plc-wide .plc-atks{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}}
@@ -144,10 +137,6 @@
   .plc-top,.plc-grid{grid-template-columns:1fr}
   .plc-col-dx{position:static;max-height:none;overflow:visible}
 }
-.plc-ist.multi{grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
-.plc-ist .plc-cmd{flex-wrap:nowrap}
-.plc-ist .plc-cmd input{width:3.4rem;min-width:0}
-.plc-ist .plc-hit{padding:.3rem .4rem}
 .pl-card select.plc-dsel{flex:0 0 auto;width:3.6rem;padding:.25rem .2rem;font-size:.75rem;margin-left:.2rem}
 .pl-card select.plc-dsel.on{border-color:#ffd27a;color:#ffd27a}
 .plc-atk.base{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}

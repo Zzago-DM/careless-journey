@@ -6,6 +6,7 @@
    - Per ogni foto si sceglie la cornice (3:4, 4:3, 9:16, 16:9) e la versione senza sfondo (incontri/foto/) o con sfondo (incontri/originali/, stesso nome).
    - «Pubblica sul sito» copia nel sito pubblico SOLO quello che è segnato come visibile:
        dati/incontri.json e le foto già ritagliate in img/incontri/, in un'unica modifica.
+   - Salvataggio, apertura e unione delle modifiche fatte su due dispositivi: js/master-unisci.js (23/12/2026).
    Funziona solo dove la Zona Master è aperta con il token del Master. */
 (function(){
   var box = document.getElementById("inc-ed");
@@ -44,10 +45,13 @@
     var d = document.createElement("div"); d.className = "gh-toast on" + (err ? " err" : ""); d.setAttribute("role", "status"); d.textContent = t;
     document.body.appendChild(d); setTimeout(function(){ d.classList.remove("on"); setTimeout(function(){ d.remove(); }, 400); }, err ? 7000 : 3500);
   }
-  function gh(repo, metodo, percorso, corpo, raw){
+  function gh(repo, metodo, percorso, corpo, raw, chiudo){
     var h = { "Authorization": "Bearer " + token(), "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
     if(corpo) h["Content-Type"] = "application/json";
-    return fetch("https://api.github.com/repos/" + repo + percorso, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" });
+    /* le foto (raw) restano nella memoria del browser: GitHub le rimanda solo se sono cambiate */
+    var o = { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: raw ? "default" : "no-store" };
+    if(chiudo && o.body && o.body.length < 60000) o.keepalive = true;   /* la pagina si sta chiudendo: la richiesta arriva lo stesso */
+    return fetch("https://api.github.com/repos/" + repo + percorso, o);
   }
   function ok(r){ if(!r.ok) throw r.status; return r; }
   function msgErr(e, dove){
@@ -60,8 +64,7 @@
   }
 
   /* ---------- dati ---------- */
-  var D = { v: 1, personaggi: [], fazioni: [], tag: [], pubblicato: null }, sha = null, sel = null, filtro = "";
-  var sporco = false, timer = null, occupato = false, fi = 0, rev = 0;
+  var D = { v: 1, personaggi: [], fazioni: [], tag: [], pubblicato: null }, sel = null, filtro = "", fi = 0;
   var tagTutti = {}, tagGestisci = {};   /* per campo: "tag" e "fazioni" */   /* 16/12/2026: di solito solo gli ultimi 10 tag usati; «Gestisci» per eliminarli */
   var TAG_MAX = 10;   /* fi = foto scelta del personaggio aperto */
   function nuovo(){
@@ -85,26 +88,19 @@
     D.personaggi.forEach(function(p){ (p[campo] || []).forEach(function(x){ m[x] = 1; }); });
     return Object.keys(m).sort(function(a, b){ return a.localeCompare(b, "it"); });
   }
-  function salvaLocale(){ try { localStorage.setItem(LOC, JSON.stringify({ d: D, sha: sha })); } catch(e){} }
-  function cambiato(){
-    sporco = true; rev++; salvaLocale(); stato();
-    clearTimeout(timer); timer = setTimeout(salva, 2500);
-  }
-  function carica(){
-    stato("Scarico l'elenco…");
-    return gh(PRIV, "GET", "/contents/" + F_DATI).then(function(r){
-      if(r.status === 404) return null;
-      return ok(r).json();
-    }).then(function(j){
-      if(j){ var d = JSON.parse(b64d(j.content || "")); D = Object.assign({ v: 1, personaggi: [], fazioni: [], tag: [], pubblicato: null }, d); sha = j.sha; }
-      D.personaggi = D.personaggi.map(pulisci);
-      sporco = false; salvaLocale(); disegna(); stato();
-      return importaDalSito();
-    }).catch(function(e){
-      try { var c = JSON.parse(localStorage.getItem(LOC) || "null"); if(c && c.d){ D = c.d; sha = c.sha; D.personaggi = D.personaggi.map(pulisci); } } catch(_){}
-      disegna(); stato(msgErr(e), true);
-    });
-  }
+  /* il salvataggio: vedi tcjArchivio in js/master-unisci.js */
+  var REGOLE = { elenco: "personaggi", testi: ["note"], altrove: { pres: "Presentazione" }, liste: ["fazioni", "tag"], foto: ["foti"], sempre: ["importati"], date: ["pubblicato"],
+    firme: { foti: function(L){ return (L || []).map(function(f){ return [f.file, !!f.sfondo, f.r || "", f.fmt || "", +(f.z || 1).toFixed(2), +(f.ox || 0).toFixed(3), +(f.oy || 0).toFixed(3)]; }); } } };
+  var arch = window.tcjArchivio({ nome: "Incontri", loc: LOC, file: F_DATI, messaggio: "Incontri: elenco aggiornato", attesa: 2500, regole: REGOLE,
+    gh: function(metodo, percorso, corpo, chiudo){ return gh(PRIV, metodo, percorso, corpo, false, chiudo); }, b64e: b64e, b64d: b64d, token: token,
+    pulisci: function(d){ d = Object.assign({ v: 1, personaggi: [], fazioni: [], tag: [], pubblicato: null }, d); d.personaggi = (d.personaggi || []).map(function(p){ return pulisci(p); }); return d; },
+    dati: function(){ return D; }, metti: function(d){ D = d; }, disegna: function(){ disegna(); },
+    unito: function(era){
+      var v = era.personaggi.filter(function(p){ return p.id === sel; })[0], a = trova(sel) || undefined;
+      disegnaLista(); if(!window.tcjUnisci.uguali(a, v, REGOLE)) disegnaFormFermo();
+    },
+    stato: function(t, err){ stato(t, err); }, avviso: avviso, errore: msgErr, dopo: function(){ return importaDalSito(); } });
+  function cambiato(){ arch.cambiato(); }
   /* personaggi già pubblicati sul sito ma assenti da questo elenco (per esempio aggiunti direttamente nel sito):
      li prende in carico una volta sola, così «Pubblica sul sito» non li cancella */
   function importaDalSito(){
@@ -128,28 +124,8 @@
         D.personaggi.push(pulisci(p)); nomi[norm(o.nome)] = 1; nuovi++;
       });
       if(nuovi){ disegna(); cambiato(); avviso("Aggiunti all'elenco " + nuovi + " personaggi già presenti sul sito."); }
-      else if(D.importati.length) { salvaLocale(); }
+      else if(D.importati.length) { arch.salvaLocale(); }
     }).catch(function(){});
-  }
-  function salva(){
-    if(occupato || !sporco) return Promise.resolve();
-    clearTimeout(timer); occupato = true; stato("Salvo…");
-    var mia = rev;
-    var corpo = { message: "Incontri: elenco aggiornato", content: b64e(JSON.stringify(D, null, 1)) };
-    if(sha) corpo.sha = sha;
-    return gh(PRIV, "PUT", "/contents/" + F_DATI, corpo).then(ok).then(function(r){ return r.json(); }).then(function(j){
-      sha = j.content && j.content.sha; occupato = false;
-      if(rev !== mia){ salvaLocale(); stato(); return salva(); }   /* modificato mentre salvavo: salvo di nuovo */
-      sporco = false; salvaLocale(); stato();
-    }).catch(function(e){
-      occupato = false;
-      if(e === 409 || e === 422){
-        /* il file è cambiato altrove: tengo le mie modifiche, prendo solo la nuova impronta e riprovo */
-        return gh(PRIV, "GET", "/contents/" + F_DATI).then(ok).then(function(r){ return r.json(); }).then(function(j){ sha = j.sha; return salva(); })
-          .catch(function(e2){ stato(msgErr(e2), true); });
-      }
-      stato(msgErr(e), true);
-    });
   }
 
   /* ---------- foto: galleria, caricamento, ritaglio ---------- */
@@ -181,6 +157,7 @@
     immagini[chiave] = pr; pr.catch(function(){ delete immagini[chiave]; });
     return pr;
   }
+  function giaPresa(fo){ return !!immagini[SITO_F.test(fo.file) ? fo.file : (fo.sfondo ? "s:" : "") + fo.file]; }
   function fotoSitoIntatta(f){ return SITO_F.test(f.file) && !f.r && !f.sfondo && Math.abs((f.z || 1) - 1) < 0.001 && !f.ox && !f.oy; }
   function immagine(nome, conSfondo){
     var chiave = (conSfondo ? "s:" : "") + nome;
@@ -247,7 +224,7 @@
     if(t){ el.textContent = t; el.classList.toggle("err", !!err); return; }
     el.classList.remove("err");
     var pub = D.pubblicato ? "Ultima pubblicazione: " + new Date(D.pubblicato).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Mai pubblicato sul sito";
-    el.textContent = (sporco ? "● Modifiche da salvare · " : "✓ Salvato · ") + pub;
+    el.textContent = (arch.sporco ? "● Modifiche da salvare · " : "✓ Salvato · ") + pub;
   }
   function sole(cls){ return '<svg class="' + cls + '" viewBox="0 0 1739 3364" aria-hidden="true" focusable="false"><use href="#gsun"/></svg>'; }
 
@@ -266,10 +243,22 @@
         + '<span class="ie-occhio' + (p.vis.mostra ? " on" : "") + '" title="' + (p.vis.mostra ? "Visibile ai giocatori" : "Nascosto ai giocatori") + '">' + (p.vis.mostra ? "👁" : "◌") + '</span></button>';
     });
     $("ie-lista").innerHTML = h || '<div class="ie-vuoto">' + (q ? "Nessun personaggio corrisponde." : "Ancora nessun personaggio: inizia con «＋ Nuovo personaggio».") + '</div>';
+    /* 23/12/2026: ogni foto si scarica solo quando la sua riga è sullo schermo (prima arrivavano tutte a ogni apertura della Zona) */
+    if(vista) vista.disconnect();
     $("ie-lista").querySelectorAll("canvas[data-f]").forEach(function(cv){
-      var p = trova(cv.parentNode.parentNode.getAttribute("data-id"));
-      fonte(p.foti[0]).then(function(im){ inMiniatura(cv, im, p.foti[0], true); }).catch(function(){});
+      var fo = trova(cv.closest("[data-id]").getAttribute("data-id")).foti[0];
+      cv._foto = function(){ fonte(fo).then(function(im){ inMiniatura(cv, im, fo, true); }).catch(function(){}); };
+      if(!vista || giaPresa(fo)) cv._foto(); else vista.observe(cv);
     });
+  }
+  var vista = "IntersectionObserver" in window ? new IntersectionObserver(function(L){
+    L.forEach(function(x){ if(x.isIntersecting){ vista.unobserve(x.target); if(x.target._foto) x.target._foto(); } });
+  }, { rootMargin: "150px", scrollMargin: "150px" }) : null;
+  /* ridisegna la scheda aperta senza togliere il cursore a chi sta scrivendo */
+  function disegnaFormFermo(){
+    var a = document.activeElement, id = a && /^ie-(nome|pres|note)$/.test(a.id) ? a.id : "", i = id ? a.selectionStart : 0, f = id ? a.selectionEnd : 0;
+    disegnaForm();
+    var n = id && $(id); if(n) try { n.focus({ preventScroll: true }); n.setSelectionRange(i, f); } catch(_){}
   }
 
   function chipCampo(p, campo, titolo, segnaposto){
@@ -304,8 +293,6 @@
       }
       return h + '</div>';
     }
-    if(liberi.length){ h += '<div class="ie-usati"><span>Tocca per aggiungere:</span>'; liberi.forEach(function(x){ h += '<button type="button" class="ie-u" data-usa="' + campo + '" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }); h += '</div>'; }
-    return h + '</div>';
   }
 
   function disegnaForm(){
@@ -571,6 +558,13 @@
   function pubblica(){
     var bt = $("ie-pub"); if(bt.disabled) return;
     bt.disabled = true; stato("Preparo la pubblicazione…");
+    arch.aggiornato().then(pubblicaOra).catch(function(e){
+      var t = e && typeof e === "object" && "salva" in e ? msgErr(e.salva) : msgErr(e, "sito");
+      bt.disabled = false; suono("deny"); stato(t, true); avviso(t, true);
+    });
+  }
+  function pubblicaOra(){
+    var bt = $("ie-pub"); stato("Preparo la pubblicazione…");
     var visibili = D.personaggi.filter(function(p){ return p.vis.mostra && (p.nome || "").trim(); });
     var dati = { aggiornato: new Date().toISOString(), personaggi: [] }, servono = {};
     visibili.forEach(function(p){
@@ -594,9 +588,7 @@
     dati.personaggi.sort(function(a, b){ return a.nome.localeCompare(b.nome, "it"); });
 
     var base, albero, esistenti = [];
-    salva().then(function(){
-      return gh(SITO, "GET", "/git/ref/heads/" + RAMO).then(ok).then(function(r){ return r.json(); });
-    }).then(function(ref){
+    return gh(SITO, "GET", "/git/ref/heads/" + RAMO).then(ok).then(function(r){ return r.json(); }).then(function(ref){
       base = ref.object.sha;
       return gh(SITO, "GET", "/git/commits/" + base).then(ok).then(function(r){ return r.json(); });
     }).then(function(c){
@@ -623,12 +615,14 @@
     }).then(function(c){
       return gh(SITO, "PATCH", "/git/refs/heads/" + RAMO, { sha: c.sha }).then(ok);
     }).then(function(){
+      /* già presi in carico: se uno di loro viene eliminato prima della prossima pubblicazione, un altro dispositivo non deve riprenderlo dal sito */
+      if(!Array.isArray(D.importati)) D.importati = [];
+      dati.personaggi.forEach(function(o){ if(D.importati.indexOf(o.id) < 0) D.importati.push(o.id); });
       D.pubblicato = dati.aggiornato; cambiato(); bt.disabled = false;
       suono("on"); avviso("Pubblicato: " + dati.personaggi.length + " personaggi visibili. Il sito si aggiorna entro un paio di minuti.");
-    }).catch(function(e){ bt.disabled = false; suono("deny"); stato(msgErr(e, "sito"), true); avviso(msgErr(e, "sito"), true); });
+    });
   }
 
-  window.addEventListener("beforeunload", function(e){ if(sporco){ salva(); e.preventDefault(); e.returnValue = ""; } });
   disegna();
-  if(token()) carica(); else stato("Serve il token del Master.", true);
+  if(token()) arch.apri(); else stato("Serve il token del Master.", true);
 })();

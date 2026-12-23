@@ -72,8 +72,6 @@ html[data-zm=oro] #ms .tw-head span{text-shadow:0 0 8px rgba(255,207,95,.6)}
 html[data-zm=oro] #ms .tw-hint{color:#bfa25e}
 
 /* da css/11-plancia-drop.css */
-html[data-zm=oro] .pl-dcpart{border-bottom:1px solid rgba(242,177,27,.07)}
-html[data-zm=oro] .pl-dcchk{border:2px solid rgba(242,177,27,.4)}
 html[data-zm=oro] .pl-dcstep{border:1px solid rgba(242,177,27,.3)}
 html[data-zm=oro] .pl-dcstep button{background:rgba(242,177,27,.12)}
 html[data-zm=oro] .pl-dcstep button:hover{background:rgba(242,177,27,.28)}

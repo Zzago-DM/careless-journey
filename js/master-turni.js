@@ -148,12 +148,14 @@
         + (npc ? '<button type="button" class="mt-b-tutti" onclick="tcjScontroTutti()">⚔ Tutti i dossier nello scontro</button>' : "")
         + '<small class="mt-b-n">«Inizia lo scontro» chiede che combattimento è (NPC, Behemoth o misto): si accende per tutti e il bot tira con quelle regole. Poi aggiungi i combattenti con «⚔ Aggiungi allo scontro».</small>';
     } else {
-      var i = S.ord.map(function(x){ return x.id; }).indexOf(S.cur), ch = S.ord[i], dopo = i >= 0 && S.ord.length > 1 ? S.ord[(i + 1) % S.ord.length] : null;
+      var i = S.ord.map(function(x){ return x.id; }).indexOf(S.cur), ch = S.ord[i], dopo = i >= 0 && S.ord.length > 1 ? S.ord[(i + 1) % S.ord.length] : null, primo = !ch && S.ord.length ? S.ord[0] : null;   /* primo: le iniziative ci sono, ma nessuno ha ancora cominciato */
       h = '<span class="mt-b-r">Round <b>' + S.giro + '</b></span><div class="mt-b-lotta"></div>'
-        + '<span class="mt-b-ora">' + (ch ? faccia(ch) + '<span><small>Tocca a</small><b>' + esc(ch.nome) + '</b> <i>' + ch.v + '</i>' + (ch.k ? ' <em>(aspetta il suo «Fine turno» o passalo tu)</em>' : "") + '</span>' : '<span><b>Nessuno di turno</b><small>Scrivi le iniziative nella fila</small></span>') + '</span>'
+        + '<span class="mt-b-ora">' + (ch ? faccia(ch) + '<span><small>Tocca a</small><b>' + esc(ch.nome) + '</b> <i>' + ch.v + '</i>' + (ch.k ? ' <em>(aspetta il suo «Fine turno» o passalo tu)</em>' : "") + '</span>' : primo ? '<span><small>Iniziative pronte</small><b>' + S.ord.length + ' nella fila</b></span>' : '<span><b>Nessuno di turno</b><small>Scrivi le iniziative nella fila</small></span>') + '</span>'
         + (dopo ? '<span class="mt-b-dopo"><small>Poi</small>' + esc(dopo.nome) + (i === S.ord.length - 1 ? ' <em>· nuovo round</em>' : "") + '</span>' : "")
         + (npc ? '<button type="button" class="mt-b-tutti picc" onclick="tcjScontroTutti()" title="Mette nello scontro i dossier in piedi che non ci sono ancora">＋ Tutti</button>' : "")
-        + '<button type="button" class="mt-b-fine" onclick="grIniAvanti()"' + (ch ? "" : " disabled") + '>⏭ Fine turno' + (ch ? " di " + esc(ch.nome.split(" ")[0]) : "") + '</button>';
+        + (primo ? '<button type="button" class="mt-b-fine mt-b-via" onclick="grIniAvanti()">▶ Comincia: tocca a ' + esc(primo.nome.split(" ")[0]) + '</button>'
+          : ch ? '<button type="button" class="mt-b-fine" onclick="grIniAvanti()">⏭ Fine turno di ' + esc(ch.nome.split(" ")[0]) + '</button>'
+          : typeof window.tcjZmTurni === "function" ? '<button type="button" class="mt-b-fine mt-b-via" onclick="tcjZmTurni(true)">⏱ Apri la fila</button>' : "");
     }
     b.classList.toggle("mt-on", !!(S && S.on));   /* ferma in cima solo durante lo scontro */
     if(b._h !== h){ b._h = h; b.innerHTML = h; }

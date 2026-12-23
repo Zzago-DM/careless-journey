@@ -205,13 +205,16 @@ Per spostarsi:
 I contenuti della Zona Master (testi, segreti, schede di Mael e Maestri) **non stanno più in questo repository**: sono nel repository privato `tcj-master` (`zona-master.html`, `schede.json`).
 
 - Si entra dalla barra in alto con «🔒 Master» incollando il token del Master (che deve includere `tcj-master`). Niente più password.
-- Il dispositivo tiene una copia dei contenuti e da lì in poi apre la Zona Master da solo. In cima alla Zona ci sono «🔒 Chiudi» e «Scollega questo dispositivo».
+- Il dispositivo tiene una copia dei contenuti e da lì in poi apre la Zona Master da solo. In cima alla Zona c'è «Scollega questo dispositivo» (`tcjMasterScollega` in `js/master-accesso.js`): prima mette online le modifiche rimaste indietro, poi toglie da quel browser token, contenuti, Note, Plancia, Incontri, Reliquie, messaggi, cartelle di Telegram e chiave del bot. Le schede dei player restano. Un programma nuovo che tiene dati del Master nel browser va aggiunto all'elenco `DEL_MASTER`, e se salva online anche a `tcjMasterSospesi`.
+- Token scaduto: l'avviso ha «🔑 Incolla il token nuovo», che non fa perdere le modifiche non ancora salvate.
 - Per modificare la Zona Master si modificano i file di `tcj-master`; i dispositivi con il token propongono «Ricarica» quando trovano la versione nuova.
 - Le versioni precedenti di questo sito, nella cronologia di GitHub, contengono ancora i vecchi contenuti della Zona Master.
 
 ## La Plancia di comando della Zona Master (js/master-plancia.js)
 
-Dal 12/12/2026 la Zona Master ha **solo la Plancia di comando** (la vecchia libreria a scaffali è stata tolta del tutto). I capitoli sono riquadri divisi in gruppi — ⚡ Strumenti rapidi, 🎲 Al tavolo, 🌍 Mondo e personaggi, 📝 Appunti e segreti, ✦ Altri capitoli — e il gruppo e l'icona si ricavano dal titolo del capitolo (elenco `GRUPPI` in cima al file). Stili in `css/20-master-plancia.css`.
+Dal 12/12/2026 la Zona Master ha **solo la Plancia di comando** (la vecchia libreria a scaffali è stata tolta del tutto). I capitoli sono riquadri divisi in gruppi — ⚡ Strumenti rapidi, 🎲 Al tavolo, 🌍 Mondo e personaggi, 📝 Appunti e segreti, ✦ Altri capitoli — e il gruppo e l'icona si ricavano dal titolo del capitolo (elenco `GRUPPI` in cima al file). I capitoli il cui titolo è già un segreto non vanno nominati qui, perché il file è pubblico: dicono da soli dove stanno nel file privato, con `data-plancia="gruppo|icona|posto"`. Stili in `css/20-master-plancia.css`.
+
+- **Schede dei Mael da telefono:** 🔍 (o un tocco sulla pagina) la ingrandisce finché una colonna di testo riempie lo schermo; un altro tocco la rimette intera. Mentre è aperta, la linguetta «Siti» si nasconde (`html.mv-aperta`).
 
 - **Un capitolo alla volta**: toccando un riquadro si apre solo quel capitolo; la barra in alto (resta ferma mentre si scorre) ha «◂ Plancia», ◀ ▶ e tutti i capitoli in fila per saltare dall'uno all'altro.
 - **◫ Doppia schermata** (solo da computer, schermo largo almeno 1000 px): due capitoli affiancati, ognuno con il suo scorrimento e il suo menu per cambiare capitolo; in cima anche «⏱ Turni» e «🌀 Visione», come sulla plancia; «⇄ Scambia» inverte i lati. Si entra dal pulsante in cima alla plancia o da «◫ Affianca» dentro un capitolo aperto. Il dispositivo si ricorda i due capitoli (`tcj-zm-doppia`). I collegamenti interni (#m-…) aprono il capitolo nell'altra metà.
@@ -222,7 +225,7 @@ Gli scaffali con i libri restano solo come aspetto «📚 Libri» dell'Area dell
 
 ## Schede in diretta (Zona Master › Aree dei giocatori online · js/diretta-schede.js)
 
-Il capitolo «Aree dei giocatori online» è diviso in tre colonne, una per Slayer: in cima lo stato del salvataggio online **su questo dispositivo** (Apri l'area / Scarica / Salva online, come prima), sotto la **scheda in sola lettura**, aggiornata a ogni modifica del giocatore.
+Il capitolo «Aree dei giocatori online» è diviso in tre colonne, una per Slayer: in cima lo stato del salvataggio online **su questo dispositivo** («Apri scheda» apre il sito della scheda già su quello Slayer / Scarica / Salva online), sotto la **scheda in sola lettura**, aggiornata a ogni modifica del giocatore.
 
 - **Dal giocatore:** quando la sua Area dello Slayer è aperta e collegata con il **suo** token, ogni modifica della scheda viene copiata nel file `diretta.json` del suo repository (`tcj-athena`, `tcj-panlan`, `tcj-asonnes`), dopo un paio di secondi; più modifiche di fila diventano un solo invio e tra due invii passano almeno 12 secondi. `dati.json` e il «☁ Salva online» del giocatore non cambiano. Il ritratto viaggia come miniatura. Gli altri giocatori non possono leggerlo: il repository lo aprono solo il token del personaggio e quello del Master.
 - **Dal Master:** mentre il capitolo è aperto (o a schermo intero) il sito rilegge i tre `diretta.json` ogni 3 secondi (se nulla è cambiato GitHub risponde «uguale» e non costa niente). Ciò che è appena cambiato si illumina (un tocco lo spegne) e finisce in «Ultime modifiche». In cima a ogni scheda: «In diretta · adesso» se il giocatore ha modificato negli ultimi 2 minuti, e se ha modifiche non ancora salvate online.
@@ -296,6 +299,8 @@ e incolla il risultato al posto dell'impronta di quel personaggio. Maiuscole e m
 - La sezione **Incontri** (`sezioni/incontri.js`, `js/incontri.js`) legge `dati/incontri.json`: contiene **solo** ciò che i giocatori possono vedere. Le foto pubblicate, già ritagliate, stanno in `img/incontri/`.
 - I dati veri stanno nel repository privato `tcj-master`: `incontri/personaggi.json` (elenco completo, note del Master, interruttori di visibilità) e `incontri/foto/` (galleria delle foto originali).
 - Si lavora dalla Zona Master, capitolo «Incontri — Registro dei personaggi» (`js/master-incontri.js`). «📣 Pubblica sul sito» riscrive `dati/incontri.json` e le foto in un'unica modifica: il token del Master deve includere anche `careless-journey` (Contents: Read and write).
+- **Due dispositivi insieme** (`js/master-unisci.js`, usato anche dalle Reliquie): se l'elenco online è cambiato altrove, il sito unisce le modifiche campo per campo invece di sovrascriverle. Un testo cambiato in due modi diversi tiene tutte e due le versioni (quelle dei campi letti dai player finiscono nelle note del Master). L'elenco si rilegge all'apertura, tornando sulla pagina e prima di pubblicare. Le modifiche non ancora arrivate online restano nel browser e si riprendono alla riapertura.
+- Le foto dell'elenco si scaricano solo quando la loro riga è sullo schermo, e poi restano nella memoria del browser (le usa anche «Mostra su Telegram»).
 - Le note dei giocatori sui personaggi stanno nel loro pacchetto (`tcj-inc-<personaggio>`) e seguono il loro salvataggio online.
 
 ## Mostra su Telegram (Zona Master · js/master-telegram.js + css/48-master-telegram.css)
@@ -346,3 +351,5 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Vecchia sezione «Il Mondo»** (`sezioni/mondo.js`) e **riquadro sotto la mappa** (`dati/continenti.js`): tolti, dicevano cose superate. La ricerca (⌕ Cerca) trova le isole, anche con il nome della capitale, e apre la loro pagina.
 - **Colori e tema**: `temaApplica()` (`js/tema-sito.js`) e `paTheme()` (`js/area-giocatori.js`) si chiamano a vicenda; la variabile `inCorso` serve a non farle girare a vuoto. Non toglierla.
 - **Modifiche alla scheda fatte dal sito** (per esempio i PV di «Fine turno»): chi scrive la scheda senza passare da `scSave()` deve avvisare `tcjSchedaAggiornata()` (`js/sync-siti.js`), altrimenti la modifica successiva del giocatore va persa.
+- **Zona Master:** «Apri l'area» apre il sito della scheda; nella barra dei turni «▶ Comincia: tocca a…» quando le iniziative ci sono e nessuno ha ancora cominciato; sulla barra dei PV della Plancia le tacche della furia sono al 75% e al 30%. Note e Plancia riprovano da sole a salvare quando torna la linea, e non si riscrivono online se non è cambiato niente (`js/master-dati.js`). Tolte le righe mai usate: la vecchia scheda stretta e il vecchio elenco delle parti in `js/contenuti-e-master.js`.
+- **Il sito della Zona Master non scarica più le sezioni che non mostra** (mappa, nave, Manuale…): l'elenco è `SALTA` in `zona_master/index.html`. Un file nuovo del sito, se non è in quell'elenco, si carica come sempre. Se si toglie dal sito una funzione che la Zona usa, va provata anche lì.

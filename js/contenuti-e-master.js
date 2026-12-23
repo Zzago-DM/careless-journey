@@ -108,57 +108,28 @@ function plSetPvCur(id,v){plState[id].pvCurrent=v;}
 function plSetVar(id,v){plState[id].variazioni=v;}
 function plSetToken(id,elem,val){const cur=plState[id].tokens[elem];plState[id].tokens[elem]=(cur===val)?val-1:val;const v=plState[id].tokens[elem];plState[id].malus[elem]=v>=10;plRender();}
 function plToggleMalus(id,elem){plState[id].malus[elem]=!plState[id].malus[elem];sfxPlay(plState[id].malus[elem]?"on":"off");plRender();}
-function plPartTog(id,i){var s=plState[id];s.brokenParts[i]=s.brokenParts[i]?0:1;sfxPlay(s.brokenParts[i]?"crack":"mend");plRender();}
 function plPartStep(id,i,d){var s=plState[id];var p=PL_DROPS[PL_BEHEMOTHS[s.behIndex].nome].p[i];var mx=p.rg?999:p.q;var v=(s.brokenParts[i]||0)+d;s.brokenParts[i]=Math.max(0,Math.min(mx,v));plRender();}
 function plPartsReset(id){tcjConferma({titolo:"Riparare tutte le parti?",testo:"Tutte le parti rotte di questo Behemoth torneranno integre.",si:"Sì, ripara",attesa:0}).then(function(ok){if(!ok||!plState[id])return;sfxPlay("mend");plState[id].brokenParts={};plRender();});}
 function plEsc(x){return (""+x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function plRar(r){return "<span class='pl-rp "+r+"'>"+r+"</span>";}
 /* PL_DROPS: spostato in dati/plancia.js */
-function plDrops(id,soloRiepilogo){
+/* materiali ottenuti, note e drop da uccisione (le parti si segnano nella sagoma: js/plancia-combattimento.js) */
+function plDrops(id){
   var s=plState[id], dm=PL_DROPS[PL_BEHEMOTHS[s.behIndex].nome];
   if(!dm)return "";
-  var parts=dm.p.map(function(p,i){
-    var c=s.brokenParts[i]||0, ctrl;
-    if(p.q===1 && !p.rg){
-      ctrl="<div class='pl-dcchk"+(c?" on":"")+"' onclick=\"plPartTog('"+id+"',"+i+")\">"+(c?"\u2713":"")+"</div>";
-    }else{
-      var mx=p.rg?"\u267b":("/"+p.q);
-      ctrl="<div class='pl-dcstep'><button onclick=\"plPartStep('"+id+"',"+i+",-1)\""+(c<=0?" disabled":"")+">\u2212</button><span>"+c+" <i>"+mx+"</i></span><button onclick=\"plPartStep('"+id+"',"+i+",1)\""+(c>=(p.rg?999:p.q)?" disabled":"")+">+</button></div>";
-    }
-    var fl=(p.cd?"<span class='pl-dcfl c' title='condizionale'>\u26a1</span>":"")+(p.rg?"<span class='pl-dcfl r' title='si rigenera'>\u267b</span>":"");
-    var yl=p.y>1?" <b>\u00d7"+p.y+"</b>":"";
-    return "<div class='pl-dcpart'>"+ctrl+"<div class='pl-dcinfo'><div class='pl-dcl'>"+plEsc(p.l)+(p.q>1?" \u00d7"+p.q:"")+fl+"</div><div class='pl-dcm'>"+plEsc(p.m)+yl+"</div></div></div>";
-  }).join("");
   var agg={},order=[];
   dm.p.forEach(function(p,i){var c=s.brokenParts[i]||0;if(c<=0)return;if(!agg[p.m]){agg[p.m]={q:0,r:p.r};order.push(p.m);}agg[p.m].q+=c*(p.y||1);});
-  var mats=order.length?order.map(function(n){return "<div class='pl-dcmat'><span>"+plEsc(n)+" <b>\u00d7"+agg[n].q+"</b></span>"+plRar(agg[n].r)+"</div>";}).join(""):"<div class='pl-dcempty'>Nessuna parte rotta \u2014 spunta le parti qui sopra.</div>";
+  var mats=order.length?order.map(function(n){return "<div class='pl-dcmat'><span>"+plEsc(n)+" <b>\u00d7"+agg[n].q+"</b></span>"+plRar(agg[n].r)+"</div>";}).join(""):"<div class='pl-dcempty'>Nessuna parte rotta \u2014 colpisci o segna le parti qui sopra.</div>";
   var kills=dm.k.map(function(k){return "<div class='pl-dckill'><span>"+plEsc(k.m)+"</span>"+plRar(k.r)+"</div>";}).join("");
   var notes=(dm.nt&&dm.nt.length)?"<div class='pl-dcnotes'>"+dm.nt.map(function(n){return "<div>"+plEsc(n)+"</div>";}).join("")+"</div>":"";
-  if(soloRiepilogo)return "<div class='pl-drops plc-riep'>"+notes+"<div class='pl-dcsub'>Materiali ottenuti</div><div class='pl-dcmats'>"+mats.replace("spunta le parti qui sopra","colpisci o segna le parti qui sopra")+"</div><div class='pl-dcsub'>Drop da Uccisione (casuali)</div>"+kills+"</div>";
-  return "<div class='pl-drops'><span class='pl-lbl' style='display:flex;justify-content:space-between;align-items:center'>Parti rotte &amp; Drop <button class='pl-dcreset' onclick=\"plPartsReset('"+id+"')\">Azzera parti</button></span><div class='pl-dcparts'>"+parts+"</div>"+notes+"<div class='pl-dcsub'>Materiali ottenuti</div><div class='pl-dcmats'>"+mats+"</div><div class='pl-dcsub'>Drop da Uccisione (casuali)</div>"+kills+"</div>";
+  return "<div class='pl-drops plc-riep'>"+notes+"<div class='pl-dcsub'>Materiali ottenuti</div><div class='pl-dcmats'>"+mats+"</div><div class='pl-dcsub'>Drop da Uccisione (casuali)</div>"+kills+"</div>";
 }
 function plRender(){const el=document.getElementById("pl-list");if(!el)return;el.innerHTML=Object.keys(plState).map(id=>plCard(id)).join("");}
 function plCard(id){
   const s=plState[id];const beh=PL_BEHEMOTHS[s.behIndex];const pvMax=plPvMassimi(beh,s);
-  const options=PL_BEHEMOTHS.map((b,i)=>`<option value="${i}" ${i===s.behIndex?"selected":""}>${b.nome}</option>`).join("");
   const statsHTML=PL_STAT_ORDER.map(sk=>{const val=beh.stats[sk];const bon=beh.bonus[sk];const bs=bon>=0?"+"+bon:bon;return `<div class="pl-stat"><div class="sk">${sk}</div><div class="sv">${val}</div><div class="sb">${bs}</div></div>`;}).join("");
   const tokensHTML=PL_ELEMENTS.map(e=>{const val=s.tokens[e.k];const on=s.malus[e.k];let dots="";for(let n=1;n<=10;n++){const filled=n<=val;const bg=filled?e.c:"rgba(0,0,0,.25)";const bd=filled?e.c:"rgba(255,255,255,.18)";dots+=`<button class="pl-dot" style="background:${bg};border-color:${bd}" onclick="plSetToken('${id}','${e.k}',${n})" title="${n}"></button>`;}return `<div class="pl-trow"><span class="pl-tname" style="color:${e.c}">${e.k}</span><div class="pl-tdots">${dots}</div><span class="pl-malus ${on?'on':''}" style="color:${e.c}" onclick="plToggleMalus('${id}','${e.k}')">Malus</span></div>`;}).join("");
-  const dropsHTML=plDrops(id);
-  if(typeof plcSinistra==="function")return plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML);
-  const dropsHTML2=dropsHTML;
-  return `<div class="pl-card">
-    <div class="pl-head"><button type="button" class="pl-ico" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth" aria-label="Scegli un altro Behemoth">${typeof behIco==="function"?behIco(beh.nome):""}</button><button type="button" class="pl-title-sel pl-title-btn" onclick="plOpenPick('${id}')" title="Scegli un altro Behemoth"><span>${beh.nome}</span><small>${beh.aether||""} ▾</small></button><button class="pl-del" onclick="plDel('${id}')" title="Rimuovi">×</button></div>
-    <div style="margin-bottom:.7rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div>
-    <div style="margin-bottom:.9rem"><span class="pl-lbl">Statistiche</span><div class="pl-stats">${statsHTML}</div></div>
-    <hr class="pl-sep">
-    <div style="margin-bottom:.9rem"><span class="pl-lbl">Punti Vita</span><div class="pl-pv">${plMultCampo(id,s)}<div class="pl-pvmax"><div class="n" id="pl-pvn-${id}">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" oninput="plSetPvCur('${id}',this.value)"></div></div></div>
-    <hr class="pl-sep">
-    <div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
-    <hr class="pl-sep">
-    ${dropsHTML2}
-    <hr class="pl-sep">
-    <div><span class="pl-lbl">Variazioni / Note</span><textarea class="pl-var" placeholder="Modifiche, abilità speciali, condizioni particolari..." oninput="plSetVar('${id}',this.value)">${s.variazioni}</textarea></div>
-  </div>`;
+  return plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML);
 }
 /* Plancia larga: due colonne (combattimento a sinistra, parti con PV e loot a destra) */
 function plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML){
@@ -170,14 +141,14 @@ function plCardLarga(id,s,beh,pvMax,statsHTML,tokensHTML){
     <div class="plc-top">
       <div class="plc-top-a"><div style="margin-bottom:.5rem;display:flex;gap:.35rem;flex-wrap:wrap"><span class="tag t-${beh.aether}">${beh.aether}</span>${typeof plCatTag==="function"?plCatTag(beh.nome):""}</div><div class="pl-stats">${statsHTML}</div>${typeof plcTiriHTML==="function"?plcTiriHTML(id):""}</div>
       <div class="plc-top-b"><span class="pl-lbl">Punti Vita</span><div class="pl-pv">${plMultCampo(id,s)}<div class="pl-pvmax"><div class="n" id="pl-pvn-${id}">${pvMax}</div><div class="l">PV max</div></div><div class="pl-pvcur" style="display:flex;align-items:center;gap:.4rem"><span class="pl-lbl" style="margin:0">Attuali:</span><input type="text" inputmode="numeric" placeholder="${pvMax}" value="${s.pvCurrent}" onchange="plSetPvCur('${id}',this.value);plRender()"></div></div>
-        ${plMultNota(id,s)}${plPvCampo(id,s,beh)}<div class="plc-pvbar"><div style="width:${pct}%"></div><span>${pvCur} / ${pvMax}</span><i style="left:50%"></i></div></div>
+        ${plMultNota(id,s)}${plPvCampo(id,s,beh)}<div class="plc-pvbar"><div style="width:${pct}%"></div><span>${pvCur} / ${pvMax}</span><i style="left:75%" title="Furia al 75%"></i><i style="left:30%" title="Furia al 30%"></i></div></div>
     </div>
     <div class="plc-grid">
       <div class="plc-col">${plcSinistra(id)}
         <hr class="pl-sep"><div style="margin-bottom:.9rem"><span class="pl-lbl">Token Elementali (10 → malus)</span><div class="pl-tokens">${tokensHTML}</div></div>
         <div><span class="pl-lbl">Variazioni / Note</span><textarea class="pl-var" placeholder="Modifiche, abilità speciali, condizioni particolari..." oninput="plSetVar('${id}',this.value)">${s.variazioni}</textarea></div>
       </div>
-      <div class="plc-col plc-col-dx">${plcDestra(id)}${plDrops(id,true)}</div>
+      <div class="plc-col plc-col-dx">${plcDestra(id)}${plDrops(id)}</div>
     </div>
   </div>`;
 }
@@ -298,8 +269,6 @@ function playUnlock(){var ov=document.getElementById("munlock"),wrap=document.ge
 function explodeSigil(){var svg=document.getElementById("sigilSvg"),cv=document.getElementById("munlockCanvas");if(!svg||!cv){revealMaster();return;}if(window.__sfxBurst){window.__sfxBurst();}var rect=svg.getBoundingClientRect(),DPR=Math.min(window.devicePixelRatio||1,2),IW=window.innerWidth,IH=window.innerHeight;cv.width=IW*DPR;cv.height=IH*DPR;cv.style.width=IW+"px";cv.style.height=IH+"px";var ctx=cv.getContext("2d");ctx.setTransform(DPR,0,0,DPR,0,0);svg.style.transition="opacity .3s ease";svg.style.opacity="0";var cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,ser=new XMLSerializer().serializeToString(svg),img=new Image();img.onload=function(){var w=Math.max(2,Math.round(rect.width)),h=Math.max(2,Math.round(rect.height)),sc=document.createElement("canvas");sc.width=w;sc.height=h;var sx=sc.getContext("2d");sx.drawImage(img,0,0,w,h);var data=null;try{data=sx.getImageData(0,0,w,h).data;}catch(e){data=null;}var parts=[];if(data){var step=Math.max(5,Math.round(Math.min(w,h)/42));for(var y=0;y<h;y+=step){for(var x=0;x<w;x+=step){if(data[(y*w+x)*4+3]>25){var px=rect.left+x,py=rect.top+y,dx=px-cx,dy=py-cy,dist=Math.sqrt(dx*dx+dy*dy)||1,ang=Math.atan2(dy,dx)+(Math.random()-0.5)*0.5,spd=2+Math.random()*5.5+(dist/Math.max(w,h))*8.5;parts.push({x:px,y:py,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-1.8,life:1,sz:2+Math.random()*3.8,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.32});}}}}var t0=null,fst=null;function fr(ts){if(t0===null){t0=ts;}var dt=Math.min((ts-t0)/16.7,3);t0=ts;if(fst===null){fst=ts;}var elp=(ts-fst)/1000;ctx.clearRect(0,0,IW,IH);ctx.globalCompositeOperation="lighter";if(elp<0.75){var kk=elp/0.75,fa=Math.pow(1-kk,1.6),rad=Math.max(IW,IH)*0.05+kk*Math.max(IW,IH)*0.5;var rg=ctx.createRadialGradient(cx,cy,rad*0.62,cx,cy,rad);rg.addColorStop(0,"rgba(255,240,200,0)");rg.addColorStop(0.82,"rgba(255,224,150,"+(0.26*fa)+")");rg.addColorStop(1,"rgba(255,210,120,0)");ctx.fillStyle=rg;ctx.beginPath();ctx.arc(cx,cy,rad,0,6.2832);ctx.fill();var cf=ctx.createRadialGradient(cx,cy,0,cx,cy,130);cf.addColorStop(0,"rgba(255,250,232,"+(0.55*fa)+")");cf.addColorStop(1,"rgba(255,240,200,0)");ctx.fillStyle=cf;ctx.beginPath();ctx.arc(cx,cy,130,0,6.2832);ctx.fill();}var alive=false;for(var n=0;n<parts.length;n++){var pt=parts[n];if(pt.life<=0){continue;}alive=true;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=0.08*dt;pt.vx*=0.99;pt.vy*=0.99;pt.life-=0.005*dt;pt.rot+=pt.vr*dt;var a=pt.life<0?0:pt.life;ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.rot);ctx.globalAlpha=a;ctx.fillStyle=a>0.6?"#fff2cc":"#e8c463";ctx.fillRect(-pt.sz,-pt.sz,pt.sz*2,pt.sz*2);ctx.restore();}ctx.globalCompositeOperation="source-over";if(alive||elp<0.8){requestAnimationFrame(fr);}else{ctx.clearRect(0,0,IW,IH);}}requestAnimationFrame(fr);setTimeout(revealMaster,3000);};img.onerror=function(){setTimeout(revealMaster,200);};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ser);}
 function revealMaster(){try{paRefresh();paTheme();slRender();if(mThemeActive())setTimeout(function(){sfxPlay("gong")},350);}catch(e){}var ov=document.getElementById("munlock"),ms=document.getElementById("ms"),b=document.getElementById("mbtn");if(b){b.textContent="\uD83D\uDD13 Master";b.classList.add("unlocked");}if(ms){ms.style.display="block";}if(ov){ov.classList.remove("show");setTimeout(function(){ov.style.display="none";var c=document.getElementById("munlockCanvas");if(c){var cc=c.getContext("2d");cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,c.width,c.height);}var wrap=document.getElementById("sigilWrap");if(wrap){wrap.classList.remove("appear","gold");}var sg=document.getElementById("sigilSvg");if(sg){sg.style.opacity="";}},1300);}if(ms){setTimeout(function(){ms.scrollIntoView({behavior:"smooth"});},1550);}}
 function updNav(){const ss=document.querySelectorAll("section[id]");const ls=document.querySelectorAll(".nav-links a");let cur="";ss.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id});ls.forEach(l=>l.classList.toggle("active",l.getAttribute("href")==="#"+cur));}
-function loadMN(){["generale","sessione","trame","npc"].forEach(t=>{const s=localStorage.getItem("tcj-mn-"+t),e=document.getElementById("mn-"+t);if(s&&e)e.value=s;});}
-
 function mod(v){const m=Math.floor((v-10)/2);return(m>=0?"+":"")+m;}
 
 function buildMCards(data,maxStat,containerId){const el=document.getElementById(containerId);if(!el)return;el.innerHTML=data.map(d=>{const sHtml=Object.entries(d.s).map(([k,v])=>{const pct=Math.round(v/maxStat*100);return`<div><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:#a06060">${k}</span><span style="font-size:.78rem;color:var(--text)">${v} <span style="color:#906060;font-size:.68rem">(${mod(v)})</span></span></div><div style="height:2px;background:rgba(200,56,56,.1)"><div style="height:100%;width:${pct}%;background:${d.ac};opacity:.75"></div></div></div>`;}).join("");const wpn=(d.wf||d.wp)?`<div style="margin-top:.7rem;font-size:.76rem;color:#c09060">⚔ <strong style="color:var(--text)">${d.wf||d.wp}</strong></div>`:"";const mech=d.mech?d.mech.map(([k,v])=>`<div style="display:flex;gap:.5rem;margin-top:.3rem;font-size:.76rem"><span style="font-family:'Cinzel',serif;font-size:.54rem;letter-spacing:.06em;text-transform:uppercase;color:#a06060;min-width:92px;flex-shrink:0;padding-top:.12rem">${k}</span><span style="color:var(--text2)">${v}</span></div>`).join(""):"";const art=d.ar?`<div style="margin-top:.7rem;font-size:.76rem;color:#c09060">◈ <strong style="color:var(--text)">${d.ar}</strong>${d.ad?` <span style="color:var(--text2);font-style:italic">— ${d.ad}</span>`:""}</div>`:"";const lvl=d.lv?`<div style="margin-top:.55rem;font-size:.62rem;color:#806060">Livello ${d.lv}</div>`:"";const quote=d.q?`<div style="margin-top:.55rem;padding:.5rem .65rem;background:rgba(200,56,56,.06);border-left:2px solid ${d.ac};font-size:.78rem;color:var(--text2);font-style:italic">${d.q}</div>`:"";const note=d.nt?`<div style="margin-top:.6rem;border-top:1px solid rgba(200,56,56,.1);padding-top:.55rem;font-size:.78rem;color:#a08080;font-style:italic">${d.nt}</div>`:"";return`<div class="mbcard" style="border-top:3px solid ${d.ac}${d.villain?';border:1px solid rgba(224,90,32,.4);border-top:3px solid #e05a20':''}"><div class="mbh" onclick="const x=this.nextElementSibling;x.style.display=x.style.display==='none'?'block':'none';this.querySelector('.mbtg').textContent=x.style.display==='none'?'▼':'▲'">${containerId!=="grid-mael"&&typeof maeIco==="function"?maeIco(d.nm):""}<div style="flex:1;min-width:0"><div style="font-size:.52rem;font-family:'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;color:${d.ac};margin-bottom:.15rem">${d.ae}</div><div style="font-family:'Cinzel',serif;font-size:.92rem;font-weight:700;color:var(--master2)">${d.nm}</div><div style="font-size:.72rem;color:#a08080;margin-top:.1rem">${d.rl}</div></div><div style="text-align:right;flex-shrink:0;margin-left:.6rem;display:flex;align-items:center;gap:.6rem"><div><div style="font-size:.5rem;color:#a06060;font-family:'Cinzel',serif;letter-spacing:.08em;text-transform:uppercase">HP</div><div style="font-size:1.3rem;color:${d.ac};font-family:'Cinzel Decorative',serif;line-height:1;font-weight:700">${d.hp}</div></div><span class="mbtg" style="color:#a06060;font-size:.72rem">▼</span></div></div><div style="display:none;margin-top:.7rem;border-top:1px solid rgba(200,56,56,.1);padding-top:.65rem"><div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem .75rem">${sHtml}</div>${wpn}${mech}${art}${lvl}${quote}${note}</div></div>`;}).join("");}
@@ -319,6 +288,6 @@ function initMapClicks(){
 let mnFatto=false;
 function tcjManuale(){if(mnFatto)return;if(!document.getElementById("wgrid"))return;/* pagina senza il Manuale (sito della scheda) */mnFatto=true;try{buildW();buildC();}catch(e){console.error(e);}}
 function mnQuandoVicino(){const m=document.getElementById("manuale");if(!m||!("IntersectionObserver" in window)){tcjManuale();return;}const io=new IntersectionObserver(v=>{if(v.some(x=>x.isIntersecting)){io.disconnect();tcjManuale();}},{rootMargin:"1500px 0px"});io.observe(m);}
-window.addEventListener("load",()=>{buildBeh();mnQuandoVicino();buildTR();loadMN();mlLoad();scBuild();initMapClicks();try{document.querySelectorAll(".al-ov,.cr-ov").forEach(function(o){document.body.appendChild(o)});htlBuild();wmRoute();wmHoverInit();mlInit();calRender();}catch(e){console.error(e)}try{nvInit();nvToggleAll(localStorage.getItem("tcj_nv_all")==="1");}catch(e){}try{orbInit();orbSet("att",scGv("sc-natt-s"),true);orbSet("def",scGv("sc-ndef-s"),true);}catch(e){}buildNpcQtyBtns();if(!Object.keys(plState).length)plAdd();});
+window.addEventListener("load",()=>{buildBeh();mnQuandoVicino();buildTR();mlLoad();scBuild();initMapClicks();try{document.querySelectorAll(".al-ov,.cr-ov").forEach(function(o){document.body.appendChild(o)});htlBuild();wmRoute();wmHoverInit();mlInit();calRender();}catch(e){console.error(e)}try{nvInit();nvToggleAll(localStorage.getItem("tcj_nv_all")==="1");}catch(e){}try{orbInit();orbSet("att",scGv("sc-natt-s"),true);orbSet("def",scGv("sc-ndef-s"),true);}catch(e){}buildNpcQtyBtns();if(!Object.keys(plState).length)plAdd();});
 window.addEventListener("scroll",updNav,{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closepw();});

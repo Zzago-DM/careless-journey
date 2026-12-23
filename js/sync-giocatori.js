@@ -74,7 +74,7 @@
   }
   function errore(r){
     if(!r) return "Connessione assente: controlla internet e riprova.";
-    if(r.status === 401) return "Il token non è valido (o è stato revocato). Chiedi al Master un token nuovo.";
+    if(r.status === 401) return master().token ? "Il token non è valido: è scaduto o è stato revocato. Creane uno nuovo su GitHub." : "Il token non è valido (o è stato revocato). Chiedi al Master un token nuovo.";
     if(r.status === 403) return "Il token non ha il permesso di scrivere: serve «Contents: Read and write».";
     if(r.status === 404) return "Repository non trovato, oppure il token non vale per questo repository.";
     return "GitHub ha risposto con un errore ("+r.status+"). Riprova tra poco.";
@@ -401,7 +401,7 @@
       var s = stato(k), dis = occupato[k] ? ' disabled' : '', proprio = !!(s.token && s.repo);
       it.innerHTML = '<div class="mgh-n">'+NOMI[k]+'<small>'+OWNER+'/tcj-'+k+(proprio?' · su questo dispositivo usa il token del giocatore':'')+'</small></div>'
         + '<div class="mgh-s"><span class="mgh-sl">Su questo dispositivo</span>'+statoTesto(k, s)+'</div>'
-        + '<div class="mgh-b"><button type="button" class="bk-btn" data-mg="apri" data-k="'+k+'">Apri l\'area</button>'
+        + '<div class="mgh-b"><button type="button" class="bk-btn" data-mg="apri" data-k="'+k+'" title="Apre il sito della scheda su '+NOMI[k]+'">Apri scheda</button>'
         + '<button type="button" class="bk-btn" data-mg="scarica" data-k="'+k+'"'+dis+'>⬇ Scarica</button>'
         + '<button type="button" class="bk-btn gh-save" data-mg="salva" data-k="'+k+'"'+dis+'>⬆ Salva online</button></div>';
     });
@@ -422,11 +422,14 @@
         disegnaMaster(); disegna(); CH.forEach(function(c){ scaricaAll(c, true); });
       });
     }
-    else if(a === "scollega"){ tcjConferma({titolo:"Scollegare questo dispositivo?",testo:"Da questo dispositivo verranno tolti il <b>token del Master</b> e i contenuti della <b>Zona Master</b>.<br><br>Niente viene cancellato online: i dati restano su GitHub. Per riaprire la Zona Master qui dovrai però incollare di nuovo il token.",si:"Sì, scollega"}).then(function(ok){ if(!ok) return; ["tcjgh_master","tcjgh_mcache","tcjgh_mlock","tcjgh_mfirst"].forEach(function(x){ _orig.removeItem.call(localStorage, x); }); location.reload(); }); }
+    else if(a === "scollega") window.tcjMasterScollega();   /* js/master-accesso.js */
     else if(a === "tutte") CH.forEach(function(c){ scaricaManuale(c); });
     else if(a === "scarica") scaricaManuale(k);
     else if(a === "salva") caricaOnline(k);
-    else if(a === "apri"){ try { scSwitch(k); } catch(_){} var sc = document.getElementById("scheda"); if(sc) sc.scrollIntoView({behavior:"smooth"}); }
+    else if(a === "apri"){   /* nella Zona la scheda non si vede (11/12/2026): si apre il sito della scheda, già su questo Slayer */
+      try { _orig.setItem.call(localStorage, "tcj-sc-cur", k); } catch(_){}
+      window.open("https://zzago-dm.github.io/tcj-schede/", "_blank", "noopener");
+    }
   });
   var _dis = disegna; disegna = function(){ _dis(); disegnaMaster(); };
   if(typeof revealMaster === "function"){                      // all'ingresso nella Zona Master scarica le tre aree

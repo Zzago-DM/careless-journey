@@ -46,8 +46,9 @@
   }
   function b64d(b){ var bin = atob(String(b).replace(/\s/g, "")), by = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); return new TextDecoder().decode(by); }
   function gh(percorso, raw){
-    return fetch("https://api.github.com/repos/" + PRIV + percorso + (percorso.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now().toString(36), {
-      headers: { "Authorization": "Bearer " + token(), "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, cache: "no-store"
+    /* le foto (raw) hanno lo stesso indirizzo degli Incontri e restano nella memoria del browser: non si scaricano due volte */
+    return fetch("https://api.github.com/repos/" + PRIV + percorso + (raw ? "" : (percorso.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now().toString(36)), {
+      headers: { "Authorization": "Bearer " + token(), "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, cache: raw ? "default" : "no-store"
     }).then(function(r){ if(!r.ok) throw r.status; return r; });
   }
   function b64e(str){ var by = new TextEncoder().encode(str), bin = ""; for(var i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); }

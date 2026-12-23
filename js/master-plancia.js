@@ -41,15 +41,18 @@
     { id: "rapidi", t: "⚡ Strumenti rapidi", regole: [[/incontr/, "👥"], [/reliqui/, "🏺"], [/telegram/, "📤"], [/tradutt/, "🗝"]] },
     { id: "tavolo", t: "🎲 Al tavolo", regole: [[/sessione/, "🎬"], [/aree dei giocatori|giocatori online|in diretta/, "🧾"], [/plancia/, "🐉"], [/stiva/, "📦"], [/omnicell/, "🔓"], [/generatore|statistiche/, "🎲"], [/combatt|iniziativ/, "⚔"]] },
     { id: "mondo", t: "🌍 Mondo e personaggi", regole: [[/\bmael\b/, "🌀"], [/maestr/, "🎓"], [/npc|png|personagg/, "🎭"], [/behemoth|bestiar|mostr/, "🐲"], [/fazion|gilda/, "⚜"], [/mapp|luogh|isol|contin/, "🗺"]] },
-    { id: "appunti", t: "📝 Appunti e segreti", regole: [[/note|appunt/, "📝"], [/dossier/, "🗂"], [/tradiment|storia reale/, "🕯"], [/voidstar/, "🗡"], [/mediatore|identita nascost/, "🎭"], [/segret|nascost|twist|trama|lore|retroscen/, "🔒"], [/timeline|calendar|cronolog/, "📅"]] }
+    { id: "appunti", t: "📝 Appunti e segreti", regole: [[/note|appunt/, "📝"], [/dossier/, "🗂"], [/segret|nascost|twist|trama|lore|retroscen/, "🔒"], [/timeline|calendar|cronolog/, "📅"]] }
   ];
+  /* Questo file è pubblico: i capitoli il cui titolo è già un segreto non si riconoscono da qui, ma dicono da soli dove stanno,
+     nel file privato (tcj-master/zona-master.html): data-plancia="gruppo|icona|posto" */
   /* ordine in cui si cercano le regole: i segreti prima del mondo («Segreti dei Personaggi» va tra i segreti) */
   var PRIORITA = ["rapidi", "tavolo", "appunti", "mondo"];
   var per = {}, ordine = [];
   GRUPPI.concat([{ id: "altro", t: "✦ Altri capitoli", regole: [] }]).forEach(function(g){ per[g.id] = { g: g, L: [] }; });
   cap.forEach(function(c){
-    var t = nn(c.t + " " + c.sub), dove = "altro", ico = "✦", ord = 99;
-    PRIORITA.some(function(id){ var g = GRUPPI.filter(function(x){ return x.id === id; })[0]; return g.regole.some(function(r, k){ if(r[0].test(t)){ dove = g.id; ico = r[1]; ord = k; return true; } }); });
+    var t = nn(c.t + " " + c.sub), dove = "altro", ico = "✦", ord = 99, suo = (c.sec.getAttribute("data-plancia") || "").split("|");
+    if(per[suo[0]]){ dove = suo[0]; ico = suo[1] || ico; ord = parseFloat(suo[2]) || 0; }
+    else PRIORITA.some(function(id){ var g = GRUPPI.filter(function(x){ return x.id === id; })[0]; return g.regole.some(function(r, k){ if(r[0].test(t)){ dove = g.id; ico = r[1]; ord = k; return true; } }); });
     c.ico = ico; per[dove].L.push({ c: c, ord: ord });
   });
   Object.keys(per).forEach(function(id){ per[id].L.sort(function(a, b){ return a.ord - b.ord || a.c.i - b.c.i; }); });
@@ -373,13 +376,15 @@
     ov.setAttribute("aria-label", "Schede dei Mael");
     var bar = '<div class="mv-bar">';
     MAEL.forEach(function(m){ bar += '<button type="button" class="mv-tab" data-mv="' + m.id + '" style="--c:' + m.c + '">' + m.nome + '</button>'; });
-    bar += '<button type="button" class="mv-x" aria-label="Chiudi le schede">✕</button></div>';
-    ov.innerHTML = bar + '<div class="mv-corpo"></div>';
+    bar += '<button type="button" class="mv-zoom" aria-pressed="false" aria-label="Ingrandisci la pagina" title="Ingrandisci la pagina">🔍</button><button type="button" class="mv-x" aria-label="Chiudi le schede">✕</button></div>';
+    ov.innerHTML = bar + '<div class="mv-corpo"></div><div class="mv-aiuto" aria-hidden="true">Tocca la pagina per ingrandirla, o gira il telefono</div>';
     corpo = ov.querySelector(".mv-corpo");
     ov.addEventListener("click", function(e){
       var t = e.target.closest("[data-mv]");
       if(t){ carica(t.getAttribute("data-mv")); return; }
-      if(e.target.closest(".mv-x")) chiudiFinestra();
+      if(e.target.closest(".mv-x")){ chiudiFinestra(); return; }
+      if(e.target.closest(".mv-zoom")){ ingrandisci(zoom === 1, null); return; }
+      var pg = e.target.closest(".mv-pag"); if(pg && ov.classList.contains("mv-piccola") && !String(window.getSelection())) ingrandisci(zoom === 1, { pag: pg, x: e.clientX, y: e.clientY });
     });
     ov.addEventListener("keydown", function(e){
       if(e.key === "Escape"){ e.preventDefault(); chiudiFinestra(); }
@@ -394,19 +399,38 @@
     document.body.appendChild(ov);
     window.addEventListener("resize", function(){ if(ov && !ov.hidden) scala(); });
   }
+  /* 23/12/2026 — da telefono la pagina intera diventa così piccola che non si legge: con 🔍, o toccandola, si ingrandisce quanto basta
+     perché una colonna di testo riempia lo schermo, e si scorre con il dito; toccando di nuovo torna intera. zoom: 1 = intera, 2 = grande */
+  var zoom = 1, GRANDE = .92;
   function scala(){
     var W = corpo.clientWidth - 32, due = W >= 1700;
-    var s = Math.min(1, due ? (W - 20) / 1680 : W / 840);
+    var s = Math.min(1, due ? (W - 20) / 1680 : W / 840), piccola = s < .85;
+    if(!piccola) zoom = 1; else if(zoom > 1) s = Math.max(s, GRANDE);
+    ov.classList.toggle("mv-piccola", piccola); ov.classList.toggle("mv-grande", zoom > 1);
+    var bz = ov.querySelector(".mv-zoom"), nome = zoom > 1 ? "Torna alla pagina intera" : "Ingrandisci la pagina";
+    bz.setAttribute("aria-pressed", zoom > 1 ? "true" : "false"); bz.setAttribute("aria-label", nome); bz.title = nome;
     corpo.querySelectorAll(".mv-pag").forEach(function(p){
       p.style.width = Math.floor(840 * s) + "px";
       p.style.height = Math.floor(1188 * s) + "px";
       p.firstChild.style.transform = "scale(" + s + ")";
     });
   }
+  /* in altezza il punto toccato resta sotto il dito; in larghezza ci si ferma sulla metà toccata (misure della pagina: 840, testo da 62 a 778).
+     Con il pulsante: la prima pagina che si vede, dalla parte del testo (a destra nella prima, a sinistra nella seconda) */
+  function ingrandisci(on, qui){
+    var b = corpo.getBoundingClientRect(), pagine = [].slice.call(corpo.querySelectorAll(".mv-pag"));
+    if(!qui){ var pp = pagine.filter(function(p){ return p.getBoundingClientRect().bottom > b.top + 60; })[0]; if(!pp) return; var r0 = pp.getBoundingClientRect(); qui = { pag: pp, x: pagine.indexOf(pp) === 0 ? r0.right : r0.left, y: Math.max(r0.top, b.top + 8) }; }
+    var r = qui.pag.getBoundingClientRect(), fx = (qui.x - r.left) / r.width, fy = (qui.y - r.top) / r.height;
+    zoom = on ? 2 : 1; ov.classList.add("mv-toccata"); scala();
+    var d = qui.pag.getBoundingClientRect(), k = d.width / 840;
+    corpo.scrollTop += d.top + fy * d.height - qui.y;
+    if(on) corpo.scrollLeft += fx > .5 ? d.left + 778 * k - b.right : d.left + 62 * k - b.left;
+    suono(on ? "paper" : "swish");
+  }
   function carica(id){
     var m = MAEL.filter(function(x){ return x.id === id; })[0];
     if(!m) return;
-    attuale = id;
+    attuale = id; zoom = 1;
     ov.querySelectorAll(".mv-tab").forEach(function(t){ t.setAttribute("aria-current", t.getAttribute("data-mv") === id ? "true" : "false"); });
     corpo.innerHTML = '<div class="mv-stato">Apro le schede di ' + m.nome + '…</div>';
     corpo.scrollTop = 0;
@@ -438,7 +462,7 @@
   function apriFinestra(id){
     if(!ov) costruisciFinestra();
     prima = document.activeElement;
-    ov.hidden = false;
+    ov.hidden = false; ov.classList.remove("mv-toccata"); document.documentElement.classList.add("mv-aperta");
     document.documentElement.style.overflow = "hidden";
     suono("paper");
     carica(id || attuale || MAEL[0].id);
@@ -446,7 +470,7 @@
     try{ (t || ov.querySelector(".mv-x")).focus(); }catch(_){}
   }
   function chiudiFinestra(){
-    ov.hidden = true;
+    ov.hidden = true; document.documentElement.classList.remove("mv-aperta");
     document.documentElement.style.overflow = "";
     suono("swish");
     if(prima) try{ prima.focus({ preventScroll: true }); }catch(_){}
