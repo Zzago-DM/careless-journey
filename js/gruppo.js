@@ -621,7 +621,10 @@
   }
   /* ⚔ Barra dei turni (16/12/2026): durante lo scontro è in vista su TUTTI i siti (campagna, scheda, Zona Master, bestiario,
      traduttore, mappa 3D). Ognuno la sistema come vuole, e la scelta vale su tutti i siti di questo dispositivo:
-     posizione (in alto, in basso, a sinistra, a destra), grandezza (piccola, media, grande), ridotta a una pillola.
+     posizione (in alto, in basso, a sinistra, a destra, dove vuole), grandezza (piccola, media, grande) e verso. Resta così
+     anche negli scontri dopo.
+     23/12/2026: non si può più ridurre a icona, durante lo scontro c'è sempre. Ridotta dopo averla spostata a mano finiva
+     fuori dallo schermo e non tornava più. A tutti riparte in alto, una volta sola (tcj-gi-ver).
      Il pulsante dice sempre di chi è il turno: «Fine turno di Athena». Lo può premere chi è di turno (dal suo dispositivo)
      o il Master; per gli altri è lucchettato. Premuto, il turno passa da solo al successivo. */
   var POS = [["alto", "⬆", "In alto"], ["basso", "⬇", "In basso"], ["sx", "⬅", "A sinistra"], ["dx", "➡", "A destra"], ["libera", "✥", "Dove l'hai messa tu"]];
@@ -631,7 +634,10 @@
   function popOri(pos){ var o = ""; try { o = localStorage.getItem("tcj-gi-ori") || ""; } catch(e){} return o === "o" || o === "v" ? o : (pos === "sx" || pos === "dx" ? "v" : "o"); }
   var DIM = [["s", "Piccola"], ["m", "Media"], ["l", "Grande"]];
   function pref(k, def, ok){ var v = ""; try { v = localStorage.getItem(k) || ""; } catch(e){} return ok.some(function(x){ return x[0] === v; }) ? v : def; }
-  function popChiuso(){ try { return localStorage.getItem("tcj-gi-pop") === "0"; } catch(e){ return false; } }
+  try { if(localStorage.getItem("tcj-gi-ver") !== "2"){
+    ["tcj-gi-pop", "tcj-gi-pos", "tcj-gi-libera", "tcj-gi-ori", "tcj-gi-dim"].forEach(function(k){ localStorage.removeItem(k); });
+    localStorage.setItem("tcj-gi-ver", "2");
+  } } catch(e){}
   function popPos(){ var p = pref("tcj-gi-pos", "alto", POS); return p === "libera" && !libera() ? "alto" : p; }
   function popDim(){ return pref("tcj-gi-dim", "m", DIM); }
   function puoFinire(x){ return !!x && (sonoMaster() || (!!x.k && iniMio(x.k))); }
@@ -668,11 +674,11 @@
     var n = document.querySelector((dove ? "#" + dove + " " : "") + '[data-gaz] [data-az="' + w + '"]'); if(n) n.focus({ preventScroll: true });
   });
   window.addEventListener("storage", function(e){ if(e.key === "tcj-gi-az") rendiPop(); });
-  function bottoneFine(ch, corto){
+  function bottoneFine(ch){
     if(!ch) return '<button type="button" class="gp-fine vuoto" disabled>⏳ In attesa delle iniziative</button>';
     var ok = puoFinire(ch), mio = !!ch.k && iniMio(ch.k);
     return '<button type="button" class="gp-fine' + (ok ? (mio ? " mio" : " master") : " blocco") + '" data-a="fine" title="' + (ok ? "Chiude il turno di " + esc(iniNome(ch)) + " e passa al prossimo" : "Lo chiude " + esc(iniNome(ch)) + " o il Master") + '"' + (ok ? "" : ' aria-disabled="true"') + '>'
-      + (ok ? "⏭ " : '<span aria-hidden="true">🔒</span> ') + (corto ? "Fine turno di " : "Fine turno di ") + '<b>' + esc(iniNome(ch)) + '</b></button>';
+      + (ok ? "⏭ " : '<span aria-hidden="true">🔒</span> ') + "Fine turno di " + '<b>' + esc(iniNome(ch)) + '</b></button>';
   }
   function rendiPop(){
     var I = iniDoc(), m = sonoMaster(), ord = iniLista(I).filter(function(x){ return x.v != null && (m || !x.nas); });
@@ -687,8 +693,7 @@
       p.addEventListener("click", function(e){
         var t = e.target.closest("[data-a]"); if(!t) return;
         var a = t.getAttribute("data-a");
-        if(a === "riduci"){ try { localStorage.setItem("tcj-gi-pop", popChiuso() ? "1" : "0"); } catch(er){} p.classList.remove("scegli"); p._h = null; rendiPop(); }
-        else if(a === "fine") premiFine();
+        if(a === "fine") premiFine();
         else if(a === "vai"){ if(p.classList.contains("gp-mod")) return; var g = $("gr-ini"); if(g) g.scrollIntoView({ behavior: "smooth", block: "center" }); else p.classList.toggle("scegli"); }
         else if(a === "set"){ p.classList.toggle("scegli"); }
         else if(a === "mod"){ p.classList.toggle("gp-mod"); p.classList.remove("scegli"); p._h = null; rendiPop(); }
@@ -697,15 +702,13 @@
         else if(a.indexOf("dim-") === 0){ try { localStorage.setItem("tcj-gi-dim", a.slice(4)); } catch(er){} p._h = null; rendiPop(); }
       });
     }
-    var chiuso = popChiuso(), pos = popPos(), dim = popDim(), ori = popOri(pos), mod = p.classList.contains("gp-mod"), cur = ord.filter(function(x){ return x.id === I.cur; })[0];
+    var pos = popPos(), dim = popDim(), ori = popOri(pos), mod = p.classList.contains("gp-mod"), cur = ord.filter(function(x){ return x.id === I.cur; })[0];
     var ic = ord.indexOf(cur), dopo = ic >= 0 && ord.length > 1 ? ord[(ic + 1) % ord.length] : null;
     var set = '<div class="gp-set"><div><small>Posizione</small>' + POS.map(function(x){ return '<button type="button" data-a="pos-' + x[0] + '" class="' + (x[0] === pos ? "on" : "") + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>'; }).join("")
       + '</div><div><small>Grandezza</small>' + DIM.map(function(x){ return '<button type="button" data-a="dim-' + x[0] + '" class="gp-d-' + x[0] + (x[0] === dim ? " on" : "") + '" title="' + x[1] + '" aria-label="' + x[1] + '">A</button>'; }).join("")
       + '</div><div><small>Verso</small><button type="button" data-a="ori-o" class="' + (ori === "o" ? "on" : "") + '" title="Orizzontale" aria-label="Orizzontale">↔</button><button type="button" data-a="ori-v" class="' + (ori === "v" ? "on" : "") + '" title="Verticale" aria-label="Verticale">↕</button></div></div>';
-    var h = chiuso
-      ? '<button type="button" class="gp-pill" data-a="riduci" title="Apri la barra dei turni">🎯 <small>R' + I.giro + '</small> ' + (cur ? esc(iniNome(cur)) : "Scontro") + '</button>' + (cur && puoFinire(cur) ? (cur.k && iniMio(cur.k) && !sonoMaster() ? azHTML(cur.k) : "") + bottoneFine(cur, true) : "")
-      : '<div class="gp-testa"><button type="button" class="gp-t" data-a="vai" title="' + ($("gr-ini") ? "Vai alla fila dell'iniziativa" : "Sistema la barra") + '">🎯 <b>Round ' + I.giro + '</b></button>'
-        + '<span class="gp-ctl"><button type="button" data-a="mod" class="' + (mod ? "on" : "") + '" title="' + (mod ? "Fatto: blocca la barra" : "Modifica: trascina la barra dove vuoi e cambia la grandezza dai bordi") + '" aria-label="Modifica la barra">' + (mod ? "✓" : "✎") + '</button><button type="button" data-a="set" title="Posizione, grandezza e verso" aria-label="Posizione, grandezza e verso">⚙</button><button type="button" data-a="riduci" title="Riduci" aria-label="Riduci">–</button></span></div>'
+    var h = '<div class="gp-testa"><button type="button" class="gp-t" data-a="vai" title="' + ($("gr-ini") ? "Vai alla fila dell'iniziativa" : "Sistema la barra") + '">🎯 <b>Round ' + I.giro + '</b></button>'
+        + '<span class="gp-ctl"><button type="button" data-a="mod" class="' + (mod ? "on" : "") + '" title="' + (mod ? "Fatto: blocca la barra" : "Modifica: trascina la barra dove vuoi e cambia la grandezza dai bordi") + '" aria-label="Modifica la barra">' + (mod ? "✓" : "✎") + '</button><button type="button" data-a="set" title="Posizione, grandezza e verso" aria-label="Posizione, grandezza e verso">⚙</button></span></div>'
         + set
         + '<ol>' + (ord.length ? ord.map(function(x){
           return '<li class="' + (x.id === I.cur ? "cur" : "") + (dopo && x.id === dopo.id ? " dopo" : "") + (x.k ? " pg" : x.b ? " beh" : " npc") + (x.al ? " al" : "") + '"' + (x.k ? ' style="--c:' + (EL_C[(datiDi(x.k) || {}).el || elDi(x.k)] || EL_C.neutro) + '"' : "") + ' title="' + esc(iniNome(x)) + " · iniziativa " + x.v + '"><div class="gi-f">' + iniFaccia(x) + '</div><span class="gp-n">' + esc(iniNome(x)) + '</span><small>' + x.v + '</small></li>';
@@ -714,8 +717,8 @@
         + (cur && cur.k && iniMio(cur.k) && !sonoMaster() ? azHTML(cur.k) : "") + bottoneFine(cur)
         + (mod ? '<span class="gp-rz gp-rz-e" data-rz="e" aria-hidden="true"></span><span class="gp-rz gp-rz-s" data-rz="s" aria-hidden="true"></span><span class="gp-rz gp-rz-se" data-rz="se" aria-hidden="true"></span><span class="gp-rz gp-rz-w" data-rz="w" aria-hidden="true"></span><span class="gp-rz gp-rz-n" data-rz="n" aria-hidden="true"></span>' : "");
     if(p._h !== h){ p._h = h; p.innerHTML = h; }
-    p.className = "gi-pop gp pos-" + pos + " dim-" + dim + " or-" + ori + (chiuso ? " ridotto" : "") + (mod && !chiuso ? " gp-mod" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") && !chiuso ? " scegli" : "");
-    var lb = pos === "libera" && !chiuso ? libera() : null;
+    p.className = "gi-pop gp pos-" + pos + " dim-" + dim + " or-" + ori + (mod ? " gp-mod" : "") + (cur && cur.k && iniMio(cur.k) ? " tocca-me" : "") + (p.classList.contains("scegli") ? " scegli" : "");
+    var lb = pos === "libera" ? libera() : null;
     if(lb){
       var W = innerWidth, H = innerHeight, w = Math.min(lb.w, W - 8), hh = lb.h ? Math.min(lb.h, H - 8) : 0;
       var x = Math.max(4, Math.min(W - w - 4, lb.x * W)), y = Math.max(4, Math.min(H - (hh || 80) - 4, lb.y * H));
@@ -726,8 +729,12 @@
       p.style.maxHeight = (H - 8) + "px"; p.hidden = false;
       var rr = p.getBoundingClientRect(); if(rr.bottom > H - 4) p.style.top = Math.max(4, H - 4 - rr.height) + "px";
     } else { p.style.left = p.style.top = p.style.width = p.style.height = p.style.maxHeight = ""; p.style.removeProperty("--gp-f"); }
-    if(scheda && !chiuso) document.documentElement.setAttribute("data-gi-pos", pos); else document.documentElement.removeAttribute("data-gi-pos");
     p.hidden = false;
+    if(!scheda) return;
+    /* sito della scheda: la pagina fa posto alla barra (css/50-barra-turni.css e css/scheda.css di tcj-schede) */
+    var R = document.documentElement, q = p.getBoundingClientRect();
+    R.setAttribute("data-gi-pos", pos); R.style.setProperty("--gi-fine", Math.round(q.bottom) + "px"); R.style.setProperty("--gi-sx", Math.round(q.left) + "px"); R.style.setProperty("--gi-alta", Math.round(q.height) + "px");
+    R.classList.toggle("gi-largo", q.left < 230);   /* a sinistra non resta posto per gli strumenti */
   }
   /* ✎ Modifica: trascina la barra (da un punto vuoto o dal titolo) e i suoi bordi */
   var gpT = null;

@@ -1,6 +1,6 @@
 /* ⚔ Barra dei turni (16/12/2026) — in vista durante lo scontro su tutti i siti (campagna, scheda, Zona Master,
    bestiario, traduttore, mappa 3D). Stili completi qui dentro: sugli altri siti non c'è il resto del sito.
-   Classi: .gp + pos-alto|basso|sx|dx + dim-s|m|l (+ ridotto, scegli, tocca-me). */
+   Classi: .gp + pos-alto|basso|sx|dx + dim-s|m|l (+ scegli, tocca-me). */
 .gp{--gp-oro:#e8c870;z-index:2147482900!important;--gp-testo:#eee6d4;--gp-testo2:#b9ad92;--gp-f:46px;--gp-fs:.8rem;
   position:fixed;z-index:9000;display:flex;flex-direction:column;gap:.35rem;box-sizing:border-box;
   max-width:calc(100vw - 16px);padding:.45rem .55rem .55rem;border-radius:14px;
@@ -18,7 +18,7 @@
 .gp.pos-sx,.gp.pos-dx{top:50%;transform:translateY(-50%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:min(220px,46vw)}
 .gp.pos-sx{left:8px}.gp.pos-dx{right:8px}
 .gp.pos-sx.dim-l,.gp.pos-dx.dim-l{max-width:min(260px,52vw)}
-/* testa: round, impostazioni, riduci */
+/* testa: round, modifica, impostazioni */
 .gp-testa{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .gp-t{border:0;background:none;padding:0;color:var(--gp-oro);letter-spacing:.06em;white-space:nowrap}
 .gp-t b{font-weight:600}
@@ -72,23 +72,17 @@
 .gp.dim-l .gp-fine{padding:.7rem .9rem}
 @keyframes gpVerde{0%,100%{box-shadow:0 0 6px rgba(110,210,120,.45)}50%{box-shadow:0 0 18px rgba(110,210,120,.8)}}
 .gp.tocca-me{border-color:#6fc27a}
-/* ridotta: una pillola (e il pulsante se tocca a lui) */
-.gp.ridotto{flex-direction:row;align-items:center;padding:.3rem .4rem;border-radius:999px}
-.gp.ridotto.pos-sx,.gp.ridotto.pos-dx{max-width:none}
-.gp-pill{border:0;background:none;color:var(--gp-oro);padding:.2rem .5rem;white-space:nowrap}
-.gp-pill small{color:var(--gp-testo2)}
-.gp.ridotto .gp-fine{width:auto;padding:.35rem .8rem;border-radius:999px}
 /* sul telefono: un po' più compatta */
 @media(max-width:600px){
   .gp{--gp-f:40px;--gp-fs:.74rem}
   .gp.dim-s{--gp-f:30px;--gp-fs:.66rem}
   .gp.dim-l{--gp-f:54px;--gp-fs:.84rem}
-  .gp.pos-alto.or-o:not(.ridotto),.gp.pos-basso.or-o:not(.ridotto){width:calc(100vw - 16px)}
+  .gp.pos-alto.or-o,.gp.pos-basso.or-o{width:calc(100vw - 16px)}
 }
 @media(prefers-reduced-motion:reduce){.gp li.cur .gi-f,.gp-fine.mio{animation:none}}
 /* sito della scheda: la pagina si sposta per far posto alla barra */
 html[data-gi-pos=alto] body{padding-top:120px}
-html[data-gi-pos=basso] body{padding-bottom:130px}
+html[data-gi-pos=basso] body{padding-bottom:calc(var(--gi-alta,130px) + 30px)}
 @media(min-width:761px){html[data-gi-pos=sx] body{padding-left:230px}html[data-gi-pos=dx] body{padding-right:230px}}
 
 /* ⚔ «È il tuo turno»: avviso grande quando tocca al player di questo dispositivo */
@@ -148,4 +142,3 @@ html.gp-trascino,html.gp-trascino *{user-select:none!important;-webkit-user-sele
 .gaz .gaz-f{width:64px;height:18px;padding:0;font-size:15px;line-height:16px;color:#e8c870}
 .gaz .gaz-f:disabled{opacity:.3;cursor:default}
 .gaz button:focus-visible{outline:2px solid #fff;outline-offset:-1px;border-radius:14px}
-.gp.ridotto .gaz{align-items:center}.gp.ridotto .gaz-g{flex-direction:row}.gp.ridotto .gaz .gaz-f{width:26px;height:30px}

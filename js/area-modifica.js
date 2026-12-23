@@ -6,11 +6,12 @@
 
    La disposizione sta nella chiave tcj-lay-<pg>, dentro il pacchetto online del personaggio (js/sync-giocatori.js):
      g quadretti in larghezza · o ordine · w largo/stretto · s larghezze · h altezze · p posizioni (computer)
-     f altezze messe dal salvataggio e non scelte a mano · u lato del quadretto quando si è salvato
+     f altezze «minime»: 1 messa dal salvataggio, 2 scelta a mano ma non più corta del contenuto · u lato del quadretto
      tel ordine delle caselle sul telefono (lo gestisce js/caselle.js di tcj-schede)
    Dal 23/12/2026 computer e telefono hanno ognuno la sua: prima le altezze del computer tagliavano la scheda sul
-   telefono. Sullo stesso schermo la scheda resta identica alla copia; se i quadretti cambiano misura, le altezze in
-   «f» tornano quelle del contenuto e restano solo quelle scelte a mano.
+   telefono. Sullo stesso schermo la scheda resta identica alla copia; un riquadro con altezza minima cresce se il suo
+   contenuto si allunga, uno accorciato a mano resta corto e dentro si scorre. Se i quadretti cambiano misura, le
+   altezze messe dal salvataggio tornano quelle del contenuto e restano solo quelle scelte a mano.
 
    I riquadri sono riconosciuti dall'attributo data-pz in sezioni/scheda.js: per aggiungerne uno nuovo basta dargli
    un data-pz e aggiungerlo a PZ (comparirà nella sua posizione originale anche per chi ha già una disposizione). */
@@ -85,7 +86,7 @@
       if(hh && vec) hh = Math.round((hh + 20) / 38);
       if(!hh && (a === "m" || a === "c")) hh = a === "m" ? 7 : 4;   /* «Media» e «Compatta» del vecchio editor */
       if(sp >= SP_MIN && sp <= N) L.s[k] = Math.round(sp);
-      if(hh >= H_MIN && hh <= H_MAX){ L.h[k] = Math.round(hh); if(raw.f && raw.f[k]) L.f[k] = 1; }
+      if(hh >= H_MIN && hh <= H_MAX){ L.h[k] = Math.round(hh); if(raw.f && raw.f[k]) L.f[k] = raw.f[k] === 2 ? 2 : 1; }
     });
     /* 17/12/2026: posizione libera { k: { c: prima colonna 1–24, s: quadrati di larghezza } } — l'ordine è L.o */
     if(raw.p && typeof raw.p === "object"){
@@ -146,10 +147,10 @@
       var k = el.getAttribute("data-pz"), q = (k && L.p[k]) || { c: 1, s: N };
       if(getComputedStyle(el).display === "none"){ el.style.setProperty("--am-r", "1"); el.style.setProperty("--am-hh", "1"); return; }
       var hq = k && L.h[k] && !el.classList.contains("ss-chiusa") ? L.h[k] : 0;   /* chiuso con «–»: occupa solo il titolo */
-      var n = hq || Math.max(1, Math.ceil((el.offsetHeight + gap) / U)), y = 0;
+      var fisso = hq && !L.f[k], n = fisso ? hq : Math.max(hq || 1, Math.ceil((el.offsetHeight + gap - .5) / U)), y = 0;
       for(i = q.c - 1; i < q.c - 1 + q.s; i++) y = Math.max(y, sky[i]);
       el.style.setProperty("--am-r", String(y + 1)); el.style.setProperty("--am-hh", String(n));
-      if(!hq) el.style.minHeight = (n * U - gap) + "px";   /* anche i riquadri «auto» arrivano al bordo del loro ultimo quadrato */
+      if(!fisso) el.style.minHeight = (n * U - gap) + "px";   /* anche i riquadri «auto» arrivano al bordo del loro ultimo quadrato */
       for(i = q.c - 1; i < q.c - 1 + q.s; i++) sky[i] = y + n;
     });
   }
@@ -165,15 +166,21 @@
   /* quadretti di misura diversa da quando si è salvato (altro computer, finestra più stretta): le altezze messe dal
      salvataggio tornano quelle del contenuto, restano solo quelle scelte a mano */
   function adatta(w, L){
-    if(L.u && Math.abs(passo(w) - L.u) > L.u * .02) Object.keys(L.f).forEach(function(k){ delete L.h[k]; });
+    if(L.u && Math.abs(passo(w) - L.u) > L.u * .02) Object.keys(L.f).forEach(function(k){ if(L.f[k] === 1) delete L.h[k]; });
     return L;
   }
-  /* disposizioni salvate prima del 23/12/2026: non si sa su quale schermo sono state fatte. Se qui taglierebbero tre o più
-     riquadri, quelli tornano alti quanto il loro contenuto */
+  /* disposizioni salvate prima del 23/12/2026: il salvataggio fissava tutte le altezze e non si sa su quale schermo. Se qui
+     tagliano tre o più riquadri vengono da un altro schermo: si tolgono. Altrimenti restano, ma come minime; solo un
+     riquadro molto più corto del suo contenuto è stato accorciato apposta e resta così */
   function vecchia(w, L){
-    if(L.u) return;
-    var T = KEYS.filter(function(k){ var c = L.h[k] && w.querySelector('[data-pz="' + k + '"]'); return c && c.offsetParent && !c.classList.contains("ss-chiusa") && c.scrollHeight > c.clientHeight + 8; });
-    if(T.length > 2){ T.forEach(function(k){ delete L.h[k]; }); applicaA(w, L); }
+    if(L.u || !Object.keys(L.h).length) return;
+    var U = passo(w), corti = [], tagliati = 0;
+    KEYS.forEach(function(k){
+      var c = L.h[k] && w.querySelector('[data-pz="' + k + '"]'); if(!c || !c.offsetParent || c.classList.contains("ss-chiusa")) return;
+      var m = c.scrollHeight - c.clientHeight; if(m > 8) tagliati++; if(m > U * 1.2) corti.push(k);
+    });
+    if(tagliati > 2){ L.h = {}; L.f = {}; } else KEYS.forEach(function(k){ if(L.h[k] && corti.indexOf(k) < 0) L.f[k] = 1; });
+    applicaA(w, L);
   }
   function applicaA(w, L){
     w.classList.add("am-12");
@@ -181,21 +188,22 @@
     if(!L.p) [].slice.call(w.children).forEach(function(el){ ["--am-c","--am-r","--am-hh"].forEach(function(v){ el.style.removeProperty(v); }); el.style.minHeight = ""; });
     L.o.forEach(function(k, i){
       var c = w.querySelector('[data-pz="' + k + '"]'); if(!c) return;
-      var wd = largo(L, k), d = DEF_W[k], sp = L.s[k], hh = L.h[k];
+      var wd = largo(L, k), d = DEF_W[k], sp = L.s[k], hh = L.h[k], fisso = hh && !L.f[k], px = hh ? (hh * passo(w) - gapDi(w)) + "px" : "";
       if(sp) c.style.setProperty("--am-s", String(sp)); else c.style.removeProperty("--am-s");
       c.classList.toggle("am-sp", !!sp);
       c.style.order = String(i);
       c.classList.toggle("sc-full", wd === "f");
       c.classList.toggle("am-stretta", wd === "h" && d === "f");   /* nato largo, ora a mezza riga: impaginazione compatta */
-      c.style.height = hh ? (hh * passo(w) - gapDi(w)) + "px" : "";
-      c.classList.toggle("am-hx", !!hh);
+      c.style.height = fisso ? px : ""; if(!L.p && hh && !fisso) c.style.minHeight = px;   /* con le posizioni libere ci pensa impacca() */
+      c.classList.toggle("am-hx", !!fisso);
     });
     impacca(w, L);
   }
+  var ultimo = null;   /* quella che si vede adesso: «Componi» parte da qui */
   function applica(){
     var w = wrap(); if(!w) return; leggiOriginali();
     var mia = SCHEDA && !unaColonna(), L = mia ? adatta(w, carica(chi())) : originale();
-    applicaA(w, L); if(mia) vecchia(w, L); osserva(w, L);
+    applicaA(w, L); if(mia) vecchia(w, L); osserva(w, L); ultimo = mia ? { k: chi(), L: L } : null;
     document.dispatchEvent(new CustomEvent("tcj-am-applicata"));   /* sul telefono js/caselle.js rimette il suo ordine */
   }
   window.amApplica = applica;
@@ -222,11 +230,10 @@
   function apriClone(){
     var w = wrap(); if(!w || !chi() || ed) return;
     leggiOriginali();
-    var L = adatta(w, carica(chi())), auto = {};
+    var L = ultimo && ultimo.k === chi() ? copia(ultimo.L) : adatta(w, carica(chi())), auto = {}, vecchie = !L.u && copia(L.h);
     /* «auto» scelto apposta (doppio clic sul bordo in basso) resta tale; le altezze messe dal salvataggio si rifanno da capo */
     if(L.u) KEYS.forEach(function(k){ if(!L.h[k] && !L.f[k]) auto[k] = true; });
-    Object.keys(L.f).forEach(function(k){ delete L.h[k]; }); L.f = {};
-    var prima = copia(L);
+    Object.keys(L.f).forEach(function(k){ if(L.f[k] === 1) delete L.h[k]; }); L.f = {};
     /* misure dalla scheda vera, una volta sola (un riquadro chiuso con «–» si misura aperto) */
     var U = passo(w), gap = gapDi(w), nat = {}, w0 = {}, vis = {}, nasc = {};
     KEYS.forEach(function(k){
@@ -235,9 +242,11 @@
       if(!c || !c.offsetParent){ if(c){ nat[k] = 6; w0[k] = spanDi(L, k); nasc[k] = 1; } return; }   /* nascosto in questo momento: non si misura e non si fissa */
       var hs = c.style.height, mn = c.style.minHeight, ch = c.classList.contains("ss-chiusa");
       c.style.height = ""; c.style.minHeight = ""; if(ch) c.classList.remove("ss-chiusa");
-      nat[k] = Math.max(1, Math.ceil((c.offsetHeight + gap) / U)); w0[k] = Math.max(1, Math.round((c.offsetWidth + gap) / U));
+      nat[k] = Math.max(1, Math.ceil((c.offsetHeight + gap - .5) / U)); w0[k] = Math.max(1, Math.round((c.offsetWidth + gap) / U));
       c.style.height = hs; c.style.minHeight = mn; if(ch) c.classList.add("ss-chiusa");
+      if(vecchie && vecchie[k] > nat[k]) L.h[k] = vecchie[k];   /* disposizione vecchia: un riquadro più alto del contenuto resta com'era */
     });
+    var prima = copia(L);
     if(!L.p){
       /* la posizione libera parte da quella che si vede adesso */
       var wr = w.getBoundingClientRect(), pos = {};
@@ -248,7 +257,7 @@
       L.p = {}; KEYS.forEach(function(k){ var sp = spanDi(L, k); L.p[k] = { c: pos[k].c, s: sp }; L.s[k] = sp; });
       L.o = L.o.slice().sort(function(a, b){ return (pos[a].top - pos[b].top) || (pos[a].left - pos[b].left); });
     }
-    ed = { storia: [], avanti: [], auto: auto, k: chi(), L: L, prima: prima, nat: nat, w0: w0, vis: vis, nasc: nasc, U: U, gap: gap, W: N * U - gap };
+    ed = { storia: [], avanti: [], auto: auto, vecchia: !!vecchie && Object.keys(vecchie).length > 0, k: chi(), L: L, prima: prima, nat: nat, w0: w0, vis: vis, nasc: nasc, U: U, gap: gap, W: N * U - gap };
     var ov = document.createElement("div"); ov.className = "am-ed2"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Componi la scheda");
     ov.innerHTML = '<div class="am-ed2-top"><b>✥ Componi la scheda</b><span>Sposta e ridimensiona i rettangoli: la scheda vera cambia quando salvi.</span></div>'
       + '<div class="am-ed2-area"><div class="am-ed2-tela"></div></div>'
@@ -289,9 +298,9 @@
     else if(k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); rifai(); }
   });
   /* altezza in quadretti di un rettangolo: quella scelta, o una stima di quella del contenuto */
-  function altezzaQ(k){
-    var L = ed.L; if(L.h[k]) return L.h[k];
-    var n = ed.nat[k] || 4, sp = L.p[k].s, w0 = ed.w0[k] || sp;
+  function altezzaQ(k){ return ed.L.h[k] || contenutoQ(k); }
+  function contenutoQ(k){
+    var n = ed.nat[k] || 4, sp = ed.L.p[k].s, w0 = ed.w0[k] || sp;
     if(sp !== w0) n = Math.max(2, Math.round(n * Math.sqrt(w0 / sp)));
     return n;
   }
@@ -354,7 +363,14 @@
        23/12/2026: quelle altezze si segnano in «f» e valgono solo con quadretti della stessa misura (u) */
     if(salva){
       if(L.orig) L = originale();   /* ↺ Originale: niente disposizione, la scheda si regola da sola */
-      else { KEYS.forEach(function(x){ if(ed.vis[x] && !ed.nasc[x] && !L.h[x] && !ed.auto[x]){ L.h[x] = altezzaQ(x); L.f[x] = 1; } }); L.u = passo(wrap()); }
+      else {
+        KEYS.forEach(function(x){
+          if(!ed.vis[x] || ed.nasc[x]) return;
+          if(L.h[x]){ if(L.h[x] >= contenutoQ(x)) L.f[x] = ed.vecchia ? 1 : 2; }
+          else if(!ed.auto[x]){ L.h[x] = altezzaQ(x); L.f[x] = 1; }
+        });
+        L.u = passo(wrap());
+      }
       cambiato = !uguale(L, ed.prima);
     }
     if(salva && cambiato){
@@ -378,8 +394,7 @@
     e.preventDefault();
     var k = f.getAttribute("data-k"), r = f.getBoundingClientRect();
     ed.prova = istantanea();
-    ct = { f: f, k: k, d: m ? m.getAttribute("data-d") : "mv", id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, gx: e.clientX - r.left, gy: e.clientY - r.top, nat: altezzaQ(k) };
-    if(ed.L.h[k]){ var hh = ed.L.h[k]; delete ed.L.h[k]; ct.nat = altezzaQ(k); ed.L.h[k] = hh; }
+    ct = { f: f, k: k, d: m ? m.getAttribute("data-d") : "mv", id: e.pointerId, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height, gx: e.clientX - r.left, gy: e.clientY - r.top, nat: contenutoQ(k) };
     try { (m || f).setPointerCapture(e.pointerId); } catch(_){}
     document.documentElement.classList.add("am-rid-drag"); if(ct.d === "mv") document.documentElement.classList.add("am-rid-mv");
     f.classList.add("now");
