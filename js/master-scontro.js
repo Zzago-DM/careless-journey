@@ -18,26 +18,7 @@
   function behNome(id){ try { return plcBeh(plState[id]).nome; } catch(e){ return "Behemoth"; } }
   function npcNome(d){ return typeof window.tcjNpcNome === "function" ? window.tcjNpcNome(d) : (d.nome || ((d.role || "Umanoide") + (d.num ? " #" + d.num : ""))); }
 
-  /* ---------- aggiungi allo scontro ----------
-     Nella Zona Master queste due funzioni sono sostituite da quelle di js/master-turni.js (che propongono l'iniziativa già tirata),
-     ma servono nel sito della scheda, linguetta «👑 Master», dove master-turni.js non c'è: non toglierle. */
-  function chiediIni(nome){
-    var v = prompt("Iniziativa di " + nome + "?\n(lascia vuoto per scriverla dopo nella barra)", "");
-    if(v === null) return undefined;
-    v = String(v).trim(); if(v === "") return null;
-    var n = parseInt(v, 10); return isNaN(n) ? null : n;
-  }
-  window.tcjScontroBeh = function(id){
-    if(typeof window.grIniAggiungi !== "function") return;
-    var n = behNome(id), v = chiediIni(n); if(v === undefined) return;
-    window.grIniAggiungi({ src: "pl:" + id, b: n }, v);
-  };
-  window.tcjScontroNpc = function(id){
-    if(typeof window.grIniAggiungi !== "function") return;
-    var d = (typeof NPC_DOSS !== "undefined" ? NPC_DOSS : []).filter(function(x){ return x.id === id; })[0]; if(!d) return;
-    var n = npcNome(d), v = chiediIni(n); if(v === undefined) return;
-    window.grIniAggiungi({ src: "npc:" + id, nome: n, img: d.img || "" }, v);
-  };
+  /* ---------- aggiungi allo scontro (tcjScontroBeh e tcjScontroNpc sono in js/master-turni.js) ---------- */
   function bottone(fn, id){ return '<button type="button" class="tcj-scontro-b" onclick="' + fn + "('" + id + "')\" title=\"Lo mette nella barra dell'iniziativa\">⚔ Aggiungi allo scontro</button>"; }
   if(typeof plCard === "function"){ var _pc = plCard; plCard = function(id){ var h = _pc.apply(this, arguments); return h.replace(/^(\s*<div[^>]*>)/, "$1" + bottone("tcjScontroBeh", id)); }; }
   function tokB(d){
