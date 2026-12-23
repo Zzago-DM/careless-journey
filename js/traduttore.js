@@ -134,21 +134,6 @@
   document.addEventListener("keydown", function(e){ if(ov && e.key === "Escape") chiudi(); });
   if(window.tcjConosciuteAscolta) window.tcjConosciuteAscolta(function(){ bozza = null; if(ov) disegna(); });
 
-  /* pulsante nel menu in alto (per tutti, accanto a «Cerca») e nella barra dell'Area dello Slayer */
-  (function(){
-    var cerca = document.querySelector("nav .sk-btn"); if(!cerca) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = "sk-btn"; b.id = "trd-nav"; b.textContent = "🗝 Traduttore"; b.title = "Traduttore delle lingue delle isole";
-    b.addEventListener("click", apri);
-    cerca.parentNode.insertBefore(b, cerca.nextSibling);
-  })();
-  (function(){
-    var bar = document.querySelector("#scheda .pa-bar"); if(!bar) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn"; b.id = "trd-btn"; b.textContent = "🗝 Traduttore";
-    b.addEventListener("click", apri);
-    var am = document.getElementById("am-btn"); bar.insertBefore(b, am || null);
-    if(window.TCJ_PAGINA_SCHEDA) return;   /* sul sito della scheda il pulsante per sé stesso non serve */
-    var s = document.createElement("a"); s.className = "bk-btn"; s.id = "scheda-btn"; s.textContent = "📜 Scheda completa";
-    s.href = "https://zzago-dm.github.io/tcj-schede/"; s.target = "_blank"; s.rel = "noopener noreferrer"; s.title = "Apre la scheda in un sito a parte, più grande e leggero";
-    bar.insertBefore(s, b);
-  })();
+  /* i pulsanti che lo aprono (barra in alto, menu ⚔ Slayer, Area dello Slayer) sono in js/sessioni.js: così ci sono da subito,
+     anche se questo file si scarica solo al primo tocco */
 })();

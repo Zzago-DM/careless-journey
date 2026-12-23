@@ -10,3 +10,4 @@ html[data-tema=arena] :is(#introTitle .it,.ae-n,.al-tit,.cal-d,.cct,.cr-mnm,.gc-
 html[data-tema=arena] [style*="Cinzel Decorative"]:not(:is(#ms,#pwo,#munlock,#intro,.map-wrap,.cj-overlay,.ie-gov,.mv-ov,.dv-ov,.ar-v,#mh-cielo,.sk-ov) *){font-family:'Michroma',sans-serif!important;font-weight:400!important;letter-spacing:.06em!important;text-transform:uppercase!important}
 html[data-tema=arena] .st{font-size:clamp(1.5rem,3.6vw,2.6rem);line-height:1.2}
 html[data-tema=arena] .hero-title{font-size:clamp(2.2rem,6.4vw,5rem);line-height:1.1}
+@media(max-width:480px){html[data-tema=arena] .hero-title{font-size:min(2.2rem,calc((100vw - 3.2rem)/10.7))}}   /* il titolo sta su due righe anche sui telefoni stretti */

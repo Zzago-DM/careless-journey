@@ -21,6 +21,7 @@
 .pa-in{animation:paIn .7s ease}
 @keyframes paIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .pa-bar{max-width:900px;margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+@media(max-width:640px){.pa-bar{justify-content:flex-start}}
 .pa-status{font-family:"Cinzel",serif;font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text2)}
 .pa-status.ok{color:var(--gold2)}
 .pa-id{position:relative;border-color:var(--gold3);background:linear-gradient(160deg,var(--bg3),var(--bg2));box-shadow:0 0 40px var(--pa-glow,transparent);padding:1.3rem 1.4rem 1rem}
@@ -75,6 +76,7 @@
 .sc-in{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:"Crimson Pro",serif;font-size:.92rem;padding:.3rem .5rem;outline:none;width:100%;transition:border-color .2s;box-sizing:border-box}
 .sc-in:focus{border-color:var(--gold3)}
 .sc-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:640px){.sc-stat-row{grid-template-columns:1fr}}   /* su due colonne la pagina diventava più larga del telefono */
 .sc-stat-item{display:flex;align-items:center;gap:.4rem;padding:.3rem 0;border-bottom:1px solid rgba(var(--gold-rgb),.06)}
 .sc-stat-name{font-family:"Cinzel",serif;font-size:.65rem;letter-spacing:.1em;color:var(--text2);min-width:46px}
 .sc-stat-val{width:52px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:"Crimson Pro",serif;font-size:.9rem;padding:.2rem .3rem;outline:none;text-align:center;transition:border-color .2s}

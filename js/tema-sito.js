@@ -21,13 +21,18 @@
     var l = (window.TCJ_TEMI_CSS || {})[v]; if(!l || document.querySelector('link[data-tema-css="' + v + '"]')) return;
     l.forEach(function(u){ var k = document.createElement("link"); k.rel = "stylesheet"; k.href = u; k.setAttribute("data-tema-css", v); document.body.appendChild(k); });
   }
+  /* temaApplica() e paTheme() si chiamano a vicenda (il tema cambia i colori, i colori controllano il tema):
+     «inCorso» fa sì che ognuna chiami l'altra una volta sola. Senza, giravano a vuoto migliaia di volte (dic 2026). */
+  var inCorso = false;
   window.temaApplica = function(){
     var v = temaSito(), h = document.documentElement;
     /* versione leggera (telefono): il tema scelto resta, fermo; gli effetti pesanti li spengono css/38-temi-telefono.css e css/39-leggero.css */
     caricaCss(v);
     if(v === "attuale") h.removeAttribute("data-tema"); else h.setAttribute("data-tema", v);
     /* colori ed effetti laterali dipendono dal tema (Truasilia non li usa): js/area-giocatori.js */
-    try { if(typeof paTheme === "function") paTheme(); } catch(e){}
+    if(inCorso) return;
+    inCorso = true;
+    try { if(typeof paTheme === "function") paTheme(); } catch(e){} finally { inCorso = false; }
   };
   window.temaSet = function(v){
     if(!valido(v)) return;
@@ -45,7 +50,13 @@
   /* quando cambia il personaggio attivo (o il suo pacchetto arriva da online) il tema lo segue */
   if(typeof window.paTheme === "function"){
     var orig = window.paTheme;
-    window.paTheme = function(){ var r = orig.apply(this, arguments); try { temaApplica(); } catch(e){} return r; };
+    window.paTheme = function(){
+      var r = orig.apply(this, arguments);
+      if(inCorso) return r;
+      inCorso = true;
+      try { temaApplica(); } catch(e){} finally { inCorso = false; }
+      return r;
+    };
   }
   window.addEventListener("storage", function(e){ if(!e.key || e.key === "tcj-tema" || e.key.indexOf("tcj_bg_") === 0) temaApplica(); });
   temaApplica();

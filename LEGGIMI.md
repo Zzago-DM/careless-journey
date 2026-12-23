@@ -11,7 +11,7 @@ Il sito era un unico file `index.html`. Adesso è diviso in pezzi: ogni parte st
 | `sezioni/mappe/` | Le mappe ingrandite dei continenti, di Ramsgate e del Maelstrom | Per cambiare il disegno delle mappe |
 | `css/` | L'aspetto: colori, caratteri, animazioni. Il numero davanti al nome è l'ordine di caricamento | Per cambiare come appare qualcosa |
 | `js/` | Il funzionamento: pulsanti, finestre, salvataggi, suoni, animazioni | Per cambiare cosa succede quando si clicca |
-| `dati/` | Solo valori: statistiche dei Behemoth, armi, celle, drop, schede della Zona Master, continenti | Per cambiare un numero o una scheda |
+| `dati/` | Solo valori: statistiche dei Behemoth, armi, celle, drop, schede della Zona Master | Per cambiare un numero o una scheda |
 | `media/` | Le immagini che prima erano incollate dentro la pagina (Corone, simbolo dei Mael) | Per sostituire un'immagine |
 | `img/`, `beh/` | Foto dei Maestri e icone dei Behemoth, come prima | Come prima |
 
@@ -44,7 +44,7 @@ Si può lanciare quante volte si vuole: se non è cambiato niente, non tocca nie
 Le parti pesanti che non servono nei primi secondi arrivano in sottofondo appena la pagina è aperta, nello stesso ordine e nello stesso punto di prima:
 
 - `tcjGruppo("mappe", [...])` in `index.html`: le mappe ingrandite (`sezioni/mappe/`), il Maelstrom, l'isola sconosciuta e i loro script. Se qualcuno tocca una terra prima che siano arrivate, vengono scaricate subito e la mappa si apre da sola.
-- `tcjGruppo("lingue", [...])`: le lingue e il traduttore (`js/lingue.js`, `js/traduttore.js`). Arrivano solo la prima volta che servono: scena di inizio sessione, diario di bordo, messaggi, traduttore della Zona Master. Finché non sono arrivate, un testo in lingua non viene mai mostrato in italiano.
+- `tcjGruppo("lingue", [...])`: le lingue e il traduttore (`js/lingue.js`, `js/traduttore.js`). Arrivano solo la prima volta che servono: messaggi, pulsante «🗝 Traduttore», traduttore della Zona Master. Finché non sono arrivate, un testo in lingua non viene mai mostrato in italiano. I pulsanti «🗝 Traduttore» e «📜 Scheda completa» li crea subito `js/sessioni.js`; nella barra in alto il Traduttore si vede solo da 1320 px in su, altrimenti sta nel menu ⚔ Slayer.
 - `tcjGruppo("ritratti", [...])`: i ritratti delle armi dei personaggi (`dati/ritratti-giocatori.js`), usati solo nell'animazione di sblocco.
 - La scena animata del Maelstrom si accende solo alla prima apertura; il simbolo dei Mael e le Corone si caricano quando si arriva a vederli.
 
@@ -300,7 +300,7 @@ e incolla il risultato al posto dell'impronta di quel personaggio. Maiuscole e m
 
 ## Mostra su Telegram (Zona Master · js/master-telegram.js + css/48-master-telegram.css)
 
-Un capitolo della Zona Master, subito dopo «Sessione di gioco»: si tocca una foto e il bot la manda nel gruppo della campagna. Usa il bot collegato in «Sessione di gioco» (`window.TCJTG` in `js/master-sessioni.js`); se il bot non è collegato su quel dispositivo, il capitolo lo dice.
+Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una foto e il bot la manda nel gruppo della campagna. Usa il bot collegato in «Telegram e messaggi» (`window.TCJTG` in `js/master-sessioni.js`); se il bot non è collegato su quel dispositivo, il capitolo lo dice.
 
 - **👤 Personaggi.** Tutti i personaggi degli Incontri, anche quelli non pubblicati (`tcj-master/incontri/personaggi.json`), con la foto ritagliata come nell'editor. Si cerca per nome. Se un personaggio ha più foto si sceglie quale. «Scrivi il nome sotto la foto» parte acceso solo per i personaggi pubblicati, così il nome vero di chi è ancora nascosto non scappa.
 - **📁 Cartella.** «Collega la cartella» apre una cartella del computer (per esempio «Careless Journey» sul Desktop): sottocartelle, miniature, ricerca per nome in tutta la cartella. Le immagini non passano da GitHub né dal sito: vanno dal browser a Telegram. Si può aggiungere una scritta sotto la foto, oppure scegliere «Qualità piena» (parte come file: per le mappe grandi e le GIF animate).
@@ -340,3 +340,9 @@ Dal 14/12/2026. Zona Master › Plancia › «🌀 Visione»: il Master sceglie 
 ## Avvisi a tutti i siti (js/siti-menu.js)
 
 Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio ini.t0) o consiglia un brano dal sito della Musica (musica.json › ora), a ogni player con il token sul dispositivo compare per 10 secondi un avviso in alto, su qualunque sito della campagna. Una volta sola per evento e solo se recente (10 minuti).
+
+## Tolti o cambiati il 23/12/2026
+- **Diario di bordo** e scena di inizio/fine sessione: tolti dal sito e dalla Zona Master. In `js/sessioni.js` restano messaggi, chat di gruppo e lingue (il nome del file è rimasto perché lo usano anche gli altri siti). Il file `sessioni.json` nel repository privato `gruppo` non viene più letto né scritto.
+- **Vecchia sezione «Il Mondo»** (`sezioni/mondo.js`) e **riquadro sotto la mappa** (`dati/continenti.js`): tolti, dicevano cose superate. La ricerca (⌕ Cerca) trova le isole, anche con il nome della capitale, e apre la loro pagina.
+- **Colori e tema**: `temaApplica()` (`js/tema-sito.js`) e `paTheme()` (`js/area-giocatori.js`) si chiamano a vicenda; la variabile `inCorso` serve a non farle girare a vuoto. Non toglierla.
+- **Modifiche alla scheda fatte dal sito** (per esempio i PV di «Fine turno»): chi scrive la scheda senza passare da `scSave()` deve avvisare `tcjSchedaAggiornata()` (`js/sync-siti.js`), altrimenti la modifica successiva del giocatore va persa.

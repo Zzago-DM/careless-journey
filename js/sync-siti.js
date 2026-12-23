@@ -17,6 +17,9 @@
   function inSospeso(){ try { return !!paT; } catch(e){ return false; } }
   function nome(k){ try { return (PA_FULL && PA_FULL[k]) || k; } catch(e){ return k; } }
   function segna(k){ mio[k] = leggi(k); }
+  /* chi cambia la scheda da qui dentro senza passare da scSave (es. i PV tolti da «Fine turno», js/gruppo.js) lo dice qui: «prima» è
+     com'era la scheda salvata un attimo prima. Se era già uguale a quella che conosco, la nuova versione è mia e non un'altra finestra */
+  window.tcjSchedaAggiornata = function(k, prima){ if(mio[k] !== undefined && mio[k] === prima) segna(k); };
 
   /* ogni salvataggio di questa pagina: prima controllo che nessun altro abbia scritto nel frattempo */
   var _save = scSave;

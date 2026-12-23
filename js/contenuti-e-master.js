@@ -1,4 +1,4 @@
-/* Logica dei contenuti: bestiario, manuale (armi, celle), plancia, generatore NPC, calendario, note, accesso e schede della Zona Master, continenti */
+/* Logica dei contenuti: bestiario, manuale (armi, celle), plancia, generatore NPC, calendario, note, accesso e schede della Zona Master */
 
 /* BD: spostato in dati/behemoth.js */
 const aC={glaciale:"var(--ice)",ardente:"var(--fire)",folgorante:"var(--lightning)",terrestre:"var(--earth)",radiante:"var(--radiant)",oscuro:"var(--dark)",neutro:"var(--neutral)"};
@@ -306,44 +306,12 @@ function buildMCards(data,maxStat,containerId){const el=document.getElementById(
 /* MD, AD, MND: schede della Zona Master, ora nel repository privato tcj-master (caricate da js/master-cache.js) */
 
 
-/* CONT_DATA: spostato in dati/continenti.js */
-
-function showCont(id){
-  const d=CONT_DATA[id];if(!d)return;
-  if(id==="ramsgate")sfxPlay("bell");else sfxPlay("orb",id);
-  // Nascondi tutti i label, mostra solo quello cliccato
-  ["ardente","terrestre","folgorante","radiante","glaciale","oscuro","ramsgate"].forEach(k=>{
-    const lbl=document.getElementById("lbl-"+k);
-    if(lbl)lbl.style.opacity=k===id?"1":"0";
-  });
-  const p=document.getElementById("cont-panel");
-  const icon=document.getElementById("cp-icon");
-  icon.textContent=d.icon;
-  icon.style.background=d.bg;
-  document.getElementById("cp-title").textContent=d.name;
-  document.getElementById("cp-title").style.color=d.color;
-  document.getElementById("cp-cap").textContent=d.capital;
-  document.getElementById("cp-ruler").textContent=d.ruler;
-  document.getElementById("cp-lore").innerHTML=d.lore;
-  const det=document.getElementById("cp-detail");
-  if(d.detail){det.textContent=d.detail;det.style.display="block";}else{det.style.display="none";}
-  p.classList.add("visible");
-  // Scroll verso il pannello
-  setTimeout(()=>p.scrollIntoView({behavior:"smooth",block:"nearest"}),50);
-}
-function closeCont(){
-  sfxPlay("swish");
-  ["ardente","terrestre","folgorante","radiante","glaciale","oscuro","ramsgate"].forEach(k=>{
-    const lbl=document.getElementById("lbl-"+k);
-    if(lbl)lbl.style.opacity="0";
-  });
-  const p=document.getElementById("cont-panel");
-  p.classList.remove("visible");
-}
+/* tocco su un'isola della Mappa del Mondo: qui solo il suono, la pagina dell'isola la apre js/mappe-apertura.js.
+   (Il vecchio riquadro sotto la mappa, con capitale e governo, è stato tolto il 23/12/2026: diceva cose superate.) */
 function initMapClicks(){
   ["ardente","terrestre","folgorante","radiante","glaciale","oscuro","ramsgate"].forEach(id=>{
     const g=document.getElementById("isl-"+id);
-    if(g)g.addEventListener("click",()=>showCont(id));
+    if(g)g.addEventListener("click",()=>{if(id==="ramsgate")sfxPlay("bell");else sfxPlay("orb",id);});
   });
 }
 

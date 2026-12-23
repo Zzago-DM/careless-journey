@@ -45,11 +45,11 @@ if(window.TCJ_SITO_MASTER&&document.documentElement.getAttribute("data-tema")!==
 <title>The Careless Journey — Manuale del Mondo</title>
 <script>/* Inserisce nella pagina il contenuto di un file della cartella sezioni/, nel punto esatto in cui viene richiamato */
 function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("beforebegin",h);s.remove();}</script>
-<script src="js/caricamento.js?v=8a670b8a"></script>
+<script src="js/caricamento.js?v=11009c21"></script>
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="3c161ce8";
+var TCJ_VERSIONE="71ee9cb9";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -101,10 +101,10 @@ var TCJ_VERSIONE="3c161ce8";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=437b2433">
+<link rel="stylesheet" href="css/01-base.css?v=53ecd86a">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
-<link rel="stylesheet" href="css/03-hero-animazioni.css?v=fc52480b" id="hero-anim-css">
+<link rel="stylesheet" href="css/03-hero-animazioni.css?v=d15ece67" id="hero-anim-css">
 <script src="js/master-cache.js?v=8f1a90cd"></script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/04-master-icone.css?v=229c6e9b">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/05-plancia-galleria.css?v=9d3e984e">')</script>
@@ -119,7 +119,6 @@ var TCJ_VERSIONE="3c161ce8";
 <script src="dati/manuale.js?v=3e0011c9"></script>
 <script src="dati/plancia.js?v=ec12896b"></script>
 <script src="dati/behemoth-combattimento.js?v=aad7edc8"></script>
-<script src="dati/continenti.js?v=e1883e2d"></script>
 <script src="dati/terra.js?v=5e606a2f"></script>
 </head>
 <body>
@@ -171,13 +170,11 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <canvas class="fx-side l" id="fx-l" aria-hidden="true"></canvas><canvas class="fx-side r" id="fx-r" aria-hidden="true"></canvas>
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
-<script src="sezioni/hero.js?v=e8d914bf"></script>
+<script src="sezioni/hero.js?v=607c8e93"></script>
 <script src="js/siti-menu.js?v=e80807b5"></script>
 
-<script src="sezioni/mondo.js?v=c723b73c"></script>
-
-<link rel="stylesheet" href="css/07-mappa.css?v=d36dc0e9">
-<script src="sezioni/mappa.js?v=513c7934"></script>
+<link rel="stylesheet" href="css/07-mappa.css?v=4eac100a">
+<script src="sezioni/mappa.js?v=62385426"></script>
 <script src="js/maelstrom-mappa.js?v=28b2f7ac"></script>
 
 <script src="sezioni/timeline.js?v=3a212e47"></script>
@@ -202,7 +199,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=7dc63c03"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
-<script src="js/area-giocatori.js?v=7652a290"></script>
+<script src="js/area-giocatori.js?v=e488fcdf"></script>
 <script src="js/crescita.js?v=d9700703"></script>
 <script src="js/mael-ritratti.js?v=9f596cdd"></script>
 <script src="js/maelstrom-qualita.js?v=af617813"></script>
@@ -218,7 +215,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=5625edaf">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=78cec97a">
 
-<script src="js/contenuti-e-master.js?v=1d249924"></script>
+<script src="js/contenuti-e-master.js?v=fc50f7fb"></script>
 <script src="js/npc-armi.js?v=6c7a1133"></script>
 <script src="js/plancia-combattimento.js?v=19985c5b"></script>
 <script src="js/suoni.js?v=e2e5ea47"></script>
@@ -228,7 +225,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjGruppo("mappe", [
   "sezioni/mappe/ardente.js?v=25ff3a88",
   "sezioni/mappe/terrestre.js?v=423c6810",
-  "sezioni/mappe/radiante.js?v=3e192205",
+  "sezioni/mappe/radiante.js?v=0267e19a",
   "sezioni/mappe/folgorante.js?v=8976b8fc",
   "sezioni/mappe/glaciale.js?v=5ac438a3",
   "sezioni/mappe/oscuro.js?v=8aaf2258",
@@ -237,7 +234,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
   "sezioni/mappe/maelstrom.js?v=62866f73",
   "js/mappe-apertura.js?v=7f5fcf3d",
   "js/maelstrom-apertura.js?v=15007a4e",
-  "js/mappe-politiche.js?v=8682898d",
+  "js/mappe-politiche.js?v=214db250",
   "js/mappe-rilievo.js?v=27b0ae94",
   "js/ramsgate.js?v=e9c15abf",
   "js/isola-vecchia.js?v=0d0c08be",
@@ -281,16 +278,16 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<script src="js/master-animazioni.js?v=c6491196"><\/script>')</script>
 <script src="js/conferma.js?v=3974277a"></script>
 <script src="js/sync-giocatori.js?v=683462f2"></script>
-<script src="js/sync-siti.js?v=71a6b8bc"></script>
+<script src="js/sync-siti.js?v=c8065916"></script>
 <script src="js/atterrato.js?v=986e8136"></script>
-<script src="js/gruppo.js?v=f7e3b4c1"></script>
+<script src="js/gruppo.js?v=ce5e006b"></script>
 <link rel="stylesheet" href="css/43-stiva.css?v=1fa27021">
 <script src="js/scegli-behemoth.js?v=e7731658"></script>
 <script src="js/stiva.js?v=b1bf7ce8"></script>
 <link rel="stylesheet" href="css/45-nave-esplora.css?v=0285aeb4">
 <script src="js/nave-esplora.js?v=d47ecc08"></script>
 <link rel="stylesheet" href="css/44-stiva-modulare.css?v=64c7c064">
-<link rel="stylesheet" href="css/47-sessioni.css?v=0a24d91f">
+<link rel="stylesheet" href="css/47-sessioni.css?v=f111aff3">
 <link rel="stylesheet" href="css/49-scegli-behemoth.css?v=4a26401f">
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/48-master-telegram.css?v=b5c67d07">')</script>
 <script src="js/stiva-modulare.js?v=a568ef55"></script>
@@ -315,9 +312,9 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<script src="js/master-reliquie.js?v=7005f3e4"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-stiva.js?v=e37d5cb5"><\/script>')</script>
 <script src="js/tengwar.js?v=fa84f21a"></script>
-<script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=18113094"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
-<script src="js/sessioni.js?v=3ee9f3a2"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=4b404328"><\/script>')</script>
+<script>tcjGruppo("lingue", ["js/lingue.js?v=072a63b4", "js/traduttore.js?v=dc498374"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
+<script src="js/sessioni.js?v=eb57da12"></script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=d046afc0"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-telegram.js?v=5420b11a"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-scontro.js?v=f2ac6091"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-turni.js?v=a8222350"><\/script>')</script>
@@ -330,7 +327,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=9662033c">
 <link rel="stylesheet" href="css/30-tema-oro.css?v=8d014694">
 <script src="js/tema-oro.js?v=0776c1dc"></script>
-<link rel="stylesheet" href="css/21-incontri.css?v=05397250">
+<link rel="stylesheet" href="css/21-incontri.css?v=ed5e9eda">
 <link rel="stylesheet" href="css/23-reliquie.css?v=d1c98a28">
 <script src="js/reliquie.js?v=29927894"></script>
 <script src="js/reliquie-bacheca.js?v=30f5e58f"></script>
@@ -341,13 +338,13 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/risparmio.js?v=7a45fb6b"></script>
 <script>/* Stili dei temi del sito: si scarica solo quello del tema scelto (gli altri non pesano sulla pagina).
    Qui viene caricato subito, nello stesso punto di sempre; se si cambia tema, js/tema-sito.js aggiunge quello nuovo. */
-var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=bd11f0c3","css/37-caratteri-dauntless.css?v=02de11f6"],pergamena:["css/32-tema-pergamena.css?v=fa515f47","css/37-caratteri-pergamena.css?v=8faeed1f"],mh:["css/34-tema-monster-hunter.css?v=68da89f8","css/37-caratteri-mh.css?v=ceb26229"],osteria:["css/35-tema-osteria.css?v=bfc0eb0a","css/37-caratteri-osteria.css?v=373e50d4"],reami:["css/36-tema-reami.css?v=2a5abad8","css/37-caratteri-reami.css?v=6d135feb"],arena:["css/41-tema-arena.css?v=28f9f1b8","css/37-caratteri-arena.css?v=e4199a6f"],truasilia:["css/42-tema-truasilia.css?v=ab470274","css/37-caratteri-truasilia.css?v=daeff4a2"]};
+var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=bd11f0c3","css/37-caratteri-dauntless.css?v=02de11f6"],pergamena:["css/32-tema-pergamena.css?v=9a69fe7a","css/37-caratteri-pergamena.css?v=8faeed1f"],mh:["css/34-tema-monster-hunter.css?v=68da89f8","css/37-caratteri-mh.css?v=ceb26229"],osteria:["css/35-tema-osteria.css?v=bfc0eb0a","css/37-caratteri-osteria.css?v=373e50d4"],reami:["css/36-tema-reami.css?v=ccf24f73","css/37-caratteri-reami.css?v=6d135feb"],arena:["css/41-tema-arena.css?v=d71be5c3","css/37-caratteri-arena.css?v=e2f66c0d"],truasilia:["css/42-tema-truasilia.css?v=55280a73","css/37-caratteri-truasilia.css?v=daeff4a2"]};
 (function(){var t=document.documentElement.getAttribute("data-tema"),l=TCJ_TEMI_CSS[t];if(l)document.write(l.map(function(u){return '<link rel="stylesheet" href="'+u+'" data-tema-css="'+t+'">';}).join(""));})();</script>
 <link rel="stylesheet" href="css/38-temi-telefono.css?v=c0b986b4">
-<script src="js/tema-sito.js?v=74a5a854"></script>
+<script src="js/tema-sito.js?v=d46d6241"></script>
 <script src="js/tema-creature.js?v=06c7e8f1"></script>
 <script src="js/tema-arena.js?v=d5ead527"></script>
-<script src="js/modulare.js?v=ec7fa630"></script>
+<script src="js/modulare.js?v=ce9f7f9e"></script>
 <link rel="stylesheet" href="css/33-area-aspetto.css?v=88c13931">
 <script src="js/area-aspetto.js?v=466dd00e"></script>
 </body>

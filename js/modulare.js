@@ -7,7 +7,7 @@
    - La scelta sta in localStorage «tcj-modulare» («1» = a moduli) ed è di questo dispositivo.
      Lo script in testa a index.html mette subito la classe html.tcj-mod, così la pagina non "salta" all'apertura.
    - I moduli sono le sezioni principali (section[id] figlie di body) più la Zona Master (#ms), nell'ordine della pagina.
-     Una sezione nascosta dal sito stesso (per esempio #mondo) resta fuori.
+     Una sezione nascosta dal sito stesso resta fuori.
    - Ogni link interno (#qualcosa), e ogni scrollIntoView del sito verso un punto di un'altra sezione,
      prima apre quella sezione e poi ci arriva: così funzionano senza modifiche i pulsanti che portano alla mappa,
      alla Zona Master, all'Area Slayer, ecc.

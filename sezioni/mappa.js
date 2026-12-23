@@ -268,19 +268,6 @@ tcjSezione(`<section id="mappa">
 <text x="759" y="771" class="isl-label" id="lbl-ramsgate" fill="#8b5a2b">Ramsgate</text>
 </g>
       </svg><div class="wm-route-lbl" id="wm-route-lbl"></div>
-    <div id="cont-panel" class="cont-panel">
-      <button class="cont-panel-close" onclick="closeCont()" title="Chiudi">✕</button>
-      <div class="cont-panel-header">
-        <div class="cont-panel-icon" id="cp-icon"></div>
-        <div style="flex:1">
-          <div class="cont-panel-title" id="cp-title"></div>
-          <div class="cont-panel-cap">Capitale: <span id="cp-cap"></span></div>
-          <div class="cont-panel-ruler">Governato da: <strong id="cp-ruler"></strong></div>
-        </div>
-      </div>
-      <div class="cont-panel-body" id="cp-lore"></div>
-      <div class="cont-panel-detail" id="cp-detail"></div>
-    </div>
 
     </div>
     <div class="m3d-bar"><a class="m3d-btn" href="https://zzago-dm.github.io/mappa_espansa/" target="_blank" rel="noopener noreferrer">🌐 Esplora la mappa in 3D</a></div>

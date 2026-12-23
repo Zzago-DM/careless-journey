@@ -1,24 +1,12 @@
-/* Zona Master — capitolo «Telegram e messaggi» (prima «Sessione di gioco»): bot Telegram, Diario e Messaggi.
-   Inizia sessione e Fine sessione sono stati tolti il 16/12/2026 (le note qui sotto su di loro restano solo come storia).
-   La parte che gira sui dispositivi dei giocatori (scena nel nero, Diario di bordo, chat) è in js/sessioni.js.
+/* Zona Master — capitolo «Telegram e messaggi»: collega il bot di Telegram e apre i Messaggi con gli Slayer.
+   (Inizia e Fine sessione sono stati tolti il 16/12/2026, il Diario di bordo il 23/12/2026.)
+   La parte dei messaggi che gira su tutti i dispositivi è in js/sessioni.js.
 
-   INIZIA SESSIONE
-   - scrivi (o incolli) il riassunto della sessione precedente: diventa il riassunto della sua cassetta nel Diario;
-   - il sito fotografa la situazione di partenza: stiva (gruppo/stiva.json), cassa di squadra (gruppo/stato.json)
-     ed equipaggiamento dei tre Slayer (diretta.json, oppure dati.json, nel repository di ognuno);
-   - sullo schermo di chi ha il sito aperto: dissolvenza nel nero e il riassunto che sale dal basso;
-   - su Telegram (se collegato) solo «la sessione sta per iniziare»: il riassunto resta sul sito.
-   FINE SESSIONE
-   - il sito rifà la foto e la confronta con quella di partenza: parti di mostro ottenute, monete guadagnate e spese,
-     tonici, piloni, nuclei e viveri comprati o usati. Prima di mandarlo lo vedi e ci aggiungi le tue righe;
-   - poi: scena di fine sessione per tutti, nuova cassetta nel Diario, e il riepilogo su Telegram in messaggi brevi.
    TELEGRAM
    - il token del bot resta SOLO in questo browser (localStorage «tcjtg»), non va mai nel codice del sito né su GitHub;
    - i messaggi partono da qui direttamente verso api.telegram.org. «Trova il gruppo» legge il /start scritto nel gruppo.
-   - a fine sessione il bot scrive solo che la sessione è finita: il riepilogo lo chiedono i giocatori con i comandi
-     /parti, /monete, /risorse, /riepilogo, /incontri e /help. Non c'è un server: risponde questa pagina, finché è aperta
-     (Zona Master su questo dispositivo, scheda del browser aperta). Rilegge Telegram ogni pochi secondi; i comandi più
-     vecchi di 15 minuti li lascia perdere. I comandi compaiono anche nel menu «/» di Telegram (setMyCommands).
+   - ai comandi dei giocatori risponde il bot sempre acceso su Cloudflare (bot/worker.js). Solo se quello non c'è risponde
+     questa pagina, finché è aperta, e solo a /incontri e /help: i comandi più vecchi di 15 minuti li lascia perdere.
    - /incontri Nome manda la foto di un personaggio degli Incontri, cercandolo SOLO tra quelli pubblicati sul sito
      (dati/incontri.json) e con il nome con cui lo conoscono i giocatori; /incontri da solo dà l'elenco dei nomi.
    - window.TCJTG serve al capitolo «Mostra su Telegram» (js/master-telegram.js) per mandare foto nel gruppo. */
@@ -26,7 +14,7 @@
   "use strict";
   var ms = document.getElementById("ms");
   if(!ms || !ms.querySelector(".msec") || !window.SESS) return;
-  var S = window.SESS, esc = S.esc, int = S.int, CH = S.CH;
+  var S = window.SESS, esc = S.esc, int = S.int;
 
   var sec = document.createElement("div");
   sec.className = "msec"; sec.id = "m-sessione"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
@@ -86,27 +74,15 @@
       return tgFile(gif ? "sendAnimation" : "sendDocument", gif ? "animation" : "document", blob, nome, didascalia ? { caption: "<b>" + h(didascalia) + "</b>", parse_mode: "HTML" } : null);
     }
   };
-  function tgInviaTutti(L){ return L.reduce(function(p, x){ return p.then(function(){ return tgInvia(x); }); }, Promise.resolve()); }
   function h(s){ return esc(s); }
 
-  /* ---------- comandi dei giocatori (/parti, /monete, /risorse, /riepilogo, /help) ---------- */
-  var COMANDI = [["parti", "Parti di mostro ottenute nell'ultima sessione"], ["monete", "Monete guadagnate e spese nell'ultima sessione"],
-    ["risorse", "Risorse comprate e usate nell'ultima sessione"], ["riepilogo", "Tutto il riepilogo dell'ultima sessione"],
-    ["incontri", "Foto di un personaggio incontrato: /incontri Nome"], ["help", "I comandi che potete usare"]];
+  /* ---------- comandi dei giocatori, solo quando il bot sempre acceso non c'è (/incontri, /help) ---------- */
+  var COMANDI = [["incontri", "Foto di un personaggio incontrato: /incontri Nome"], ["help", "I comandi che potete usare"]];
   var cmdStato = "", inAscolto = false, tCmd = null, botSempre = false;   /* botSempre: i comandi li gestisce il bot su Cloudflare (bot/worker.js) */
-  function ultimaChiusa(){ var L = S.doc().diario.filter(function(c){ return c.fine && c.fine.blocchi; }); return L.length ? L[L.length - 1] : null; }
-  function bloccoTesto(b){ return "<b>" + h(b.i + " " + b.t) + "</b>\n" + (b.righe && b.righe.length ? b.righe.map(function(r){ return "• " + h(r); }).join("\n") : h(b.vuoto || "Niente da segnalare.")); }
   function risposta(cmd){
     if(cmd === "help" || cmd === "start" || cmd === "aiuto")
       return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map(function(c){ return "/" + c[0] + " · " + h(c[1]); }).join("\n");
-    var map = { parti: /parti/i, monete: /monete/i, risorse: /risorse/i };
-    if(!map[cmd] && cmd !== "riepilogo") return null;
-    var c = ultimaChiusa();
-    if(!c) return "Non c'è ancora una sessione chiusa: il riepilogo arriva dopo la prima «Fine sessione».";
-    var testa = "📼 <b>Sessione " + int(c.n) + "</b>" + (c.titolo ? " · " + h(c.titolo) : "") + "\n\n";
-    var bl = c.fine.blocchi.filter(function(b){ return cmd === "riepilogo" || map[cmd].test(b.t); });
-    if(!bl.length) return testa + "Niente da segnalare.";
-    return testa + bl.map(bloccoTesto).join("\n\n") + (cmd === "riepilogo" && c.fine.note ? "\n\n📜 " + h(c.fine.note) : "");
+    return null;
   }
   /* /incontri: solo i personaggi pubblicati sul sito, con il nome che conoscono i giocatori */
   function pubblicati(){
@@ -178,85 +154,12 @@
   /* se il bot ha un webhook (Cloudflare), i comandi li gestisce lui: il sito non li ascolta e non riscrive il menu «/» */
   setTimeout(function(){
     var t = tg(); if(!t.token){ return; }
-    tgApi("getWebhookInfo", {}).then(function(w){ botSempre = !!(w && w.url); }).catch(function(){})
-      .then(function(){ registraComandi(); ascolta(); });
+    tgApi("getWebhookInfo", {}).then(function(w){ botSempre = !!(w && w.url); registraComandi(); }).catch(function(){})   /* se Telegram non risponde, il menu «/» del bot non si tocca */
+      .then(function(){ ascolta(); });
   }, 2500);
 
-  /* ---------- la foto della situazione ---------- */
-  var IT = (window.STV && STV.IT) || [], EL = (window.STV && STV.EL) || [];
-  function nomeIt(id){ var x = IT.filter(function(i){ return i.id === id; })[0]; if(x) return x.n; var m = /^n-(.+)$/.exec(id); if(m){ var e = EL.filter(function(z){ return z.id === m[1]; })[0]; return "Nucleo " + (e ? e.n : m[1]); } return id; }
-  function eqDi(k){
-    var tok = S.tokMaster(), repo = S.OWNER + "/tcj-" + k;
-    return S.leggiFile(tok, repo, "diretta.json").then(function(r){
-      if(r.j && r.j.sc) return r.j.sc.eq2 || null;
-      return S.leggiFile(tok, repo, "dati.json").then(function(r2){
-        var d = r2.j && r2.j.data, v = d && (d["tcj-sc4-" + k] || (k === CH[0] ? d["tcj-sc4"] : null));
-        try { v = typeof v === "string" ? JSON.parse(v) : v; } catch(e){ v = null; }
-        return v ? v.eq2 || null : null;
-      });
-    }).catch(function(){ return null; });
-  }
-  function foto(){
-    var tok = S.tokMaster();
-    var stiva = S.leggiFile(tok, S.GRUPPO, "stiva.json").then(function(r){ return r.j || {}; });
-    var stato = S.leggiFile(tok, S.GRUPPO, "stato.json").then(function(r){ return r.j || {}; });
-    return Promise.all([stiva, stato].concat(CH.map(eqDi))).then(function(R){
-      var st = R[0], ca = R[1], f = { t: Date.now(), str: {}, parti: {}, disp: int(st.disp), cassa: {}, eq: {} };
-      Object.keys(st.str || {}).forEach(function(k){ f.str[k] = int(st.str[k]); });
-      (st.parti || []).forEach(function(p){ if(!p || !p.m) return; var k = [p.b || "", p.m, p.r || "Comune"].join("|"); f.parti[k] = (f.parti[k] || 0) + int(p.q); });
-      ((ca.cassa && ca.cassa.val) || []).forEach(function(v){ if(v && v.n) f.cassa[v.n] = (f.cassa[v.n] || 0) + int(v.q); });
-      CH.forEach(function(k, i){
-        var e = R[2 + i], o = { sal: 0, it: {}, nuc: {} };
-        if(e){
-          o.sal = int(e.sal != null ? e.sal : 5);
-          (e.slots || []).forEach(function(s){ if(s && s.id) o.it[s.id] = (o.it[s.id] || 0) + int(s.q); });
-          var ric = Array.isArray(e.ric) ? e.ric : [].concat((e.ric && e.ric.att) || [], (e.ric && e.ric.def) || []);
-          ric.forEach(function(r){ if(r && r.e) o.nuc[r.e] = (o.nuc[r.e] || 0) + 1; });
-          o.ok = true;
-        }
-        f.eq[k] = o;
-      });
-      return f;
-    });
-  }
-  /* quanti ne ha il gruppo in tutto (stiva + equipaggiamento): spostare dalla stiva allo zaino non conta come «usato» */
-  function totali(f){
-    var t = {};
-    Object.keys(f.str || {}).forEach(function(k){ t[k] = (t[k] || 0) + int(f.str[k]); });
-    Object.keys(f.eq || {}).forEach(function(pg){ var o = f.eq[pg] || {};
-      Object.keys(o.it || {}).forEach(function(id){ t[id] = (t[id] || 0) + int(o.it[id]); });
-      Object.keys(o.nuc || {}).forEach(function(e){ var k = "n-" + e; t[k] = (t[k] || 0) + int(o.nuc[e]); });
-    });
-    return t;
-  }
-  function riepilogo(a, b){
-    var bl = [];
-    /* bottino */
-    var ott = [], via = [];
-    Object.keys(Object.assign({}, a.parti, b.parti)).forEach(function(k){
-      var d = int(b.parti[k]) - int(a.parti[k]); if(!d) return; var p = k.split("|"), n = p[1] + (p[0] ? " di " + p[0] : "") + (p[2] && p[2] !== "Comune" ? " (" + p[2] + ")" : "");
-      (d > 0 ? ott : via).push(n + " ×" + Math.abs(d));
-    });
-    bl.push({ i: "🦴", t: "Parti di mostro ottenute", righe: ott, vuoto: "Nessuna parte nuova in stiva." });
-    if(via.length) bl.push({ i: "⚒", t: "Parti usate o vendute", righe: via });
-    /* monete */
-    var mon = [];
-    Object.keys(Object.assign({}, a.cassa, b.cassa)).forEach(function(n){ var d = int(b.cassa[n]) - int(a.cassa[n]); if(d) mon.push((d > 0 ? "Guadagnate " : "Spese ") + Math.abs(d).toLocaleString("it-IT") + " " + n); });
-    var tot = 0; Object.keys(b.cassa).forEach(function(n){ tot += int(b.cassa[n]); });
-    if(mon.length || Object.keys(b.cassa).length) mon.push("In cassa adesso: " + Object.keys(b.cassa).filter(function(n){ return int(b.cassa[n]); }).map(function(n){ return int(b.cassa[n]).toLocaleString("it-IT") + " " + n; }).join(" · ") || "vuota");
-    bl.push({ i: "🪙", t: "Monete", righe: mon, vuoto: "Nessun movimento nella cassa di squadra." });
-    /* risorse */
-    var ta = totali(a), tb = totali(b), ris = [];
-    Object.keys(Object.assign({}, ta, tb)).forEach(function(k){ var d = int(tb[k]) - int(ta[k]); if(d) ris.push((d > 0 ? "Comprati/ottenuti: " : "Usati: ") + nomeIt(k) + " ×" + Math.abs(d)); });
-    var sa = 0, sb = 0; CH.forEach(function(k){ sa += int((a.eq[k] || {}).sal); sb += int((b.eq[k] || {}).sal); });
-    if(sb < sa) ris.push("Usati: Tonico di Salute (gratuito) ×" + (sa - sb));
-    var dd = int(b.disp) - int(a.disp); if(dd) ris.push((dd > 0 ? "Viveri aggiunti: " : "Viveri consumati: ") + Math.abs(dd) + (Math.abs(dd) === 1 ? " giorno" : " giorni") + " (in dispensa: " + int(b.disp) + ")");
-    bl.push({ i: "🧪", t: "Risorse comprate e usate", righe: ris, vuoto: "Nessuna risorsa comprata o usata." });
-    return bl;
-  }
-
   /* ---------- disegno del capitolo ---------- */
-  var bozza = null, lavoro = "", bozzaLg = { on: false, blocca: false, gf: "", come: "" };
+  var lavoro = "";
   function tgBox(){
     var t = tg();
     var stato = !t.token ? "Non collegato" : !t.chat ? "Bot collegato · manca il gruppo" : "Collegato a «" + esc(t.nome || "gruppo") + "»";
@@ -266,29 +169,24 @@
         : (!t.chat ? '<p class="mses-n">Scrivi <b>/start</b> nel gruppo della campagna (con il bot già dentro), poi premi «Trova il gruppo».</p>' : '')
           + '<div class="mses-riga"><button type="button" class="bk-btn" data-az="trova">🔎 Trova il gruppo</button>' + (t.chat ? '<button type="button" class="bk-btn" data-az="prova">✉ Messaggio di prova</button>' : "")
           + '<button type="button" class="bk-btn mses-sec" data-az="scollega">Dimentica il token</button></div><div id="mses-gruppi"></div>'
-          + (t.chat ? '<label class="mses-ck"><input type="checkbox" id="mses-cmd"' + (t.cmd !== false ? " checked" : "") + '> Rispondi ai comandi dei giocatori (/parti, /monete, /risorse, /riepilogo, /incontri, /help) finché questa pagina è aperta</label>'
+          + (t.chat ? '<label class="mses-ck"><input type="checkbox" id="mses-cmd"' + (t.cmd !== false ? " checked" : "") + '> Se il bot sempre acceso non c\'è, rispondi da qui a /incontri e /help finché questa pagina è aperta</label>'
             + '<p class="mses-n" id="mses-cmdst">' + esc(cmdStato) + '</p>' : ""))
       + '</div>';
   }
   function disegna(){
-    var d = S.doc(), c = d.corrente, ul = d.diario.length ? d.diario[d.diario.length - 1] : null;
-    var prossimo = Math.max(c ? int(c.n) : 0, ul ? int(ul.n) : 0) + (c ? 0 : 1);
-    /* 16/12/2026: tolti «Inizia sessione» e «Fine sessione» (non servivano). Restano Telegram, Diario di bordo e Messaggi. */
-    var html = '<p class="mses-intro">Qui colleghi il <b>bot di Telegram</b> e apri il <b>Diario di bordo</b> e i <b>Messaggi</b> con gli Slayer.</p>';
-    if(!S.tokMaster()) html += '<p class="mses-err">Per Diario e Messaggi serve il token GitHub del Master su questo dispositivo (capitolo «Aree dei giocatori online»).</p>';
+    var html = '<p class="mses-intro">Qui colleghi il <b>bot di Telegram</b> e apri i <b>Messaggi</b> con gli Slayer.</p>';
+    if(!S.tokMaster()) html += '<p class="mses-err">Per i Messaggi serve il token GitHub del Master su questo dispositivo (capitolo «Aree dei giocatori online»).</p>';
     html += lavoro ? '<p class="mses-lav">' + esc(lavoro) + '</p>' : "";
-    html += '<div class="mses-riga mses-alt"><button type="button" class="bk-btn" data-az="diario">📼 Apri il Diario di bordo</button><button type="button" class="bk-btn" data-az="msg">✉ Messaggi agli Slayer</button>'
+    html += '<div class="mses-riga mses-alt"><button type="button" class="bk-btn" data-az="msg">✉ Messaggi agli Slayer</button>'
       + '</div>';
     html += tgBox();
     var att = document.activeElement, idA = att && att.id, val = {};
-    ["mses-tit", "mses-ria", "mses-n", "mses-ftit", "mses-fnote", "mses-tok"].forEach(function(i){ var x = document.getElementById(i); if(x) val[i] = x.value; });
+    ["mses-tok"].forEach(function(i){ var x = document.getElementById(i); if(x) val[i] = x.value; });
     box.innerHTML = html;
     Object.keys(val).forEach(function(i){ var x = document.getElementById(i); if(x) x.value = val[i]; });
     if(idA && document.getElementById(idA)) try { document.getElementById(idA).focus({ preventScroll: true }); } catch(e){}
   }
-  S.on(function(){ if(!box.contains(document.activeElement) || document.activeElement.tagName === "BUTTON") disegna(); });
-  disegna(); S.leggi();
-  if(!window.LINGUE && window.tcjCarica) tcjCarica("lingue").then(function(){ disegna(); });   /* l'elenco delle lingue arriva con il gruppo «lingue» */
+  disegna();
   function stato(t){ lavoro = t || ""; var p = box.querySelector(".mses-lav"); if(p){ p.textContent = lavoro; p.hidden = !lavoro; } else disegna(); }
   function gruppoDalBot(){
     var tok = tg().token || "";
@@ -299,23 +197,15 @@
       .then(function(id){ return id || (typeof window.grTgChat === "function" ? window.grTgChat() : ""); });
   }
   function errore(e){ console.error(e); stato("Qualcosa non è andato: " + (e && e.status === 401 ? "il token GitHub del Master non è valido." : e && e.description ? "Telegram dice: " + e.description : "controlla la connessione e riprova.")); }
-  function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  function linkSito(){ return location.origin + location.pathname; }
 
   box.addEventListener("change", function(e){
-    var id = e.target.id;
-    if(id === "mses-lg"){ bozzaLg.on = e.target.value === "sua" ? true : e.target.value; return; }
-    if(id === "mses-bl"){ bozzaLg.blocca = e.target.checked; return; }
-    if(id === "mses-come"){ bozzaLg.come = e.target.value; return; }
-    if(id === "mses-gf"){
-      var fl = e.target.files && e.target.files[0]; if(!fl) return;
-      var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){ var sc = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); var x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); bozzaLg.gf = c.toDataURL("image/jpeg", .88); bozzaLg.on = true; disegna(); }; im.src = fr.result; }; fr.readAsDataURL(fl);
-      return;
-    } if(e.target.id === "mses-cmd"){ var t = tg(); t.cmd = e.target.checked; salvaTg(t); if(t.cmd) ascolta(); else { clearTimeout(tCmd); scriviStatoCmd("Comandi spenti: il bot non risponde."); } } });
+    if(e.target.id !== "mses-cmd") return;
+    var t = tg(); t.cmd = e.target.checked; salvaTg(t);
+    if(t.cmd) ascolta(); else { clearTimeout(tCmd); scriviStatoCmd("Comandi spenti: il bot non risponde."); }
+  });
   box.addEventListener("click", function(e){
     var b = e.target.closest("[data-az]"); if(!b) return;
-    var az = b.getAttribute("data-az"), d = S.doc();
-    if(az === "diario"){ if(window.sesDiario) sesDiario(); return; }
+    var az = b.getAttribute("data-az");
     if(az === "msg"){ S.apriMessaggi(); return; }
     /* Telegram */
     if(az === "tok"){
@@ -347,7 +237,7 @@
       return;
     }
     if(az === "sceglie"){ var t = tg(); t.chat = b.getAttribute("data-id"); t.nome = b.getAttribute("data-nome"); salvaTg(t); stato("Gruppo «" + t.nome + "» scelto."); disegna(); registraComandi(); ascolta(); return; }
-    if(az === "prova"){ stato("Mando un messaggio di prova…"); tgInvia("🧭 Il bot della Careless è collegato. Qui arriveranno gli avvisi di inizio sessione e il bottino di fine sessione.").then(function(){ stato("Messaggio di prova mandato: controlla il gruppo."); }).catch(errore); return; }
+    if(az === "prova"){ stato("Mando un messaggio di prova…"); tgInvia("🧭 Il bot della Careless è collegato.").then(function(){ stato("Messaggio di prova mandato: controlla il gruppo."); }).catch(errore); return; }
     if(az === "scollega"){
       (typeof tcjConferma === "function" ? tcjConferma({ titolo: "Dimenticare il token del bot?", testo: "Questo browser non potrà più scrivere nel gruppo finché non incolli di nuovo il token. Il bot resta su Telegram.", si: "Sì, dimentica", attesa: 1 }) : Promise.resolve(true))
         .then(function(ok){ if(ok){ salvaTg({}); stato("Token dimenticato."); disegna(); } });

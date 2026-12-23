@@ -238,6 +238,7 @@ textarea.ie-in{resize:vertical;line-height:1.55}
 .inc-apri-av img,.inc-apri-piu{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--bg3);margin-left:-12px;background:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .inc-apri-piu{display:inline-flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;font-size:.7rem;color:var(--gold2);border-color:var(--border)}
 .inc-apri-piu .inc-sole{width:18px;height:24px;fill:var(--gold3)}
+@media(max-width:380px){.inc-apri-av img,.inc-apri-piu{width:36px;height:36px}}   /* sui telefoni piccoli la fila di foto allargava la pagina */
 .inc-apri-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
 .inc-apri-t b{font-family:"Cinzel",serif;font-size:.95rem;letter-spacing:.06em;color:var(--gold2)}
 .inc-apri-t small{font-size:.88rem;font-style:italic;color:var(--text2)}

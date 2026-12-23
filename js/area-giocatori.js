@@ -58,6 +58,9 @@ function skBuild(){
   document.querySelectorAll("#trgrid .trn").forEach(e=>add(e,"Timeline"));
   document.querySelectorAll("section .ct").forEach(e=>{const sec=e.closest("section"),st=sec&&sec.querySelector(".st");add(e,st?st.textContent.trim():"Voce");});
   document.querySelectorAll("section .st").forEach(e=>add(e,"Sezione"));
+  /* le isole della Mappa del Mondo: si trovano anche con il nome della capitale e aprono la loro pagina (skGo) */
+  [["isl-glaciale","Continente Glaciale · NetherWinter"],["isl-folgorante","Continente Folgorante · Ostia"],["isl-terrestre","Continente Terrestre · Greenshard"],["isl-ardente","Continente Ardente · Nuova Amorgoth"],["isl-radiante","Continente Radiante · Rupenigma"],["isl-oscuro","Continente Oscuro · Zoa Shia"],["isl-ramsgate","Ramsgate"],["maelstrom","Maelstrom"]].forEach(v=>{
+    const e=document.getElementById(v[0]);if(e)idx.push({e:e,t:v[1],l:skNorm(v[1]),c:"Mappa del Mondo",isola:true});});
   skIdx=idx;
 }
 function skOpen(){
@@ -122,12 +125,14 @@ function skMove(d){
 function skGo(i){
   const it=skRes[(i===undefined?skSel:i)];if(!it)return;
   skClose();
+  if(it.isola){   /* un'isola: porto alla mappa e la apro, come con un tocco (se le mappe non sono ancora arrivate le scarica js/caricamento.js) */
+    const w=document.querySelector("#mappa .map-wrap");if(w)w.scrollIntoView({block:"center"});
+    setTimeout(()=>it.e.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true})),80);return;
+  }
   const card=it.e.closest(".bcard,.ccrd,.card,.mn-c,tr")||it.e;
   const pan=it.e.closest(".mpanel");   /* voce del Manuale in una scheda chiusa: apro quella scheda */
   if(pan&&!pan.classList.contains("active")){const tb=document.querySelector('.mtab[data-p="'+pan.id.slice(2)+'"]');if(tb&&typeof swTab==="function")swTab(pan.id.slice(2),tb);}
   if(card.classList.contains("hidden"))card.classList.remove("hidden");
-  const sec=it.e.closest("section");
-  if(sec&&sec.style.display==="none")sec.style.display="";
   setTimeout(()=>{
     card.scrollIntoView({behavior:"smooth",block:"center"});
     card.classList.remove("sk-hit");void card.offsetWidth;card.classList.add("sk-hit");
@@ -878,6 +883,7 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
   pg+=`<button type="button" class="sl-item${on?" on":""}" onclick="slPick('${c.k}')"><span class="sl-e">${c.e}</span><span class="sl-nm">${c.n}</span><span class="sl-st">${on?"✓ attivo":open?"aperta":(paMaster()?"🔒 chiusa":"🔒")}</span></button>`;
   if(slAsk===c.k)pg+=`<div class="sl-code"><input type="password" id="sl-code-in" placeholder="Password" aria-label="Password di ${c.n}" autocomplete="off" onkeydown="if(event.key==='Enter')slTry()"><button type="button" onclick="slTry()">Apri</button></div><div class="sl-err" id="sl-err" style="display:none">Password errata. Riprova.</div>`;});
  pg+='<div class="sl-acts"><a class="sl-act" href="#scheda" onclick="slClose()">↓ Vai all\'Area Slayer</a>';
+ if(window.tcjApriTraduttore)pg+='<button type="button" class="sl-act sl-trd" onclick="slClose();tcjApriTraduttore()">🗝 Traduttore</button>';   /* sugli schermi stretti, dove nella barra in alto non c'è posto */
  if(ac)pg+=`<button type="button" class="sl-act" onclick="slClose();paNeutral()">◆ Torna al colore neutro</button>`;
  if(ac&&(paOpenList().indexOf(act)>=0||paMaster()))pg+=`<button type="button" class="sl-act" onclick="slClose();paLock()">🔒 Chiudi l'area di ${ac.n}</button>`;
  pg+='</div>';

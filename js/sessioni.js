@@ -1,12 +1,8 @@
-/* Sessioni di gioco, Diario di bordo e Messaggi privati — la parte che gira su tutti i dispositivi.
-   Il capitolo della Zona Master che comanda tutto questo è in js/master-sessioni.js.
+/* Messaggi privati, chat di gruppo e lingue degli Slayer — la parte che gira su tutti i dispositivi.
+   (Il file si chiama ancora «sessioni» perché lo richiamano anche gli altri siti. L'inizio e la fine della sessione sono stati
+   tolti il 16/12/2026 e il Diario di bordo il 23/12/2026.) Il capitolo della Zona Master è in js/master-sessioni.js.
 
    DOVE STANNO I DATI
-   - Repository privato Zzago-DM/gruppo, file sessioni.json (lo leggono tutti i token, come la stiva):
-       corrente  la sessione in corso: { n, inizio, foto } — «foto» è la situazione di partenza (stiva, cassa,
-                 equipaggiamento) che serve per il riepilogo di fine sessione
-       diario    le cassette del Diario di bordo: [{ n, titolo, data, riassunto, fine: { blocchi, note, data } }]
-       scena     l'ultima cosa mostrata a tutti: { id, tipo: "inizio" | "fine", n, titolo, testo, blocchi, note, t }
    - Messaggi privati: nel repository privato di ogni personaggio (es. Zzago-DM/tcj-athena), file messaggi.json:
        { m: [{ id, da: "master" | <personaggio>, t, x: testo, img: immagine (data URL), mostra: true/false }] }
      Lo aprono solo il token di quel giocatore e quello del Master: gli altri giocatori non possono leggerlo.
@@ -18,23 +14,19 @@
      Quello che si è già letto lo ricorda il dispositivo (localStorage), così leggere non costa nessuna scrittura.
 
    COSA SUCCEDE SUI DISPOSITIVI
-   - Ogni pochi secondi, a pagina visibile, il sito rilegge sessioni.json (se nulla è cambiato GitHub risponde «uguale»
-     e non costa niente). Se c'è una scena nuova (delle ultime 3 ore) la mostra una volta: lo schermo sfuma nel nero,
-     il riassunto sale dal basso verso l'alto, poi il sito torna com'era. A fine sessione compaiono bottino, monete e risorse.
-   - Diario di bordo: Area dello Slayer › «📼 Diario di bordo» (e il menu ⚔ Slayer): una cassetta VHS per sessione;
-     selezionandola, a destra si accende il display con il riassunto e il riepilogo di fine sessione.
    - Messaggi: la linguetta ✉ sul lato destro apre i messaggi: «Con il Master» (privata) e «Di gruppo» (per il Master:
      una conversazione per Slayer più quella di gruppo). «☑ Seleziona» permette di scegliere i messaggi da eliminare:
      i giocatori solo i propri, il Master tutti.
-     Un'immagine del Master, o un messaggio con «Mostra a schermo», compare anche in grande sullo schermo del giocatore. */
+     Un'immagine del Master, o un messaggio con «Mostra a schermo», compare anche in grande sullo schermo del giocatore.
+   - «🗝 Traduttore» (barra in alto, menu ⚔ Slayer, Area dello Slayer) e «📜 Scheda completa» (Area dello Slayer): i pulsanti
+     ci sono subito; le lingue e il traduttore si scaricano solo quando si tocca il pulsante. */
 (function(){
   "use strict";
   if(typeof SC_CHARS === "undefined") return;
-  var OWNER = "Zzago-DM", API = "https://api.github.com/repos/", GRUPPO = OWNER + "/gruppo", FILE = "sessioni.json", MSGF = "messaggi.json";
+  var OWNER = "Zzago-DM", API = "https://api.github.com/repos/", GRUPPO = OWNER + "/gruppo", MSGF = "messaggi.json";
   var CH = SC_CHARS.map(function(c){ return c.k; });
   var NOME = {}, EMO = {}; SC_CHARS.forEach(function(c){ NOME[c.k] = (typeof PA_FULL !== "undefined" && PA_FULL[c.k]) || c.n; EMO[c.k] = c.e; });
   var CORTO = {}; SC_CHARS.forEach(function(c){ CORTO[c.k] = c.n; });
-  var RIDOTTO = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ORE3 = 3 * 3600 * 1000;
 
   function $(id){ return document.getElementById(id); }
@@ -43,7 +35,6 @@
   function salvaJ(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch(e){} }
   function suono(n){ try { if(typeof sfxPlay === "function") sfxPlay(n); } catch(e){} }
   function int(v){ var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
-  function dataIt(t){ try { return new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }); } catch(e){ return ""; } }
   function oraIt(t){ try { return new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); } catch(e){ return ""; } }
   function master(){ try { return typeof paMaster === "function" && paMaster(); } catch(e){ return false; } }
 
@@ -106,62 +97,12 @@
     });
   }
 
-  /* =================== sessioni.json =================== */
-  function norm(d){
-    d = d && typeof d === "object" ? d : {};
-    d.diario = (Array.isArray(d.diario) ? d.diario : []).filter(function(c){ return c && int(c.n) > 0; });
-    d.diario.sort(function(a, b){ return int(a.n) - int(b.n); });
-    if(!d.corrente || !int(d.corrente.n)) d.corrente = null;
-    if(!d.scena || !d.scena.id) d.scena = null;
-    return d;
-  }
-  var doc = norm(leggiJ("tcjses_cache")), etagS = null, ascS = [], leggendoS = false;
-  function ricevi(j){ doc = norm(j); salvaJ("tcjses_cache", doc); ascS.forEach(function(f){ try { f(doc); } catch(e){} }); controllaScena(); }
-  function leggiSessioni(){
-    var tok = tokLettura(); if(!tok || leggendoS) return Promise.resolve(doc);
-    leggendoS = true;
-    return leggiFile(tok, GRUPPO, FILE, etagS).then(function(r){
-      if(r.uguale || r.vuoto) return;   /* 404: file non ancora creato (o non raggiungibile): tengo la copia salvata */
-      etagS = r.etag; ricevi(r.j || {});
-    }).catch(function(){}).then(function(){ leggendoS = false; return doc; });
-  }
-  function modificaSessioni(fn, msg){
-    var tok = tokMaster(); if(!tok) return Promise.reject(new Error("token"));
-    return modificaFile(tok, GRUPPO, FILE, function(d){ norm(d); return fn(d); }, msg).then(function(d){ etagS = null; ricevi(d); return d; });
-  }
-  var tS = null;
 /* alleggerimento (29/11): se nessuno tocca la pagina da 10 minuti, i ricontrolli rallentano ×3 */
   if(!window.tcjLento){ var _ult = Date.now(); ["pointerdown","keydown","scroll","touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ var eraFermo = Date.now() - _ult > 600000; _ult = Date.now(); if(eraFermo) window.dispatchEvent(new Event("tcj-sveglia")); }, { passive: true }); });
     window.tcjLento = function(ms){ return Date.now() - _ult > 600000 ? ms * 3 : ms; }; }
-  function giroS(){ clearTimeout(tS); if(document.hidden || !tokLettura()) return; leggiSessioni().then(function(){ tS = setTimeout(giroS, window.tcjLento(8000)); }); }
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ giroS(); giroM(); } else { clearTimeout(tS); clearTimeout(tM); } });
-  window.addEventListener("tcj-sveglia", function(){ giroS(); giroM(); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) giroM(); else clearTimeout(tM); });
+  window.addEventListener("tcj-sveglia", function(){ giroM(); });
 
-  /* =================== la scena: dissolvenza nel nero =================== */
-  function viste(){ var v = leggiJ("tcjses_viste"); return v && typeof v === "object" ? v : {}; }
-  function segnaVista(id){ var v = viste(); v[id] = Date.now(); var k = Object.keys(v); if(k.length > 40) k.sort(function(a, b){ return v[a] - v[b]; }).slice(0, k.length - 40).forEach(function(x){ delete v[x]; }); salvaJ("tcjses_viste", v); }
-  var primaLettura = true;
-  function controllaScena(){
-    var s = doc.scena; if(!s) { primaLettura = false; return; }
-    var v = viste();
-    if(!v[s.id]){
-      if(Date.now() - (s.t || 0) > ORE3) segnaVista(s.id);           /* troppo vecchia: non la mostro */
-      else { segnaVista(s.id); mostraScena(s); }
-    }
-    primaLettura = false;
-  }
-  var ov = null, tFine = null;
-  function chiudiScena(){
-    if(!ov) return; clearTimeout(tFine);
-    var o = ov; ov = null; o.classList.add("via");
-    setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); document.documentElement.classList.remove("ses-aperta"); }, RIDOTTO ? 0 : 1100);
-  }
-  function blocchiHtml(bl){
-    return (bl || []).map(function(b, i){
-      return '<div class="ses-bl" style="--i:' + i + '"><div class="ses-blt"><span>' + esc(b.i || "◆") + '</span>' + esc(b.t) + '</div>'
-        + (b.righe && b.righe.length ? '<ul>' + b.righe.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>' : '<p class="ses-vuoto">' + esc(b.vuoto || "Niente da segnalare.") + '</p>') + '</div>';
-    }).join("");
-  }
   function paragrafi(t){ return String(t || "").split(/\n{2,}/).map(function(p){ p = p.trim(); return p ? "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>" : ""; }).join(""); }
   /* ---------- lingue degli Slayer (js/lingue.js) ----------
      Un testo con «lingue: true» si vede nella lingua madre di chi lo legge (rune, gallifreyano, Terre Oscure);
@@ -169,18 +110,9 @@
      sotto c'è «Traduci», a meno che il Master non l'abbia bloccato («blocca»: da decifrare).
      Per Asonnes al posto del disegno automatico può esserci un'immagine fatta con il traduttore ufficiale. */
   function mioPg(){ var k = typeof scCur !== "undefined" ? scCur : ""; return (k && !master() && typeof paIsOpen === "function" && paIsOpen(k)) ? k : ""; }
-  var IMG = {};
-  function immagine(path){
-    if(!path) return Promise.resolve(""); if(/^data:/.test(path)) return Promise.resolve(path);
-    if(IMG[path]) return IMG[path];
-    var tok = tokLettura(); if(!tok) return Promise.resolve("");
-    IMG[path] = gh(tok, "GET", GRUPPO, "/contents/" + path, null, { "Accept": "application/vnd.github.raw+json" })
-      .then(function(r){ return r.ok ? r.blob() : null; }).then(function(b){ return b ? URL.createObjectURL(b) : ""; }).catch(function(){ return ""; });
-    return IMG[path];
-  }
   /* in che lingua lo vede questo Slayer: la sua (lingue: true) o quella scelta dal Master */
   /* le lingue (js/lingue.js) non arrivano più all'apertura del sito: si scaricano la prima volta che servono
-     (scena di inizio sessione, diario, messaggi, Telegram). Fino ad allora un testo in lingua non si mostra mai in italiano. */
+     (messaggi, traduttore, Telegram). Fino ad allora un testo in lingua non si mostra mai in italiano. */
   var lgProvate = false;
   function servonoLingue(){ return !window.LINGUE && !lgProvate && typeof window.tcjCarica === "function"; }
   function conLingue(fn){ if(!servonoLingue()) return fn(); return tcjCarica("lingue").then(function(){ lgProvate = true; return fn(); }); }
@@ -194,10 +126,9 @@
     var n = esc(nomeLuogo(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
     /* lingua che lo Slayer conosce: vede la scritta nei suoi simboli e, subito sotto, cosa dice (anche se «Senza Traduci») */
     var sa = pg && pg !== "master" && window.tcjConosce && window.tcjConosce(pg, l);
-    if(sa && !o.senzaBottone) return { lingua: true, nome: n, blocca: false, conosce: true, html: '<div class="lg-box lg-sa"><div class="lg-or">' + h + '</div><div class="lg-it lg-it-sa">' + it + '</div><p class="lg-nota">✒ ' + n + ' · la conosci</p></div>' };
-    if(sa) bl = false;   /* a schermo: il pulsante «Traduci» resta sempre disponibile */
+    if(sa) return { lingua: true, nome: n, blocca: false, conosce: true, html: '<div class="lg-box lg-sa"><div class="lg-or">' + h + '</div><div class="lg-it lg-it-sa">' + it + '</div><p class="lg-nota">✒ ' + n + ' · la conosci</p></div>' };
     return { lingua: true, nome: n, blocca: bl, html: '<div class="lg-box"><div class="lg-or">' + h + '</div><div class="lg-it" hidden>' + it + '</div>'
-      + (o.senzaBottone ? "" : (bl ? '<p class="lg-nota">🔒 ' + n + ' · da decifrare</p>' : '<button type="button" class="lg-trad" data-l="' + n + '">Traduci</button>')) + '</div>' };
+      + (bl ? '<p class="lg-nota">🔒 ' + n + ' · da decifrare</p>' : '<button type="button" class="lg-trad" data-l="' + n + '">Traduci</button>') + '</div>' };
   }
   function giraLingua(box, b){
     var it = box.querySelector(".lg-it"), or = box.querySelector(".lg-or"), ora = it.hidden;
@@ -206,115 +137,29 @@
     return ora;
   }
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".lg-trad"); if(!b) return; var box = b.closest(".lg-box"); if(box) giraLingua(box, b); });
-  /* gallifreyano: se il testo ha l'immagine del traduttore ufficiale, la metto al posto del disegno */
-  function immagineGf(box, testo, path, l){
-    if(!box || !path || l !== "gallifreyano") return;
-    immagine(path).then(function(u){ var or = box.querySelector(".lg-or"); if(u && or) or.innerHTML = LINGUE.html(testo, "gallifreyano", { img: u }); });
+  /* =================== «🗝 Traduttore» e «📜 Scheda completa» ===================
+     I pulsanti si creano qui, subito: il traduttore (js/traduttore.js) e le lingue si scaricano solo al primo tocco.
+     - nella barra in alto, accanto a «Cerca», quando c'è spazio; sugli schermi più stretti sta nel menu ⚔ Slayer (js/area-giocatori.js);
+     - nella barra dell'Area dello Slayer. */
+  window.tcjApriTraduttore = function(){ return conLingue(function(){ if(window.tcjTraduttore) window.tcjTraduttore(); }); };
+  function pulsanteTrad(cls, id){
+    var b = document.createElement("button"); b.type = "button"; b.className = cls; b.id = id; b.textContent = "🗝 Traduttore"; b.title = "Traduttore delle lingue delle isole";
+    b.addEventListener("click", function(){ window.tcjApriTraduttore(); });
+    return b;
   }
-
-  function mostraScena(s, come){
-    if(s.lingue && servonoLingue()){ conLingue(function(){ mostraScena(s, come); }); return; }
-    if(ov) chiudiScena();
-    ov = document.createElement("div"); ov.className = "ses-ov ses-" + (s.tipo === "fine" ? "fine" : "inizio"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.setAttribute("aria-label", s.tipo === "fine" ? "Fine della sessione" : "Riassunto della sessione precedente");
-    var h = '<div class="ses-nero"></div>';
-    if(s.tipo === "fine"){
-      h += '<div class="ses-fn"><div class="ses-ep">Fine della sessione ' + int(s.n) + '</div><h2 class="ses-tit">' + esc(s.titolo || "Il bottino della caccia") + '</h2>'
-        + '<div class="ses-bls">' + blocchiHtml(s.blocchi) + '</div>'
-        + (s.note ? '<div class="ses-note" style="--i:' + (s.blocchi || []).length + '">' + paragrafi(s.note) + '</div>' : "")
-        + '</div>';
-    } else {
-      var pgS = come != null ? come : mioPg();
-      var L = s.testo ? inLingua(s.testo, { lingue: s.lingue, blocca: s.blocca, pg: pgS, senzaBottone: true }) : { html: "" };
-      var corpo = L.html;
-      h += '<div class="ses-crawl' + (corpo ? "" : " solo-tit") + '"><div class="ses-sale"><div class="ses-ep">Sessione ' + int(s.n) + '</div>'
-        + (s.titolo ? '<h2 class="ses-tit">' + esc(s.titolo) + '</h2>' : '<h2 class="ses-tit">The Careless Journey</h2>')
-        + (corpo ? '<div class="ses-prec">Nella sessione precedente…</div><div class="ses-testo">' + corpo + '</div>' : "") + '</div></div>';
-    }
-    h += '<button type="button" class="ses-salta">' + (s.tipo === "fine" ? "Chiudi" : "Salta ▸") + '</button>';
-    if(s.tipo !== "fine" && L.lingua) h += L.blocca ? '<p class="ses-lgnota">🔒 ' + L.nome + ' · da decifrare</p>' : '<button type="button" class="ses-trad" data-l="' + L.nome + '">Traduci</button>';
-    ov.innerHTML = h;
-    document.body.appendChild(ov); document.documentElement.classList.add("ses-aperta");
-    ov.querySelector(".ses-salta").addEventListener("click", chiudiScena);
-    ov.addEventListener("keydown", function(e){ if(e.key === "Escape") chiudiScena(); });
-    setTimeout(function(){ try { ov.querySelector(".ses-salta").focus({ preventScroll: true }); } catch(e){} }, 50);
-    suono(s.tipo === "fine" ? "coin" : "gong");
-    if(s.tipo === "fine"){ tFine = setTimeout(chiudiScena, 90000); return; }
-    /* il testo sale dal basso verso l'alto; la durata dipende da quanto è lungo */
-    var sale = ov.querySelector(".ses-sale"), cr = ov.querySelector(".ses-crawl"), tSale = null;
-    if(L.lingua && s.gfImg) immagineGf(ov.querySelector(".lg-box"), s.testo, s.gfImg, chiLingua(s.lingue, pgS));
-    var tr = ov.querySelector(".ses-trad");
-    if(tr) tr.addEventListener("click", function(){   /* tradotto: il testo riparte dal basso */
-      giraLingua(ov.querySelector(".lg-box"), tr);
-      clearTimeout(tFine); clearTimeout(tSale); sale.style.transition = "none"; requestAnimationFrame(sali);
-    });
-    requestAnimationFrame(sali);
-    function sali(){
-      if(!ov) return;
-      var H = cr.clientHeight, alto = sale.offsetHeight;
-      if(RIDOTTO){ sale.style.transform = "translateY(" + Math.max(0, (H - alto) / 2) + "px)"; tFine = setTimeout(chiudiScena, 9000 + (s.testo || "").length * 45); return; }
-      var dur = corpoDur(s.testo, H + alto);
-      sale.style.transform = "translateY(" + H + "px)";
-      void sale.offsetWidth;
-      sale.style.transition = "transform " + dur + "ms linear";
-      tSale = setTimeout(function(){ if(sale) sale.style.transform = "translateY(" + (-alto) + "px)"; }, 1300);
-      tFine = setTimeout(chiudiScena, dur + 1900);
-    }
-  }
-  function corpoDur(t, dist){ return Math.max(9000, Math.min(110000, dist / 42 * 1000)); }   /* ~42 pixel al secondo */
-
-  /* =================== Diario di bordo (cassette VHS) =================== */
-  var dia = null, diaSel = null;
-  function cassetta(c, on){
-    return '<button type="button" class="vhs' + (on ? " on" : "") + '" data-n="' + int(c.n) + '" aria-pressed="' + !!on + '">'
-      + '<span class="vhs-bobina"></span><span class="vhs-etich"><b>Sessione ' + int(c.n) + '</b><i>' + esc(c.titolo || (c.data ? dataIt(c.data) : "")) + '</i></span><span class="vhs-bobina"></span></button>';
-  }
-  function display(c){
-    if(!c) return '<div class="crt-off"><span>▶ Scegli una cassetta</span></div>';
-    var h = '<div class="crt-osd"><span>▶ PLAY</span><span>SESS. ' + String(int(c.n)).padStart(2, "0") + '</span><span>' + esc(c.data ? dataIt(c.data) : "") + '</span></div>';
-    h += '<div class="crt-tit">' + esc(c.titolo || ("Sessione " + int(c.n))) + '</div>';
-    h += c.riassunto ? '<div class="crt-testo">' + inLingua(c.riassunto, { lingue: c.lingue, blocca: c.blocca }).html + '</div>' : '<p class="crt-nota">Il riassunto di questa sessione arriverà all\'inizio della prossima.</p>';
-    if(c.fine && c.fine.blocchi) h += '<div class="crt-sub">A fine sessione</div><div class="crt-bls">' + blocchiHtml(c.fine.blocchi) + '</div>' + (c.fine.note ? '<div class="crt-testo">' + paragrafi(c.fine.note) + '</div>' : "");
-    return h;
-  }
-  function disegnaDiario(){
-    if(!dia) return;
-    var L = doc.diario.slice().reverse();
-    if(diaSel == null && L.length) diaSel = int(L[0].n);
-    var sel = L.filter(function(c){ return int(c.n) === diaSel; })[0] || null;
-    dia.querySelector(".dia-rack").innerHTML = L.length ? L.map(function(c){ return cassetta(c, sel && int(c.n) === int(sel.n)); }).join("")
-      : '<p class="dia-vuoto">Il diario parte dalla prossima sessione: alla fine di ogni sessione qui comparirà una nuova cassetta.</p>';
-    dia.querySelector(".crt-in").innerHTML = display(sel);
-    if(sel && sel.lingue && sel.gfImg) immagineGf(dia.querySelector(".crt-in .lg-box"), sel.riassunto, sel.gfImg, chiLingua(sel.lingue, mioPg()));
-    var st = dia.querySelector(".dia-stato");
-    st.textContent = tokLettura() ? "" : "Collega il salvataggio online nella tua Area dello Slayer per vedere le cassette più recenti. Qui c'è l'ultima copia salvata su questo dispositivo.";
-  }
-  window.sesDiario = function(){
-    if(servonoLingue()){ conLingue(window.sesDiario); return; }
-    if(dia){ disegnaDiario(); return; }
-    dia = document.createElement("div"); dia.className = "dia-ov"; dia.setAttribute("role", "dialog"); dia.setAttribute("aria-modal", "true"); dia.setAttribute("aria-label", "Diario di bordo");
-    dia.innerHTML = '<div class="dia-box"><div class="dia-h"><div><div class="dia-sub">La Careless · registrazioni</div><div class="dia-t">📼 Diario di bordo</div></div><button type="button" class="dia-x" aria-label="Chiudi">✕</button></div>'
-      + '<p class="dia-stato"></p><div class="dia-cor"><div class="dia-rack" aria-label="Cassette"></div><div class="crt"><div class="crt-in"></div></div></div></div>';
-    document.body.appendChild(dia); document.documentElement.classList.add("ses-aperta");
-    dia.addEventListener("click", function(e){
-      if(e.target === dia || e.target.closest(".dia-x")){ chiudiDiario(); return; }
-      var v = e.target.closest(".vhs"); if(v){ diaSel = int(v.getAttribute("data-n")); suono("tick"); disegnaDiario(); var c = dia.querySelector(".crt"); c.classList.remove("acceso"); void c.offsetWidth; c.classList.add("acceso"); }
-    });
-    dia.addEventListener("keydown", function(e){ if(e.key === "Escape") chiudiDiario(); });
-    disegnaDiario(); leggiSessioni().then(disegnaDiario);
-    setTimeout(function(){ try { dia.querySelector(".dia-x").focus({ preventScroll: true }); } catch(e){} }, 30);
-    suono("paper");
-  };
-  function chiudiDiario(){ if(!dia) return; dia.parentNode.removeChild(dia); dia = null; if(!ov) document.documentElement.classList.remove("ses-aperta"); }
-  ascS.push(function(){ disegnaDiario(); });
-  /* pulsante nella barra dell'Area dello Slayer */
   (function(){
+    var cerca = document.querySelector("nav .sk-btn"); if(cerca) cerca.parentNode.insertBefore(pulsanteTrad("sk-btn", "trd-nav"), cerca.nextSibling);
     var bar = document.querySelector("#scheda .pa-bar"); if(!bar) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = "bk-btn"; b.id = "ses-diario-btn"; b.textContent = "📼 Diario di bordo";
-    b.addEventListener("click", function(){ window.sesDiario(); });
-    var am = document.getElementById("am-btn"); bar.insertBefore(b, am || null);
+    var am = document.getElementById("am-btn");
+    if(!window.TCJ_PAGINA_SCHEDA){   /* sul sito della scheda il pulsante per sé stesso non serve */
+      var s = document.createElement("a"); s.className = "bk-btn"; s.id = "scheda-btn"; s.textContent = "📜 Scheda completa";
+      s.href = "https://zzago-dm.github.io/tcj-schede/"; s.target = "_blank"; s.rel = "noopener noreferrer"; s.title = "Apre la scheda in un sito a parte, più grande e leggero";
+      bar.insertBefore(s, am || null);
+    }
+    bar.insertBefore(pulsanteTrad("bk-btn", "trd-btn"), am || null);
   })();
-
+  /* copie del vecchio Diario di bordo rimaste sui dispositivi: non servono più */
+  try { ["tcjses_cache", "tcjses_viste"].forEach(function(k){ localStorage.removeItem(k); }); } catch(e){}
 
   /* =================== Lingue conosciute (27/11) ===================
      Il Master sceglie quali lingue conosce ogni Slayer (Area dello Slayer › 🗝 Traduttore).
@@ -633,23 +478,12 @@
 
   /* =================== quello che serve al capitolo del Master =================== */
   window.SESS = {
-    doc: function(){ return doc; }, on: function(f){ ascS.push(f); }, leggi: leggiSessioni, modifica: modificaSessioni,
-    leggiFile: leggiFile, tokMaster: tokMaster, OWNER: OWNER, GRUPPO: GRUPPO, CH: CH, NOME: NOME, CORTO: CORTO, EMO: EMO,
-    mostra: function(s, come){ segnaVista(s.id); mostraScena(s, come); }, esc: esc, dataIt: dataIt, oraIt: oraIt, int: int,
-    /* immagine (data URL) salvata come file nel repository del gruppo: per il gallifreyano ufficiale del riassunto */
-    caricaImmagine: function(path, dataUrl){
-      var tok = tokMaster(), b64 = String(dataUrl).split(",")[1] || "";
-      return gh(tok, "GET", GRUPPO, "/contents/" + path).then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){
-        var corpo = { message: "Immagine in gallifreyano · " + path, content: b64 }; if(j && j.sha) corpo.sha = j.sha;
-        return gh(tok, "PUT", GRUPPO, "/contents/" + path, corpo).then(function(r){ if(!r.ok) throw r; delete IMG[path]; return path; });
-      });
-    },
+    tokMaster: tokMaster, CH: CH, NOME: NOME, CORTO: CORTO, EMO: EMO, esc: esc, oraIt: oraIt, int: int,
     apriMessaggi: function(k){ apriPanel(k); }
   };
 
   /* avvio: dopo che il resto della pagina ha preparato aree e token */
-  function avvio(){ giroS(); giroM(); }
-  if(document.readyState === "complete") setTimeout(avvio, 1200); else window.addEventListener("load", function(){ setTimeout(avvio, 1200); });
+  if(document.readyState === "complete") setTimeout(giroM, 1200); else window.addEventListener("load", function(){ setTimeout(giroM, 1200); });
   /* aprendo o chiudendo un'area (o la Zona Master) cambia chi può scrivere: ridisegno la linguetta */
   setInterval(function(){ if(!document.hidden) disegnaTab(); }, 4000);
 })();

@@ -1157,7 +1157,8 @@
     d.pv = r.pv === null || r.pv === undefined ? (d.pv || "") : String(r.pv);
     if(r.max) d.pvmax = String(r.max);
     d.stati = st.length ? JSON.stringify(st) : "";
-    try { localStorage.setItem(key, JSON.stringify(d)); } catch(e){}
+    var prima = localStorage.getItem(key);
+    try { localStorage.setItem(key, JSON.stringify(d)); if(window.tcjSchedaAggiornata) tcjSchedaAggiornata(k, prima); } catch(e){}   /* non è un'altra finestra: js/sync-siti.js */
     delete locali[k];
     var aperta = false; try { aperta = k === scCur && paIsOpen(k) && !!$("sc-pv"); } catch(e){}
     if(aperta){

@@ -14,6 +14,13 @@
 .hero-orn::after{inset:-30px;border:1px solid transparent;border-top-color:rgba(var(--gold-rgb),.22);border-bottom-color:rgba(var(--gold-rgb),.08);animation:ornSpin 60s linear infinite reverse}
 @keyframes ornSpin{to{transform:rotate(360deg)}}
 .hero-title{opacity:1!important;animation:none!important}
+.hero-title .w{display:inline-block;white-space:nowrap}   /* ogni parola resta intera: prima sui telefoni «Careless» andava a capo a metà */
+/* sui telefoni il titolo usa tutta la larghezza e, se serve, si rimpicciolisce quel poco che basta per stare su due righe
+   (Manuale classico, Gastrocomiche e Truasilia ci stanno già; Arena ha la sua misura in css/37-caratteri-arena.css) */
+@media(max-width:480px){.hero-title{margin-left:-1.5rem;margin-right:-1.5rem}
+  html:not([data-tema=pergamena],[data-tema=osteria],[data-tema=truasilia]) .hero-title{font-size:min(2.5rem,calc((100vw - 3.2rem)/8.4))}}
+/* temi con un disegno sullo sfondo: un fondo scuro dietro ai pulsanti degli altri siti, altrimenti le scritte colorate non si leggono */
+html[data-tema] #hero a[class*=tcjs-c-]:not(.tcjs-qui,:hover){background:rgba(10,8,16,.84)}
 .hero-title .ch{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(6px);animation:chRise .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.45s + var(--i)*55ms)}
 @keyframes chRise{to{opacity:1;transform:none;filter:blur(0)}}
 .hero-title .ch{color:#fff}

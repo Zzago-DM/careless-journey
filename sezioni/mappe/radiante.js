@@ -117,7 +117,7 @@ tcjSezione(`<div class="cj-overlay" id="cj-radiante" aria-hidden="true"><div cla
   <g class="tip" transform="translate(219,156)">
     <rect x="-82" y="-78" width="164" height="48" rx="8" fill="#0c0914" stroke="#c89fff" stroke-opacity="0.5"/>
     <text x="0" y="-58" text-anchor="middle" fill="#d9c6ff" font-family="Cinzel,serif" font-size="12.5" font-weight="600">Rupenigma</text>
-    <text x="0" y="-41" text-anchor="middle" fill="#c2b8cc" font-family="Georgia,serif" font-size="11.5">Cuore di rune &#183; rovine</text>
+    <text x="0" y="-41" text-anchor="middle" fill="#c2b8cc" font-family="Georgia,serif" font-size="11.5">Capitale &#183; rovine</text>
   </g>
 </g>
 <g class="marker" data-k="pirati">
@@ -154,9 +154,9 @@ tcjSezione(`<div class="cj-overlay" id="cj-radiante" aria-hidden="true"><div cla
   <div class="info">
     <p class="lede">Un altopiano desertico <b>pastello</b>, cinto da un anello di montagne che lo isola dal mondo e disseminato di <b>cristalli di bismuto</b>. Terra di nessuno: pirati appesi alle vette, rovine a ovest.</p>
     <div class="grid">
-      <div class="cell"><div class="k">Capitale</div><div class="v">Nessuna<small>Terra di nessuno, senza un governo</small></div></div>
-      <div class="cell"><div class="k">Chi comanda</div><div class="v">Nessuno<small>Pirati aggrappati alle montagne a nord-est; all'interno culti e predoni. Nessuna autorità unica</small></div></div>
-      <div class="cell"><div class="k">Fazioni</div><div class="v">Pirati &#183; culti dell'aether<small>Paradossisti, Primordialisti, Culto degli Antichi</small></div></div>
+      <div class="cell"><div class="k">Capitale</div><div class="v">Rupenigma<small>Città in rovina, a ovest. Terra di nessuno, senza un governo</small></div></div>
+      <div class="cell"><div class="k">Chi comanda</div><div class="v">Nessuno<small>Pirati aggrappati alle montagne a nord-est; all'interno predoni. Nessuna autorità unica</small></div></div>
+      <div class="cell"><div class="k">Fazioni</div><div class="v">Pirati &#183; predoni<small>I predoni dominano gli scambi illegali</small></div></div>
       <div class="cell"><div class="k danger">Zona da evitare</div><div class="v">Forgia Temporale &mdash; ovest<small>Sotto le rovine di Rupenigma, un portale celato verso i Solcavuoto e la tana del Cronovoro</small></div></div>
       <div class="cell wide"><div class="k">Situazione</div><div class="v">La superficie è battuta da scontri fra behemoth e scavi di cristallo; a ovest, le rovine di Rupenigma celano la Forgia Temporale e il suo portale, scoperta riservata a chi si spinge oltre.</div></div>
     </div>

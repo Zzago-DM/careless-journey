@@ -2,19 +2,6 @@
 
 #mappa{background:var(--bg)}
 
-.cont-panel{display:none;margin-top:1.5rem;background:var(--bg3);border:1px solid var(--border);padding:1.5rem 1.75rem;position:relative;transition:all .3s;}
-.cont-panel.visible{display:block;animation:fadeUp .35s ease forwards;}
-.cont-panel-close{position:absolute;top:.75rem;right:.75rem;background:none;border:none;color:var(--text2);font-size:1.1rem;cursor:pointer;opacity:.6;transition:opacity .2s;font-family:"Cinzel",serif;}
-.cont-panel-close:hover{opacity:1;}
-.cont-panel-header{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:1rem;}
-.cont-panel-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
-.cont-panel-title{font-family:"Cinzel Decorative",serif;font-size:1.25rem;font-weight:700;margin-bottom:.2rem;}
-.cont-panel-cap{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold3);}
-.cont-panel-ruler{font-family:"Cinzel",serif;font-size:.72rem;margin-top:.25rem;}
-.cont-panel-ruler strong{color:var(--gold2);}
-.cont-panel-body{font-size:.92rem;color:var(--text);line-height:1.7;}
-.cont-panel-detail{font-family:"Cinzel",serif;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin-top:.65rem;opacity:.7;}
-
 .map-wrap{position:relative;border:1px solid var(--border);overflow:hidden}
 #world-map{width:100%;height:auto;display:block;background:#080a0f}
 .isl-group{cursor:pointer}
