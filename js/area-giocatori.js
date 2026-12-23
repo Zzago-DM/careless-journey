@@ -24,7 +24,7 @@ function crBuild(owned){const g=document.getElementById("cr-grid");if(!g)return;
 function crCount(){let n=0;for(let i=0;i<CROWNS.length;i++){const b=document.getElementById("cr-box-"+i);if(b&&b.classList.contains("has"))n++;}
  const c=document.getElementById("cr-count"),m=document.getElementById("cr-mult");
  if(c)c.textContent=n;if(m)m.textContent=n?"1D20 \u00d7"+(n*2):"\u2014";}
-function crTog(i){const b=document.getElementById("cr-box-"+i);if(!b)return;b.classList.toggle("has");crCount();if(crCur===i)crBtn();if(b.classList.contains("has"))crAwake(b,i);else{b.classList.remove("awake");b.classList.add("sleep");setTimeout(function(){b.classList.remove("sleep")},700);}}
+function crTog(i){const b=document.getElementById("cr-box-"+i);if(!b)return;b.classList.toggle("has");crCount();try{paAuto();}catch(e){} /* la ✓ dell'elenco ferma il clic: senza questo la scheda non si salvava */if(crCur===i)crBtn();if(b.classList.contains("has"))crAwake(b,i);else{b.classList.remove("awake");b.classList.add("sleep");setTimeout(function(){b.classList.remove("sleep")},700);}}
 function crAwake(b,i){b.classList.remove("awake","sleep");void b.offsetWidth;b.classList.add("awake");setTimeout(function(){b.classList.remove("awake")},1600);sfxPlay("crown");
  const mi=document.getElementById("cr-mimg");if(mi&&crCur===i){mi.classList.remove("awake");void mi.offsetWidth;mi.classList.add("awake");setTimeout(function(){mi.classList.remove("awake")},1600);}
  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -140,7 +140,7 @@ function skGo(i){
   },60);
 }
 document.addEventListener("keydown",function(e){
-  const o=document.getElementById("sk-ov");const open=o&&o.classList.contains("open");
+  const o=document.getElementById("sk-ov");if(!o)return;const open=o.classList.contains("open");   /* nel sito della scheda la ricerca non c'è */
   if(!open){
     const tag=(e.target.tagName||"").toLowerCase();
     const typing=tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable;
@@ -792,8 +792,8 @@ const AMMO_FX=[
  {k:"terrestre",n:"Terrestre",e:"🌍",c:"#7fd06a",d:"<b>Su alleato/sé:</b> vortice di pietre, +3 COST. <b>Su nemico:</b> riduce DES e movimenti (svantaggio DES)."},
  {k:"ardente",n:"Fiammeggiante",e:"🔥",c:"#ff7a3a",d:"Palla di fuoco: 1D4 extra in area 3×3, infuoca il bersaglio e (tiro salvezza COST CD 13 + bonus) i vicini."},
  {k:"glaciale",n:"Glaciale",e:"❄",c:"#9ee0ff",d:"Zona 5×5 di ghiaccio: vantaggio ai tiri contro gli avversari nell’area, mobilità ridotta per loro."},
- {k:"radiante",n:"Radiante",e:"✨",c:"#f3e2ff",d:"Zona 5×5: alleati +4 DES e +2 PV rigenerati per ogni turno trascorso nell’area."},
- {k:"oscuro",n:"Oscuro",e:"🌑",c:"#a77cff",d:"Portale che teletrasporta il bersaglio nell’area del colpo. <b>Su nemico:</b> 1D20 + Bonus DES contro CD 8; se riesce, il nemico viene teletrasportato. <b>Su alleato/sé:</b> teletrasporto automatico (fuga, schivata o sfuggire a prese), ma il bersaglio subisce comunque il danno."},
+ {k:"radiante",n:"Radiante",e:"✨",c:"#f3e2ff",d:"Zona 5×5: alleati +4 DES, e recuperano 2 PV a ogni round."},
+ {k:"oscuro",n:"Oscuro",e:"🌑",c:"#a77cff",d:"Portale che teletrasporta il bersaglio nell’area del colpo. <b>Su nemico:</b> 1D20 + Bonus DES contro CD 7; se riesce, il nemico viene teletrasportato. <b>Su alleato/sé:</b> teletrasporto automatico (fuga, schivata o sfuggire a prese), ma il bersaglio subisce comunque il danno."},
  {k:"folgorante",n:"Fulmineo",e:"⚡",c:"#ffe04a",d:"Fulmine sulla linea di tiro: paralizza il primo avversario colpito, che perde il turno."}];
 let AMMO_PICK=null;
 function ammoType(){return scGv("sc-arma2t")==="arco"?"arco":"pistola";}
@@ -813,7 +813,7 @@ function ammoRender(){const box=document.getElementById("sc-ammo");if(!box)retur
 function ammoOpen(){if(ammoCount()<=0)return;AMMO_PICK=null;const ov=document.getElementById("ammo-ov");ammoPop();ov.classList.add("open");sfxPlay("paper");}
 function ammoClose(){document.getElementById("ammo-ov").classList.remove("open");AMMO_PICK=null;}
 function ammoPop(){const p=document.getElementById("am-pop");if(!p)return;const w=ammoWord(false).toLowerCase(),f=AMMO_FX.find(function(x){return x.k===AMMO_PICK});
- p.innerHTML='<div class="al-tit">Scegli l’effetto</div><div class="al-sub">'+(ammoType()==="arco"?"Freccia aetherica":"Proiettile aetherico")+' · ne restano '+ammoCount()+' · durata massima 3 turni</div>'+
+ p.innerHTML='<div class="al-tit">Scegli l’effetto</div><div class="al-sub">'+(ammoType()==="arco"?"Freccia aetherica":"Proiettile aetherico")+' · ne restano '+ammoCount()+' · durata massima 3 round</div>'+
   '<div class="am-grid">'+AMMO_FX.map(function(x){return '<button type="button" class="am-fx'+(x.k===AMMO_PICK?" on":"")+'" style="--ac:'+x.c+'" onclick="AMMO_PICK=\''+x.k+'\';ammoPop();sfxPlay(\'orb\',\''+x.k+'\')"><span>'+x.e+'</span>'+x.n+'</button>'}).join("")+'</div>'+
   '<div class="am-desc"'+(f?' style="--ac:'+f.c+'"':'')+'>'+(f?'<b>'+f.e+' '+f.n+'</b>'+f.d:'Tocca un effetto per leggerne la descrizione.')+'</div>'+
   '<div class="pc-btns"><button type="button" class="al-back" onclick="ammoClose()">Annulla</button><button type="button" class="nv-go" '+(f?'':'disabled ')+'onclick="ammoFire()">'+(f?'✓ Usa '+w+' '+f.n.toLowerCase():'Scegli un effetto')+'</button></div>';}
@@ -841,7 +841,7 @@ function chBuild(arr){const r1=document.getElementById("sc-ch-r1"),r2=document.g
  r1.parentElement.innerHTML='<div id="sc-ch-r1">'+chHTML()+'</div><div id="sc-ch-r2" hidden></div>';
  CH_N=Array.isArray(arr)?arr.filter(Boolean).length:0;chRender(false);}
 function chRender(anim){for(let t=0;t<2;t++){const v=Math.max(0,Math.min(3,CH_N-t*3)),l=document.getElementById("ae-l"+t),tk=document.getElementById("ae-t"+t);if(!l)continue;
-  if(!anim)l.style.transition="none";l.style.height=(v/3*100)+"%";if(!anim){void l.offsetWidth;l.style.transition="";}
+  if(!anim)l.style.transition="none";l.style.height=(v/3*100)+"%";if(!anim)requestAnimationFrame(function(){requestAnimationFrame(function(){l.style.transition="";});});
   tk.classList.toggle("full",v===3);tk.classList.toggle("empty",v===0);}
  const n=document.getElementById("ae-n");if(n)n.textContent=CH_N+" / 6";const u=document.getElementById("ae-use");if(u)u.disabled=CH_N<3;}
 function chSet(v){const old=CH_N;CH_N=Math.max(0,Math.min(6,v));if(CH_N===old)return;chRender(true);if(CH_N>old){sfxPlay("charge");const t=CH_N<=3?0:1,tk=document.getElementById("ae-t"+t);if(tk){tk.classList.remove("pulse");void tk.offsetWidth;tk.classList.add("pulse");}}else sfxPlay("tick");paAuto();}
@@ -882,7 +882,7 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  SC_CHARS.forEach(c=>{const open=paIsOpen(c.k),on=c.k===act;
   pg+=`<button type="button" class="sl-item${on?" on":""}" onclick="slPick('${c.k}')"><span class="sl-e">${c.e}</span><span class="sl-nm">${c.n}</span><span class="sl-st">${on?"✓ attivo":open?"aperta":(paMaster()?"🔒 chiusa":"🔒")}</span></button>`;
   if(slAsk===c.k)pg+=`<div class="sl-code"><input type="password" id="sl-code-in" placeholder="Password" aria-label="Password di ${c.n}" autocomplete="off" onkeydown="if(event.key==='Enter')slTry()"><button type="button" onclick="slTry()">Apri</button></div><div class="sl-err" id="sl-err" style="display:none">Password errata. Riprova.</div>`;});
- pg+='<div class="sl-acts"><a class="sl-act" href="#scheda" onclick="slClose()">↓ Vai all\'Area Slayer</a>';
+ pg+='<div class="sl-acts">'+(window.TCJ_PAGINA_SCHEDA?'':'<a class="sl-act" href="#scheda" onclick="slClose()">↓ Vai all\'Area Slayer</a>');
  if(window.tcjApriTraduttore)pg+='<button type="button" class="sl-act sl-trd" onclick="slClose();tcjApriTraduttore()">🗝 Traduttore</button>';   /* sugli schermi stretti, dove nella barra in alto non c'è posto */
  if(ac)pg+=`<button type="button" class="sl-act" onclick="slClose();paNeutral()">◆ Torna al colore neutro</button>`;
  if(ac&&(paOpenList().indexOf(act)>=0||paMaster()))pg+=`<button type="button" class="sl-act" onclick="slClose();paLock()">🔒 Chiudi l'area di ${ac.n}</button>`;

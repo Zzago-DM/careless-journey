@@ -63,7 +63,7 @@
     }).map(function(x){ var t = num(x.t), o = { id: x.id, t: t === null ? FORMA[x.id].fo.t : Math.max(0, Math.min(99, t)) }; if(x.mz) o.mz = 1; return o; });
   }
   window.grStatiTesto = function(v){
-    return statiDi(v).map(function(x){ return FORMA[x.id].fo.n + (x.t ? " (" + x.t + (x.t === 1 ? " turno" : " turni") + ")" : ""); }).join(", ");
+    return statiDi(v).map(function(x){ return FORMA[x.id].fo.n + (x.t ? " (" + x.t + " round)" : ""); }).join(", ");
   };
   function elDi(k){ try { if(typeof paPref === "function") return paPref(k).c; } catch(e){} return (typeof PA_DEF !== "undefined" && PA_DEF[k]) || "neutro"; }
   function colore(pct){ return "hsl(" + Math.round(4 + pct * 122) + ",72%," + Math.round(50 + pct * 4) + "%)"; }
@@ -1081,7 +1081,7 @@
       if(az) az.hidden = !m;
       return;
     }
-    if(b){ b.classList.toggle("bloccato", !m); b.setAttribute("aria-disabled", m ? "false" : "true"); b.title = m ? "Chiude il turno per tutti: danni degli stati, un turno in meno a ogni stato" : "Solo il Master può chiudere il turno"; b.innerHTML = (m ? "" : '<span aria-hidden="true">🔒 </span>') + "⏭ Fine turno"; }
+    if(b){ b.classList.toggle("bloccato", !m); b.setAttribute("aria-disabled", m ? "false" : "true"); b.title = m ? "Chiude il turno per tutti: danni degli stati, un round in meno a ogni stato" : "Solo il Master può chiudere il turno"; b.innerHTML = (m ? "" : '<span aria-hidden="true">🔒 </span>') + "⏭ Fine turno"; }
     if(h) h.textContent = m ? (fatti.length === righe.length && righe.length ? "Tutti hanno concluso: puoi chiudere il turno" : "Quando sei pronto, chiudi il turno per tutti") : "Solo il Master può chiudere il turno";
     if(az) az.hidden = !m;
   }
@@ -1274,7 +1274,7 @@
     d.className = "gr-tile"; d.setAttribute("role", "button"); d.tabIndex = 0;
     d.setAttribute("data-f", fa.f); d.style.setProperty("--c", fa.c);
     d.innerHTML = '<span class="gr-tring" aria-hidden="true"></span><span class="gr-ti" aria-hidden="true">' + fa.i + '</span><span class="gr-tn"></span><span class="gr-tfx"></span>'
-      + '<span class="gr-tt"><button type="button" data-a="-1" aria-label="Un turno in meno">−</button><b></b><button type="button" data-a="1" aria-label="Un turno in più">+</button></span>';
+      + '<span class="gr-tt"><button type="button" data-a="-1" aria-label="Un round in meno">−</button><b></b><button type="button" data-a="1" aria-label="Un round in più">+</button></span>';
     if(AE.indexOf(fa) >= 0){
       d.innerHTML += '<span class="gr-tk"><span class="gr-tkl">Token</span><button type="button" data-k="-1" aria-label="Un token ' + fa.n + ' in meno">−</button><b class="gr-tkn"></b>'
         + '<button type="button" data-k="1" aria-label="Un token ' + fa.n + ': un colpo">+1</button><button type="button" data-k="2" title="Behemoth aethercaricato" aria-label="Due token ' + fa.n + ': colpo di un Behemoth aethercaricato">+2 ⚡</button></span>'
@@ -1362,8 +1362,8 @@
       el.setAttribute("aria-pressed", x ? "true" : "false");
       el.querySelector(".gr-tn").textContent = F ? F.fo.n : fa.n;
       el.querySelector(".gr-tfx").textContent = F ? (x.mz ? F.fo.fx.replace(/−(\d+) PV/, function(m, n){ return "−" + Math.ceil(n / 2) + " PV"; }) + " (dimezzato)" : F.fo.fx) : (fa.forme.length > 1 ? fa.forme.map(function(fo){ return fo.n; }).join(" → ") : fa.forme[0].fx);
-      el.querySelector(".gr-tt b").textContent = x ? (x.t + (x.t === 1 ? " turno" : " turni")) : "";
-      el.setAttribute("aria-label", (F ? F.fo.n + " attivo, " + x.t + " turni. Tocca per " + (F.grave || fa.forme.length === 1 ? "toglierlo" : "passare alla forma grave") : fa.n + ": tocca per attivare " + fa.forme[0].n));
+      el.querySelector(".gr-tt b").textContent = x ? x.t + " round" : "";
+      el.setAttribute("aria-label", (F ? F.fo.n + " attivo, " + x.t + " round. Tocca per " + (F.grave || fa.forme.length === 1 ? "toglierlo" : "passare alla forma grave") : fa.n + ": tocca per attivare " + fa.forme[0].n));
     });
   }
   function rendiPv(){

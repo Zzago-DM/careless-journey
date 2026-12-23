@@ -10,7 +10,7 @@
      tcj-n-<pg>    vecchie note (sezione Note)
      tcj-inc-<pg>  note personali sui personaggi incontrati (sezione Incontri)
      tcj-rel-<pg>  note personali sulle reliquie (Nave › Stanza delle Reliquie)
-     tcj-lay-<pg>  disposizione dei riquadri dell'Area dello Slayer (✎ Modifica area)
+     tcj-lay-<pg>  disposizione dei riquadri della scheda (✥ Componi, sito della scheda)
      tcj-vg-<pg>   la nave sulla Mappa del Mondo: dove si trova e il viaggio in corso (⛵ Viaggi)
      tcj-asp-<pg>  aspetto dell'Area dello Slayer: libri, ampolle, cassettiera… e le ampolle personalizzate (js/area-aspetto.js)
    Restano invece in comune o solo locali: nave, note sui Mael, note del Master, preferenze del sito. */
@@ -260,7 +260,7 @@
   var bar = document.querySelector("#pa-body .pa-bar"), box;
   if(bar){
     box = document.createElement("span"); box.className = "gh-box";
-    var lock = document.getElementById("am-btn") || document.getElementById("pa-lockbtn"); bar.insertBefore(box, lock);
+    bar.insertBefore(box, document.getElementById("pa-lockbtn"));
   }
   var sez = document.getElementById("sv-onl");
   function statoTesto(k, s){
@@ -342,7 +342,7 @@
     };
   }
   var toast = document.createElement("div"); toast.className = "gh-toast"; toast.setAttribute("role","status"); document.body.appendChild(toast);
-  function avviso(msg, err){ toast.textContent = msg; toast.classList.toggle("err", !!err); toast.classList.remove("on"); void toast.offsetWidth; toast.classList.add("on"); clearTimeout(avviso._t); avviso._t = setTimeout(function(){ toast.classList.remove("on"); }, err ? 6000 : 3200); }
+  function avviso(msg, err){ toast.textContent = msg; toast.classList.toggle("err", !!err); toast.classList.remove("on"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ toast.classList.add("on"); }); }); clearTimeout(avviso._t); avviso._t = setTimeout(function(){ toast.classList.remove("on"); }, err ? 6000 : 3200); }
 
   /* ---------- quando scaricare ---------- */
   if(typeof paSetOpen === "function"){                       // apertura di un'area (codice giusto, anche dagli alloggi)
@@ -355,10 +355,11 @@
   paOpenList().forEach(function(k){ if(collegato(k)) scaricaAll(k, true); });   // aree già aperte al caricamento della pagina
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) paOpenList().forEach(function(k){ if(collegato(k) && !stato(k).dirty) scaricaAll(k, true); }); });
   window.addEventListener("beforeunload", function(e){                         // promemoria prima di chiudere
+    if(window.TCJ_RICARICO) return;                                           // ricarico io per una versione nuova: su questo dispositivo è già tutto salvato
     var da = CH.filter(function(k){ var s = stato(k); return cred(k) && s.dirty; });
     if(da.length){ e.preventDefault(); e.returnValue = ""; }
   });
-  /* salva online subito (per esempio dopo «✎ Modifica area»), ma solo se la versione online è quella che questo
+  /* salva online subito (per esempio dopo «✥ Componi»), ma solo se la versione online è quella che questo
      dispositivo conosce già: se un altro dispositivo ha salvato nel frattempo, mostra il confronto invece di sovrascrivere.
      Restituisce "nessuno" (nessun token collegato), "occupato", "errore", "conflitto" oppure "ok". */
   function salvaSeLibero(k){

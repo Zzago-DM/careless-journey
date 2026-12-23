@@ -93,9 +93,9 @@
         });
         h += '</div>';
       });
-      var tutti = S.liv.every(function(L){ return usati(L) === 2; }), qualche = S.liv.some(function(L){ return usati(L) > 0; });
+      var tutti = S.liv.every(function(L){ return usati(L) === 2; });
       h += S.fatto ? '<small>Caratteristiche aggiornate nella scheda.</small>'
-        : '<div class="lvup-az"><button type="button" class="lvup-b" data-lvup="applica"' + (qualche ? "" : " disabled") + '>✓ Scrivi nella scheda</button>'
+        : '<div class="lvup-az"><button type="button" class="lvup-b" data-lvup="applica"' + (tutti ? "" : " disabled") + '>✓ Scrivi nella scheda</button>'   /* solo a punti finiti: dopo aver scritto non se ne possono più aggiungere */
           + (tutti ? "" : '<small>Tutti e due su una caratteristica, o +1 e +1 su due dello stesso gruppo.</small>') + '</div>';
       h += '</div>';
     }

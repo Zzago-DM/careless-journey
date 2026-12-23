@@ -8,7 +8,7 @@
 
    - Misure, forme e inclinazioni partono a caso e restano uguali finché il player non preme «↻ Mescola».
    - Con lo stile Ampolle, «✎ Personalizza ampolle» permette di scegliere forma e colore di ogni ampolla.
-   - L'ordine degli oggetti è quello della scheda: se il player sposta i riquadri con «✎ Modifica area», cambia anche qui.
+   - L'ordine degli oggetti è quello della scheda.
    - La scelta sta nella chiave tcj-asp-<pg> ({s: stile, seed: numero, amp: {sezione: {f: forma, c: colore}}}),
      dentro il pacchetto online del personaggio (js/sync-giocatori.js), così lo segue su ogni dispositivo.
    - Nuove sezioni (un nuovo data-pz in sezioni/scheda.js) compaiono da sole; per dargli nome, icona e attrezzo
@@ -288,7 +288,7 @@
       if(b.dataset.c) a.c = b.dataset.c;
       if(b.dataset.r){ delete pref.amp[scelta]; } else pref.amp[scelta] = a;
       salva(); var k = scelta; disegna(); vis.querySelectorAll(".ar-it").forEach(function(el){ el.classList.toggle("on", el.dataset.k === k); }); });
-    /* se il player riordina i riquadri (✎ Modifica area), l'ordine degli oggetti lo segue */
+    /* se nella scheda compare o sparisce un riquadro, anche gli oggetti si aggiornano */
     var t = null; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ if(pref && pref.s !== "scheda") disegna(); }, 120); }).observe(wrap, { childList: true });
     /* ridisegno quando cambia la larghezza (telefono girato, finestra ridimensionata) */
     var rt = null; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(function(){ if(pref && pref.s !== "scheda" && forma0 !== pref.s + "|" + tel() + "|" + Math.round((vis.clientWidth || 0) / 60)) disegna(); }, 200); });

@@ -474,7 +474,7 @@ tcjSezione(`<section id="manuale">
           <p>Crea una zona 5×5: gli alleati dentro l'area hanno <b>+4 DES</b> e recuperano <b>2 PV</b> a ogni round.</p></div>
         <div class="mn-c el" style="--c:var(--dark)"><div class="ct">🌑 Oscuro</div>
           <p>Apre un portale che teletrasporta il bersaglio nel punto colpito dal proiettile.</p>
-          <div class="mn-row"><span class="mn-k">Su un nemico</span><span>Tiri 1D20 + Bonus DES contro CD 8: se riesci, il nemico viene teletrasportato.</span></div>
+          <div class="mn-row"><span class="mn-k">Su un nemico</span><span>Tiri 1D20 + Bonus DES contro CD 7: se riesci, il nemico viene teletrasportato.</span></div>
           <div class="mn-row"><span class="mn-k">Su di te o un alleato</span><span>Teletrasporto automatico (per fuggire, schivare o liberarsi da una presa), ma il bersaglio subisce comunque il danno del colpo.</span></div></div>
         <div class="mn-c el" style="--c:var(--lightning)"><div class="ct">⚡ Fulmineo</div>
           <p>Un fulmine corre lungo la linea di tiro: il <b>primo avversario</b> colpito resta paralizzato e <b>perde il turno</b>.</p></div>

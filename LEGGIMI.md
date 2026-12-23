@@ -92,18 +92,17 @@ La sezione **Il Gruppo** (`sezioni/gruppo.js`, `css/22-gruppo.css`, `js/gruppo.j
 1. Crea il repository privato `gruppo` (spunta "Add a README").
 2. In *Settings → Developer settings → Fine-grained tokens* apri **ognuno dei quattro token** (Athena, Pan Lan, Asonnes, Master) → *Edit* → in *Repository access* aggiungi `gruppo` → salva. I permessi restano *Contents: Read and write*. I giocatori non devono reincollare niente.
 
-## Modifica dell'Area dello Slayer (js/area-modifica.js)
+## Disporre i riquadri della scheda: «✥ Componi» (js/area-modifica.js)
 
-Nella barra in cima a ogni Area dello Slayer c'è **✎ Modifica area**. Si apre una schermata a widget, come la home di un telefono, con un widget per ogni sezione della scheda:
+Si fa solo dal **sito della scheda** (tcj-schede); sul sito completo la scheda resta com'è stata pensata. Computer e telefono hanno ognuno la sua disposizione.
 
-- **spostare:** si trascinano col mouse da tutto il widget, col dito dalla maniglia **⠿** (così la schermata scorre). Da tastiera: maniglia selezionata + frecce;
-- **grandezza:** la maniglia **⤡** nell'angolo, trascinata a destra/sinistra, sceglie mezza riga o riga intera; in su/giù sceglie l'altezza fino a chiudere il widget. Toccando un widget si apre lo stesso menu a pulsanti;
-- **altezza:** *Intera* (tutto il contenuto), *Media* e *Compatta* (altezza fissa, si scorre dentro il riquadro: solo per le sezioni che possono diventare lunghe), *Chiusa* (solo il titolo, si apre col tocco). Sul telefono i riquadri stanno comunque uno sotto l'altro: lì contano ordine e altezza;
-- **Conferma →** mostra la scheda **prima e dopo**, con **← Continua a modificare**, **Annulla** e **✓ Salva** (attivo dopo 3 secondi). **↺ Originale** torna alla disposizione del sito.
+- **Da computer:** si apre una copia leggera della scheda, un rettangolo per ogni riquadro su una griglia di 24 quadretti. Si spostano (✥), si allargano e si allungano; **↶ ↷** annullano e rifanno, **🔍** rimpicciolisce, **🎓** è il tutorial, **↺ Originale** toglie la disposizione. **💾 Salva impostazioni** dà alla scheda vera le stesse misure.
+- **Da telefono:** le sezioni sono caselle che si aprono (`js/caselle.js` di tcj-schede) e «Componi» ne cambia solo l'ordine. Chi non l'ha mai scelto trova quello del computer o, se non c'è neanche quello, prima le sezioni che servono in combattimento.
+- **Altezze:** quelle messe dal salvataggio valgono finché i quadretti hanno la stessa misura; su uno schermo diverso i riquadri tornano alti quanto il loro contenuto, tranne quelli allungati o accorciati a mano.
 
-La disposizione è salvata nella chiave `tcj-lay-<personaggio>`, dentro il pacchetto online del personaggio. Dopo «Salva» viene caricata online subito, se su quel dispositivo c'è il token del player (o del Master); se nel frattempo un altro dispositivo ha salvato, compare il confronto delle due versioni invece di sovrascrivere. Senza token resta su quel dispositivo finché non si collega il salvataggio online.
+La disposizione è salvata nella chiave `tcj-lay-<personaggio>` (i campi sono spiegati in cima al file), dentro il pacchetto online del personaggio. Dopo «Salva» viene caricata online subito, se su quel dispositivo c'è il token del player (o del Master); se nel frattempo un altro dispositivo ha salvato, compare il confronto delle due versioni invece di sovrascrivere.
 
-Ogni riquadro in `sezioni/scheda.js` ha un nome nell'attributo `data-pz`. Se aggiungi un riquadro nuovo, dagli un `data-pz` e aggiungilo all'elenco `PZ` in cima a `js/area-modifica.js` (l'ultimo valore dice se si può accorciare): comparirà nella sua posizione originale anche per chi ha già una disposizione salvata.
+Ogni riquadro in `sezioni/scheda.js` ha un nome nell'attributo `data-pz`. Se aggiungi un riquadro nuovo, dagli un `data-pz` e aggiungilo all'elenco `PZ` in cima a `js/area-modifica.js` e all'elenco `SEZ` in cima a `js/caselle.js` (tcj-schede): comparirà al suo posto anche per chi ha già una disposizione salvata.
 
 ## Viaggi in nave (Mappa del Mondo · js/viaggi.js + dati/viaggi.js)
 
@@ -282,7 +281,7 @@ Opzionale, solo per l'area del singolo player: di base resta la **scheda classic
 - Sul telefono ampolle, carte, cassetti e attrezzi si rimpiccioliscono e stanno in più per riga.
 - Misure, forme e inclinazioni partono a caso e restano uguali finché il player non preme «↻ Mescola».
 - Con le ampolle, «✎ Personalizza ampolle» permette di scegliere forma e colore di ognuna («↺ Come prima» torna a quella casuale).
-- L'ordine degli oggetti segue la disposizione di «✎ Modifica area».
+- L'ordine degli oggetti è quello della scheda.
 - Si salva nella chiave `tcj-asp-<pg>`, dentro il pacchetto online del personaggio.
 - Per una sezione nuova della scheda basta il suo `data-pz`: compare da sola. Nome, icona e attrezzo si aggiungono in `NOMI` e `ATTREZZI` in cima al file.
 
@@ -354,3 +353,7 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Zona Master:** «Apri l'area» apre il sito della scheda; nella barra dei turni «▶ Comincia: tocca a…» quando le iniziative ci sono e nessuno ha ancora cominciato; sulla barra dei PV della Plancia le tacche della furia sono al 75% e al 30%. Note e Plancia riprovano da sole a salvare quando torna la linea, e non si riscrivono online se non è cambiato niente (`js/master-dati.js`). Tolte le righe mai usate: la vecchia scheda stretta e il vecchio elenco delle parti in `js/contenuti-e-master.js`, le funzioni doppie in `js/master-scontro.js`.
 - **Sito della scheda:** tolta la linguetta «Master» accanto ai personaggi (gli scontri si fanno nella Zona Master). Quel sito non scarica più i programmi della Plancia; `dati/plancia.js` gli serve ancora per la stiva.
 - **Il sito della Zona Master non scarica più le sezioni che non mostra** (mappa, nave, Manuale…): l'elenco è `SALTA` in `zona_master/index.html`. Un file nuovo del sito, se non è in quell'elenco, si carica come sempre. Se si toglie dal sito una funzione che la Zona usa, va provata anche lì.
+- **Vecchi editor della scheda** («✎ Modifica area» e «⤡ Sistema»): tolti, resta solo «✥ Componi» nel sito della scheda. Nella disposizione salvata non servono più i campi `a` e `x`; se una scheda vecchia li ha ancora, `a` viene letto come altezza e `x` ignorato.
+- **Sito della scheda:** senza «⌕ Cerca» (cercava cose che stanno solo qui) e senza stili e programmi di mappe, Maelstrom, Manuale e libri: l'elenco è in `tcj-schede/strumenti/genera.py`.
+- **Finestra per ritagliare il ritratto** (`#pcrop`): spostata da `sezioni/nave.js` a `sezioni/scheda.js`, perché il sito della scheda non carica la nave.
+- **Durata degli stati e degli effetti:** ovunque in round. Proiettile Oscuro: CD 7, come nel Manuale.

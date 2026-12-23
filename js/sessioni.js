@@ -148,15 +148,16 @@
     return b;
   }
   (function(){
-    var cerca = document.querySelector("nav .sk-btn"); if(cerca) cerca.parentNode.insertBefore(pulsanteTrad("sk-btn", "trd-nav"), cerca.nextSibling);
+    /* nella barra in alto sta dopo «Cerca»; nel sito della scheda «Cerca» non c'è, quindi prima del menu ⚔ */
+    var cerca = document.querySelector("nav .sk-btn"), menu = cerca ? cerca.nextSibling : document.getElementById("sl-dd"); if(menu) menu.parentNode.insertBefore(pulsanteTrad("sk-btn", "trd-nav"), menu);
     var bar = document.querySelector("#scheda .pa-bar"); if(!bar) return;
-    var am = document.getElementById("am-btn");
+    var chiudi = document.getElementById("pa-lockbtn");
     if(!window.TCJ_PAGINA_SCHEDA){   /* sul sito della scheda il pulsante per sé stesso non serve */
       var s = document.createElement("a"); s.className = "bk-btn"; s.id = "scheda-btn"; s.textContent = "📜 Scheda completa";
       s.href = "https://zzago-dm.github.io/tcj-schede/"; s.target = "_blank"; s.rel = "noopener noreferrer"; s.title = "Apre la scheda in un sito a parte, più grande e leggero";
-      bar.insertBefore(s, am || null);
+      bar.insertBefore(s, chiudi);
     }
-    bar.insertBefore(pulsanteTrad("bk-btn", "trd-btn"), am || null);
+    bar.insertBefore(pulsanteTrad("bk-btn", "trd-btn"), chiudi);
   })();
   /* copie del vecchio Diario di bordo rimaste sui dispositivi: non servono più */
   try { ["tcjses_cache", "tcjses_viste"].forEach(function(k){ localStorage.removeItem(k); }); } catch(e){}

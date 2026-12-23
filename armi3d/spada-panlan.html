@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spada di Pan Lan · prova 3D</title>
+<title>Spada di Pan Lan</title>
 <style>
   html,body{margin:0;height:100%;background:#07090e;color:#e8e2d0;font-family:Georgia,serif;overflow:hidden}
   #scena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}   /* larghezza e altezza esplicite: senza, sugli schermi con ridimensionamento (telefoni, portatili al 125–200%) il canvas usciva grande il doppio e l'arma non era centrata */
   #scena:active{cursor:grabbing}
   header{position:fixed;top:14px;left:0;right:0;text-align:center;pointer-events:none}
   header b{display:block;font-size:1.15rem;letter-spacing:.12em;color:#e3c46f;text-transform:uppercase}
-  header small{opacity:.65;font-size:.85rem}
   nav{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
   nav button{background:rgba(20,22,30,.85);color:#e8e2d0;border:1px solid rgba(227,196,111,.4);padding:.5rem .9rem;font:inherit;font-size:.9rem;cursor:pointer}
   nav button.on{background:#e3c46f;color:#15120a;border-color:#e3c46f}
@@ -24,7 +23,7 @@
 </head>
 <body>
 <canvas id="scena"></canvas>
-<header><b>Spada di Pan Lan</b><small>prova del modello 3D</small></header>
+<header><b>Spada di Pan Lan</b></header>
 <div id="aiuto">Trascina per girarla · rotellina o due dita per avvicinarti</div>
 <nav>
   <button data-v="insieme" class="on">Spada e fodero</button>
