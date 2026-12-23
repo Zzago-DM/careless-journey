@@ -3,8 +3,8 @@
 /* Icone di Behemoth e Maestri nelle schede master, con formati di riserva */
 function icoErr(el){var c=(el.getAttribute("data-c")||"").split("|").filter(Boolean);if(c.length){el.setAttribute("data-c",c.slice(1).join("|"));el.src=c[0];}else el.remove();}
 function behIco(n){var b=String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
-  var al={"drask_tuonante":"drask_tonante"}[b],c=["png","jpg"].map(function(e){return "beh/"+b+"."+e});if(al)c=["beh/"+al+".webp","beh/"+al+".png"].concat(c);
-  return '<img class="mico" src="beh/'+b+'.webp" data-c="'+c.join("|")+'" onerror="icoErr(this)" alt="" loading="lazy" decoding="async">';}
+  var c=["webp","png","jpg"].map(function(e){return "beh/"+b+"."+e});
+  return '<img class="mico" src="beh/p/'+b+'.webp" data-c="'+c.join("|")+'" onerror="icoErr(this)" alt="" loading="lazy" decoding="async">';}
 function maeIco(n){var m={"Ozz l'Onesto":"ernest-ozz-honest"}[n];var b=m||String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’“”"]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
   var c=["img/maestri/"+b+".webp","img/"+b+".png","img/"+b+".jpg"];
   return '<span class="mico mae"><img src="img/'+b+'.webp" data-c="'+c.join("|")+'" onerror="icoErr(this)" alt="" loading="lazy" decoding="async"></span>';}

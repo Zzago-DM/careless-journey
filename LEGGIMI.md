@@ -13,7 +13,7 @@ Il sito era un unico file `index.html`. Adesso è diviso in pezzi: ogni parte st
 | `js/` | Il funzionamento: pulsanti, finestre, salvataggi, suoni, animazioni | Per cambiare cosa succede quando si clicca |
 | `dati/` | Solo valori: statistiche dei Behemoth, armi, celle, drop, schede della Zona Master | Per cambiare un numero o una scheda |
 | `media/` | Le immagini che prima erano incollate dentro la pagina (Corone, simbolo dei Mael) | Per sostituire un'immagine |
-| `img/`, `beh/` | Foto dei Maestri e icone dei Behemoth, come prima | Come prima |
+| `img/`, `beh/` | Foto dei Maestri e icone dei Behemoth (in `beh/p/` le copie piccole per gli elenchi) | Per un'icona nuova: metterla in `beh/` e lanciare `python3 strumenti/icone_behemoth.py` |
 
 ## La Zona Master sta in un altro sito (dal 11/12/2026)
 
@@ -335,7 +335,7 @@ Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una
 
 ## Scegliere un Behemoth (js/scegli-behemoth.js · css/49-scegli-behemoth.css)
 
-`tcjScegliBehemoth({ titolo, scelto })` apre una finestra con tutti i Behemoth divisi per elemento (titolo con l'emoji dell'Aether), ognuno con il suo token (`beh/<nome>.webp`), la categoria, una ricerca per nome e i filtri per elemento; restituisce una Promise con il nome scelto. `tcjBehToken(nome)` dà solo l'immagine del token. Vale per tutti: la usa la Stiva (Parti di mostro › «Behemoth affrontato», ora un pulsante con il token al posto del menu a tendina). In plancia (Zona Master) il nome del Behemoth in testa alla scheda apre la galleria, che ora è divisa per elemento.
+`tcjScegliBehemoth({ titolo, scelto })` apre una finestra con tutti i Behemoth divisi per elemento (titolo con l'emoji dell'Aether), ognuno con il suo token (la copia piccola `beh/p/<nome>.webp`), la categoria, una ricerca per nome e i filtri per elemento; restituisce una Promise con il nome scelto. `tcjBehToken(nome)` dà solo l'immagine del token. Vale per tutti: la usa la Stiva (Parti di mostro › «Behemoth affrontato», ora un pulsante con il token al posto del menu a tendina). In plancia (Zona Master) il nome del Behemoth in testa alla scheda apre la galleria, che ora è divisa per elemento.
 
 ## Visioni del Master (js/master-visioni.js · js/visione.js)
 
@@ -346,6 +346,8 @@ Dal 14/12/2026. Zona Master › Plancia › «🌀 Visione»: il Master sceglie 
 Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio ini.t0) o consiglia un brano dal sito della Musica (musica.json › ora), a ogni player con il token sul dispositivo compare per 10 secondi un avviso in alto, su qualunque sito della campagna. Una volta sola per evento e solo se recente (10 minuti).
 
 ## Tolti o cambiati il 23/12/2026
+- **Icone dei Behemoth:** in `beh/` sono tutte da 512 punti e le usa solo la scheda del Bestiario; gli elenchi (Bestiario, catalogo, Plancia, scelta del Behemoth) usano le copie da 320 in `beh/p/`, e quella grande solo se la piccola manca. Le copie si rifanno con `python3 strumenti/icone_behemoth.py`. L'icona del Drask Tuonante ora si chiama `drask_tuonante.webp` come il suo nome: non serve più l'eccezione nel codice.
+- **Materiali:** la coda del Quillshot Fiammeggiante dà «Aculeo Caudale Ardente» (prima aveva lo stesso nome di quello dell'Embermane); le zampe posteriori del Torgadoro danno «Scaglia del Tallone Incrinata» (prima «delle Nocche», rimasto da quando la parte erano i guanti).
 - **Diario di bordo** e scena di inizio/fine sessione: tolti dal sito e dalla Zona Master. In `js/sessioni.js` restano messaggi, chat di gruppo e lingue (il nome del file è rimasto perché lo usano anche gli altri siti). Il file `sessioni.json` nel repository privato `gruppo` non viene più letto né scritto.
 - **Vecchia sezione «Il Mondo»** (`sezioni/mondo.js`) e **riquadro sotto la mappa** (`dati/continenti.js`): tolti, dicevano cose superate. La ricerca (⌕ Cerca) trova le isole, anche con il nome della capitale, e apre la loro pagina.
 - **Colori e tema**: `temaApplica()` (`js/tema-sito.js`) e `paTheme()` (`js/area-giocatori.js`) si chiamano a vicenda; la variabile `inCorso` serve a non farle girare a vuoto. Non toglierla.

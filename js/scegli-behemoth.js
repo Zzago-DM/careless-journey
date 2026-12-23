@@ -1,6 +1,6 @@
 /* Scelta di un Behemoth con il token accanto al nome, divisi per elemento (Glaciale, Ardente…).
    tcjScegliBehemoth({ titolo, scelto }) apre la finestra e restituisce una Promise con il nome scelto (null se si chiude).
-   tcjBehToken(nome) dà l'<img> del token (beh/<nome>.webp, con png/jpg di riserva). Vale per tutti, giocatori compresi:
+   tcjBehToken(nome) dà l'<img> del token (copia piccola beh/p/<nome>.webp; di riserva quella grande in beh/). Vale per tutti, giocatori compresi:
    lo usa la Stiva («Behemoth affrontato»). I dati vengono da PL_BEHEMOTHS (dati/plancia.js) e BD (dati/behemoth.js). */
 (function(){
   "use strict";
@@ -8,11 +8,11 @@
   var EMO = { glaciale: "❄", ardente: "🔥", folgorante: "⚡", terrestre: "🌍", radiante: "✨", oscuro: "🌑", neutro: "◆" };
   var CAT = { classico: "Classico", variante: "Variante", anomalo: "Anomalo", leggendario: "Leggendario", evoluto: "Evoluto", nuovo: "Nuova aggiunta" };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function slug(n){ var b = String(n).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); return { drask_tuonante: "drask_tonante" }[b] || b; }
+  function slug(n){ return String(n).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
   window.tcjBehTokErr = function(el){ var c = (el.getAttribute("data-c") || "").split("|").filter(Boolean); if(c.length){ el.setAttribute("data-c", c.slice(1).join("|")); el.src = c[0]; } else el.style.visibility = "hidden"; };
   window.tcjBehToken = function(n, cls){
     var b = slug(n);
-    return '<img class="' + (cls || "sb-tok") + '" src="beh/' + b + '.webp" data-c="beh/' + b + '.png|beh/' + b + '.jpg" onerror="tcjBehTokErr(this)" alt="" loading="lazy" decoding="async">';
+    return '<img class="' + (cls || "sb-tok") + '" src="beh/p/' + b + '.webp" data-c="beh/' + b + '.webp|beh/' + b + '.png|beh/' + b + '.jpg" onerror="tcjBehTokErr(this)" alt="" loading="lazy" decoding="async">';
   };
   function elenco(){
     var B = typeof PL_BEHEMOTHS !== "undefined" ? PL_BEHEMOTHS : [], cat = {};

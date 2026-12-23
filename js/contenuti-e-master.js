@@ -8,10 +8,12 @@ const cC={classico:"var(--text2)",variante:"var(--ice)",anomalo:"var(--fire)",le
 const aTC={glaciale:"tg",ardente:"ta",folgorante:"tf",terrestre:"tt",radiante:"tr",oscuro:"to",neutro:"tn"};
 
 /* Catalogo dei Behemoth (12/12/2026): qui solo token, nome, elemento e categoria; la scheda completa sta nel sito del Bestiario */
-const BEH_URL="https://zzago-dm.github.io/bestiario/",BEH_ALIAS={"Drask Tuonante":"drask_tonante"};
-function behSlug(n){return BEH_ALIAS[n]||n.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");}
+const BEH_URL="https://zzago-dm.github.io/bestiario/";
+function behSlug(n){return n.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");}
+/* le icone negli elenchi sono le copie piccole di beh/p/ (strumenti/icone_behemoth.py); se manca, si prova quella grande */
+function behGrande(im){if(im.src.indexOf("/beh/p/")>0)im.src=im.src.replace("/beh/p/","/beh/");else im.remove();}
 function buildBeh(){if(!document.getElementById("bgrid"))return;   /* nella pagina della sola scheda (scheda.html) il catalogo non c'è */
-setTimeout(fbehApply,0);document.getElementById("bgrid").innerHTML=BD.map((b,i)=>{const sl=behSlug(b.n),sb=b.n.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");return `<a class="bcard" href="${BEH_URL}#${sb}" target="_blank" rel="noopener" data-cat="${b.c}" data-ae="${b.a}" data-i="${i}" title="Apri ${b.n} nel Bestiario"><span class="btok"><img src="beh/${sl}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span><span class="bn">${b.n}</span><span class="btags"><span class="tag ${aTC[b.a]}">${aI[b.a]} ${b.a}</span><span class="tag" style="color:${cC[b.c]};border-color:${cC[b.c]}33">${cL[b.c]}</span></span></a>`;}).join("");}
+setTimeout(fbehApply,0);document.getElementById("bgrid").innerHTML=BD.map((b,i)=>{const sl=behSlug(b.n);return `<a class="bcard" href="${BEH_URL}#${sl}" target="_blank" rel="noopener" data-cat="${b.c}" data-ae="${b.a}" data-i="${i}" title="Apri ${b.n} nel Bestiario"><span class="btok"><img src="beh/p/${sl}.webp" alt="" loading="lazy" decoding="async" onerror="behGrande(this)"></span><span class="bn">${b.n}</span><span class="btags"><span class="tag ${aTC[b.a]}">${aI[b.a]} ${b.a}</span><span class="tag" style="color:${cC[b.c]};border-color:${cC[b.c]}33">${cL[b.c]}</span></span></a>`;}).join("");}
 /* Catalogo a 2 file che scorre da sinistra a destra (12/12/2026): 7 per fila per schermata (meno su schermi stretti).
    La griglia riempie le colonne dall'alto in basso: con «order» si rimettono i Behemoth in ordine di lettura, pagina per pagina.
    A schermo intero (finestra .bfs-ov) torna la griglia normale. */

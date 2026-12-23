@@ -1,5 +1,5 @@
 /* Scheda completa di un Behemoth, ricavata dai dati della Plancia (dati/plancia.js e dati/behemoth-combattimento.js).
-   La usano il catalogo «I Behemoth» del sito (js/behemoth-schede.js) e il bestiario del nuovo manuale (PDF).
+   La usa il sito del Bestiario (repository bestiario).
    tcjBehScheda(nome) → { nome, aether, cat, taglia, pa, mov, movFuria, pv, stats, cariche, stati, attacchi, speciali, parti, uccisione, regole } */
 (function(g){
   "use strict";

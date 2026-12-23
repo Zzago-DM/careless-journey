@@ -29,7 +29,7 @@
   var P = location.pathname.toLowerCase(), QUI = "";
   if(/tcj-schede/.test(P)) QUI = "scheda";
   else if(/tcj-traduttore/.test(P)) QUI = "traduttore";
-  else if(/bestiario|raccolta_musicale/.test(P)) QUI = "bestiario";
+  else if(/bestiario/.test(P)) QUI = "bestiario";
   else if(/mappa_espansa/.test(P)) QUI = "mappa";
   else if(/zona_master/.test(P)) QUI = "";
   else if(/musica/.test(P)) QUI = "musica";
