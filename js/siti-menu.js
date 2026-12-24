@@ -222,6 +222,7 @@
         mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "misto" ? "Il Master ha aperto un combattimento misto: Behemoth e NPC insieme. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
       });
       leggi("musica.json").then(function(d){
+        if(d) window.dispatchEvent(new CustomEvent("tcj-musica", { detail: d }));   /* il sito della Musica usa questa lettura e smette di farne una sua (24/12/2026) */
         var o = d && d.ora; if(!o || !o.yt || !o.t) return;
         var id = "musica-" + o.yt + "-" + o.t; if(visto(id) || Date.now() - o.t > RECENTE) return;
         segna(id);

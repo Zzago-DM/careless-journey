@@ -52,7 +52,7 @@ Per aggiungere un file a un gruppo basta metterlo nell'elenco, nella posizione g
 
 ## Alleggerimento (16/12/2026)
 
-- **Animazione d'apertura una volta al giorno** su ogni dispositivo (chiave `tcj-intro-giorno`), non a ogni apertura. Resta il pulsante per spegnerla del tutto (menu ⚔ Slayer).
+- **Animazione d'apertura al massimo ogni 2 ore** su ogni dispositivo (chiave `tcj-intro-ora`: la scrive js/intro.js quando parte davvero), non a ogni apertura. Resta il pulsante per spegnerla del tutto (menu ⚔ Slayer).
 - **Computer molto deboli** (2 processori o 2 GB di memoria al massimo): se nessuno ha ancora scelto il dispositivo, parte la versione leggera. Chi ha già scelto resta com'è.
 - **Mappe ingrandite:** sul computer i loro file si scaricano in anticipo solo quando la Mappa del Mondo è sullo schermo (prima: dopo 6 secondi per tutti).
 - **three.js minificato** (`lib/three/three.module.min.js`, la stessa versione 160): le armi 3D della scheda scaricano circa la metà.
@@ -129,7 +129,7 @@ Prima di tutto il resto (anche dell'animazione d'apertura, che aspetta) compaion
 Prende il posto della scelta «telefono / computer». La scelta è in `tcj-qualita`; **di partenza, per tutti, è Bassa** (anche per chi aveva scelto «computer»). La prima volta compare un riquadro che lo spiega (js/novita.js, chiave `tcj-avviso-qualita`, una volta per dispositivo: vale per tutti i siti zzago-dm.github.io). Si cambia dal menu in alto a destra **⚔ Slayer → Qualità e suoni → Qualità del sito**; la pagina si ricarica nello stesso punto.
 - **Bassa** (`TCJ_LEGGERO`, `html[data-leggero]`, la vecchia versione «telefono»): animazioni e transizioni finiscono subito, SVG animati fermi, «riduci il movimento» sempre attivo; niente effetti laterali, particelle, scintille in cima e animazione d'apertura; Maelstrom «Bassa» e fermo. **Tema, colore del sito e aspetto dell'area restano** come li ha scelti il giocatore, solo fermi (lo sfondo non cambia). Nella scheda: arma 3D ferma (si gira col dito, si ridisegna solo allora), giro a 360° fermo.
 - **Media**: le animazioni del sito restano; niente effetti laterali, particelle, scintille in cima, animazione d'apertura; Maelstrom al massimo «Media». Arma 3D che gira da sola, senza particelle dell'elemento.
-- **Alta**: tutto, come la vecchia versione «computer» (animazione d'apertura una volta al giorno). Solo qui il menu mostra Animazione d'apertura, Effetti laterali e Particelle.
+- **Alta**: tutto, come la vecchia versione «computer» (animazione d'apertura al massimo ogni 2 ore). Solo qui il menu mostra Animazione d'apertura, Effetti laterali e Particelle.
 - **Animazioni singole** (menu → Qualità e suoni → «Animazioni singole»): Animazioni del sito, Animazione d'apertura, Effetti laterali, Particelle di sfondo, Scintille in cima, Arma e giro 3D nella scheda, più la qualità del Maelstrom. Di base seguono il livello (tabella `TCJ_ANIM_DEF` nel primo script di index.html; `window.tcjAnim(nome)` dice se è accesa); ognuna si può alzare anche in Bassa: se è sopra il livello compare un avviso che può appesantire il sito (`tcjAnimSet` in js/novita.js, chiavi `tcj-q-<nome>` = "1"/"0", Maelstrom `tcj-q-mael`). Cambiando livello, le scelte singole si azzerano.
 - I suoni non dipendono dalla qualità: si accendono e spengono dal menu in tutte e tre.
 - La Mappa 3D (mappa_espansa) ha la sua qualità e non cambia. Bestiario e Traduttore sono già senza animazioni (al bestiario è stata tolta la sfocatura della barra in alto).
@@ -370,3 +370,13 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Primordiali:** la F ha un segno suo (prima era uguale alla P). C e K, J e Y, V e W restano uguali tra loro.
 - **Parole lunghe:** vanno a capo solo quando non stanno in una riga. **Immagini:** l'altezza si misura isolata dallo stile della pagina; il nome del file non contiene la frase.
 - Tolti il vecchio trascrittore elfico (`js/tengwar.js` e il suo carattere) e la vecchia scrittura indiana.
+
+## Animazioni e caricamenti (24/12/2026)
+
+- **Apertura (js/intro.js): la disegna il processore**, non la scheda grafica (`willReadFrequently`), al massimo con 2 milioni di punti. Su un computer la scheda grafica si era bloccata mentre sommava la luce: schermo tutto bianco e anche il resto del browser illuminato. Aspetto uguale; su uno schermo 4K va da 15 a 55 fotogrammi al secondo. Il buio di fondo si stende a tinta unita a ogni fotogramma, così la luce non si può accumulare.
+- **Non si può restare chiusi fuori:** la copertura si toglie da sola se un programma non arriva (index.html, `tcjViaIntro`), se il disegno ha un intoppo o se la scheda grafica si riavvia.
+- **«Un pezzo del sito non è arrivato»** (primo script di index.html, vale anche per la scheda e la Zona Master): compare se un programma o un foglio di stile non si scarica, con il pulsante per ricaricare.
+- Particelle di sfondo, particelle delle isole e raggi del tema oro si disegnano senza sommare la luce: aspetto uguale. Sigillo del Master, Maelstrom e visioni hanno un limite ai punti da disegnare sugli schermi grandi; le visioni in Bassa ne usano la metà.
+- **Barra dei turni:** la luce su chi è di turno batte tre volte e poi resta ferma. All'infinito, durante uno scontro, occupava un terzo di processore su Bestiario, Traduttore, Musica e Mappa, anche in Bassa.
+- **js/risparmio.js:** i disegni animati (Mappa del Mondo) girano solo quando si vedono, non più quando sono vicini.
+- **js/siti-menu.js** passa la lettura di musica.json al sito della Musica con l'evento `tcj-musica`: un solo programma legge quel file.

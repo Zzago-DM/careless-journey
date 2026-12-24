@@ -87,7 +87,7 @@
       c.fillStyle = g; c.fillRect(0, 0, bw, H);
       var P = posto(bw, H, mob), cx = P.x + P.w * (S.mir ? 1 - SPIRALE[0] : SPIRALE[0]), cy = P.y + P.h * SPIRALE[1];
       /* fasci di luce che partono dalla spirale */
-      c.save(); c.translate(cx, cy); c.globalCompositeOperation = "lighter";
+      c.save(); c.translate(cx, cy);
       var nf = mob ? 3 : 8;
       for(var k = 0; k < nf; k++){
         var an = k / nf * 6.283 + t * .06, L = Math.max(H * .5, 360), w = .05 + .025 * Math.sin(t * .7 + k);

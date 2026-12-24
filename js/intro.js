@@ -1,11 +1,18 @@
-/* Animazione di apertura del sito (schermata introduttiva) */
+/* Animazione di apertura del sito (schermata introduttiva). Se qualcosa va storto si toglie da sola e lascia vedere il sito. */
 
-(function(){
+try{(function(){
   var intro=document.getElementById('intro'),cv=document.getElementById('introCanvas'),ttl=document.getElementById('introTitle'),hint=document.getElementById('introHint'),skip=document.getElementById('introSkip');
   if(!intro||!cv){return;}
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var ctx=cv.getContext('2d'),DPR=Math.min(window.devicePixelRatio||1,2),W=0,H=0,cx=0,cy=0;
-  function resize(){if(typeof LU!=='undefined'){LU.r=0;}W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cx=W/2;cy=H/2;}
+  /* La disegna il processore e non la scheda grafica (willReadFrequently): su un computer la scheda si è bloccata sommando
+     la luce, è diventato tutto bianco e si è illuminato anche il resto del browser (24/12/2026). */
+  var PROC={willReadFrequently:true};
+  function tela(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+  function pennello(c){return c.getContext('2d',PROC);}
+  var ctx=cv.getContext('2d',{willReadFrequently:true,alpha:false}),DPR=1,W=0,H=0,cx=0,cy=0;
+  function resize(){if(typeof LU!=='undefined'){LU.r=0;}W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;
+    /* al massimo circa 2 milioni di punti, come uno schermo 1920×1080: su uno schermo 4K erano più di 8, a ogni fotogramma */
+    DPR=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2.1e6/Math.max(1,W*H)));cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);cx=W/2;cy=H/2;}
   resize();window.addEventListener('resize',resize);
   document.body.style.overflow='hidden';
   var ROT=0.32;
@@ -71,7 +78,7 @@
   /* Globo disegnato punto per punto in una tela piccola: la geometria si calcola una volta, a ogni fotogramma cambia solo la rotazione */
   var GK=null,GF=0,GC=null,GX=null,GI=null,GD=0,GG=0,PN=0,P_i,P_y,P_u,P_l,P_s,P_r;
   function buildGlobe(){
-    GG=GLOBE;GD=Math.min(380,Math.round(GLOBE*2*Math.min(DPR,1.5)));GC=document.createElement('canvas');GC.width=GC.height=GD;GX=GC.getContext('2d');GI=GX.createImageData(GD,GD);
+    GG=GLOBE;GD=Math.min(380,Math.round(GLOBE*2*Math.min(DPR,1.5)));GC=tela(GD,GD);GX=pennello(GC);GI=GX.createImageData(GD,GD);
     var n=GD*GD;P_i=new Int32Array(n);P_y=new Int16Array(n);P_u=new Float32Array(n);P_l=new Float32Array(n);P_s=new Float32Array(n);P_r=new Float32Array(n);PN=0;
     var Lx=-0.55,Ly=-0.42,Lz=0.72,Ll=Math.sqrt(Lx*Lx+Ly*Ly+Lz*Lz);Lx/=Ll;Ly/=Ll;Lz/=Ll;var Hx=Lx,Hy=Ly,Hz=Lz+1,Hl=Math.sqrt(Hx*Hx+Hy*Hy+Hz*Hz);Hx/=Hl;Hy/=Hl;Hz/=Hl;
     for(var py=0;py<GD;py++){for(var px=0;px<GD;px++){var nx=(px+0.5)/GD*2-1,ny=(py+0.5)/GD*2-1,rr=nx*nx+ny*ny;if(rr>1){continue;}var nz=Math.sqrt(1-rr);
@@ -114,7 +121,7 @@
   function buildMap(){
     var ids=['ardente','radiante','folgorante','terrestre','oscuro','glaciale','ramsgate'],list=[],c={x:1050,y:740};
     try{var mb=document.getElementById('maelstrom').getBBox();c={x:mb.x+mb.width/2,y:mb.y+mb.height/2};}catch(e){}
-    var tc=document.createElement('canvas').getContext('2d');
+    var tc=pennello(tela(8,8));
     ids.forEach(function(k){
       var p=document.querySelector('#isl-'+k+' path');if(!p||typeof Path2D==='undefined'){return;}
       var bb;try{bb=p.getBBox();}catch(e){return;}if(!bb||!bb.width){return;}
@@ -131,7 +138,7 @@
     var sc=Math.min(W*0.4/MAP.R,H*0.4/(MAP.R*TILT));   /* un po' più piccola: attorno girano le due lune */if(sc!==MAP.sc){MAP.sc=sc;MAP.list.forEach(function(m){m.img=null;});}}
   function islandImage(m){
     var sc=MAP.sc*SHR,pad=26,w=Math.ceil(m.bb.width*sc+pad*2),h=Math.ceil(m.bb.height*sc+pad*2),q=Math.min(DPR,1.5);
-    var c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);var x=c.getContext('2d');
+    var c=tela(Math.ceil(w*q),Math.ceil(h*q)),x=pennello(c);
     x.setTransform(sc*q,0,0,sc*q,(pad-m.bb.x*sc)*q,(pad-m.bb.y*sc)*q);
     var rgb=m.rgb.join(',');
     x.fillStyle='rgba('+rgb+',0.16)';x.fill(m.path,'evenodd');
@@ -193,15 +200,19 @@
   /* --- Effetti aggiunti: nebulose, stelle cadenti, onda d'urto, scintille, risucchio nel vortice, archi di energia --- */
   var NEB=[[126,200,227],[136,96,208],[224,90,32],[143,191,106]].map(function(c){return {c:c,x:0.15+Math.random()*0.7,y:0.15+Math.random()*0.7,r:0.32+Math.random()*0.22,ph:Math.random()*6.28};});
   var NEBC=null,NEBW=0,NEBH=0;
-  function buildNebula(){  /* sfondo scuro con nebulose, disegnato una volta in piccolo e poi ingrandito */
-    NEBW=W;NEBH=H;NEBC=document.createElement('canvas');var q=0.25,w=Math.max(2,(W*q)|0),h=Math.max(2,(H*q)|0);NEBC.width=w;NEBC.height=h;var c=NEBC.getContext('2d');
-    c.fillStyle='rgb(8,10,15)';c.fillRect(0,0,w,h);c.globalCompositeOperation='lighter';
+  function buildNebula(){  /* le nebulose, senza il buio: disegnate una volta, già grandi come lo schermo (un po' di più, perché si muovono piano) */
+    NEBW=W;NEBH=H;var w=Math.max(2,Math.ceil(W*1.08*DPR)),h=Math.max(2,Math.ceil(H*1.08*DPR));NEBC=tela(w,h);var c=pennello(NEBC);
+    c.globalCompositeOperation='lighter';
     for(var i=0;i<NEB.length;i++){var n=NEB[i],x=n.x*w,y=n.y*h,r=n.r*Math.max(w,h);var g=c.createRadialGradient(x,y,0,x,y,r);
       g.addColorStop(0,'rgba('+n.c+',0.07)');g.addColorStop(1,'rgba('+n.c+',0)');c.fillStyle=g;c.fillRect(0,0,w,h);}
   }
   function fadeBg(t,a){
     if(!NEBC||NEBW!==W||NEBH!==H){buildNebula();}
-    ctx.globalAlpha=a;ctx.drawImage(NEBC,Math.sin(t*0.05)*W*0.03-W*0.04,Math.cos(t*0.04)*H*0.03-H*0.04,W*1.08,H*1.08);ctx.globalAlpha=1;
+    /* prima il buio, a tinta unita, poi le nebulose: così la luce non si può accumulare nemmeno se una figura va persa */
+    ctx.globalAlpha=a;ctx.fillStyle='rgb(8,10,15)';ctx.fillRect(0,0,W,H);
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(NEBC,Math.round((Math.sin(t*0.05)*0.03-0.04)*W*DPR),Math.round((Math.cos(t*0.04)*0.03-0.04)*H*DPR));
+    ctx.globalCompositeOperation='source-over';ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;
   }
   var SHOOT=null,nextShoot=1.5+Math.random()*2.5;
   function drawShootingStar(t,dt){
@@ -387,7 +398,7 @@
   var LU={a0:2.2,w:0.05,d:0,r:0,txt:null,fr:[],mf:null,fl:0};
   function luMisure(){LU.r=Math.max(16,GLOBE*0.26);LU.d=Math.min(GLOBE*2.35,Math.min(W,H)*0.46);}
   function luTex(){ /* la superficie con i crateri, disegnata una volta */
-    var n=128,c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d');
+    var n=128,c=tela(n,n),x=pennello(c);
     var g=x.createRadialGradient(n*0.36,n*0.34,n*0.05,n/2,n/2,n/2);g.addColorStop(0,'#e9e6df');g.addColorStop(0.6,'#a9a7a2');g.addColorStop(1,'#4d4c4c');
     x.fillStyle=g;x.beginPath();x.arc(n/2,n/2,n/2,0,6.2832);x.fill();
     x.save();x.beginPath();x.arc(n/2,n/2,n/2,0,6.2832);x.clip();
@@ -401,10 +412,10 @@
   var LU_SPR={};
   function luSprite(tinta,scuro){
     var k=(tinta||'')+'|'+(scuro||0);if(LU_SPR[k]){return LU_SPR[k];}if(!LU.txt){luTex();}
-    var n=128,m=Math.round(n*1.4),c=document.createElement('canvas');c.width=c.height=m;var x=c.getContext('2d'),o=(m-n)/2;
+    var n=128,m=Math.round(n*1.4),c=tela(m,m),x=pennello(c),o=(m-n)/2;
     var al=x.createRadialGradient(m/2,m/2,n*0.47,m/2,m/2,m/2);al.addColorStop(0,'rgba(200,210,235,0.22)');al.addColorStop(1,'rgba(200,210,235,0)');
     x.fillStyle=al;x.fillRect(0,0,m,m);
-    var t=document.createElement('canvas');t.width=t.height=n;var y=t.getContext('2d');y.drawImage(LU.txt,0,0);
+    var t=tela(n,n),y=pennello(t);y.drawImage(LU.txt,0,0);
     if(tinta){y.globalCompositeOperation='color';y.fillStyle=tinta;y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();}
     if(scuro){y.globalCompositeOperation='multiply';y.fillStyle='rgba(70,40,110,'+scuro+')';y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();}
     y.globalCompositeOperation='destination-in';y.beginPath();y.arc(n/2,n/2,n/2,0,6.2832);y.fill();
@@ -550,18 +561,20 @@
     if(triggered){drawArcs(t,te);vortexFront(te,dt,t);drawSparks(dt);drawBlast(te);}
     if(triggered&&te>=tTitle&&ttl&&!ttl.classList.contains('show')){ttl.classList.add('show');}
     if(triggered&&!hintBack&&te>=tTitle+0.8){hintBack=true;if(hint){hint.style.animation='';hint.style.opacity='';}}
-    raf=requestAnimationFrame(frame);
+    raf=requestAnimationFrame(giro);
   }
+  function giro(ts){try{frame(ts);}catch(e){exitIntro();}}   /* un intoppo nel disegno non deve lasciare la copertura davanti al sito */
   function finish(){if(done){return;}done=true;cancelAnimationFrame(raf);document.body.style.overflow='';if(intro&&intro.parentNode){intro.parentNode.removeChild(intro);}window.removeEventListener('resize',resize);}
   function exitIntro(){if(done){return;}if(intro){intro.classList.add('hide');}setTimeout(finish,1150);}
   function trigger(){if(triggered||done){return;}triggered=true;burst();try{assignTargets();}catch(e){MAP=null;}if(hint){hint.style.animation='none';hint.style.opacity='0';}if(window.__sfxBoom){try{window.__sfxBoom(0.6);}catch(e){}}setTimeout(function(){if(!done&&window.__sfxVortex){try{window.__sfxVortex();}catch(e){}}},T.exp*1000);}
   intro.addEventListener('click',function(){if(done||!pronto){return;}if(!triggered&&!cracking){startCrack();}else if(cracking){endCrack();}else{exitIntro();}});
   if(skip){skip.addEventListener('click',function(e){e.stopPropagation();exitIntro();});}
+  cv.addEventListener('contextlost',exitIntro);   /* se la scheda grafica si riavvia si entra subito nel sito */
   if(reduce){if(ttl){ttl.classList.add('show');}intro.classList.add('hide');setTimeout(finish,900);}
   else{
     /* il mondo parte solo quando il resto del sito ha finito di caricarsi (al massimo 4 secondi di attesa):
        così non deve dividersi il computer con il caricamento e compare in dissolvenza già fluido */
     cv.style.opacity='0';cv.style.transition='opacity .9s ease';
-    var via=function(){var go=false,parti=function(){if(go||done){return;}go=true;setTimeout(function(){if(done){return;}pronto=true;raf=requestAnimationFrame(frame);requestAnimationFrame(function(){cv.style.opacity='1';});},250);};
+    var via=function(){var go=false,parti=function(){if(go||done){return;}go=true;setTimeout(function(){if(done){return;}pronto=true;try{localStorage.setItem('tcj-intro-ora',String(Date.now()));}catch(e){}raf=requestAnimationFrame(giro);requestAnimationFrame(function(){cv.style.opacity='1';});},250);};
       if(document.readyState==='complete'){parti();}else{window.addEventListener('load',parti);}setTimeout(parti,4000);};if(window.tcjPrimaIntro)tcjPrimaIntro(via);else via();}   /* parte dopo le schermate delle novità (js/novita.js) */
-})();
+})();}catch(e){(function(i){if(i){i.remove();}document.body.style.overflow='';})(document.getElementById('intro'));}

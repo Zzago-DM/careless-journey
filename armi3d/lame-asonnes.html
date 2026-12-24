@@ -31,6 +31,9 @@
   <button data-v="testa">Testa</button>
   <button data-v="pomolo">Pomolo e catena</button>
 </nav>
+<script>/* senza 3D (scheda video vecchia o accelerazione spenta) o se un file non arriva: lo dico, invece di lasciare il riquadro nero */
+addEventListener("error",function(){if(document.getElementById("no3d"))return;var d=document.createElement("p");d.id="no3d";d.style.cssText="position:fixed;inset:0;margin:auto;height:max-content;padding:0 1.4rem;text-align:center;font-size:1rem;line-height:1.5";d.innerHTML="Qui l’arma in 3D non parte.<br>Il browser non riesce a usare la scheda video, oppure la linea è saltata: chiudi e riprova.";document.body.appendChild(d);
+ [].forEach.call(document.querySelectorAll("nav,#aiuto"),function(x){x.style.display="none";});},true);</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

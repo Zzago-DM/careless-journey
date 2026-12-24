@@ -740,8 +740,7 @@ strong{color:var(--gold2)}
 /* Titolo dell'intro: riflesso dorato che scorre sulle lettere */
 #introTitle .it{background:linear-gradient(105deg,var(--gold2) 0%,var(--gold2) 40%,#fff8e2 50%,var(--gold2) 60%,var(--gold2) 100%);background-size:260% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(232,200,112,.5)) drop-shadow(0 0 40px rgba(var(--gold-rgb),.28))}
 #introTitle .it span{-webkit-text-fill-color:var(--text)}
-#introTitle.show .it{animation:introSheen 6s ease-in-out .9s infinite}
-@keyframes introSheen{0%{background-position:120% 0}35%,100%{background-position:-20% 0}}
+/* il riflesso che scorreva sul titolo faceva ridisegnare a ogni istante i due aloni sfocati: dimezzava i fotogrammi (24/12/2026) */
 #introTitle.show .ie .gsun-i{animation:introSun 1.6s ease-out both}
 @keyframes introSun{0%{transform:rotate(-90deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 #introTitle .is{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--text2);margin-top:1.2rem}

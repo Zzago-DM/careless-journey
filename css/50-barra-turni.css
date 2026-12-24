@@ -51,7 +51,9 @@
 .gp .gi-in{font-family:"Cinzel",Georgia,serif;font-size:calc(var(--gp-f) * .46);color:var(--c,var(--gp-oro));line-height:1;white-space:nowrap}
 .gp .gi-in.npc{color:#9dbcf0}
 .gp li.al .gi-in.npc{color:#8fd99a}
-.gp li.cur .gi-f{border-color:#ffd56a;animation:gpLuce 2.2s ease-in-out infinite}
+/* tre battiti a ogni turno, poi la luce resta ferma: all'infinito, durante uno scontro, teneva occupato un terzo di processore
+   sul Bestiario, sul Traduttore, sulla Musica e sulla Mappa, anche in qualità Bassa (24/12/2026) */
+.gp li.cur .gi-f{border-color:#ffd56a;animation:gpLuce 2.2s ease-in-out 3}
 @keyframes gpLuce{0%,100%{box-shadow:0 0 6px rgba(255,213,106,.5)}50%{box-shadow:0 0 18px rgba(255,213,106,.9)}}
 .gp-n{max-width:calc(var(--gp-f) + 22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86em;color:var(--gp-testo2)}
 .gp li.cur .gp-n{color:#ffd56a}
@@ -65,7 +67,7 @@
 /* Fine turno di … */
 .gp-fine{display:block;width:100%;padding:.5rem .7rem;border-radius:10px;border:1px solid rgba(232,200,112,.35);background:rgba(255,255,255,.05);font-size:1em;letter-spacing:.03em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-fine b{color:#fff}
-.gp-fine.mio{background:rgba(70,160,85,.35);border-color:#6fc27a;color:#fff;animation:gpVerde 2.4s ease-in-out infinite}
+.gp-fine.mio{background:rgba(70,160,85,.35);border-color:#6fc27a;color:#fff;animation:gpVerde 2.4s ease-in-out 3}
 .gp-fine.master{background:rgba(232,200,112,.16);border-color:var(--gp-oro)}
 .gp-fine.blocco{opacity:.6;cursor:not-allowed}
 .gp-fine.vuoto{opacity:.55;cursor:default}

@@ -57,20 +57,23 @@
   }
 
   /* ---- sezioni vicine o lontane dallo schermo ---- */
-  var vicine = new WeakMap();
+  var vicine = new WeakMap(), inVista = new WeakMap();
   function applica(sez){
-    var ferma = !vicine.get(sez) || h.classList.contains("tcj-coperto");
+    var coperta = h.classList.contains("tcj-coperto"), ferma = !vicine.get(sez) || coperta;
     sez.classList.toggle("tcj-fuori", !vicine.get(sez));
-    svgFerma(sez, ferma);
+    svgFerma(sez, !inVista.get(sez) || coperta);   /* i disegni animati solo quando si vedono davvero: la Mappa del Mondo, appena sotto lo schermo, da ferma teneva occupato un quarto di processore (24/12/2026) */
     if(ferma && sez.getAnimations) liberaFinite(sez);
   }
   var io = new IntersectionObserver(function(voci){
     voci.forEach(function(v){ vicine.set(v.target, v.isIntersecting); applica(v.target); });
   }, { rootMargin: "300px 0px" });   /* ripartono un attimo prima di entrare nello schermo */
+  var ioVista = new IntersectionObserver(function(voci){
+    voci.forEach(function(v){ inVista.set(v.target, v.isIntersecting); applica(v.target); });
+  });
   var osservate = [];
   function cerca(){
     document.querySelectorAll("body>section").forEach(function(s){
-      if(osservate.indexOf(s) < 0){ osservate.push(s); vicine.set(s, true); io.observe(s); }
+      if(osservate.indexOf(s) < 0){ osservate.push(s); vicine.set(s, true); inVista.set(s, true); io.observe(s); ioVista.observe(s); }
     });
   }
   cerca();

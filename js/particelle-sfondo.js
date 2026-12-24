@@ -58,7 +58,6 @@
     }
     if (paused) return;
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
     for (var i = 0; i < P.length; i++){
       var p = P[i];
       p.y += p.vy * dt; p.sw += p.ss * dt; p.tw += dt * 1.6;
@@ -72,7 +71,6 @@
       ctx.fillStyle = "rgba(" + rgb + "," + a.toFixed(3) + ")";
       ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.283); ctx.fill();
     }
-    ctx.globalCompositeOperation = "source-over";
   }
   function start(){
     if (raf || ridotto() || !on()) return;

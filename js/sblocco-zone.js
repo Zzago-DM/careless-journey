@@ -17,7 +17,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const cl01=x=>x<0?0:x>1?1:x;
 const easeOut=x=>1-Math.pow(1-cl01(x),3);
 const easeIO=x=>{x=cl01(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
-function dprOf(){return Math.min(window.devicePixelRatio||1,1.25);}
+/* nitidezza: su uno schermo grande bastano meno punti, è quasi tutta luce e sfumature. In Bassa la metà: su un computer senza scheda grafica
+   le fiamme passano da 17 a 31 fotogrammi al secondo (24/12/2026). Stessa regola in js/visione.js */
+function dprOf(){let q="bassa";try{q=localStorage.getItem("tcj-qualita")||q;}catch(e){}return Math.min(window.devicePixelRatio||1,1.25,Math.sqrt((q==="bassa"?9e5:2.1e6)/Math.max(1,innerWidth*innerHeight)));}
 function layer(W,H){const d=dprOf(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*d));c.height=Math.max(1,Math.round(H*d));const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {c:c,x:x};}
 function resample(pts,step){const out=[];let carry=0;
  for(let i=0;i<pts.length-1;i++){const x1=pts[i][0],y1=pts[i][1],x2=pts[i+1][0],y2=pts[i+1][1],L=Math.hypot(x2-x1,y2-y1);if(L<1e-6)continue;

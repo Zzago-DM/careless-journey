@@ -80,7 +80,8 @@ window.tcjVisione = function(o){
     bg.style.background = "radial-gradient(ellipse at center," + A.bg + " 0%,rgba(0,0,0,.97) 100%)";
     /* l'effetto dai bordi, come nella vecchia animazione di sblocco */
     var G = { k: el, cv: cv, t0: performance.now() };
-    function misura(){ var W = Math.max(1, innerWidth), H = Math.max(1, innerHeight), d = Math.min(devicePixelRatio || 1, 1.25);
+    function misura(){ var W = Math.max(1, innerWidth), H = Math.max(1, innerHeight), q = "bassa"; try { q = localStorage.getItem("tcj-qualita") || q; } catch(e){}
+      var d = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt((q === "bassa" ? 9e5 : 2.1e6) / (W * H)));   /* come dprOf in js/sblocco-zone.js */
       cv.width = Math.round(W * d); cv.height = Math.round(H * d); G.ctx = cv.getContext("2d"); G.ctx.setTransform(d, 0, 0, d, 0, 0); G.W = W; G.H = H;
       try { G.geo = window.pgGeo ? pgGeo(el, W, H) : null; } catch(e){ G.geo = null; } }
     misura(); addEventListener("resize", misura);

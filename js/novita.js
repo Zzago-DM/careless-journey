@@ -76,7 +76,7 @@
       return '<div class="sl-row"><div><span>' + ANIM[k] + '</span><small>' + nota + (on !== defA(k) ? ' · <i>scelta a mano</i>' : '') + '</small></div><button type="button" class="sl-sw" role="switch" aria-checked="' + on + '" aria-label="' + ANIM[k] + '" onclick="tcjAnimSet(\'' + k + '\')"></button></div>'; };
     var h = '<div class="sl-sub">Animazioni singole</div>';
     h += sw("anim", "Comparse, bagliori, mappe e disegni che si muovono");
-    if(!window.TCJ_PAGINA_SCHEDA) h += sw("intro", "Il mondo che esplode all'apertura (una volta al giorno)");
+    if(!window.TCJ_PAGINA_SCHEDA) h += sw("intro", "Il mondo che esplode all'apertura (al massimo ogni 2 ore)");
     h += sw("fx", "Particelle animate ai lati della pagina, col colore dello Slayer");
     if(typeof bgfxOn === "function") h += sw("bgfx", "Scintille che scendono lungo la pagina");
     if(document.querySelector(".hero-motes")) h += sw("motes", "Le scintille che salgono nell'intestazione");

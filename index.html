@@ -18,9 +18,10 @@ window.tcjAnim=function(k){try{var v=localStorage.getItem("tcj-q-"+k);if(v==="1"
  return !!(DEF[window.TCJ_QUALITA||"bassa"]||DEF.bassa)[k];};
 var lg=!tcjAnim("anim");if(!tcjAnim("motes"))h.classList.add("q-no-motes");
 window.TCJ_TEL=tel;window.TCJ_LEGGERO=lg;window.TCJ_NO_INTRO=L.getItem("tcj-intro")==="0";
-/* animazione d'apertura: solo se accesa (di base in Alta), e una volta al giorno su ogni dispositivo */
+/* animazione d'apertura: solo se accesa (di base in Alta), e di nuovo solo dopo 2 ore dall'ultima volta che è partita davvero su questo dispositivo
+   (l'ora la scrive js/intro.js quando parte: così non la consumano il sito della scheda o un cambio di qualità) */
 if(!tcjAnim("intro"))window.TCJ_NO_INTRO=true;
-try{var oggi=new Date().toDateString();if(!window.TCJ_NO_INTRO){if(L.getItem("tcj-intro-giorno")===oggi)window.TCJ_NO_INTRO=true;else L.setItem("tcj-intro-giorno",oggi);}}catch(e){}
+try{var da=Date.now()-(+L.getItem("tcj-intro-ora")||0);if(da>=0&&da<72e5)window.TCJ_NO_INTRO=true;L.removeItem("tcj-intro-giorno");}catch(e){}
 if(lg){h.setAttribute("data-leggero","");
  /* tutte le animazioni del sito rispettano già «riduci il movimento»: nella versione leggera lo chiedo io */
  var mm=window.matchMedia;if(mm)window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q)){var f=function(){};return{matches:true,media:q,onchange:null,addListener:f,removeListener:f,addEventListener:f,removeEventListener:f,dispatchEvent:function(){return false}};}return mm.call(window,q);};
@@ -30,6 +31,14 @@ if(lg){h.setAttribute("data-leggero","");
  h.setAttribute("data-zm","oro"); /* la Zona Master è sempre in oro: subito, così non passa prima dal cremisi */
  var t=L.getItem("tcj-tema");if(["dauntless","pergamena","mh","osteria","reami","arena","truasilia"].indexOf(t)>=0)h.setAttribute("data-tema",t);
 })()}catch(e){}
+</script>
+<script>/* se un file non arriva (linea che salta) manca un pezzo di sito: lo dico e propongo di ricaricare, invece di lasciare cose che non rispondono (24/12/2026) */
+addEventListener("error",function(e){var t=e.target,n=t&&t.tagName;if(window.tcjManca||!(n==="SCRIPT"||(n==="LINK"&&t.rel==="stylesheet")))return;window.tcjManca=t.src||t.href;
+ function dillo(){var d=document.createElement("div");d.id="tcj-manca";d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;left:50%;top:4.4rem;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:.7rem;max-width:calc(100vw - 1.6rem);box-sizing:border-box;padding:.6rem .7rem .6rem 1rem;background:#14100c;border:1px solid #c8a84b;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.6);color:#e8dfc8;font:15px/1.35 Georgia,serif";
+  d.innerHTML='<span>Un pezzo del sito non è arrivato.</span><button type="button" style="font:inherit;white-space:nowrap;cursor:pointer;padding:.4rem .8rem;border-radius:8px;border:1px solid #c8a84b;background:#2a2013;color:#f0d890">↻ Ricarica</button><button type="button" aria-label="Chiudi" style="font:inherit;cursor:pointer;padding:.4rem .5rem;border:0;background:none;color:#b8ab8e">✕</button>';
+  var b=d.querySelectorAll("button");b[0].onclick=function(){location.reload();};b[1].onclick=function(){d.remove();};document.body.appendChild(d);}
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",dillo);else dillo();},true);
 </script>
 <script>/* sfondo del sito (colore dell'elemento): è del dispositivo e non cambia con la scheda dello Slayer (vedi sfPref in js/area-giocatori.js) */
 try{(function(){var L=localStorage,h=document.documentElement,o=JSON.parse(L.getItem("tcj-sfondo")||"null");
@@ -49,7 +58,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="d5583abe";
+var TCJ_VERSIONE="ee6b03a3";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -101,7 +110,7 @@ var TCJ_VERSIONE="d5583abe";
   window.addEventListener("load",function(){setTimeout(function(){controlla(false);},800);setTimeout(function(){controlla(true);},4000);});
 })();</script>
 <link rel="stylesheet" href="media/font/web/fonts.css?v=ea928bfb">
-<link rel="stylesheet" href="css/01-base.css?v=53ecd86a">
+<link rel="stylesheet" href="css/01-base.css?v=1c83ae93">
 
 <link rel="stylesheet" href="css/02-mappe-continenti.css?v=2f981e86" id="cj-styles">
 <link rel="stylesheet" href="css/03-hero-animazioni.css?v=d15ece67" id="hero-anim-css">
@@ -134,9 +143,12 @@ var TCJ_VERSIONE="d5583abe";
   <div id="introHint">Clicca per entrare</div>
   <button id="introSkip" type="button">Salta ›</button>
 </div>
-<script src="js/novita.js?v=c3c48d9c"></script>
-<script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno */
-if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/intro.js?v=6f82d441"><\/script>');</script>
+<script src="js/novita.js?v=5f65395c"></script>
+<script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno. Se un programma non arriva (linea che salta) la copertura si toglie da sola:
+   prima, senza js/novita.js, restava per sempre lo schermo scuro (24/12/2026) */
+window.tcjViaIntro=function(){var i=document.getElementById("intro");if(i)i.remove();};
+if(window.TCJ_LEGGERO||window.TCJ_NO_INTRO||!window.tcjPrimaIntro)tcjViaIntro();
+else document.write('<script src="js/intro.js?v=63bb7bbe" onerror="tcjViaIntro()"><\/script>');</script>
 
 <div class="stars"></div>
 <div class="pwo" id="pwo">
@@ -171,7 +183,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <div class="sk-ov" id="sk-ov" onclick="if(event.target===this)skClose()"><div class="sk-panel"><input class="sk-inp" id="sk-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca un Behemoth, un'arma, una cella…" oninput="skRender(this.value)"><div class="sk-list" id="sk-list"></div><div class="sk-hint">↑↓ per scorrere · Invio per aprire · Esc per chiudere</div></div></div>
 
 <script src="sezioni/hero.js?v=607c8e93"></script>
-<script src="js/siti-menu.js?v=9ccd1705"></script>
+<script src="js/siti-menu.js?v=b9886509"></script>
 
 <link rel="stylesheet" href="css/07-mappa.css?v=4eac100a">
 <script src="sezioni/mappa.js?v=62385426"></script>
@@ -195,7 +207,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="sezioni/nave.js?v=64253089"></script>
 
 <link rel="stylesheet" href="css/22-gruppo.css?v=389dd20c">
-<link rel="stylesheet" href="css/50-barra-turni.css?v=ee5de1e6">
+<link rel="stylesheet" href="css/50-barra-turni.css?v=d8f1e684">
 <script src="sezioni/gruppo.js?v=cb7b77cd"></script>
 <script src="sezioni/scheda.js?v=9eaa43a4"></script>
 <script src="js/cornici-ritratto.js?v=37236d29"></script>
@@ -215,7 +227,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <link rel="stylesheet" href="css/11-plancia-drop.css?v=3a4bc617">
 <link rel="stylesheet" href="css/11-plancia-combattimento.css?v=0859ec1e">
 
-<script src="js/contenuti-e-master.js?v=95c5458f"></script>
+<script src="js/contenuti-e-master.js?v=6e565c06"></script>
 <script src="js/npc-armi.js?v=6c7a1133"></script>
 <script src="js/plancia-combattimento.js?v=334c0040"></script>
 <script src="js/suoni.js?v=e2e5ea47"></script>
@@ -231,14 +243,14 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
   "sezioni/mappe/oscuro.js?v=389474e5",
   "sezioni/mappe/ramsgate.js?v=cb27da62",
   "sezioni/mappe/vecchia.js?v=40ae5ceb",
-  "sezioni/mappe/maelstrom.js?v=62866f73",
+  "sezioni/mappe/maelstrom.js?v=69d20b11",
   "js/mappe-apertura.js?v=7f5fcf3d",
   "js/maelstrom-apertura.js?v=15007a4e",
   "js/mappe-politiche.js?v=214db250",
   "js/mappe-rilievo.js?v=27b0ae94",
   "js/ramsgate.js?v=e9c15abf",
   "js/isola-vecchia.js?v=0d0c08be",
-  "js/mappe-effetti.js?v=0b8e95c5"
+  "js/mappe-effetti.js?v=1c1edb74"
 ])</script>
 
 <link rel="stylesheet" href="css/12-schermo-intero.css?v=3573e6a3" id="bfs-css">
@@ -326,7 +338,7 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script>tcjSoloMaster('<script src="js/master-visioni.js?v=3a694df2"><\/script>')</script>
 <link rel="stylesheet" href="css/29-tema-oro-auto.css?v=3df03ca5">
 <link rel="stylesheet" href="css/30-tema-oro.css?v=8d014694">
-<script src="js/tema-oro.js?v=0776c1dc"></script>
+<script src="js/tema-oro.js?v=60153abc"></script>
 <link rel="stylesheet" href="css/21-incontri.css?v=ed5e9eda">
 <link rel="stylesheet" href="css/23-reliquie.css?v=d1c98a28">
 <script src="js/reliquie.js?v=29927894"></script>
@@ -334,8 +346,8 @@ if(!window.TCJ_LEGGERO&&!window.TCJ_NO_INTRO)document.write('<script src="js/int
 <script src="js/nave-reliquie.js?v=808b76f7"></script>
 <script src="js/incontri.js?v=fea1ffd4"></script>
 <script>tcjSoloMaster('<script src="js/master-incontri.js?v=f81a6295"><\/script>')</script>
-<script src="js/particelle-sfondo.js?v=d037e4dc"></script>
-<script src="js/risparmio.js?v=7a45fb6b"></script>
+<script src="js/particelle-sfondo.js?v=7a3fa6fb"></script>
+<script src="js/risparmio.js?v=7aa935b0"></script>
 <script>/* Stili dei temi del sito: si scarica solo quello del tema scelto (gli altri non pesano sulla pagina).
    Qui viene caricato subito, nello stesso punto di sempre; se si cambia tema, js/tema-sito.js aggiunge quello nuovo. */
 var TCJ_TEMI_CSS={dauntless:["css/31-tema-dauntless.css?v=bd11f0c3","css/37-caratteri-dauntless.css?v=02de11f6"],pergamena:["css/32-tema-pergamena.css?v=9a69fe7a","css/37-caratteri-pergamena.css?v=8faeed1f"],mh:["css/34-tema-monster-hunter.css?v=68da89f8","css/37-caratteri-mh.css?v=ceb26229"],osteria:["css/35-tema-osteria.css?v=bfc0eb0a","css/37-caratteri-osteria.css?v=373e50d4"],reami:["css/36-tema-reami.css?v=ccf24f73","css/37-caratteri-reami.css?v=6d135feb"],arena:["css/41-tema-arena.css?v=d71be5c3","css/37-caratteri-arena.css?v=e2f66c0d"],truasilia:["css/42-tema-truasilia.css?v=55280a73","css/37-caratteri-truasilia.css?v=daeff4a2"]};

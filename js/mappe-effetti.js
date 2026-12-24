@@ -35,7 +35,7 @@
     function fotogramma(ora){
       raf = requestAnimationFrame(fotogramma);
       var dt = Math.min(0.05, (ora-last)/1000 || 0); last = ora;
-      ctx.clearRect(0,0,W,H); ctx.globalCompositeOperation = "lighter";
+      ctx.clearRect(0,0,W,H);
       for(var i=0;i<P.length;i++){
         var p = P[i], al = p.a; p.f += p.fs*dt;
         if(T.moto==="sale"){ p.y -= p.v*dt; p.x += Math.sin(p.f)*10*dt; al *= Math.min(1, p.y/(H*0.25)); if(p.y < -6) P[i] = p = nuova(false); }
@@ -58,7 +58,6 @@
         if(T.alone){ ctx.fillStyle = "rgba("+p.c+","+(al*0.18).toFixed(3)+")"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*4, 0, 6.283); ctx.fill(); }
         ctx.fillStyle = "rgba("+p.c+","+al.toFixed(3)+")"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
-      ctx.globalCompositeOperation = "source-over";
     }
     return {
       avvia: function(){ if(raf || reduce) return; misura(); last = performance.now(); raf = requestAnimationFrame(fotogramma); },
