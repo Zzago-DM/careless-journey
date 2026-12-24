@@ -195,9 +195,20 @@ tcjSezione(`<div class="cj-overlay" id="cj-oscuro" aria-hidden="true"><div class
   <ellipse cx="312" cy="80" rx="122" ry="27" fill="url(#oscuro-thraxZone)"/>
   <ellipse cx="312" cy="80" rx="116" ry="24" fill="none" stroke="#a070e8" stroke-width="1" stroke-dasharray="4 7" opacity="0.3"/>
 </g>
-<text x="312" y="61" text-anchor="middle" fill="#cbabf2" font-family="Cinzel,serif" font-size="12.5" font-weight="600" opacity="0.82" letter-spacing="1.5">Terre del Nord</text>
-<text x="312" y="75" text-anchor="middle" fill="#b3a0d4" font-family="Georgia,serif" font-size="9.5" font-style="italic" opacity="0.72">qui si cela il portale del Thrax</text>
-<text x="335" y="106" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Val’Riden</text><text x="227" y="125" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Zeraora</text><text x="395" y="135" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Grimstone</text><text x="308" y="183" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Monkuiced</text>
+<text x="335" y="106" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Val’Riden</text><text x="335" y="117" text-anchor="middle" fill="#b3a0d4" font-family="Georgia,serif" font-size="9" font-style="italic" opacity="0.7">Terre del Nord</text><text x="227" y="125" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Zeraora</text><text x="395" y="135" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Grimstone</text><text x="308" y="183" text-anchor="middle" fill="#a99cc4" font-family="Cinzel,serif" font-size="11" opacity="0.6" letter-spacing="1.2">Monkuiced</text>
+<g class="marker" data-k="thrax">
+  <circle class="hit" cx="312" cy="73" r="24"/>
+  <path d="M312,62 L312,36" stroke="#c78bff" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.8"/>
+  <text x="312" y="29" text-anchor="middle" fill="#dcb4ff" font-family="Cinzel,serif" font-size="14" font-weight="700" letter-spacing="0.6" style="paint-order:stroke;stroke:#08060f;stroke-width:3px">Portale del Thrax</text>
+  <g class="pin">
+    <circle cx="312" cy="73" r="11" fill="#12081f" stroke="#b46cff" stroke-width="2"/>
+    <path d="M312,67.5 a5.5,5.5 0 1 1 -5.2,3.7 M312,70 a3,3 0 1 0 2.8,2" fill="none" stroke="#dcb4ff" stroke-width="1.5" stroke-linecap="round"/></g>
+  <g class="tip" transform="translate(312,73)">
+    <rect x="-96" y="20" width="192" height="48" rx="8" fill="#08060f" stroke="#b46cff" stroke-opacity="0.6"/>
+    <text x="0" y="40" text-anchor="middle" fill="#dcb4ff" font-family="Cinzel,serif" font-size="12.5" font-weight="600">Portale del Thrax</text>
+    <text x="0" y="57" text-anchor="middle" fill="#bcb0cc" font-family="Georgia,serif" font-size="11.5">Pericolo &#183; grotta sotto l'estremo nord</text>
+  </g>
+</g>
 <g transform="translate(626,40)" opacity="0.5">
   <circle r="16" fill="none" stroke="#9a7ad0" stroke-width="1"/>
   <text x="0" y="-7" text-anchor="middle" fill="#c4a8f0" font-family="Cinzel,serif" font-size="10" font-weight="700">N</text>
@@ -222,7 +233,7 @@ tcjSezione(`<div class="cj-overlay" id="cj-oscuro" aria-hidden="true"><div class
       <div class="it"><span class="sw" style="background:radial-gradient(circle,#9a6ae0,#3a2e44)"></span><b>Foreste bioluminescenti</b></div>
       <div class="it"><span class="sw" style="background:#3a2e44"></span><b>Zoa Shia &amp; villaggi</b>&nbsp;— pagode</div>
       <div class="it"><span class="sw" style="background:linear-gradient(90deg,#a04858,#8860d0,#4a7858)"></span><b>Territori dei clan</b>&nbsp;— frammentati</div>
-      <div class="it"><span class="sw" style="background:#a070e8"></span><b>Thrax</b>&nbsp;— nord, celato</div>
+      <div class="it"><span class="sw" style="background:#a070e8"></span><b>Portale del Thrax</b>&nbsp;— nord, pericolo</div>
     </div>
   </div>
 </div></div>`);
