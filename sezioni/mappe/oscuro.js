@@ -202,7 +202,9 @@ tcjSezione(`<div class="cj-overlay" id="cj-oscuro" aria-hidden="true"><div class
   <text x="312" y="29" text-anchor="middle" fill="#dcb4ff" font-family="Cinzel,serif" font-size="14" font-weight="700" letter-spacing="0.6" style="paint-order:stroke;stroke:#08060f;stroke-width:3px">Portale del Thrax</text>
   <g class="pin">
     <circle cx="312" cy="73" r="11" fill="#12081f" stroke="#b46cff" stroke-width="2"/>
-    <path d="M312,67.5 a5.5,5.5 0 1 1 -5.2,3.7 M312,70 a3,3 0 1 0 2.8,2" fill="none" stroke="#dcb4ff" stroke-width="1.5" stroke-linecap="round"/></g>
+    <path d="M305,79.2 C304.4,73.6 306.4,67.4 311.7,66.3 C317.4,65.6 319.8,72 319.1,79.2 Z" fill="#030107" stroke="#a884d8" stroke-width="1.3" stroke-linejoin="round"/>
+    <circle cx="312" cy="75.6" r="3.6" fill="#9a4cf0" opacity="0.5"/><circle cx="312" cy="75.6" r="1.7" fill="#ecc8ff"/>
+    <path d="M308.2,69.2 l0.9,3 l1.1,-3.9 M313.6,67.6 l0.9,2.9 l1.2,-1.7" fill="none" stroke="#a884d8" stroke-width="1" stroke-linejoin="round"/></g>
   <g class="tip" transform="translate(312,73)">
     <rect x="-96" y="20" width="192" height="48" rx="8" fill="#08060f" stroke="#b46cff" stroke-opacity="0.6"/>
     <text x="0" y="40" text-anchor="middle" fill="#dcb4ff" font-family="Cinzel,serif" font-size="12.5" font-weight="600">Portale del Thrax</text>
