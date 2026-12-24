@@ -171,14 +171,16 @@
     var TOK = "", IO = "";
     ["athena", "panlan", "asonnes"].some(function(k){ var x = leggiJ("tcjgh_" + k); if(x.token){ TOK = x.token; IO = k; return true; } });
     if(!TOK) return;
-    var RECENTE = 10 * 60 * 1000, DURATA = 10000, etag = {}, K = "tcj-avvisi-visti";
+    var RECENTE = 10 * 60 * 1000, DURATA = 10000, etag = {}, manca = {}, K = "tcj-avvisi-visti";
     function visto(id){ var v = leggiJ(K); return !!v[id]; }
     function segna(id){ var v = leggiJ(K); v[id] = Date.now(); var ks = Object.keys(v); if(ks.length > 40) ks.sort(function(a, b){ return v[a] - v[b]; }).slice(0, ks.length - 40).forEach(function(k){ delete v[k]; }); try { localStorage.setItem(K, JSON.stringify(v)); } catch(_){} }
     function leggi(file, repo){
       repo = repo || "gruppo"; var chiave = repo + "/" + file;
       var h = { "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + TOK };
       if(etag[chiave]) h["If-None-Match"] = etag[chiave];
+      if(Date.now() - (manca[chiave] || 0) < 60000) return Promise.resolve(null);   /* un file che non c'è ancora si ricerca una volta al minuto: ogni «non trovato» consuma il limite di GitHub */
       return fetch("https://api.github.com/repos/Zzago-DM/" + repo + "/contents/" + file, { headers: h, cache: "no-store" }).then(function(r){
+        manca[chiave] = r.status === 404 ? Date.now() : 0;
         if(r.status === 304 || !r.ok) return null;
         etag[chiave] = r.headers.get("ETag");
         return r.json();
@@ -213,14 +215,18 @@
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("on"); }); });
       var t = setTimeout(via, DURATA);
     }
+    /* stato.json lo legge già js/gruppo.js, che c'è su tutti i siti (barra dei turni): appena risponde lui, qui non lo si chiede più (24/12/2026) */
+    var statoDaGruppo = false;
+    window.addEventListener("tcj-stato", function(e){ statoDaGruppo = true; scontro(e.detail); });
+    function scontro(d){
+      var I = d && d.ini; if(!I || !I.on || !I.t0) return;
+      var id = "scontro-" + I.t0; if(visto(id) || Date.now() - I.t0 > RECENTE) return;
+      segna(id);
+      mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "misto" ? "Il Master ha aperto un combattimento misto: Behemoth e NPC insieme. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
+    }
     function controlla(){
       if(document.hidden) return;
-      leggi("stato.json").then(function(d){
-        var I = d && d.ini; if(!I || !I.on || !I.t0) return;
-        var id = "scontro-" + I.t0; if(visto(id) || Date.now() - I.t0 > RECENTE) return;
-        segna(id);
-        mostra({ tipo: "scontro", ic: "⚔", tit: "Inizia lo scontro!", txt: d.lotta === "beh" ? "Il Master ha aperto il combattimento contro un Behemoth. Preparatevi." : d.lotta === "misto" ? "Il Master ha aperto un combattimento misto: Behemoth e NPC insieme. Preparatevi." : d.lotta === "npc" ? "Il Master ha aperto il combattimento. Preparatevi." : "Il Master ha aperto il combattimento. Preparatevi." });
-      });
+      if(!statoDaGruppo) leggi("stato.json").then(scontro);
       leggi("musica.json").then(function(d){
         if(d) window.dispatchEvent(new CustomEvent("tcj-musica", { detail: d }));   /* il sito della Musica usa questa lettura e smette di farne una sua (24/12/2026) */
         var o = d && d.ora; if(!o || !o.yt || !o.t) return;

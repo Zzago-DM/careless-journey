@@ -66,7 +66,6 @@
 .pa-note-ctl{display:flex;gap:.25rem;flex-shrink:0}
 .pa-note-ctl button{width:26px;height:26px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:.62rem;cursor:pointer;transition:all .2s;line-height:1}
 .pa-note-ctl button:hover{color:var(--gold2);border-color:var(--gold3)}
-.pa-note-ctl button.del.arm{width:auto;padding:0 .5rem;color:#e07070;border-color:#e07070;font-family:"Cinzel",serif;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase}
 .pa-note-b{width:100%;min-height:90px;background:transparent;border:none;color:var(--text);font-family:"Crimson Pro",serif;font-size:.98rem;line-height:1.6;resize:none;outline:none;overflow:hidden}
 .pa-note-empty{font-size:.9rem;color:var(--text2);font-style:italic;padding:.4rem 0 .8rem}
 .sc-wrap>*{min-width:0}
@@ -90,26 +89,12 @@
 .sc-bonus span{font-family:"Cinzel",serif;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
 .sc-bonus input{width:44px;background:var(--bg);border:1px solid var(--border);color:var(--gold2);font-family:"Cinzel Decorative",serif;font-size:.82rem;padding:.2rem .3rem;outline:none;text-align:center}
 .sc-bonus input:focus{border-color:var(--gold3)}
-.sc-chbtn{width:38px;height:30px;border:1px solid var(--border);background:var(--bg);cursor:pointer;transition:all .2s;border-radius:2px}
-.sc-chbtn{position:relative;overflow:hidden;padding:0}
-.sc-chbtn.on{background:var(--bg);border-color:#3b7bff;box-shadow:0 0 10px rgba(59,123,255,.35)}
-.sc-chbtn .chl{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#5d9bff,#1f4fc9 70%,#163a96);transition:height .55s cubic-bezier(.4,1.4,.5,1);pointer-events:none}
-.sc-chbtn .chl::before{content:"";position:absolute;left:-10%;right:-10%;top:-2px;height:4px;background:radial-gradient(ellipse at 50% 0,rgba(190,220,255,.9),rgba(190,220,255,0) 70%);animation:chWave 1.6s ease-in-out infinite}
-.sc-chbtn.on .chl{height:100%}
-.sc-chbtn .chl::before{transition:opacity .3s;opacity:0}.sc-chbtn.on .chl::before{opacity:1}
-.sc-chbtn .chl i{position:absolute;bottom:-4px;width:3px;height:3px;border-radius:50%;border:1px solid rgba(220,235,255,.8);opacity:0}
-.sc-chbtn.on .chl i{animation:chBub 2.2s ease-in infinite}
-.sc-chbtn .chl i:nth-child(1){left:15%;animation-delay:.1s}
-.sc-chbtn .chl i:nth-child(2){left:38%;width:2px;height:2px;animation-delay:.9s;animation-duration:1.8s}
-.sc-chbtn .chl i:nth-child(3){left:58%;animation-delay:1.5s}
-.sc-chbtn .chl i:nth-child(4){left:75%;width:4px;height:4px;animation-delay:.5s;animation-duration:2.6s}
-.sc-chbtn .chl i:nth-child(5){left:28%;width:2px;height:2px;animation-delay:2s;animation-duration:2s}
+
 @keyframes chBub{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.9}70%{transform:translateY(-22px) translateX(2px);opacity:.8}100%{transform:translateY(-30px) translateX(-1px);opacity:0}}
 @keyframes chWave{0%,100%{transform:translateX(-6%)}50%{transform:translateX(6%)}}
 .sc-nrow{display:flex;align-items:center;gap:.6rem}
 .sc-ncol{flex:1;min-width:0}
 .sc-orb{width:44px;height:44px;flex-shrink:0;border-radius:50%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-@media(prefers-reduced-motion:reduce){.sc-chbtn .chl i,.sc-chbtn .chl::before{animation:none}}
 .sc-ndisp{padding:.3rem .55rem;border:1px solid var(--border);font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.06em;margin-bottom:.3rem;min-height:28px;transition:all .2s}
 .sc-nsel{width:100%;padding:.28rem .4rem;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.06em;outline:none;cursor:pointer}
 .sc-celle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
@@ -144,10 +129,6 @@
 .sc-dot{font-size:.95rem;flex-shrink:0;transition:color .15s}
 .sc-dot.on{color:var(--gold2)}
 .sc-dot.off{color:var(--text2)}
-.sc-save{font-family:"Cinzel",serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:.42rem 1.4rem;background:transparent;border:1px solid var(--gold3);color:var(--gold3);cursor:pointer;transition:all .2s;grid-column:1/-1;display:block;margin:0 auto}
-.sc-save:hover{background:rgba(var(--gold-rgb),.1)}
-.sc-save.ok{border-color:var(--ice);color:var(--ice)}
-.sc-coin-sub{font-family:"Cinzel",serif;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:.32rem}
 .sc-coin-row{display:flex;align-items:center;gap:.4rem}
 .sc-coin-add{font-family:"Cinzel",serif;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;padding:.34rem .8rem;background:var(--bg);border:1px dashed var(--gold3);color:var(--gold3);cursor:pointer;transition:all .2s;margin-top:.55rem}
 .sc-coin-add:hover{background:rgba(var(--gold-rgb),.1);border-style:solid}

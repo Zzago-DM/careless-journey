@@ -61,7 +61,6 @@
 .stv-it-e{font-size:.8rem;color:var(--text2);line-height:1.25;margin:.1rem 0 .35rem}
 .stv-it .stv-cnt{margin-top:.3rem}
 .stv-esaurito{font-family:"Cinzel",serif;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:#e08a7a;margin-left:.35rem}
-.stv-sel{width:100%;min-height:44px;padding:.55rem .7rem;background:rgba(0,0,0,.4);border:1px solid var(--border);color:var(--text);font:inherit;font-size:1rem}
 .stv-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.45rem;margin:.6rem 0 1.3rem}
 .stv-pt{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
 .stv-pt>div{min-width:0;flex:1}
@@ -77,9 +76,7 @@
 .stv-via{flex:none;width:36px;height:36px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer}
 .stv-via:hover{color:#ff9a8a;border-color:rgba(255,120,100,.5)}
 .stv-vari{width:100%;min-height:260px;padding:.8rem;background:rgba(0,0,0,.35);border:1px solid var(--border);color:var(--text);font:inherit;font-size:1rem;line-height:1.5;resize:vertical;box-sizing:border-box}
-.stv-disp{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem 0 .6rem}
 .stv-disp-n{font-family:"Cinzel Decorative",serif;font-size:3.4rem;color:var(--gold2);line-height:1;text-align:center}
-.stv-disp-l{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text2);text-align:center;margin:.35rem 0 .7rem}
 .stv-disp-c{text-align:center}
 .stv-disp-p{text-align:center;font-size:.85rem;font-style:italic;color:var(--text2);margin-top:.45rem}
 .stv-disp-p.troppo{color:#e8866a;font-style:normal}
@@ -111,10 +108,6 @@
 .eq-btn:hover{background:rgba(var(--gold-rgb),.1)}
 .eq-ghost{border-color:var(--border);color:var(--text2)}
 .eq-btn:disabled{opacity:.35;cursor:not-allowed}
-.eq-ric-h{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin:1.1rem 0 .5rem}
-.eq-mont{display:inline-flex;gap:.9rem;flex-wrap:wrap;font-size:.86rem;color:var(--text2)}
-.eq-mont>span{display:inline-flex;align-items:center;gap:.25rem}
-.eq-sock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .eq-so{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;padding:.65rem;min-height:140px;background:var(--bg);border:1px solid var(--border)}
 .eq-so-i{display:flex;flex-direction:column;align-items:center;gap:.3rem}
 .eq-so .eq-b{justify-content:center;margin-top:auto}
@@ -123,7 +116,7 @@
 .eq-nota{font-size:.84rem;color:var(--text2);font-style:italic;margin:.6rem 0 0}
 .eq-vecchio{margin-top:.9rem;padding:.7rem .8rem;border:1px dashed var(--border)}
 .eq-vecchio ul{margin:.2rem 0 .3rem 1.1rem;padding:0}
-@media(max-width:640px){.eq-slots{grid-template-columns:1fr}.eq-sock{grid-template-columns:1fr}.eq-so{flex-direction:row;flex-wrap:wrap;text-align:left;min-height:0}.eq-so-i{align-items:flex-start}.eq-so .eq-b{margin-top:0;margin-left:auto}.eq-so-vuoto{flex-direction:row;justify-content:flex-start}}
+@media(max-width:640px){.eq-slots{grid-template-columns:1fr}.eq-so{flex-direction:row;flex-wrap:wrap;text-align:left;min-height:0}.eq-so-i{align-items:flex-start}.eq-so .eq-b{margin-top:0;margin-left:auto}.eq-so-vuoto{flex-direction:row;justify-content:flex-start}}
 
 /* finestra di scelta */
 .eq-ov{position:fixed;inset:0;z-index:3300;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,4,.8);backdrop-filter:blur(5px)}
@@ -196,7 +189,6 @@ html[data-zm=oro] #m-stiva .stv-cnt button,html[data-zm=oro] .mstv-b,html[data-z
 .stv-pila-piu{align-self:center;margin-left:.4rem;font-family:"Cinzel",serif;font-size:.7rem;color:var(--gold2)}
 .stv-pila-vuota{align-self:center;font-style:italic;color:var(--text2);font-size:.88rem;padding:.4rem 0}
 .stv-pila-sm .stv-pila-vuota{font-size:.8rem}
-.stv-disp-x{text-align:center}
 /* Nuclei: spada in trasparenza su quelli d'attacco, scudo su quelli di difesa */
 .nuc-att,.nuc-def{position:relative;isolation:isolate}
 .nuc-att{--nuc-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .8l2.2 3.2V15H9.8V4z'/%3E%3Crect x='5.5' y='15' width='13' height='2.2' rx='1'/%3E%3Crect x='10.9' y='17.2' width='2.2' height='4'/%3E%3Ccircle cx='12' cy='22.4' r='1.5'/%3E%3C/svg%3E")}

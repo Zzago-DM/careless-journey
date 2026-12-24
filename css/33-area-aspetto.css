@@ -156,7 +156,6 @@
   background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--pc,#c8322a) 30%,color-mix(in srgb,var(--pc,#c8322a) 55%,#000) 100%);box-shadow:3px 5px 4px rgba(0,0,0,.45)}
 .ar-foglio .ic{font-size:1.25rem;filter:sepia(.4)}
 .ar-foglio .nm{font-family:"Cinzel",serif;font-weight:700;font-size:.7rem;line-height:1.15;margin-top:4px}
-.ar-foglio .ds{font-family:"Crimson Pro",serif;font-style:italic;font-size:.8rem;color:#6a5030;margin-top:4px;line-height:1.2}
 
 /* Adattamento ai temi del sito */
 html[data-tema=dauntless] .ar-bar button{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:.85rem;color:#fff;background:#1d5fae;border-color:#5a8cc8}

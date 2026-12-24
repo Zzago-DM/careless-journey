@@ -28,8 +28,14 @@ function tcjTokenMaster(){ try { return !!(JSON.parse(localStorage.getItem("tcjg
 
 /* I programmi e gli stili della Zona Master si scaricano SOLO sui dispositivi con il token del Master:
    in index.html sono scritti dentro tcjSoloMaster('…'). Per tutti gli altri non partono nemmeno.
-   Restano per tutti solo questo file, l'accesso (master-accesso.js) e l'animazione del sigillo (sezioni/sblocco-master.js). */
+   Restano per tutti solo questo file e l'accesso (master-accesso.js). */
 function tcjSoloMaster(tag){ if(TCJ_MASTER && TCJ_SITO_MASTER) document.write(tag); }
+/* File che servono solo in una parte dei siti: in index.html sono scritti dentro tcjSolo('dove','…') e altrove non si scaricano nemmeno
+   (24/12/2026: a un player o a un visitatore ne servivano 14 in meno, circa 100 KB).
+     zona   = solo il sito della Zona Master, anche prima di avere il token
+     master = la Zona Master, oppure un dispositivo con il token del Master
+     scheda = solo il sito della scheda (tcj-schede), che questa riga la scioglie strumenti/genera.py */
+function tcjSolo(dove, tag){ if(dove === "zona" ? TCJ_SITO_MASTER : dove === "master" ? TCJ_SITO_MASTER || tcjTokenMaster() : !!window.TCJ_PAGINA_SCHEDA) document.write(tag); }
 
 /* Nel sito della Zona Master si vede solo la Zona: le sezioni del sito della campagna si caricano lo stesso
    (la Zona usa alcune loro funzioni), ma restano nascoste. Gli altri siti sono nella tendina in alto. */

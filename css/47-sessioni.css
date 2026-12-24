@@ -126,8 +126,8 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-tng2 .tn-w{display:inline-block;margin-right:.5em}
 .lg-tng2 .tn-c{height:3.8em;vertical-align:middle;margin:-.9em -.05em}
 .lg-tng2 .tn-p{vertical-align:middle}
-.lg-vul{line-height:1.25}.lg-vul .vu-w{display:inline-block;margin-right:.7em}.lg-vul .vu-c{vertical-align:middle;margin:0 .02em}
-.lg-rom{line-height:2}.lg-rom .ro-w{display:inline-block;margin-right:.6em}.lg-rom .ro-c{vertical-align:middle;margin:0 .06em}
+.lg-vul{line-height:1.25}
+.lg-rom{line-height:2}
 .lg-tng2 p,.lg-pre p,.lg-iok p,.lg-shk p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-vul p,.lg-rom p{margin:0 0 .9em}
 /* una parola va a capo solo se è più lunga della riga: prima usciva dal fumetto e nelle immagini perdeva le ultime lettere */
 .lg-mat .mt-w,.lg-iok .ik-w,.lg-shk .sk-w,.lg-tng2 .tn-w,.lg-vul .vu-w,.lg-rom .ro-w{max-width:100%;white-space:normal}

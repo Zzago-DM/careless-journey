@@ -49,7 +49,6 @@
 .mgh-row input{flex:1;min-width:220px;padding:.55rem .7rem;background:rgba(0,0,0,.3);border:1px solid rgba(200,56,56,.3);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;outline:none}
 .mgh-row input:focus{border-color:var(--master)}
 #mgh-body .gh-err{margin-top:.5rem}
-.mgh-list{display:flex;flex-direction:column;gap:.55rem;margin-bottom:.9rem}
 .mgh-it{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(170px,1fr) auto;gap:.6rem;align-items:center;padding:.7rem .85rem;border:1px solid rgba(200,56,56,.18);background:rgba(200,56,56,.04)}
 .mgh-n{font-family:"Cinzel",serif;font-size:.8rem;color:var(--text)}
 .mgh-n small{display:block;font-family:inherit;font-size:.52rem;letter-spacing:.08em;color:#a08080;margin-top:.2rem;text-transform:none}

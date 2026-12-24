@@ -53,8 +53,8 @@ const ABIL = {
     { id: "cannone", n: "Cannone Aetherico", tipo: "sto", pot: 0, nota: "Da vicino. Non usa l'attacco del turno (al massimo una volta per turno)." }
   ],
   "Ascia": [
-    { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 stordenti; se no, spendi l'azione bonus per recuperarla." },
-    { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 laceranti; se no, spendi l'azione bonus per recuperarla." }
+    { id: "mietitura", n: "Mietitura Aetherica", tipo: "sto", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 stordenti; se no, spendi l'azione secondaria per recuperarla." },
+    { id: "lancio", n: "Lancio Rovinoso", tipo: "lac", pot: 1, nota: "Poi tiro salvezza di DES (CD 13) per riprenderla al volo: se riesci, il tuo prossimo attacco fa +6 laceranti; se no, spendi l'azione secondaria per recuperarla." }
   ],
   "Pugni Aetherici": [
     { id: "schianto", n: "Schianto Titanico", tipo: "sto", pot: 1, nota: "Da vicino." },
@@ -258,8 +258,8 @@ const STATI_ATT = {
   ghiacciato:    { n: "❄️ Ghiacciato", fx: "modificatore DES −3", DES: -3 },
   ibernato:      { n: "❄️ Ibernato", fx: "modificatore DES −5", DES: -5 },
   sovraesposto:  { n: "☀️ Sovraesposto", fx: "svantaggio ai tiri di DES", svDES: true },
-  elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni bonus", noBonus: true },
-  fulminato:     { n: "⚡ Fulminato", fx: "niente azioni bonus", noBonus: true },
+  elettrificato: { n: "⚡ Elettrificato", fx: "niente azioni secondarie", noBonus: true },
+  fulminato:     { n: "⚡ Fulminato", fx: "niente azioni secondarie", noBonus: true },
   stordito:      { n: "💫 Stordito", fx: "al primo turno non puoi agire, al secondo non puoi muoverti", avviso: true }
 };
 async function statiAttuali(env, k, sc){
@@ -421,7 +421,7 @@ function testoAtp(S){
   if(S.arma === "supp"){
     const W = S.sup; let somma = 0;
     t += h(W.n) + " liv. " + D.lvl + " · " + W.colpi + (W.colpi > 1 ? " colpi" : (W.n.indexOf("Arco") === 0 ? " freccia" : " colpo")) + "\n";
-    if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni bonus, e la pistola usa l'azione bonus.\n";
+    if(E.noBonus && W.n.indexOf("Pistola") === 0) t += "⚠ Sei elettrificato: niente azioni secondarie, e la pistola usa l'azione secondaria.\n";
     S.colpi.forEach((c, j) => {
       if(c.dado2 != null){   /* freccia: 2 dadi */
         const crit2 = S.crit || c.dado === W.f || c.dado2 === W.f, dn2 = crit2 ? 2 * W.f : c.dado + c.dado2;

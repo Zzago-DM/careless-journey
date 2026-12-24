@@ -36,10 +36,14 @@
   }
 
   /* ---------- elenco ---------- */
+  /* negli elenchi le copie piccole di img/p/ (in media 10 KB invece di 80): se una manca, da sola compare la foto intera */
+  function fotina(f){
+    return '<img src="' + esc(f.replace(/^img\//, "img/p/")) + '" data-intera="' + esc(f) + '" onerror="this.onerror=null;this.src=this.dataset.intera" alt="" loading="lazy" decoding="async">';
+  }
   function scheda(p, i){
     var c = cont(p.continente), k = chiScrive(), haNota = k && note(k)[p.id];
     return '<button type="button" class="card inc-card" data-i="' + i + '" aria-haspopup="dialog">'
-      + '<span class="inc-av">' + (p.foto ? '<img src="' + esc(p.foto) + '" alt="" loading="lazy" decoding="async">' : sole("inc-sole")) + '</span>'
+      + '<span class="inc-av">' + (p.foto ? fotina(p.foto) : sole("inc-sole")) + '</span>'
       + '<span class="inc-t"><span class="ct">' + esc(p.nome) + '</span>'
       + '<span class="inc-c"><i style="background:' + c[2] + '"></i>' + esc(c[1]) + (p.stato === "morto" ? ' · <b class="inc-morto">✝ Morto</b>' : '') + '</span></span>'
       + (haNota ? '<span class="inc-nota-seg" title="Hai delle note su questo personaggio">✎</span>' : '') + '</button>';
@@ -248,7 +252,7 @@
     var n = document.getElementById("inc-apri-n"), av = document.getElementById("inc-apri-av"); if(!n || !av) return;
     n.textContent = P.length ? P.length + (P.length === 1 ? " personaggio conosciuto" : " personaggi conosciuti") + " · cerca, sfoglia, prendi appunti" : "Il registro è ancora vuoto";
     var conFoto = P.filter(function(p){ return p.foto; }).slice(0, 6);
-    av.innerHTML = conFoto.map(function(p){ return '<img src="' + esc(p.foto) + '" alt="" loading="lazy" decoding="async">'; }).join("")
+    av.innerHTML = conFoto.map(function(p){ return fotina(p.foto); }).join("")
       + (P.length > conFoto.length || !conFoto.length ? '<span class="inc-apri-piu">' + (conFoto.length ? "+" + (P.length - conFoto.length) : sole("inc-sole")) + '</span>' : "");
   }
 

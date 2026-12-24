@@ -150,7 +150,6 @@ textarea.ie-in{resize:vertical;line-height:1.55}
 .ie-rp .ie-sf-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.35rem 0;min-height:48px;letter-spacing:.04em}
 .ie-rp-i{display:block;border:1.5px solid currentColor;border-radius:2px;opacity:.75}
 .ie-cornice{max-width:100%}
-.ie-file{position:relative}
 .ie-riga{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:end}
 .ie-pills{display:flex;gap:.3rem;flex-wrap:wrap}
 .ie-pill{font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:#c0a0a0;background:transparent;border:1px solid var(--ie-b);border-radius:999px;padding:.4rem .8rem;min-height:40px;cursor:pointer}

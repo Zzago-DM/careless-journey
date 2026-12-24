@@ -2,7 +2,8 @@
    Alta  = la scena attuale a clessidra (sezioni/mappe/maelstrom-scena.html), la più pesante.
    Media = la stessa scena alleggerita (meno scie, nubi e rocce, 30 fotogrammi al secondo, risoluzione normale).
    Bassa = la vista originale del Maelstrom in SVG (sezioni/mappe/maelstrom-scena-originale.html), la più leggera.
-   La scelta resta in questo browser (chiave tcj_mael). Se nessuno ha scelto: Bassa su telefoni e tablet, Alta sul computer. */
+   La scelta resta in questo browser (chiave tcj_mael). Di base segue la qualità del sito: Bassa con Bassa (e ferma), al massimo Media con Media;
+   con Alta è Alta, tranne su telefoni, tablet e computer con poca memoria, dove resta Bassa. Si può alzare a mano, con un avviso (tcj-q-mael). */
 (function(){
   var LIVELLI = [["alta","Alta"],["media","Media"],["bassa","Bassa"]];
   function predefinita(){

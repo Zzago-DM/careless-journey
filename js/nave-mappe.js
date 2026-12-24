@@ -14,15 +14,7 @@
   function c(x, y, R, f, s, sw, ex){ g.push('<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="' + f + '" stroke="' + (s || "none") + '" stroke-width="' + (sw || 1) + '" ' + (ex || "") + '/>'); }
   function l(x1, y1, x2, y2, s, sw, ex){ g.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + s + '" stroke-width="' + (sw || 1) + '" ' + (ex || "") + '/>'); }
   function p(d, f, s, sw, ex){ g.push('<path d="' + d + '" fill="' + (f || "none") + '" stroke="' + (s || "none") + '" stroke-width="' + (sw || 1) + '" ' + (ex || "") + '/>'); }
-  var ORO = "rgba(214,172,84,", ORO_P = "#d6ac54";
-  function rosa(x, y, R){
-    c(x, y, R, "none", ORO + ".5)", 1.5); c(x, y, R * .7, "none", ORO + ".3)", 1);
-    p("M" + x + "," + (y - R) + " L" + (x + R * .14) + "," + y + " L" + x + "," + (y + R) + " L" + (x - R * .14) + "," + y + " Z", ORO + ".55)");
-    p("M" + (x - R) + "," + y + " L" + x + "," + (y - R * .14) + " L" + (x + R) + "," + y + " L" + x + "," + (y + R * .14) + " Z", ORO + ".4)");
-    var d = R * .6;
-    p("M" + (x - d) + "," + (y - d) + " L" + (x + R * .08) + "," + (y - R * .08) + " L" + (x + d) + "," + (y + d) + " L" + (x - R * .08) + "," + (y + R * .08) + " Z", ORO + ".25)");
-    p("M" + (x + d) + "," + (y - d) + " L" + (x + R * .08) + "," + (y + R * .08) + " L" + (x - d) + "," + (y + d) + " L" + (x - R * .08) + "," + (y - R * .08) + " Z", ORO + ".25)");
-  }
+  var ORO_P = "#d6ac54";
   function seduta(x, y, rot){
     g.push('<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')">');
     r(-11, -10, 22, 20, "#5a3d22", "#3a2614", 1.5, 5); r(-11, 7, 22, 6, "#4a2c13", "", 0, 3);

@@ -25,6 +25,9 @@
 #isl-oscuro:hover path{fill:rgba(136,96,208,0.3);}
 #lbl-oscuro{font-family:"Cinzel",serif;font-size:26px;letter-spacing:5px;text-transform:uppercase;opacity:0;transition:opacity .4s;pointer-events:none;}
 #isl-ramsgate path{fill:rgba(139,90,43,0.13);stroke:#8b5a2b;stroke-width:3;stroke-linejoin:round;filter:url(#glow-ramsgate);transition:fill .3s;}
+/* da telefono Ramsgate è grande come un'unghia: attorno c'è un cerchio invisibile che risponde al dito (24/12/2026) */
+.rg-dito{fill:transparent;pointer-events:none}
+@media (hover:none){.rg-dito{pointer-events:all}}
 #isl-ramsgate:hover path{fill:rgba(139,90,43,0.3);}
 #lbl-ramsgate{font-family:"Cinzel",serif;font-size:26px;letter-spacing:5px;text-transform:uppercase;opacity:0;transition:opacity .4s;pointer-events:none;}
 

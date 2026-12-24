@@ -13,7 +13,7 @@
   if(!box) return;
   var OWNER = "Zzago-DM", PRIV = OWNER + "/tcj-master", SITO = OWNER + "/careless-journey", RAMO = "main";
   var F_DATI = "incontri/personaggi.json", D_FOTO = "incontri/foto", D_ORIG = "incontri/originali";
-  var P_DATI = "dati/incontri.json", P_FOTO = "img/incontri";
+  var P_DATI = "dati/incontri.json", P_FOTO = "img/incontri", P_FOTINE = "img/p/incontri";   /* le seconde: copie piccole per l'elenco */
   var LOC = "tcj-mincontri";
   var CONT = [
     ["ardente", "Continente Ardente", "#e05a20"], ["glaciale", "Continente Glaciale", "#7ec8e3"],
@@ -548,8 +548,10 @@
 
   /* ---------- pubblicazione: un'unica modifica sul sito ---------- */
   function hash(s){ var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-  function fotoPubblica(fo){
-    var m = misura(fo), cv = document.createElement("canvas"); cv.width = m[0]; cv.height = m[1];
+  function fotoPubblica(fo, corto){   /* corto: la copia piccola, con il lato corto di tanti punti */
+    var m = misura(fo), cv = document.createElement("canvas");
+    if(corto){ var k = Math.min(1, corto / Math.min(m[0], m[1])); m = [Math.round(m[0] * k), Math.round(m[1] * k)]; }
+    cv.width = m[0]; cv.height = m[1];
     return fonte(fo).then(function(im){
       var f = Object.assign({}, fo); limita(f, im, m[0], m[1]); disegnaFoto(cv, im, f);
       return new Promise(function(ris){ cv.toBlob(ris, "image/webp", 0.86); });
@@ -566,7 +568,7 @@
   function pubblicaOra(){
     var bt = $("ie-pub"); stato("Preparo la pubblicazione…");
     var visibili = D.personaggi.filter(function(p){ return p.vis.mostra && (p.nome || "").trim(); });
-    var dati = { aggiornato: new Date().toISOString(), personaggi: [] }, servono = {};
+    var dati = { aggiornato: new Date().toISOString(), personaggi: [] }, servono = {}, fotine = {};
     visibili.forEach(function(p){
       var o = { id: p.id, nome: p.nome.trim(), continente: p.continente };
       if(p.vis.stato) o.stato = p.stato;
@@ -580,6 +582,7 @@
           servono[nome] = f; return P_FOTO + "/" + nome;
         });
         o.foto = percorsi[0];                          /* la prima: elenco e pagine vecchie */
+        if(o.foto.indexOf(P_FOTO + "/") === 0) fotine[o.foto.slice(P_FOTO.length + 1)] = p.foti[0];
         if(percorsi.length > 1) o.foti = percorsi;     /* tutte, per sfogliarle nella scheda */
         o.formati = p.foti.map(function(f){ return RAPP[f.r] ? f.r : (fotoSitoIntatta(f) ? (f.fmt || "1:1") : "4:5"); });   /* la cornice di ogni foto */
       }
@@ -587,26 +590,29 @@
     });
     dati.personaggi.sort(function(a, b){ return a.nome.localeCompare(b.nome, "it"); });
 
-    var base, albero, esistenti = [];
+    var base, albero, esistenti = [], gia = [];
     return gh(SITO, "GET", "/git/ref/heads/" + RAMO).then(ok).then(function(r){ return r.json(); }).then(function(ref){
       base = ref.object.sha;
       return gh(SITO, "GET", "/git/commits/" + base).then(ok).then(function(r){ return r.json(); });
     }).then(function(c){
       albero = c.tree.sha;
-      return gh(SITO, "GET", "/contents/" + P_FOTO + "?ref=" + RAMO).then(function(r){ return r.status === 404 ? [] : ok(r).json(); });
+      var elenco = function(dove){ return gh(SITO, "GET", "/contents/" + dove + "?ref=" + RAMO).then(function(r){ return r.status === 404 ? [] : ok(r).json(); }).then(function(l){ return (l || []).filter(function(f){ return f.type === "file"; }).map(function(f){ return f.name; }); }); };
+      return Promise.all([elenco(P_FOTO), elenco(P_FOTINE)]);
     }).then(function(l){
-      esistenti = (l || []).filter(function(f){ return f.type === "file"; }).map(function(f){ return f.name; });
-      var nuove = Object.keys(servono).filter(function(n){ return esistenti.indexOf(n) < 0; }), fatte = 0;
+      esistenti = l[0]; gia = l[1];
+      var nuove = Object.keys(servono).filter(function(n){ return esistenti.indexOf(n) < 0; }).map(function(n){ return { path: P_FOTO + "/" + n, f: servono[n] }; })
+        .concat(Object.keys(fotine).filter(function(n){ return gia.indexOf(n) < 0; }).map(function(n){ return { path: P_FOTINE + "/" + n, f: fotine[n], corto: 160 }; })), fatte = 0;
       stato("Preparo le foto… 0/" + nuove.length);
       return nuove.reduce(function(pr, n){
         return pr.then(function(acc){
-          return fotoPubblica(servono[n]).then(function(b64){
+          return fotoPubblica(n.f, n.corto).then(function(b64){
             return gh(SITO, "POST", "/git/blobs", { content: b64, encoding: "base64" }).then(ok).then(function(r){ return r.json(); });
-          }).then(function(bl){ fatte++; stato("Preparo le foto… " + fatte + "/" + nuove.length); acc.push({ path: P_FOTO + "/" + n, mode: "100644", type: "blob", sha: bl.sha }); return acc; });
+          }).then(function(bl){ fatte++; stato("Preparo le foto… " + fatte + "/" + nuove.length); acc.push({ path: n.path, mode: "100644", type: "blob", sha: bl.sha }); return acc; });
         });
       }, Promise.resolve([]));
     }).then(function(voci){
       esistenti.forEach(function(n){ if(!servono[n]) voci.push({ path: P_FOTO + "/" + n, mode: "100644", type: "blob", sha: null }); });
+      gia.forEach(function(n){ if(!fotine[n]) voci.push({ path: P_FOTINE + "/" + n, mode: "100644", type: "blob", sha: null }); });
       voci.push({ path: P_DATI, mode: "100644", type: "blob", content: JSON.stringify(dati, null, 1) + "\n" });
       stato("Pubblico sul sito…");
       return gh(SITO, "POST", "/git/trees", { base_tree: albero, tree: voci }).then(ok).then(function(r){ return r.json(); });

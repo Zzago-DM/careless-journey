@@ -450,6 +450,7 @@
     if(!document.querySelector(".inc-win.on,.cj-overlay.open,.rel-ov.on,.nx-ov.on")) document.body.style.overflow = "";
   }
   window.stvApri = function(s){
+    if(window.tcjConNave && tcjConNave(function(){ stvApri(s); })) return;   /* sul sito completo la stiva è una stanza della nave: prima arrivano i suoi programmi */
     try { if(typeof nvClose === "function") nvClose(); } catch(_){}
     if(s === "dis") s = "str";   /* la dispensa ora sta in cima agli Strumenti */
     if(s && $("stv-s-" + s)) sezione = s;

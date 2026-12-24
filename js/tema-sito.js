@@ -21,13 +21,18 @@
     var l = (window.TCJ_TEMI_CSS || {})[v]; if(!l || document.querySelector('link[data-tema-css="' + v + '"]')) return;
     l.forEach(function(u){ var k = document.createElement("link"); k.rel = "stylesheet"; k.href = u; k.setAttribute("data-tema-css", v); document.body.appendChild(k); });
   }
+  /* …e il programma dei disegni animati, per i due temi che ne hanno uno (elenco in TCJ_TEMI_JS, dentro index.html) */
+  function caricaJs(v){
+    var u = (window.TCJ_TEMI_JS || {})[v]; if(!u || document.querySelector('script[src="' + u + '"]')) return;
+    var k = document.createElement("script"); k.src = u; document.body.appendChild(k);
+  }
   /* temaApplica() e paTheme() si chiamano a vicenda (il tema cambia i colori, i colori controllano il tema):
      «inCorso» fa sì che ognuna chiami l'altra una volta sola. Senza, giravano a vuoto migliaia di volte (dic 2026). */
   var inCorso = false;
   window.temaApplica = function(){
     var v = temaSito(), h = document.documentElement;
     /* versione leggera (telefono): il tema scelto resta, fermo; gli effetti pesanti li spengono css/38-temi-telefono.css e css/39-leggero.css */
-    caricaCss(v);
+    caricaCss(v); caricaJs(v);
     if(v === "attuale") h.removeAttribute("data-tema"); else h.setAttribute("data-tema", v);
     /* colori ed effetti laterali dipendono dal tema (Truasilia non li usa): js/area-giocatori.js */
     if(inCorso) return;

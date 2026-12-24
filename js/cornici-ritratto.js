@@ -127,7 +127,7 @@
     var s = d + '<path d="' + fascia() + '" fill="url(#' + p + 'b)" fill-rule="evenodd"/>' + rilievo("rgba(220,180,120,.6)", "rgba(20,10,0,.8)");
     /* venature del legno, lungo la fascia */
     for(var v = 0; v < 3; v++){
-      var o = A + 3 + v * 3.2, ww = 0;
+      var o = A + 3 + v * 3.2;
       s += '<path d="M' + (A + 1) + ',' + o + ' Q' + (W / 3) + ',' + (o + (rnd(v) - .5) * 3) + ' ' + (W / 2) + ',' + o + ' T' + (W - A - 1) + ',' + o + '" fill="none" stroke="rgba(40,22,8,.45)" stroke-width=".7"/>';
       s += '<path d="M' + (A + 1) + ',' + (H - o) + ' Q' + (W / 3) + ',' + (H - o + (rnd(v + 4) - .5) * 3) + ' ' + (W / 2) + ',' + (H - o) + ' T' + (W - A - 1) + ',' + (H - o) + '" fill="none" stroke="rgba(40,22,8,.45)" stroke-width=".7"/>';
       s += '<path d="M' + o + ',' + (A + 1) + ' Q' + (o + (rnd(v + 8) - .5) * 3) + ',' + (H / 3) + ' ' + o + ',' + (H / 2) + ' T' + o + ',' + (H - A - 1) + '" fill="none" stroke="rgba(40,22,8,.45)" stroke-width=".7"/>';

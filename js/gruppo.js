@@ -157,7 +157,7 @@
     if(etag) ex["If-None-Match"] = etag;
     return gh(tok, "GET", "/contents/" + FILE, null, ex).then(function(r){
       if(r.status === 304){ segnala("ok"); return; }
-      if(r.ok){ etag = r.headers.get("ETag"); return r.text().then(function(t){ var j = null; try { j = JSON.parse(t); } catch(e){} if(j) ricevi(j); segnala("ok"); }); }
+      if(r.ok){ etag = r.headers.get("ETag"); return r.text().then(function(t){ var j = null; try { j = JSON.parse(t); } catch(e){} if(j){ ricevi(j); window.dispatchEvent(new CustomEvent("tcj-stato", { detail: j })); } segnala("ok"); }); }   /* l'evento: js/siti-menu.js usa questa lettura per l'avviso «Inizia lo scontro!» */
       if(r.status === 404) return gh(tok, "GET", "").then(function(r2){ if(r2.ok){ segnala("ok"); } else segnala(tok ? "noaccesso" : "notoken"); });
       if(r.status === 401) return segnala("tokenko");
       if(r.status === 403 || r.status === 429) return segnala(tok ? "limite" : "notoken");
@@ -170,7 +170,7 @@
   function prossimo(){
     clearTimeout(timer);
     if(document.hidden) return;
-    if(SOLO){ if(!tokLettura()) return; timer = setTimeout(function(){ leggi().then(prossimo); }, window.tcjLento(iniDoc().on ? 2000 : 20000)); return; }
+    if(SOLO){ if(!tokLettura()) return; timer = setTimeout(function(){ leggi().then(prossimo); }, window.tcjLento(iniDoc().on ? 2000 : 12000)); return; }
     /* 16/12/2026: durante lo scontro si ricontrolla ogni 2 secondi, così turni e PV passano subito da un sito all'altro */
     var ms = !tokLettura() ? 120000 : (accesso === "noaccesso" || accesso === "tokenko") ? 20000 : window.tcjLento(iniDoc().on ? 2000 : inVista ? 3000 : 6000);
     timer = setTimeout(function(){ leggi().then(prossimo); }, ms);

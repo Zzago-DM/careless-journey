@@ -1,7 +1,6 @@
 /* Logica dei contenuti: bestiario, manuale (armi, celle), plancia, generatore NPC, calendario, note, accesso e schede della Zona Master */
 
 /* BD: spostato in dati/behemoth.js */
-const aC={glaciale:"var(--ice)",ardente:"var(--fire)",folgorante:"var(--lightning)",terrestre:"var(--earth)",radiante:"var(--radiant)",oscuro:"var(--dark)",neutro:"var(--neutral)"};
 const aI={glaciale:"❄",ardente:"🔥",folgorante:"⚡",terrestre:"🌍",radiante:"✨",oscuro:"🌑",neutro:"◆"};
 const cL={classico:"Classico",variante:"Variante",anomalo:"Anomalo",leggendario:"Leggendario",evoluto:"Evoluto",nuovo:"Nuova Aggiunta"};
 const cC={classico:"var(--text2)",variante:"var(--ice)",anomalo:"var(--fire)",leggendario:"var(--gold2)",evoluto:"var(--radiant)",nuovo:"var(--lightning)"};

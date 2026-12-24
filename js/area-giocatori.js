@@ -61,10 +61,18 @@ function skBuild(){
   /* le isole della Mappa del Mondo: si trovano anche con il nome della capitale e aprono la loro pagina (skGo) */
   [["isl-glaciale","Continente Glaciale · NetherWinter"],["isl-folgorante","Continente Folgorante · Ostia"],["isl-terrestre","Continente Terrestre · Greenshard"],["isl-ardente","Continente Ardente · Nuova Amorgoth"],["isl-radiante","Continente Radiante · Rupenigma"],["isl-oscuro","Continente Oscuro · Zoa Shia"],["isl-ramsgate","Ramsgate"],["maelstrom","Maelstrom"]].forEach(v=>{
     const e=document.getElementById(v[0]);if(e)idx.push({e:e,t:v[1],l:skNorm(v[1]),c:"Mappa del Mondo",isola:true});});
+  /* quello che si apre con un pulsante, o che nel menu in alto ha un nome diverso dal suo titolo: la voce dice cosa fare (skGo) */
+  const cosa=(t,cat,fai)=>idx.push({e:null,t:t,l:skNorm(t),c:cat,fai:fai});
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach(a=>{const sec=document.querySelector(a.getAttribute("href")),st=sec&&sec.querySelector(".st"),n=a.textContent.trim(),t=st?st.textContent.replace(/\s+/g," ").trim():"";
+    if(sec&&t&&skNorm(t).indexOf(skNorm(n))<0)cosa(n+" · "+t,"Sezione",()=>sec.scrollIntoView());});
+  if(typeof tcjApriTraduttore==="function")cosa("Traduttore delle lingue","Strumento",()=>tcjApriTraduttore());
+  if(document.getElementById("vg-tog"))cosa("Viaggi · giorni di navigazione della nave","Mappa del Mondo",()=>{const b=document.getElementById("vg-tog"),w=document.querySelector("#mappa .map-wrap");if(w)w.scrollIntoView({block:"center"});if(b.getAttribute("aria-expanded")!=="true")b.click();});
+  if(document.getElementById("nave"))cosa("Reliquie · Zona Segreta della nave","Nave",()=>nvPick("zona_segreta"));
+  if(paActive())CROWNS.forEach((x,i)=>{if(document.getElementById("cr-box-"+i))cosa(x.n,"Corone Aetheriche",()=>crOpen(i));});   /* le corone sono nella scheda: solo con un'area aperta */
   skIdx=idx;
 }
 function skOpen(){
-  if(!skIdx)skBuild();
+  skBuild();   /* ogni volta: gli Incontri arrivano dopo l'apertura e le corone dipendono dall'area aperta. Costa pochi millesimi */
   const o=document.getElementById("sk-ov");if(!o)return;
   o.classList.add("open");
   const i=document.getElementById("sk-inp");i.value="";i.focus();
@@ -100,7 +108,7 @@ function skHits(words){
 function skRender(q){
   const list=document.getElementById("sk-list");if(!list)return;
   const nq=skNorm(q).trim();
-  if(!nq){skRes=[];list.innerHTML='<div class="sk-none">Scrivi per cercare tra Behemoth, armi, celle, NPC e sezioni.</div>';return;}
+  if(!nq){skRes=[];list.innerHTML='<div class="sk-none">Scrivi per cercare tra Behemoth, armi, celle, NPC, corone e sezioni.</div>';return;}
   const words0=nq.split(/\s+/).filter(Boolean);
   // in italiano singolare/plurale cambiano la coda: se non trovo nulla, accorcio le parole
   let words=words0, hits=[];
@@ -125,6 +133,7 @@ function skMove(d){
 function skGo(i){
   const it=skRes[(i===undefined?skSel:i)];if(!it)return;
   skClose();
+  if(it.fai){it.fai();return;}
   if(it.isola){   /* un'isola: porto alla mappa e la apro, come con un tocco (se le mappe non sono ancora arrivate le scarica js/caricamento.js) */
     const w=document.querySelector("#mappa .map-wrap");if(w)w.scrollIntoView({block:"center"});
     setTimeout(()=>it.e.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true})),80);return;
@@ -251,7 +260,7 @@ function paMApri(k){paMSet(k,false);paThemeOn=true;if(k!==scCur)scSwitch(k);else
 function paSetOpen(k,on){let l=paOpenList().filter(x=>x!==k);if(on)l.push(k);try{localStorage.setItem("tcj-pa-open",JSON.stringify(l))}catch(e){}}
 function paChar(){return SC_CHARS.find(c=>c.k===scCur)||SC_CHARS[0]}
 function paPrep(){const sec=document.getElementById("scheda"),c=paChar(),open=paIsOpen(scCur);
- if(sec)sec.setAttribute("data-pg",scCur);paTheme();
+ if(sec)sec.setAttribute("data-pg",scCur);document.documentElement.classList.toggle("pa-chiusa",!open);paTheme();   /* pa-chiusa: nel sito della scheda nasconde «Componi» finché l'area non è aperta */
  const t=document.getElementById("pa-title");if(t)t.textContent=PA_FULL[scCur]||c.n;
  const g=document.getElementById("pa-gate"),b=document.getElementById("pa-body");
  if(g)g.style.display=open?"none":"";if(b)b.style.display=open?"":"none";
@@ -357,7 +366,6 @@ document.addEventListener("input",function(e){if(e.target&&e.target.closest&&e.t
 document.addEventListener("change",function(e){if(e.target&&e.target.closest&&e.target.closest("#pa-body")&&e.target.id!=="bk-file"&&e.target.id!=="pa-portrait-file")paAuto();});
 document.addEventListener("click",function(e){const t=e.target;if(!t||!t.closest)return;if(t.closest(".bk-btn")||t.closest(".pa-note-ctl"))return;if((t.closest("#pa-body")&&t.closest("button,.sc-dot,.sc-comp-row,.cr-box"))||t.closest("#cr-ov button"))paAuto();});
 /* Armi degli Slayer: disegno vettoriale in oro (ricavato dalle immagini fornite) */
-/* PG_WP: spostato in dati/ritratti-giocatori.js */
 /* ==== Animazione di sblocco: tolta dall'ingresso nell'Area dello Slayer (14/12/2026).
    Ghiaccio, catrame ed edera (js/sblocco-zone.js) ora servono alle «Visioni» che il Master manda ai player:
    vedi js/visione.js e js/master-visioni.js. */
@@ -453,7 +461,7 @@ const NV_INFO={
  scale:{e:"🪜",t:"Scale principali",s:"Collegamento tra i ponti",b:"La scalinata che collega i ponti della nave: dal <strong>Ponte di Comando</strong> scende alla Sala Mappe, poi alla Stiva Modulare e fino al fondo della nave."},
  scala_pioli:{e:"🌀",t:"Scala a chiocciola",s:"Parete di poppa · servizio",b:"Passaggio di servizio lungo la parete di poppa, dagli <strong>Alloggi</strong> fino al fondo della nave."},
  ascensore:{e:"🛗",t:"Ascensore centrale",s:"Stiva Modulare ↔ Stiva Primaria",b:"Collega la <strong>Stiva Modulare</strong> e la <strong>Stiva Primaria</strong>, per spostare carichi e attrezzature tra i due livelli."}};
-function nvPick(k){if(window.NAVE&&NAVE.ZONE&&NAVE.ZONE[k]){NAVE.apri(k);return;}const info=NV_INFO[k],p=document.getElementById("nv-pop");if(!info||!p)return;if(info.alloggi){if(window.NAVE){NAVE.apri("alloggi");return;}document.querySelectorAll("#nave .nv-a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)});alOpen();return;}
+function nvPick(k){if(window.tcjConNave&&tcjConNave(function(){nvPick(k)}))return;if(window.NAVE&&NAVE.ZONE&&NAVE.ZONE[k]){NAVE.apri(k);return;}const info=NV_INFO[k],p=document.getElementById("nv-pop");if(!info||!p)return;if(info.alloggi){if(window.NAVE){NAVE.apri("alloggi");return;}document.querySelectorAll("#nave .nv-a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)});alOpen();return;}
  document.querySelectorAll("#nave .nv-a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)});
  let html="";
  if(info.card){const c=[].slice.call(document.querySelectorAll("#nv-cards > .card")).find(function(x){const t=x.querySelector(".ct");return t&&t.textContent.trim()===info.card});if(c)html=c.innerHTML;}
@@ -514,8 +522,6 @@ const PA_SCELTE=[["neutro","◆ Neutro"]].concat(PA_ELS);
 function temaSenzaElementi(){return document.documentElement.getAttribute("data-tema")==="truasilia";} /* Truasilia: niente elementi né effetti laterali */
 function paElSet(el,v){if(!v||v==="neutro"||temaSenzaElementi())el.removeAttribute("data-el");else el.setAttribute("data-el",v);}
 function paPref(k){const o=paPrefRaw(k),d=PA_DEF[k]||"glaciale",ok=function(v){return PA_SCELTE.some(function(e){return e[0]===v})};return {c:ok(o.c)?o.c:d,fx:ok(o.fx)?o.fx:d,custom:ok(o.c)||ok(o.fx)};}
-function paSetPref(key,v){const k=paActive();if(!k)return;const o=paPrefRaw(k);o[key]=v;try{localStorage.setItem("tcj_bg_"+k,JSON.stringify(o))}catch(e){}paTheme();slRender();}
-function paResetPref(){const k=paActive();if(!k)return;try{localStorage.removeItem("tcj_bg_"+k)}catch(e){}paTheme();slRender();}
 /* Sfondo del sito (colore ed effetti laterali): è di questo dispositivo, non del personaggio.
    Aprire o caricare la scheda di uno Slayer non lo cambia più: resta quello impostato (chiave tcj-sfondo).
    La prima volta riprende i colori che il sito stava già mostrando, così chi aggiorna non vede cambiare niente. */
@@ -584,9 +590,6 @@ function mThemeActive(){return paMaster()&&mPref().on;}
 document.documentElement.setAttribute("data-zm","oro");
 /* ==== Suoni: interruttore ==== */
 function sfxOn(){try{return localStorage.getItem("tcj_sfx")!=="0"}catch(e){return true}} /* versione leggera: niente suoni */
-function introOn(){return window.tcjAnim?tcjAnim("intro"):true}
-/* animazione d'apertura: spenta, il sito non la scarica nemmeno (vale dalla prossima apertura) */
-function introToggle(){if(window.tcjAnimSet)return tcjAnimSet("intro");try{localStorage.setItem("tcj-intro",introOn()?"0":"1")}catch(e){}slRender();}
 function sfxToggle(){try{localStorage.setItem("tcj_sfx",sfxOn()?"0":"1")}catch(e){}slRender();if(sfxOn())sfxPlay("on");}
 function sfxPlay(n,a){try{if(window.__sfx&&window.__sfx[n])window.__sfx[n](a)}catch(e){}}
 
@@ -861,7 +864,7 @@ function paTheme(){try{sfPref();}catch(e){}try{const _k=paActive();if(_k)localSt
  if(k)h.setAttribute("data-pg",k);else h.removeAttribute("data-pg");paElSet(h,sfPref().c);   /* lo sfondo resta quello del dispositivo */
  if(sec)sec.setAttribute("data-el",k&&paPref(k).c!=="neutro"?paPref(k).c:(PA_DEF[k||scCur]||"glaciale"));
  try{fxSet(paFxEl())}catch(e){}}
-let slAsk=null,slBg=false;
+let slAsk=null;
 function slMenuOpen(){const m=document.getElementById("sl-menu");return !!(m&&!m.hidden)}
 function slToggle(e){if(e)e.stopPropagation();const m=document.getElementById("sl-menu"),b=document.getElementById("sl-btn");if(!m||!b)return;const open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));slAsk=null;if(open)slRender();}
 function slClose(){const m=document.getElementById("sl-menu"),b=document.getElementById("sl-btn");if(m)m.hidden=true;if(b)b.setAttribute("aria-expanded","false");slAsk=null;}
@@ -873,7 +876,6 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  const act=paActive(),ac=SC_CHARS.find(c=>c.k===act);
  b.innerHTML=ac?('<span class="sl-bi">'+ac.e+'</span><span class="sl-bt"> '+ac.n+'</span> ▾'):'<span class="sl-bi">⚔</span><span class="sl-bt"> Slayer</span> ▾';
  if(m.hidden)return;
- const LG=!!window.TCJ_LEGGERO; /* versione leggera: niente suoni, effetti, particelle e qualità del Maelstrom (il tema del sito invece resta) */
  const sw=(nome,nota,on,fn,cl)=>`<div class="sl-row"><div><span>${nome}</span><small>${nota}</small></div><button type="button" class="sl-sw${cl||""}" role="switch" aria-checked="${on}" aria-label="${nome}" onclick="${fn}"></button></div>`;
  const box=(id,ico,tit,corpo)=>`<section class="sl-box${slTab===id?" on":""}" data-t="${id}" aria-label="${tit}"><div class="sl-h"><span class="sl-hi">${ico}</span>${tit}</div>${corpo}</section>`;
  const R=[];
@@ -894,7 +896,7 @@ function slRender(){const b=document.getElementById("sl-btn"),m=document.getElem
  const TRU=temaSenzaElementi();
  if(act&&TRU)asp+='<p class="sl-nota">Con il tema Truasilia il sito usa i suoi colori: niente elemento e niente effetti laterali.</p>';
  else if(!TRU&&!paMaster()){const pf=sfPref(),opt=function(v){return PA_SCELTE.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===v?' selected':'')+'>'+e[1]+'</option>'}).join("")};
-  asp+='<div class="sl-bg"><div class="sl-sub">Sfondo del sito</div><label>Colore del sito<select onchange="sfSet(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(!fxOn()?'':'<label>Effetti laterali<select onchange="sfSet(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.c!=="neutro"||pf.fx!=="neutro"?'<button type="button" class="sl-act" onclick="sfReset()">↺ Torna ai colori classici</button>':'<small>Resta così anche quando apri la scheda di uno Slayer</small>')+'</div>';}
+  asp+='<div class="sl-bg">'+(window.TCJ_PAGINA_SCHEDA?'':'<div class="sl-sub">Sfondo del sito</div>')+'<label>Colore del sito<select onchange="sfSet(\'c\',this.value)">'+opt(pf.c)+'</select></label>'+(!fxOn()?'':'<label>Effetti laterali<select onchange="sfSet(\'fx\',this.value)">'+opt(pf.fx)+'</select></label>')+(pf.c!=="neutro"||pf.fx!=="neutro"?'<button type="button" class="sl-act" onclick="sfReset()">↺ Torna ai colori classici</button>':'<small>Resta così anche quando apri la scheda di uno Slayer</small>')+'</div>';}
  if(typeof tcjModulareRiga==="function")asp+=tcjModulareRiga();
  R.push(["asp","🎨","Aspetto del sito",asp]);
  /* 3. Qualità del sito (Bassa / Media / Alta, 16/12/2026) e suoni; gli effetti pesanti si accendono solo in Alta */
@@ -924,10 +926,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&slMenuOpen(
 
 /* --- effetti laterali (canvas ai due bordi) --- */
 const FX={k:"",raf:0,bw:0,H:0,dpr:1,t:0,last:0,mob:false,still:false,side:[]};
-/* Effetti laterali: accesi di base sul computer, spenti di base sul telefono (chi vuole li accende dal menu ⚔ Slayer) */
-function fxTel(){try{return matchMedia("(pointer: coarse)").matches||Math.min(screen.width,screen.height)<820}catch(e){return false}}
 function fxOn(){return window.tcjAnim?tcjAnim("fx"):false} /* qualità del sito: di base solo in Alta, ma si accende anche a mano (js/novita.js) */
-function fxToggle(){if(window.tcjAnimSet)return tcjAnimSet("fx");try{localStorage.setItem("tcj_fx",fxOn()?"0":"1")}catch(e){}fxSet(paFxEl());slRender();}
 function fxRnd(a,b){return a+Math.random()*(b-a)}
 function fxSet(k){const on=!!k&&fxOn();document.documentElement.classList.toggle("fx-on",on);cancelAnimationFrame(FX.raf);FX.raf=0;
  if(!on){FX.k="";return;}

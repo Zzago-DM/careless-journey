@@ -18,9 +18,6 @@ html[data-zm=oro] .msecsub{color:#c29e4b}
 html[data-zm=oro] .sc{background:rgba(242,177,27,.05);border:1px solid rgba(242,177,27,.15)}
 html[data-zm=oro] .scl{color:#dcbc73}
 html[data-zm=oro] .mq{color:#cab585;background:rgba(242,177,27,.04)}
-html[data-zm=oro] .mmc{background:rgba(242,177,27,.04);border:1px solid rgba(242,177,27,.12)}
-html[data-zm=oro] .mms{color:#c29e4b}
-html[data-zm=oro] .mms::after{background:rgba(242,177,27,.15)}
 html[data-zm=oro] .bmc{background:rgba(242,177,27,.04);border:1px solid rgba(242,177,27,.12)}
 html[data-zm=oro] .fmb{border:1px solid rgba(242,177,27,.25);color:#bca671}
 html[data-zm=oro] .fmb:hover,html[data-zm=oro] .fmb.active{background:rgba(242,177,27,.12);border-color:rgba(242,177,27,.55);color:#dcbc73}
@@ -35,7 +32,6 @@ html[data-zm=oro] .pl-stat .sk{color:#bca671}
 html[data-zm=oro] .pl-stat .sv{color:#f2ebd9}
 html[data-zm=oro] .pl-pvmax{border:1px solid rgba(242,177,27,.3);background:rgba(242,177,27,.05)}
 html[data-zm=oro] .pl-pvmax .l{color:#bca671}
-html[data-zm=oro] .pl-part.broken{border-color:rgba(237,183,57,.5);background:rgba(237,183,57,.12);color:#e9cb87}
 html[data-zm=oro] .pl-add-btn{background:rgba(242,177,27,.1);border:1px dashed rgba(242,177,27,.4)}
 html[data-zm=oro] .pl-add-btn:hover{background:rgba(242,177,27,.2)}
 
@@ -56,6 +52,9 @@ html[data-zm=oro] .plp-it{background:rgba(242,177,27,.04);border:1px solid rgba(
 html[data-zm=oro] .plp-it:hover,html[data-zm=oro] .plp-it:focus-visible{background:rgba(242,177,27,.1)}
 html[data-zm=oro] .plp-it .tg{color:#bca671}
 html[data-zm=oro] .plp-none{color:#bca671}
+html[data-zm=oro] .pl-title-btn{background:#241c0a;border:1px solid rgba(242,177,27,.3);color:#f2ebd9}
+html[data-zm=oro] .pl-title-btn small{color:#dcbc73}
+html[data-zm=oro] .plp-gt{border-bottom:1px solid rgba(242,177,27,.2)}
 
 /* da css/06-master-animazioni.css */
 html[data-zm=oro] #ms .mstit{background:linear-gradient(100deg,#eeb52f 0%,#ffd470 35%,#ffd0c0 50%,#ffd470 65%,#eeb52f 100%);filter:drop-shadow(0 0 14px rgba(255,204,85,.35))}
@@ -106,6 +105,21 @@ html[data-zm=oro] .npc-clear{border:1px solid rgba(242,177,27,.3);color:#dcbc73}
 html[data-zm=oro] .npc-clear:hover{background:rgba(242,177,27,.15)}
 html[data-zm=oro] .npc-x{border:1px solid rgba(242,177,27,.25);color:#bca671}
 html[data-zm=oro] .npc-x:hover{color:#ffdc8a;border-color:rgba(255,213,116,.5)}
+html[data-zm=oro] .npc-qty input{border:1px solid rgba(242,177,27,.3)}
+html[data-zm=oro] .npc-qty .sc-cnt-btn{border-color:rgba(242,177,27,.25)}
+html[data-zm=oro] .npc-st{border:1px solid rgba(242,177,27,.1)}
+html[data-zm=oro] .npc-st-l{color:#bca671}
+html[data-zm=oro] .npc-form{color:#a0874c}
+html[data-zm=oro] .npc-num{background:rgba(242,177,27,.35)}
+html[data-zm=oro] .npc-arma{border:1px solid rgba(242,177,27,.12);border-left:2px solid var(--c,rgba(242,177,27,.45))}
+html[data-zm=oro] .npc-arma i{color:#bca671}
+html[data-zm=oro] .npc-arma small{color:#bca671}
+html[data-zm=oro] .npc-btns button{background:rgba(242,177,27,.12);border:1px solid rgba(242,177,27,.35)}
+html[data-zm=oro] .npc-btns button:hover:not(:disabled){background:rgba(242,177,27,.25)}
+html[data-zm=oro] .npc-tokl{color:#bca671}
+html[data-zm=oro] .npc-tokb b{color:#bca671}
+html[data-zm=oro] .npc-stato button{color:#bca671}
+html[data-zm=oro] .npc-lr{border:1px solid rgba(242,177,27,.15)}
 
 /* da css/21-incontri.css */
 html[data-zm=oro] #inc-ed{--ie-b:rgba(242,177,27,.22);--ie-b2:rgba(242,177,27,.5)}
@@ -167,6 +181,7 @@ html[data-zm=oro] .ie-gi{border:1px solid rgba(242,177,27,.2)}
 html[data-zm=oro] .ie-gi:hover,html[data-zm=oro] .ie-gi:focus-visible{border-color:#ffd470}
 html[data-zm=oro] .ie-gimg{background:#1d1605}
 html[data-zm=oro] .ie-gn{color:#d7c499}
+html[data-zm=oro] .ie-gest .ie-chip-g{color:#f8edd3}
 
 /* da css/24-master-mael.css */
 html[data-zm=oro] .ml-card{--c:#f2b11b;border:1px solid color-mix(in srgb,var(--c) 28%,rgba(242,177,27,.12))}

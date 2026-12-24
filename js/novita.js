@@ -1,15 +1,15 @@
-/* Schermate iniziali: le novità del sito e l'avviso sulla qualità del sito (prima: la scelta del dispositivo).
+/* Schermate iniziali: l'avviso sulla qualità del sito e le novità.
 
    1. NOVITÀ — riquadri a lato, uno alla volta dopo l'animazione d'apertura (30 secondi l'uno, › successiva, ✕ chiude),
-      con icona, titolo e una riga breve. Ognuna si vede una volta sola per dispositivo (tcj-novita-viste).
+      con icona, titolo e una riga breve. Ognuna si vede una volta sola per dispositivo (tcj-novita-viste), al massimo
+      le 3 più recenti: su un dispositivo nuovo le altre contano come già viste.
       Per annunciarne una nuova basta aggiungerla in fondo all'elenco NOVITA con un id mai usato.
       ATTENZIONE: qui va solo ciò che i giocatori possono sapere. Mai Zona Master, segreti, lore nascosta
       o sorprese (per esempio le animazioni di sblocco delle zone).
-   2. DISPOSITIVO — «Telefono · versione leggera» oppure «Computer · versione completa», chiesto una volta sola
-      per dispositivo (chiave tcj-dispositivo), con già segnata quella adatta. Si cambia quando si vuole dal menu
-      ⚔ Slayer → «Dispositivo».
-   La scelta del dispositivo compare prima di tutto il resto: l'animazione d'apertura (js/intro.js) aspetta che sia chiusa.
-   Nella versione leggera l'animazione d'apertura non c'è proprio. */
+   2. QUALITÀ DEL SITO — Bassa (di partenza), Media o Alta, con un avviso una volta sola per dispositivo (tcj-avviso-qualita).
+      Si cambia quando si vuole dal menu ⚔ Slayer → «Qualità e suoni», dove si accendono anche le singole animazioni.
+   L'avviso compare prima di tutto il resto: l'animazione d'apertura (js/intro.js) aspetta che sia chiuso.
+   In qualità Bassa l'animazione d'apertura non c'è, a meno di accenderla da sola. */
 (function(){
   var NOVITA = [
     /* ogni novità: id mai usato, i = icona, t = titolo, b = una riga breve (la spiegazione la dà il Master al tavolo) */
@@ -24,7 +24,7 @@
   ];
 
 
-  var KV = "tcj-novita-viste", KD = "tcj-dispositivo";
+  var KV = "tcj-novita-viste";
   var L = null; try { L = window.localStorage; L.setItem("tcj-prova", "1"); L.removeItem("tcj-prova"); } catch(e){ L = null; }
   function leggi(k){ try { return L ? L.getItem(k) : null; } catch(e){ return null; } }
   function scrivi(k, v){ try { if(L) L.setItem(k, v); } catch(e){} }
@@ -80,7 +80,7 @@
     h += sw("fx", "Particelle animate ai lati della pagina, col colore dello Slayer");
     if(typeof bgfxOn === "function") h += sw("bgfx", "Scintille che scendono lungo la pagina");
     if(document.querySelector(".hero-motes")) h += sw("motes", "Le scintille che salgono nell'intestazione");
-    h += sw("arma", "Nella scheda: l'arma e il personaggio che girano da soli");
+    if(window.TCJ_PAGINA_SCHEDA) h += sw("arma", "L'arma e il personaggio che girano da soli");   /* solo dove c'è: nel sito della scheda */
     return h;
   };
   /* riga del menu ⚔ Slayer → «Qualità e suoni» (la inserisce slRender in js/area-giocatori.js) */
@@ -123,6 +123,8 @@
   function fine(){ if(finito) return; finito = true; var a = attese; attese = []; a.forEach(function(cb){ try { cb(); } catch(e){} }); }
 
   var gia = viste(), daMostrare = L ? NOVITA.filter(function(n){ return gia.indexOf(n.id) < 0; }) : [];
+  /* su un dispositivo nuovo l'elenco intero durerebbe minuti: si vedono solo le più recenti, le altre contano come già viste */
+  var QUANTE = 3; if(daMostrare.length > QUANTE) daMostrare.splice(0, daMostrare.length - QUANTE).forEach(function(n){ segna(n.id); });
   var chiediDisp = !!L && !leggi(KA);   /* l'avviso sulla qualità: una volta sola per dispositivo */
   var ov = null, prima = "", scelta = tcjQualita();
   function $(id){ return document.getElementById(id); }

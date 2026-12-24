@@ -16,8 +16,8 @@ try{(function(){
   resize();window.addEventListener('resize',resize);
   document.body.style.overflow='hidden';
   var ROT=0.32;
-  var T={exp:2.4,settle:3.4,orbit:12.0,fade:3.0};
-  var tExpEnd=T.exp,tSetEnd=tExpEnd+T.settle,tOrbEnd=tSetEnd+T.orbit,tTitle=tSetEnd+0.6,tFade=tOrbEnd,tEnd=tFade+T.fade;
+  var T={exp:2.4,settle:3.4};
+  var tExpEnd=T.exp,tSetEnd=tExpEnd+T.settle,tTitle=tSetEnd+0.6;
   var GLOBE=Math.min(W,H)*0.18;if(GLOBE<100){GLOBE=100;}if(GLOBE>170){GLOBE=170;}
   var maxR=Math.max(220,Math.min(W,H)*0.62);
   var VFLAT=0.55;

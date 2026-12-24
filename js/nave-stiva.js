@@ -56,11 +56,6 @@
       if(q % 5 < 3) barile(x + 8, y + 8, 8); else cassa(x, y, 16);
     }
   }
-  /* sacchi e rotoli di corda, con una cassa grande */
-  function sacchi(seme){
-    for(var j = 0; j < 8; j++){ var x = 12 + (j % 4) * 16, y = 14 + Math.floor(j / 4) * 20; sacco(x, y); }
-    corda(20, 72); corda(42, 86); cassa(54, 60, 26);
-  }
   /* rastrelliera d'armi: spade, lance e asce appese alla parete, e un banco */
   function armi(){
     r(5, 6, 8, 98, "#3d2614", "#5a3d22", 1.5, 1);

@@ -13,7 +13,7 @@ Il sito era un unico file `index.html`. Adesso è diviso in pezzi: ogni parte st
 | `js/` | Il funzionamento: pulsanti, finestre, salvataggi, suoni, animazioni | Per cambiare cosa succede quando si clicca |
 | `dati/` | Solo valori: statistiche dei Behemoth, armi, celle, drop, schede della Zona Master | Per cambiare un numero o una scheda |
 | `media/` | Le immagini che prima erano incollate dentro la pagina (Corone, simbolo dei Mael) | Per sostituire un'immagine |
-| `img/`, `beh/` | Foto dei Maestri e icone dei Behemoth (in `beh/p/` le copie piccole per gli elenchi) | Per un'icona nuova: metterla in `beh/` e lanciare `python3 strumenti/icone_behemoth.py` |
+| `img/`, `beh/` | Foto dei Maestri e degli Incontri, icone dei Behemoth. In `img/p/` e `beh/p/` le copie piccole per gli elenchi | Icona nuova: metterla in `beh/` e lanciare `python3 strumenti/icone_behemoth.py`. Foto messa a mano in `img/`: `python3 strumenti/foto_piccole.py` (quelle pubblicate dalla Zona Master si fanno da sole) |
 
 ## La Zona Master sta in un altro sito (dal 11/12/2026)
 
@@ -43,9 +43,9 @@ Si può lanciare quante volte si vuole: se non è cambiato niente, non tocca nie
 
 Le parti pesanti che non servono nei primi secondi arrivano in sottofondo appena la pagina è aperta, nello stesso ordine e nello stesso punto di prima:
 
-- `tcjGruppo("mappe", [...])` in `index.html`: le mappe ingrandite (`sezioni/mappe/`), il Maelstrom, l'isola sconosciuta e i loro script. Se qualcuno tocca una terra prima che siano arrivate, vengono scaricate subito e la mappa si apre da sola.
+- `tcjGruppo("mappe", [...])` in `index.html`: le mappe ingrandite (`sezioni/mappe/`), il Maelstrom, l'isola sconosciuta e i loro script. Partono quando il mouse arriva sulla Mappa del Mondo o, con il dito, al primo tocco su una terra (scorrere la pagina non basta più). Se qualcuno tocca una terra prima che siano arrivate, vengono scaricate subito e la mappa si apre da sola.
 - `tcjGruppo("lingue", [...])`: le lingue e il traduttore (`js/lingue.js`, `js/traduttore.js`). Arrivano solo la prima volta che servono: messaggi, pulsante «🗝 Traduttore», traduttore della Zona Master. Finché non sono arrivate, un testo in lingua non viene mai mostrato in italiano. I pulsanti «🗝 Traduttore» e «📜 Scheda completa» li crea subito `js/sessioni.js`; nella barra in alto il Traduttore si vede solo da 1320 px in su, altrimenti sta nel menu ⚔ Slayer.
-- `tcjGruppo("ritratti", [...])`: i ritratti delle armi dei personaggi (`dati/ritratti-giocatori.js`), usati solo nell'animazione di sblocco.
+- `tcjGruppo("nave", [...])`: le stanze della nave, la Stiva Modulare e le Reliquie. Si scaricano quando la sezione Nave arriva sullo schermo e partono quando se ne apre una. Una funzione che apre qualcosa della nave comincia con `if(tcjConNave(function(){ … }))return;`: se i programmi non ci sono ancora li fa arrivare e poi ripete la chiamata (vedi `nvPick` e `stvApri`).
 - La scena animata del Maelstrom si accende solo alla prima apertura; il simbolo dei Mael e le Corone si caricano quando si arriva a vederli.
 
 Per aggiungere un file a un gruppo basta metterlo nell'elenco, nella posizione giusta.
@@ -53,7 +53,6 @@ Per aggiungere un file a un gruppo basta metterlo nell'elenco, nella posizione g
 ## Alleggerimento (16/12/2026)
 
 - **Animazione d'apertura al massimo ogni 2 ore** su ogni dispositivo (chiave `tcj-intro-ora`: la scrive js/intro.js quando parte davvero), non a ogni apertura. Resta il pulsante per spegnerla del tutto (menu ⚔ Slayer).
-- **Computer molto deboli** (2 processori o 2 GB di memoria al massimo): se nessuno ha ancora scelto il dispositivo, parte la versione leggera. Chi ha già scelto resta com'è.
 - **Mappe ingrandite:** sul computer i loro file si scaricano in anticipo solo quando la Mappa del Mondo è sullo schermo (prima: dopo 6 secondi per tutti).
 - **three.js minificato** (`lib/three/three.module.min.js`, la stessa versione 160): le armi 3D della scheda scaricano circa la metà.
 - Tolte `nave_d.png` e `nave_m.png`, che nessuna pagina usava più.
@@ -115,14 +114,13 @@ In alto a sinistra sulla Mappa del Mondo (sotto la mappa sul telefono) c'è **�
 
 Ogni player ha la sua nave: lo stato sta nella chiave `tcj-vg-<personaggio>`, dentro il pacchetto online del personaggio (segue il player su ogni dispositivo con «☁ Salva online»). Senza un personaggio attivo la nave resta solo nel browser (`tcj-vg`). Ha sostituito la vecchia rotta fissa da Ramsgate e l'opzione «Rotta della nave» del menu del Master.
 
-## Schermate delle novità e scelta del dispositivo (js/novita.js + css/40-novita.css)
+## Avviso sulla qualità e novità (js/novita.js + css/40-novita.css)
 
-Prima di tutto il resto (anche dell'animazione d'apertura, che aspetta) compaiono:
-1. **Le novità**: una schermata per ogni aggiornamento («Novità · 1 di 6», «Ho capito →», «← Indietro»). Ognuna si vede **una volta sola per dispositivo** (chiave `tcj-novita-viste`).
-   Per annunciarne una nuova: aggiungerla in fondo all'elenco `NOVITA` in `js/novita.js` con un `id` mai usato.
-   Le novità vecchie si tolgono dall'elenco quando non servono più (il Master ha tenuto solo le ultime: «Nave interattiva» e «Nuclei d'attacco e di difesa»). Gli `id` già letti restano in `tcj-novita-viste` e non danno fastidio.
-   **Regola:** a ogni modifica che i giocatori vedono si aggiunge subito la sua schermata. Mai Zona Master, segreti, lore nascosta o sorprese (per esempio le animazioni di sblocco delle zone); nel dubbio, chiedere al Master.
-2. **Il dispositivo** (solo la prima volta, chiave `tcj-dispositivo`): «📱 Telefono — versione leggera» o «💻 Computer — versione completa», con già segnata quella adatta. Si cambia quando si vuole dal menu ⚔ Slayer → «Dispositivo» (la pagina si ricarica allo stesso punto, senza animazione d'apertura).
+1. **L'avviso sulla qualità** (una volta per dispositivo, chiave `tcj-avviso-qualita`): compare prima di tutto, anche dell'animazione d'apertura, che lo aspetta.
+2. **Le novità**: riquadri a lato, uno alla volta dopo l'animazione d'apertura (30 secondi l'uno, › passa al successivo, ✕ le chiude tutte). Ognuna si vede **una volta sola per dispositivo** (chiave `tcj-novita-viste`).
+   - Se ne mostrano **al massimo 3, le più recenti**: su un dispositivo nuovo le altre contano come già viste (`QUANTE` in `js/novita.js`).
+   - Per annunciarne una nuova: aggiungerla in fondo all'elenco `NOVITA` con un `id` mai usato. Icona, titolo e una riga: la spiegazione la dà il Master al tavolo.
+   - **Regola:** mai Zona Master, segreti, lore nascosta o sorprese (per esempio le animazioni di sblocco delle zone); nel dubbio, chiedere al Master.
 
 ## Qualità del sito: Bassa / Media / Alta (16/12/2026) — html[data-qualita], css/39-leggero.css
 
@@ -134,10 +132,6 @@ Prende il posto della scelta «telefono / computer». La scelta è in `tcj-quali
 - I suoni non dipendono dalla qualità: si accendono e spengono dal menu in tutte e tre.
 - La Mappa 3D (mappa_espansa) ha la sua qualità e non cambia. Bestiario e Traduttore sono già senza animazioni (al bestiario è stata tolta la sfocatura della barra in alto).
 
-## Effetti laterali sul telefono
-
-Sul telefono e sul tablet gli effetti laterali partono **spenti** (il sito è più leggero); chi li vuole li accende dal menu ⚔ Slayer → «Effetti laterali», e la scelta resta su quel dispositivo (chiave `tcj_fx`). Sul computer partono accesi come prima.
-
 ## Animazione del Maelstrom: Alta / Media / Bassa (js/maelstrom-qualita.js)
 
 Nel menu in alto a destra (⚔ Slayer ▾) c'è **Animazione del Maelstrom**, che decide quale vista si apre cliccando il Maelstrom sulla mappa:
@@ -146,7 +140,7 @@ Nel menu in alto a destra (⚔ Slayer ▾) c'è **Animazione del Maelstrom**, ch
 - **Media**: la stessa scena alleggerita (`…maelstrom-scena.html?q=media`): circa un terzo delle scie, metà delle rocce e delle nubi, 30 fotogrammi al secondo e risoluzione normale invece che alta.
 - **Bassa**: la vista originale del Maelstrom in SVG (`sezioni/mappe/maelstrom-scena-originale.html`), recuperata dalla versione del sito prima della clessidra.
 
-La scelta resta nel browser di ognuno (chiave `tcj_mael`). Se nessuno ha scelto, i telefoni e i tablet partono da **Bassa** e i computer da **Alta**.
+La scelta resta nel browser di ognuno (chiave `tcj_mael`). Di base segue la qualità del sito: con **Bassa** è Bassa e ferma, con **Media** al massimo Media. Con **Alta** è Alta sui computer; telefoni, tablet e computer con poca memoria restano su Bassa. Si può alzare a mano, con un avviso (`tcj-q-mael`).
 
 ## Reliquie (Nave › Zona Segreta + capitolo del Master)
 
@@ -258,9 +252,9 @@ Si sceglie nel menu in alto a destra (⚔ Slayer ▾ → «Tema del sito»). Di 
 - **Leggerezza:** si scaricano solo gli stili del tema scelto (elenco `TCJ_TEMI_CSS` in `index.html`, caricato da `js/tema-sito.js`). Sul telefono `css/38-temi-telefono.css` spegne da solo gli effetti più pesanti (strati di colore fusi, bordi ruvidi dei titoli, aloni e due delle creature, nuvole che scorrono).
 - La scelta resta nel browser (`tcj-tema`); se un personaggio è attivo finisce anche nel suo pacchetto (`tcj_bg_<pg>`, campo `t`) e lo segue su ogni dispositivo.
 
-### Caratteri dei temi (css/37-temi-caratteri.css)
+### Caratteri dei temi (css/37-caratteri-<tema>.css)
 
-Ogni tema ha i suoi caratteri (dai Google Fonts), applicati a titoli, etichette e testo; Zona Master, mappa e Aspetto dell'area restano come sono.
+Ogni tema ha i suoi caratteri, che stanno in `media/font/web/` (niente più Google Fonts: l'indirizzo dei visitatori non va a terzi) e si scaricano solo se il tema li usa. Sono applicati a titoli, etichette e testo; Zona Master, mappa e Aspetto dell'area restano come sono.
 
 | Tema | Titoli | Etichette e pulsanti | Testo |
 |---|---|---|---|
@@ -271,7 +265,7 @@ Ogni tema ha i suoi caratteri (dai Google Fonts), applicati a titoli, etichette 
 | Arena | Michroma | Rajdhani | Exo 2 |
 | Manuale classico | Great Vibes (calligrafia) | Dancing Script | Dancing Script |
 
-Le regole sono generate partendo dagli stili che usano Cinzel Decorative (titoli), Cinzel (etichette) e Crimson Pro (testo): se si aggiunge una sezione nuova con questi caratteri, conviene aggiungere i suoi selettori al file.
+Le regole sono generate partendo dagli stili che usano Cinzel Decorative (titoli), Cinzel (etichette) e Crimson Pro (testo): se si aggiunge una sezione nuova con questi caratteri, conviene aggiungere i suoi selettori ai file dei temi.
 
 ## Aspetto dell'Area dello Slayer (js/area-aspetto.js + css/33-area-aspetto.css)
 
@@ -317,7 +311,9 @@ Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una
 
 ## /incontri (bot Telegram · js/master-sessioni.js)
 
-`/incontri Nome` manda la foto di quel personaggio, solo con il nome sotto. Il bot cerca **solo** tra i personaggi pubblicati sul sito (`dati/incontri.json`) e con il nome con cui li conoscono i giocatori: un personaggio nascosto, o un nome che i giocatori non conoscono, non dà niente. Maiuscole e accenti non contano; basta anche una parola del nome se è l'unico che ce l'ha («/incontri Arkan»); se il nome è scritto male propone i nomi simili (sempre tra i pubblicati). `/incontri` da solo dà l'elenco dei personaggi incontrati. Come gli altri comandi, risponde finché la Zona Master è aperta su un dispositivo con il bot collegato.
+**Vale solo se il bot sempre acceso (`bot/`, Cloudflare) è spento:** quando c'è, i comandi li gestisce lui, e lui `/incontri` non ce l'ha.
+
+`/incontri Nome` manda la foto di quel personaggio, solo con il nome sotto. Il bot cerca **solo** tra i personaggi pubblicati sul sito (`dati/incontri.json`) e con il nome con cui li conoscono i giocatori: un personaggio nascosto, o un nome che i giocatori non conoscono, non dà niente. Maiuscole e accenti non contano; basta anche una parola del nome se è l'unico che ce l'ha («/incontri Arkan»); se il nome è scritto male propone i nomi simili (sempre tra i pubblicati). `/incontri` da solo dà l'elenco dei personaggi incontrati. Risponde finché la Zona Master è aperta su un dispositivo con il bot collegato.
 
 ## Messaggi: chat di gruppo ed eliminazione (js/sessioni.js · css/47-sessioni.css)
 
@@ -329,7 +325,7 @@ Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una
 
 ## Zona Master: caricamento e salti rapidi
 
-- **Solo per il Master.** I programmi e gli stili della Zona Master (`js/master-*.js` tranne `master-cache.js` e `master-accesso.js`, `js/plancia-galleria.js` e i loro CSS) in `index.html` sono dentro `tcjSoloMaster('…')` (definita in `js/master-cache.js`, che ora sta prima dei CSS): si scaricano solo dove c'è il token del Master con i contenuti già scaricati. Per tutti restano l'accesso (🔒 Master) e l'animazione del sigillo. Un nuovo file solo-Master va aggiunto allo stesso modo.
+- **Solo per il Master.** I programmi e gli stili della Zona Master (`js/master-*.js` tranne `master-cache.js` e `master-accesso.js`, `js/plancia-galleria.js` e i loro CSS) in `index.html` sono dentro `tcjSoloMaster('…')` (definita in `js/master-cache.js`, che ora sta prima dei CSS): si scaricano solo dove c'è il token del Master con i contenuti già scaricati. Con la stessa idea `tcjSolo('zona' | 'master' | 'scheda', '…')`, nello stesso file, scrive un pezzo solo nella Zona Master, solo per il Master (anche sul sito completo) o solo nel sito della scheda. Per tutti restano l'accesso (🔒 Master) e l'animazione del sigillo. Un nuovo file solo-Master va aggiunto allo stesso modo.
 - **Salti rapidi** (`js/master-plancia.js`): dentro un capitolo aperto, la barra in alto (resta ferma mentre si scorre) ha «◂ Plancia», ◀ ▶ per il capitolo precedente/successivo e tutti i capitoli in fila: un tocco apre l'altro capitolo senza tornare alla libreria.
 - **Plancia di comando** (`js/master-plancia.js`, unica vista): i capitoli come riquadri divisi in gruppi — ⚡ Strumenti rapidi (Incontri, Reliquie, Mostra su Telegram, più grandi), 🎲 Al tavolo, 🌍 Mondo e personaggi, 📝 Appunti e segreti, ✦ Altri capitoli. Gruppo e icona si ricavano dal titolo e dal sottotitolo del capitolo con le regole dell'elenco `GRUPPI`; quello che non si riconosce va in «Altri capitoli». Sui riquadri di Sessione e Telegram c'è una riga di stato dal vivo.
 
@@ -339,7 +335,7 @@ Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una
 
 ## Visioni del Master (js/master-visioni.js · js/visione.js)
 
-Dal 14/12/2026. Zona Master › Plancia › «🌀 Visione»: il Master sceglie uno o più player, un elemento (o «l'Aether di ciascuno»), una lingua (o «la lingua madre di ciascuno», o nessuna) e un testo; con «👁 Prova qui» la vede sul proprio schermo, con «🌀 Manda» la scrive nel repository privato di ogni player scelto (`tcj-<player>/visione.json`). Su qualunque sito della campagna il player stia guardando (`js/siti-menu.js` la controlla ogni 12 secondi circa, solo se mandata negli ultimi 3 minuti) parte la visione, al massimo 10 secondi: lo schermo sfuma nel colore dell'elemento e arriva il suo effetto (`js/sblocco-zone.js`: Glaciale ghiaccio che si crepa, Oscuro catrame dai bordi, Terrestre edera e rovi, Radiante luce dal centro che poi torna al centro, Ardente fiamme dal basso che poi ridiscendono, Folgorante scosse dal centro che si allargano e si richiudono; i primi tre erano la vecchia animazione di sblocco dell'Area dello Slayer, tolta dall'ingresso nell'area), poi al centro la scritta nella lingua scelta che si ricompone lettera per lettera nel testo vero. Nessun simbolo: solo la scritta.
+Dal 14/12/2026. Zona Master › Plancia › «🌀 Visione»: il Master sceglie uno o più player, un elemento (o «l'Aether di ciascuno»), una lingua (o «la lingua madre di ciascuno», o nessuna) e un testo; con «👁 Prova qui» la vede sul proprio schermo, con «🌀 Manda» la scrive nel repository privato di ogni player scelto (`tcj-<player>/visione.json`). Su qualunque sito della campagna il player stia guardando (`js/siti-menu.js` la controlla ogni 12 secondi circa, solo se mandata negli ultimi 3 minuti; finché quel file non esiste, una volta al minuto) parte la visione, al massimo 10 secondi: lo schermo sfuma nel colore dell'elemento e arriva il suo effetto (`js/sblocco-zone.js`: Glaciale ghiaccio che si crepa, Oscuro catrame dai bordi, Terrestre edera e rovi, Radiante luce dal centro che poi torna al centro, Ardente fiamme dal basso che poi ridiscendono, Folgorante scosse dal centro che si allargano e si richiudono; i primi tre erano la vecchia animazione di sblocco dell'Area dello Slayer, tolta dall'ingresso nell'area), poi al centro la scritta nella lingua scelta che si ricompone lettera per lettera nel testo vero. Nessun simbolo: solo la scritta.
 
 ## Avvisi a tutti i siti (js/siti-menu.js)
 
@@ -354,7 +350,7 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Modifiche alla scheda fatte dal sito** (per esempio i PV di «Fine turno»): chi scrive la scheda senza passare da `scSave()` deve avvisare `tcjSchedaAggiornata()` (`js/sync-siti.js`), altrimenti la modifica successiva del giocatore va persa.
 - **Zona Master:** «Apri l'area» apre il sito della scheda; nella barra dei turni «▶ Comincia: tocca a…» quando le iniziative ci sono e nessuno ha ancora cominciato; sulla barra dei PV della Plancia le tacche della furia sono al 75% e al 30%. Note e Plancia riprovano da sole a salvare quando torna la linea, e non si riscrivono online se non è cambiato niente (`js/master-dati.js`). Tolte le righe mai usate: la vecchia scheda stretta e il vecchio elenco delle parti in `js/contenuti-e-master.js`, le funzioni doppie in `js/master-scontro.js`.
 - **Sito della scheda:** tolta la linguetta «Master» accanto ai personaggi (gli scontri si fanno nella Zona Master). Quel sito non scarica più i programmi della Plancia; `dati/plancia.js` gli serve ancora per la stiva.
-- **Il sito della Zona Master non scarica più le sezioni che non mostra** (mappa, nave, Manuale…): l'elenco è `SALTA` in `zona_master/index.html`. Un file nuovo del sito, se non è in quell'elenco, si carica come sempre. Se si toglie dal sito una funzione che la Zona usa, va provata anche lì.
+- **Il sito della Zona Master non scarica più le sezioni che non mostra** (mappa, nave, Manuale…): l'elenco è `SALTA` in `zona_master/index.html`. Le funzioni che costruiscono quelle sezioni lì girano senza fermare il resto: lo dice un piccolo script di `index.html`, prima di `js/npc-armi.js`. Un file nuovo del sito, se non è in quell'elenco, si carica come sempre. Se si toglie dal sito una funzione che la Zona usa, va provata anche lì.
 - **Vecchi editor della scheda** («✎ Modifica area» e «⤡ Sistema»): tolti, resta solo «✥ Componi» nel sito della scheda. Nella disposizione salvata non servono più i campi `a` e `x`; se una scheda vecchia li ha ancora, `a` viene letto come altezza e `x` ignorato.
 - **Sito della scheda:** senza «⌕ Cerca» (cercava cose che stanno solo qui) e senza stili e programmi di mappe, Maelstrom, Manuale e libri: l'elenco è in `tcj-schede/strumenti/genera.py`.
 - **Finestra per ritagliare il ritratto** (`#pcrop`): spostata da `sezioni/nave.js` a `sezioni/scheda.js`, perché il sito della scheda non carica la nave.
@@ -380,3 +376,13 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Barra dei turni:** la luce su chi è di turno batte tre volte e poi resta ferma. All'infinito, durante uno scontro, occupava un terzo di processore su Bestiario, Traduttore, Musica e Mappa, anche in Bassa.
 - **js/risparmio.js:** i disegni animati (Mappa del Mondo) girano solo quando si vedono, non più quando sono vicini.
 - **js/siti-menu.js** passa la lettura di musica.json al sito della Musica con l'evento `tcj-musica`: un solo programma legge quel file.
+
+## Più leggero per i computer vecchi (24/12/2026)
+
+- **File scritti solo dove servono:** strumenti di combattimento e stili della Zona Master (`tcjSolo`), i programmi dei temi Cacciatore e Arena (`TCJ_TEMI_JS` in `index.html`, li carica anche `js/tema-sito.js` quando si cambia tema), il mondo dell'animazione d'apertura (`dati/terra.js`, insieme a `js/intro.js`), le stanze della nave (gruppo «nave»).
+- **Foto degli Incontri:** gli elenchi usano le copie piccole di `img/p/`; se una manca si vede quella intera. «📣 Pubblica sul sito» crea e toglie anche le copie.
+- **Letture da GitHub:** `js/gruppo.js`, dopo aver letto stato.json, lo passa agli altri con l'evento `tcj-stato`: `js/siti-menu.js` non lo legge più per conto suo. Un file che ancora non esiste (visione.json di chi non ne ha mai ricevute) si cerca una volta al minuto: ogni «non trovato» conta nel limite di GitHub.
+- **Disegno della nave** (`sezioni/nave.js`): contorno con misure arrotondate dentro un gruppo in scala, stesso aspetto.
+- **Ramsgate** dal telefono risponde anche al tocco vicino, non solo al centro (cerchio trasparente `.rg-dito`).
+- **Ricerca (⌕ Cerca):** trova anche Calendario, Nave, Viaggi, Traduttore, Reliquie e, con un'area aperta, le singole Corone. Una voce che si apre con un pulsante si aggiunge in `skBuild` con `cosa(testo, gruppo, funzione)`.
+- **Tolti:** `dati/ritratti-giocatori.js` (vecchia animazione di sblocco), tre caratteri mai mostrati, circa 14 KB di stili e una decina di funzioni che nessuno chiamava, `css/27` (le due righe che servivano sono in `css/40-novita.css`).
