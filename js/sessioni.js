@@ -116,14 +116,14 @@
   var lgProvate = false;
   function servonoLingue(){ return !window.LINGUE && !lgProvate && typeof window.tcjCarica === "function"; }
   function conLingue(fn){ if(!servonoLingue()) return fn(); return tcjCarica("lingue").then(function(){ lgProvate = true; return fn(); }); }
-  function nomeLuogo(l){ var n = window.LINGUE ? LINGUE.nome(l) : ""; return (n.split(" · ")[1] || n); }   /* ai giocatori solo il nome della campagna */
+  function nomeLuogo(l){ var n = window.LINGUE ? LINGUE.posto(l) : ""; return n === "…" ? "Lingua …" : n; }   /* ai giocatori solo il nome della campagna */
   function chiLingua(lingue, pg){ if(!lingue || !pg || !window.LINGUE) return ""; return LINGUE.di(lingue === true ? pg : lingue); }
   function inLingua(testo, o){
     var pg = o.pg != null ? o.pg : mioPg(), it = paragrafi(testo), l = chiLingua(o.lingue, pg);
     if(o.lingue && pg && pg !== "master" && servonoLingue()){ conLingue(function(){}); return { html: '<p class="lg-attesa">…</p>', lingua: false }; }
     if(!l) return { html: it, lingua: false };
     var h = LINGUE.html(testo, l, { img: l === "gallifreyano" ? o.gf : "" }); if(!h) return { html: it, lingua: false };
-    var n = esc(nomeLuogo(l)), bl = !!o.blocca || LINGUE.segreta(l);   /* le lingue extra non si traducono mai */
+    var n = esc(nomeLuogo(l)), bl = !!o.blocca;
     /* lingua che lo Slayer conosce: vede la scritta nei suoi simboli e, subito sotto, cosa dice (anche se «Senza Traduci») */
     var sa = pg && pg !== "master" && window.tcjConosce && window.tcjConosce(pg, l);
     if(sa) return { lingua: true, nome: n, blocca: false, conosce: true, html: '<div class="lg-box lg-sa"><div class="lg-or">' + h + '</div><div class="lg-it lg-it-sa">' + it + '</div><p class="lg-nota">✒ ' + n + ' · la conosci</p></div>' };
@@ -271,7 +271,7 @@
     if(x.lingua && me === "master" && x.x && x.dest && window.LINGUE){
       /* il Master vede il testo vero e, sotto, come appare al giocatore */
       var ognuno = x.lingua === true && x.dest === "gruppo", lgM = x.lingua === true ? x.dest : x.lingua, vista = ognuno ? "" : LINGUE.html(x.x, lgM, {});
-      return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(ognuno ? "ognuno nella sua lingua" : LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca || (x.lingua !== true && LINGUE.segreta(x.lingua)) ? " · 🔒 senza «Traduci»" : "") + '</span>'
+      return { html: '<div class="msg-x">' + esc(x.x).replace(/\n/g, "<br>") + '</div><span class="msg-lg">✒ ' + esc(ognuno ? "ognuno nella sua lingua" : LINGUE.nome(lgM) || "nella sua lingua") + (x.blocca ? " · 🔒 senza «Traduci»" : "") + '</span>'
         + (vista ? '<div class="msg-anteprima"><small>Come lo vede il giocatore</small>' + vista + '</div>' : ""), gfImg: false };
     }
     /* brano consigliato dal sito della Musica: copertina, titolo e link */

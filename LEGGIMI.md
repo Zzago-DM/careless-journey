@@ -360,3 +360,13 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Finestra per ritagliare il ritratto** (`#pcrop`): spostata da `sezioni/nave.js` a `sezioni/scheda.js`, perché il sito della scheda non carica la nave.
 - **Durata degli stati e degli effetti:** ovunque in round. Proiettile Oscuro: CD 7, come nel Manuale.
 - **Barra dei turni che compare a tutti durante lo scontro** (`#gi-pop` in `js/gruppo.js`, stili in `css/50-barra-turni.css`): non si può più ridurre a icona, a scontro aperto c'è sempre. Ridotta dopo averla spostata a mano finiva fuori dallo schermo. A tutti è ripartita dall'alto una volta sola (chiave `tcj-gi-ver`); posizione, punto scelto trascinandola, grandezza e verso restano per gli scontri dopo, su quel dispositivo. Nel sito della scheda la pagina le fa posto con le misure `--gi-fine`, `--gi-sx` e `--gi-alta` che scrive la barra stessa.
+
+## Lingue e traduttore (24/12/2026)
+
+- **Dove stanno:** alfabeti in `js/lingue.js`, traduttore in `js/traduttore.js`, stile in `css/47-sessioni.css`, fogli PDF in `media/alfabeti/`. Li usano chat, visioni, Telegram e il sito `tcj-traduttore`, che è solo una pagina.
+- **Dopo ogni modifica a un alfabeto** si rifanno i fogli PDF con `node strumenti/fogli_alfabeti.js` (serve Playwright con Chrome), poi `node strumenti/versiona.js`.
+- **Nomi:** i giocatori vedono `LINGUE.posto()`, il Master `LINGUE.nome()`. Di una lingua i giocatori leggono solo «…» (in chat «Lingua …»), anche nel PDF.
+- **Numeri:** restano normali, tranne nei Tecnoslayer (simboli propri) e nel Solcavuoto (un anello per cifra, dall'esterno all'interno: trattino 1, cerchietto 5, vuoto 0). La regola compare in «Alfabeto», in «Leggi» e nel PDF.
+- **Primordiali:** la F ha un segno suo (prima era uguale alla P). C e K, J e Y, V e W restano uguali tra loro.
+- **Parole lunghe:** vanno a capo solo quando non stanno in una riga. **Immagini:** l'altezza si misura isolata dallo stile della pagina; il nome del file non contiene la frase.
+- Tolti il vecchio trascrittore elfico (`js/tengwar.js` e il suo carattere) e la vecchia scrittura indiana.
