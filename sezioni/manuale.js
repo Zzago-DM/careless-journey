@@ -4,7 +4,7 @@
 tcjSezione(`<section id="manuale">
   <div class="si">
     <div class="sh"><div class="sl">Regole</div><h2 class="st">Manuale dello Slayer</h2><div class="sline"></div><p class="sdesc">Le regole per giocare, spiegate in ordine: dalle basi al combattimento, fino a celle, elementi e progressione.</p></div>
-    <div class="cta-row"><a href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener noreferrer" class="tcj-cta cta-manuale">📖 Nuovo Manuale · versione di prova</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-fuoco">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
+    <div class="cta-row"><a href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener noreferrer" class="tcj-cta cta-manuale">📖 Manuale dello Slayer (PDF)</a><a href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener noreferrer" class="tcj-cta tcj-cta-fuoco">⚔ Entra al tavolo · Owlbear Rodeo</a></div>
     <div class="mtabs">
       <button class="mtab active" data-p="basi" onclick="swTab('basi',this)">Le basi</button>
       <button class="mtab" data-p="combattimento" onclick="swTab('combattimento',this)">Combattimento</button>
@@ -90,6 +90,12 @@ tcjSezione(`<section id="manuale">
         <li><b>1 naturale:</b> qualcosa va storto. Quanto va male lo decide il Master.</li>
         <li><b>Prove contrapposte:</b> quando due personaggi si sfidano (una gara di forza, un inseguimento), tirano tutti e due e vince il più alto.</li>
         <li><b>Aiutare un compagno:</b> se ha senso nella scena, chi viene aiutato tira con vantaggio; chi aiuta non tira.</li>
+      </ul>
+
+      <h3 class="mn-h">Benny e Ispirazioni</h3>
+      <ul class="mn-list">
+        <li><b>Benny:</b> ogni Slayer ne ha <b>3</b> all'inizio di ogni avventura. Ne spendi uno per rifare un tiro qualsiasi che non ti convince, e vale sempre il nuovo risultato, anche se è peggiore. Nel Time-out, tra una missione e l'altra, il Master può ricaricarli.</li>
+        <li><b>Ispirazioni:</b> si parte con <b>0</b>, le concede il Master. Con un'Ispirazione descrivi una scena e la fai accadere, saltando tutti i tiri che servirebbero per arrivarci. Serve sempre l'approvazione del Master.</li>
       </ul>
 
       <h3 class="mn-h">I danni in più: le percentuali</h3>
@@ -407,7 +413,7 @@ tcjSezione(`<section id="manuale">
         <div class="mn-c"><div class="ct">Stordito</div><p>Dura <b>2 turni</b>: al primo non fai niente; al secondo puoi agire, ma non muoverti.</p></div>
         <div class="mn-c"><div class="ct">Frenesia</div><p>Per <b>1 round</b> ottieni <b>+8 al modificatore di FOR</b>; le celle non funzionano. Quando finisce, nel round dopo non puoi agire.</p></div>
       </div>
-      <p class="mn-p"><b>Chi li provoca.</b> Sanguinamento ed Emorragia arrivano da alcuni Behemoth con artigli, falci e aculei (Kharabak, Quillshot, Shrike, Skraev, Sahvyt, Phaelanx, Alpheion e le loro varianti). La Frenesia da alcuni Behemoth neutri (Gnasher, Quillshot, Shrike, Shrike Magno, Prysaloose) e dal tonico Frenesia. Un <b>Behemoth stordito</b> funziona in modo diverso: resta inerme, salta il turno e poi si rialza (vedi <b>Il Behemoth</b>).</p>
+      <p class="mn-p"><b>Chi li provoca.</b> Sanguinamento ed Emorragia arrivano da alcuni Behemoth con artigli, falci e aculei (Kharabak, Quillshot, Shrike, Skraev, Sahvyt, Phaelanx, Alpheion e le loro varianti). La Frenesia solo dai Behemoth neutri (Gnasher, Quillshot, Shrike, Shrike Magno, Prysaloose). Il <b>tonico Frenesia</b> è diverso: dà +4 FOR e non spegne le celle. Un <b>Behemoth stordito</b> funziona in modo diverso: resta inerme, salta il turno e poi si rialza (vedi <b>Il Behemoth</b>).</p>
 
       <h3 class="mn-h">Come difendersi dagli stati</h3>
       <ul class="mn-list">
@@ -428,7 +434,7 @@ tcjSezione(`<section id="manuale">
       <h3 class="mn-h">Tonici avanzati <small>durano 3 round</small></h3>
       <div class="mn-tw"><table class="tcj-t"><thead><tr><th style="width:30%">Tonico</th><th>Effetto</th></tr></thead><tbody>
         <tr><td><b>Aether Carica</b></td><td>Ogni colpo applica 1 token elementale in più, e +2 DES</td></tr>
-        <tr><td><b>Frenesia</b></td><td>+4 FOR. Quando l'effetto finisce, nel round dopo non puoi agire</td></tr>
+        <tr><td><b>Frenesia</b></td><td>+4 FOR, con le celle accese. Quando l'effetto finisce, nel round dopo non puoi muoverti</td></tr>
         <tr><td><b>Antidoto</b></td><td>+2 COST. Annulla gli stati leggeri (Scottato, Ghiacciato, Elettrificato, Drenato) e riduce quelli gravi alla versione leggera (Bruciato diventa Scottato, Ibernato Ghiacciato, Fulminato Elettrificato, Avvelenato Drenato). Corrotto e Sovraesposto non si possono togliere</td></tr>
         <tr><td><b>Rubavita</b></td><td>Perdi 1 PV a ogni round, ma recuperi 5 PV ogni volta che colpisci il Behemoth</td></tr>
       </tbody></table></div>
@@ -612,7 +618,7 @@ tcjSezione(`<section id="manuale">
       <ul class="mn-list">
         <li>Le richieste arrivano sui server della Gilda: la scansione della lettera originale, con data e paga. A fine missione il gruppo decide se dividere la paga o tenerla in una cassa comune.</li>
         <li>Il <b>rango</b> (Novizio, Cacciatore, Discepolo, Maestro, Fenice) segue il livello e dà accesso a missioni più complesse e più pagate.</li>
-        <li>Il <b>Time-out</b> è il tempo tra una missione e l'altra: comprare e vendere, allenarsi, sistemare l'aeronave, affrontare le Sfide Indomabili (vedi <b>Corone Aetheriche</b>), riscuotere l'introito delle Corone una volta per Triade (un mese di 30 giorni), vivere la città.</li>
+        <li>Il <b>Time-out</b> è il tempo tra una missione e l'altra: comprare e vendere, allenarsi, sistemare l'aeronave, affrontare le Sfide Indomabili (vedi <b>Corone Aetheriche</b>), riscuotere l'introito delle Corone una volta per Triade (un mese di 30 giorni), ricaricare i Benny se il Master è d'accordo, vivere la città.</li>
       </ul>
       <h3 class="mn-h">Monete, vendere e comprare</h3>
       <p class="mn-p">Si paga in monete d'oro di ogni continente e famiglia: a Ramsgate valgono tutte. Si guadagnano con la paga delle missioni, vendendo i materiali dei Behemoth e con l'introito delle Corone. Quando vendi (o compri), il compratore fa un prezzo e tu puoi provare ad alzarlo con una prova a scelta (1D20 + bonus, per esempio Persuasione, Inganno o Intimidire): se va bene il prezzo sale, se va male può anche scendere.</p>

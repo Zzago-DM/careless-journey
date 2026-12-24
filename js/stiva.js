@@ -37,7 +37,7 @@
     { id: "stamina",     n: "Tonico di Stamina",     b: "Stamina",     g: "base", k: "t", c: "#4fae74", e: "+2 DES per 1 round." },
     { id: "assalto",     n: "Tonico d'Assalto",      b: "Assalto",     g: "base", k: "t", c: "#e07030", e: "+2 FOR per 1 round." },
     { id: "aether",      n: "Tonico d'Aether",       b: "Aether",      g: "avanzati", k: "t", c: "#9a68e0", e: "Ogni colpo applica 1 token elementale in più, e +2 DES. Dura 3 round." },
-    { id: "frenesia",    n: "Tonico di Frenesia",    b: "Frenesia",    g: "avanzati", k: "t", c: "#f0502e", e: "+4 FOR; quando finisce, nel round dopo non puoi agire. Dura 3 round." },
+    { id: "frenesia",    n: "Tonico di Frenesia",    b: "Frenesia",    g: "avanzati", k: "t", c: "#f0502e", e: "+4 FOR, con le celle accese; quando finisce, nel round dopo non puoi muoverti. Dura 3 round." },
     { id: "antidoto",    n: "Antidoto",              b: "Antidoto",    g: "avanzati", k: "t", c: "#4fb8a8", e: "+2 COST. Annulla gli stati leggeri e riduce i gravi alla forma leggera; Corrotto e Sovraesposto non si tolgono. Dura 3 round." },
     { id: "rubavita",    n: "Tonico Rubavita",       b: "Rubavita",    g: "avanzati", k: "t", c: "#b0283f", e: "Perdi 1 PV a ogni round, ma recuperi 5 PV ogni volta che colpisci il Behemoth. Dura 3 round." },
     { id: "ripulente",   n: "Pilone Ripulente",      b: "Ripulente",   g: "piloni", k: "p", c: "#5ab4d8", e: "Nell'area 5×5 i malus aetherici smettono di peggiorare. Dura 3 round." },
