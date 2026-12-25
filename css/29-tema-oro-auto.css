@@ -52,6 +52,9 @@ html[data-zm=oro] .plp-it{background:rgba(242,177,27,.04);border:1px solid rgba(
 html[data-zm=oro] .plp-it:hover,html[data-zm=oro] .plp-it:focus-visible{background:rgba(242,177,27,.1)}
 html[data-zm=oro] .plp-it .tg{color:#bca671}
 html[data-zm=oro] .plp-none{color:#bca671}
+html[data-zm=oro] .pl-title-btn{background:#241c0a;border:1px solid rgba(242,177,27,.3);color:#f2ebd9}
+html[data-zm=oro] .pl-title-btn small{color:#dcbc73}
+html[data-zm=oro] .plp-gt{border-bottom:1px solid rgba(242,177,27,.2)}
 
 /* da css/06-master-animazioni.css */
 html[data-zm=oro] #ms .mstit{background:linear-gradient(100deg,#eeb52f 0%,#ffd470 35%,#ffd0c0 50%,#ffd470 65%,#eeb52f 100%);filter:drop-shadow(0 0 14px rgba(255,204,85,.35))}
@@ -80,7 +83,6 @@ html[data-zm=oro] .pl-dcreset{border:1px solid rgba(242,177,27,.3);color:#e6c77d
 html[data-zm=oro] .pl-dcreset:hover{background:rgba(242,177,27,.15)}
 
 /* da css/18-sync-giocatori.css */
-html[data-zm=oro] .gh-err{color:#ffdc8a}
 html[data-zm=oro] .gh-st.gh-m{color:#f9d581}
 html[data-zm=oro] #mgh-body .sv-p{color:#cfbf99}
 html[data-zm=oro] .mgh-row input{border:1px solid rgba(242,177,27,.3)}
@@ -102,6 +104,21 @@ html[data-zm=oro] .npc-clear{border:1px solid rgba(242,177,27,.3);color:#dcbc73}
 html[data-zm=oro] .npc-clear:hover{background:rgba(242,177,27,.15)}
 html[data-zm=oro] .npc-x{border:1px solid rgba(242,177,27,.25);color:#bca671}
 html[data-zm=oro] .npc-x:hover{color:#ffdc8a;border-color:rgba(255,213,116,.5)}
+html[data-zm=oro] .npc-qty input{border:1px solid rgba(242,177,27,.3)}
+html[data-zm=oro] .npc-qty .sc-cnt-btn{border-color:rgba(242,177,27,.25)}
+html[data-zm=oro] .npc-st{border:1px solid rgba(242,177,27,.1)}
+html[data-zm=oro] .npc-st-l{color:#bca671}
+html[data-zm=oro] .npc-form{color:#a0874c}
+html[data-zm=oro] .npc-num{background:rgba(242,177,27,.35)}
+html[data-zm=oro] .npc-arma{border:1px solid rgba(242,177,27,.12);border-left:2px solid var(--c,rgba(242,177,27,.45))}
+html[data-zm=oro] .npc-arma i{color:#bca671}
+html[data-zm=oro] .npc-arma small{color:#bca671}
+html[data-zm=oro] .npc-btns button{background:rgba(242,177,27,.12);border:1px solid rgba(242,177,27,.35)}
+html[data-zm=oro] .npc-btns button:hover:not(:disabled){background:rgba(242,177,27,.25)}
+html[data-zm=oro] .npc-tokl{color:#bca671}
+html[data-zm=oro] .npc-tokb b{color:#bca671}
+html[data-zm=oro] .npc-stato button{color:#bca671}
+html[data-zm=oro] .npc-lr{border:1px solid rgba(242,177,27,.15)}
 
 /* da css/21-incontri.css */
 html[data-zm=oro] #inc-ed{--ie-b:rgba(242,177,27,.22);--ie-b2:rgba(242,177,27,.5)}
@@ -163,6 +180,16 @@ html[data-zm=oro] .ie-gi{border:1px solid rgba(242,177,27,.2)}
 html[data-zm=oro] .ie-gi:hover,html[data-zm=oro] .ie-gi:focus-visible{border-color:#ffd470}
 html[data-zm=oro] .ie-gimg{background:#1d1605}
 html[data-zm=oro] .ie-gn{color:#d7c499}
+html[data-zm=oro] .ie-gest .ie-chip-g{color:#f8edd3}
+
+/* da css/23-reliquie.css */
+html[data-zm=oro] #rel-ed{--ie-b:rgba(242,177,27,.22);--ie-b2:rgba(242,177,27,.5)}
+html[data-zm=oro] .rel-ed-intro{color:#d7c499}
+html[data-zm=oro] .re-img{color:#d7c499}
+html[data-zm=oro] .re-img:hover,html[data-zm=oro] .re-img:focus-visible{box-shadow:0 0 14px rgba(255,201,75,.2)}
+html[data-zm=oro] .re-img .ie-sole-f{fill:rgba(229,192,105,.35)}
+html[data-zm=oro] .re-mostra{background:rgba(242,177,27,.04)}
+html[data-zm=oro] .re-gov .ie-gimg{background:radial-gradient(circle at 50% 55%,rgba(255,215,150,.10),transparent 70%),#1d1605}
 
 /* da css/24-master-mael.css */
 html[data-zm=oro] .ml-card{--c:#f2b11b;border:1px solid color-mix(in srgb,var(--c) 28%,rgba(242,177,27,.12))}
@@ -177,3 +204,15 @@ html[data-zm=oro] .ml-s b i{color:#b49448}
 html[data-zm=oro] .ml-s em{background:rgba(242,177,27,.1)}
 html[data-zm=oro] .ml-o small{color:#c29e4b}
 html[data-zm=oro] .ml-o span{color:var(--text2,#d4c6a4)}
+
+/* da css/11-plancia-combattimento.css */
+html[data-zm=oro] .plc-cd{border:1px solid rgba(238,181,47,.45)}
+html[data-zm=oro] .plc-cdn{color:rgba(242,235,217,.75)}
+html[data-zm=oro] .plc-cd small{color:rgba(242,235,217,.55)}
+
+/* da css/28-diretta-schede.css */
+html[data-zm=oro] .mgh-sl{color:#af975e}
+
+/* da css/47-sessioni.css */
+html[data-zm=oro] #mses .mses-tg{border:1px solid rgba(242,177,27,.25);background:rgba(242,177,27,.04)}
+html[data-zm=oro] #mses .mses-g{color:#ffe19b}

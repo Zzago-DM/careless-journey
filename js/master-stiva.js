@@ -11,7 +11,7 @@
   var S = window.STV, esc = S.disegno.esc;
 
   var sec = document.createElement("div");
-  sec.className = "msec"; sec.id = "m-stiva"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
+  sec.className = "msec"; sec.id = "m-stiva"; sec.style.borderTop = "1px solid rgba(242,177,27,.1)";
   sec.innerHTML = '<div class="msecsub">Nave · Stiva Primaria</div><div class="msect">Stiva della nave</div><div class="msecl"></div>'
     + '<p class="mstv-intro">Le scorte del gruppo: gli stessi numeri che i giocatori vedono aprendo la stiva della nave e che scendono quando prendono qualcosa per i loro slot. '
     + 'Qui le cambi tu, <b>senza che a loro arrivi nessun avviso</b>: un furto, un regalo, un carico perso nella tempesta.</p>'

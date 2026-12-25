@@ -3,9 +3,9 @@
        node strumenti/tema-oro.js
 
    Legge i fogli di stile elencati in FILE, trova le regole che usano i rossi del Master (#c84848, rgba(200,56,56,…),
-   #ff6060, i rosa spenti dei testi…) e le riscrive con gli stessi selettori preceduti da html[data-el=oro], cambiando
-   solo quei colori in oro. Gli altri colori (elementi, Mael, stati) restano come sono.
-   Il tema «Oro del Master» si accende dal menu ⚔ Slayer › Zona Master › Colore del sito (vale solo sul dispositivo del Master).
+   #ff6060, i rosa spenti dei testi…) e le riscrive con gli stessi selettori preceduti da html[data-zm=oro], cambiando
+   solo quei colori in oro. Gli altri colori (elementi, Mael, stati) restano come sono, e resta rosso ciò che vuol dire qualcosa:
+   nemici, pericolo, messaggi da leggere. La Zona Master è sempre in oro (html[data-zm=oro]).
    Rilancialo dopo aver aggiunto in questi file nuovi stili rossi per la Zona Master. Le parti fatte a mano
    (sole al posto dell'anello runico, scintille, animazioni) stanno in css/30-tema-oro.css. */
 const fs = require("fs");
@@ -20,10 +20,14 @@ const FILE = [
   ["css/11-plancia-drop.css", null],
   ["css/18-sync-giocatori.css", null],
   ["css/21-incontri.css", /\.ie-|#inc-ed/],
-  ["css/23-reliquie.css", /\.mr-|#mr|master/],
+  ["css/23-reliquie.css", /#rel-ed|\.rel-ed|\.re-|\.mr-|#mr|master/],
   ["css/24-master-mael.css", null],
+  ["css/11-plancia-combattimento.css", /\.plc-cd/],
+  ["css/28-diretta-schede.css", /\.mgh-/],
+  ["css/47-sessioni.css", /\.mses|#mses/],
+  /* css/48-master-telegram.css ha già le sue righe dorate, scritte a mano */
 ];
-const ESCLUDI = /morto|data-el|:root|@keyframes|master-btn|\.pw|\.lock|tcj-conf|pa-gate|gh-toast/;
+const ESCLUDI = /-err|re-ko|morto|data-el|:root|@keyframes|master-btn|\.pw|\.lock|tcj-conf|pa-gate|gh-toast/;
 
 /* ---------- colori ---------- */
 function rgb2hsl(r, g, b){

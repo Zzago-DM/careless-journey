@@ -5,10 +5,8 @@
    TELEGRAM
    - il token del bot resta SOLO in questo browser (localStorage «tcjtg»), non va mai nel codice del sito né su GitHub;
    - i messaggi partono da qui direttamente verso api.telegram.org. «Trova il gruppo» legge il /start scritto nel gruppo.
-   - ai comandi dei giocatori risponde il bot sempre acceso su Cloudflare (bot/worker.js). Solo se quello non c'è risponde
-     questa pagina, finché è aperta, e solo a /incontri e /help: i comandi più vecchi di 15 minuti li lascia perdere.
-   - /incontri Nome manda la foto di un personaggio degli Incontri, cercandolo SOLO tra quelli pubblicati sul sito
-     (dati/incontri.json) e con il nome con cui lo conoscono i giocatori; /incontri da solo dà l'elenco dei nomi.
+   - ai comandi dei giocatori risponde il bot sempre acceso su Cloudflare (bot/worker.js). Fino al 25/12/2026, se quello mancava,
+     rispondeva questa pagina a /incontri e /help: tolto, /incontri non c'è più dal 30/11/2026.
    - window.TCJTG serve al capitolo «Mostra su Telegram» (js/master-telegram.js) per mandare foto nel gruppo. */
 (function(){
   "use strict";
@@ -17,7 +15,7 @@
   var S = window.SESS, esc = S.esc, int = S.int;
 
   var sec = document.createElement("div");
-  sec.className = "msec"; sec.id = "m-sessione"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
+  sec.className = "msec"; sec.id = "m-sessione"; sec.style.borderTop = "1px solid rgba(242,177,27,.1)";
   sec.innerHTML = '<div class="msecsub">Al tavolo</div><div class="msect">Telegram e messaggi</div><div class="msecl"></div><div id="mses"></div>';
   var tutte = ms.querySelectorAll(".msec"), ultima = tutte[tutte.length - 1];
   ultima.insertAdjacentElement("afterend", sec);
@@ -76,88 +74,6 @@
   };
   function h(s){ return esc(s); }
 
-  /* ---------- comandi dei giocatori, solo quando il bot sempre acceso non c'è (/incontri, /help) ---------- */
-  var COMANDI = [["incontri", "Foto di un personaggio incontrato: /incontri Nome"], ["help", "I comandi che potete usare"]];
-  var cmdStato = "", inAscolto = false, tCmd = null, botSempre = false;   /* botSempre: i comandi li gestisce il bot su Cloudflare (bot/worker.js) */
-  function risposta(cmd){
-    if(cmd === "help" || cmd === "start" || cmd === "aiuto")
-      return "🧭 <b>Comandi del bot della Careless</b>\n" + COMANDI.map(function(c){ return "/" + c[0] + " · " + h(c[1]); }).join("\n");
-    return null;
-  }
-  /* /incontri: solo i personaggi pubblicati sul sito, con il nome che conoscono i giocatori */
-  function pubblicati(){
-    return fetch("dati/incontri.json?t=" + Date.now(), { cache: "no-store" }).then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-      .then(function(d){ return ((d && d.personaggi) || []).filter(function(p){ return p && p.nome; }); });
-  }
-  function nn(s){ return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
-  function distanza(a, b){
-    if(Math.abs(a.length - b.length) > 3) return 9;
-    var r = []; for(var j = 0; j <= b.length; j++) r[j] = j;
-    for(var i = 1; i <= a.length; i++){ var pr = r[0]; r[0] = i;
-      for(var k = 1; k <= b.length; k++){ var tmp = r[k]; r[k] = Math.min(r[k] + 1, r[k - 1] + 1, pr + (a[i - 1] === b[k - 1] ? 0 : 1)); pr = tmp; } }
-    return r[b.length];
-  }
-  function cercaIncontro(L, q){
-    var nq = nn(q); if(!nq) return { tutti: L };
-    var esatti = L.filter(function(p){ return nn(p.nome) === nq; }); if(esatti.length) return { p: esatti[0] };
-    /* «Arkan» trova «Arkan Drew» se è l'unico che ha quella parola nel nome */
-    var parole = L.filter(function(p){ return (" " + nn(p.nome) + " ").indexOf(" " + nq + " ") >= 0; });
-    if(parole.length === 1) return { p: parole[0] };
-    if(parole.length > 1) return { forse: parole };
-    var vicini = L.filter(function(p){
-      var n = nn(p.nome), lim = nq.length > 5 ? 2 : 1;
-      return distanza(n, nq) <= lim || n.split(" ").some(function(w){ return distanza(w, nq) <= lim; });
-    });
-    return { forse: vicini };
-  }
-  function rispostaIncontri(arg, a, chat){
-    function testo(t){ return tgApi("sendMessage", { chat_id: chat, text: t, parse_mode: "HTML", reply_to_message_id: String(a), allow_sending_without_reply: "true" }); }
-    return pubblicati().then(function(L){
-      L.sort(function(x, y){ return x.nome.localeCompare(y.nome, "it"); });
-      var r = cercaIncontro(L, arg);
-      if(r.tutti) return testo(L.length ? "👥 <b>Personaggi incontrati</b>\n" + L.map(function(p){ return h(p.nome); }).join(" · ") + "\n\nScrivete /incontri e il nome per vedere la foto." : "Non avete ancora incontrato nessuno.");
-      if(!r.p) return testo(r.forse && r.forse.length ? "Non conosco nessuno che si chiami così. Forse intendevi: " + r.forse.slice(0, 6).map(function(p){ return "<b>" + h(p.nome) + "</b>"; }).join(", ") + "?" : "Non conosco nessuno che si chiami così.");
-      var src = (r.p.foti && r.p.foti[0]) || r.p.foto;
-      if(!src) return testo("Di <b>" + h(r.p.nome) + "</b> non avete ancora una foto.");
-      return fetch(src, { cache: "no-store" }).then(function(x){ if(!x.ok) throw x.status; return x.blob(); })
-        .then(function(b){ return tgFoto(b, "<b>" + h(r.p.nome) + "</b>", { reply_to_message_id: String(a), allow_sending_without_reply: "true" }); });
-    }).catch(function(){ return testo("Non riesco a prendere la foto in questo momento: riprovate tra poco.").catch(function(){}); });
-  }
-  function scriviStatoCmd(t){ cmdStato = t; var p = document.getElementById("mses-cmdst"); if(p) p.textContent = t; }
-  function ascolta(){
-    clearTimeout(tCmd);
-    var t = tg();
-    if(!t.token || !t.chat || t.cmd === false){ scriviStatoCmd(""); return; }
-    if(botSempre){ scriviStatoCmd("I comandi li gestisce il bot sempre acceso: rispondono anche a sito chiuso."); return; }
-    if(inAscolto) return; inAscolto = true;
-    tgApi("getUpdates", { offset: String(int(t.off) || 0), timeout: "0", allowed_updates: '["message"]' }).then(function(L){
-      var t2 = tg(), ora = Date.now() / 1000, coda = [];
-      (L || []).forEach(function(u){
-        t2.off = Math.max(int(t2.off), u.update_id + 1);
-        var m = u.message; if(!m || !m.text || String(m.chat && m.chat.id) !== String(t2.chat) || ora - m.date > 900) return;
-        var mm = /^\/([a-zA-Z]+)(?:@(\w+))?(?:\s+([\s\S]*))?$/.exec(m.text.trim()); if(!mm) return;
-        if(mm[2] && t2.bot && mm[2].toLowerCase() !== String(t2.bot).toLowerCase()) return;   /* comando per un altro bot (per esempio quello dei dadi) */
-        if(mm[1].toLowerCase() === "incontri"){ coda.push({ inc: mm[3] || "", a: m.message_id }); return; }
-        var r = risposta(mm[1].toLowerCase()); if(r) coda.push({ testo: r, a: m.message_id });
-      });
-      salvaTg(t2);
-      return coda.reduce(function(p, x){ return p.then(function(){ if(x.inc != null) return rispostaIncontri(x.inc, x.a, t2.chat); return tgApi("sendMessage", { chat_id: t2.chat, text: x.testo, parse_mode: "HTML", reply_to_message_id: String(x.a), allow_sending_without_reply: "true" }); }); }, Promise.resolve())
-        .then(function(){ scriviStatoCmd("In ascolto: rispondo ai comandi finché questa pagina resta aperta" + (coda.length ? " · ultima risposta alle " + S.oraIt(Date.now()) : "") + "."); });
-    }).catch(function(e){ if(e && e.error_code === 409){ botSempre = true; scriviStatoCmd("I comandi li gestisce il bot sempre acceso: rispondono anche a sito chiuso."); return; } scriviStatoCmd("Non riesco a leggere i comandi da Telegram" + (e && e.description ? " (" + e.description + ")" : "") + ". Riprovo tra poco."); })
-      .then(function(){ inAscolto = false; if(!botSempre) tCmd = setTimeout(ascolta, document.hidden ? 15000 : 4000); });
-  }
-  /* i comandi nel menu «/» di Telegram: una volta per token */
-  function registraComandi(){
-    var t = tg(); if(botSempre || !t.token || t.reg === t.token.slice(-6) + "-2") return;
-    tgApi("setMyCommands", { commands: JSON.stringify(COMANDI.map(function(c){ return { command: c[0], description: c[1] }; })) }).then(function(){ var t2 = tg(); t2.reg = t2.token.slice(-6) + "-2"; salvaTg(t2); }).catch(function(){});
-  }
-  /* se il bot ha un webhook (Cloudflare), i comandi li gestisce lui: il sito non li ascolta e non riscrive il menu «/» */
-  setTimeout(function(){
-    var t = tg(); if(!t.token){ return; }
-    tgApi("getWebhookInfo", {}).then(function(w){ botSempre = !!(w && w.url); registraComandi(); }).catch(function(){})   /* se Telegram non risponde, il menu «/» del bot non si tocca */
-      .then(function(){ ascolta(); });
-  }, 2500);
-
   /* ---------- disegno del capitolo ---------- */
   var lavoro = "";
   function tgBox(){
@@ -169,8 +85,7 @@
         : (!t.chat ? '<p class="mses-n">Scrivi <b>/start</b> nel gruppo della campagna (con il bot già dentro), poi premi «Trova il gruppo».</p>' : '')
           + '<div class="mses-riga"><button type="button" class="bk-btn" data-az="trova">🔎 Trova il gruppo</button>' + (t.chat ? '<button type="button" class="bk-btn" data-az="prova">✉ Messaggio di prova</button>' : "")
           + '<button type="button" class="bk-btn mses-sec" data-az="scollega">Dimentica il token</button></div><div id="mses-gruppi"></div>'
-          + (t.chat ? '<label class="mses-ck"><input type="checkbox" id="mses-cmd"' + (t.cmd !== false ? " checked" : "") + '> Se il bot sempre acceso non c\'è, rispondi da qui a /incontri e /help finché questa pagina è aperta</label>'
-            + '<p class="mses-n" id="mses-cmdst">' + esc(cmdStato) + '</p>' : ""))
+          + (t.chat ? '<p class="mses-n">Ai comandi dei giocatori risponde il bot sempre acceso, anche a sito chiuso.</p>' : ""))
       + '</div>';
   }
   function disegna(){
@@ -198,11 +113,6 @@
   }
   function errore(e){ console.error(e); stato("Qualcosa non è andato: " + (e && e.status === 401 ? "il token GitHub del Master non è valido." : e && e.description ? "Telegram dice: " + e.description : "controlla la connessione e riprova.")); }
 
-  box.addEventListener("change", function(e){
-    if(e.target.id !== "mses-cmd") return;
-    var t = tg(); t.cmd = e.target.checked; salvaTg(t);
-    if(t.cmd) ascolta(); else { clearTimeout(tCmd); scriviStatoCmd("Comandi spenti: il bot non risponde."); }
-  });
   box.addEventListener("click", function(e){
     var b = e.target.closest("[data-az]"); if(!b) return;
     var az = b.getAttribute("data-az");
@@ -236,7 +146,7 @@
       }).catch(errore);
       return;
     }
-    if(az === "sceglie"){ var t = tg(); t.chat = b.getAttribute("data-id"); t.nome = b.getAttribute("data-nome"); salvaTg(t); stato("Gruppo «" + t.nome + "» scelto."); disegna(); registraComandi(); ascolta(); return; }
+    if(az === "sceglie"){ var t = tg(); t.chat = b.getAttribute("data-id"); t.nome = b.getAttribute("data-nome"); salvaTg(t); stato("Gruppo «" + t.nome + "» scelto."); disegna(); return; }
     if(az === "prova"){ stato("Mando un messaggio di prova…"); tgInvia("🧭 Il bot della Careless è collegato.").then(function(){ stato("Messaggio di prova mandato: controlla il gruppo."); }).catch(errore); return; }
     if(az === "scollega"){
       (typeof tcjConferma === "function" ? tcjConferma({ titolo: "Dimenticare il token del bot?", testo: "Questo browser non potrà più scrivere nel gruppo finché non incolli di nuovo il token. Il bot resta su Telegram.", si: "Sì, dimentica", attesa: 1 }) : Promise.resolve(true))

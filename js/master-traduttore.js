@@ -6,7 +6,7 @@
   var ms = document.getElementById("ms");
   if(!ms || !ms.querySelector(".msec")) return;
   var sec = document.createElement("div");
-  sec.className = "msec"; sec.id = "m-traduttore"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
+  sec.className = "msec"; sec.id = "m-traduttore"; sec.style.borderTop = "1px solid rgba(242,177,27,.1)";
   sec.innerHTML = '<div class="msecsub">Al tavolo</div><div class="msect">Traduttore delle lingue</div><div class="msecl"></div>'
     + '<p class="mtr-p">Scrivi un testo in una delle lingue, leggi un messaggio cliccando i simboli oppure scegli quali lingue conosce ogni Slayer (si fa anche dal pannello Messaggi, con «🗝 Lingue»). '
     + 'Gli alfabeti sono gli stessi della chat: quello che scrivi qui è identico a quello che vedono i giocatori.</p>'

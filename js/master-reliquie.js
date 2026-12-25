@@ -19,7 +19,7 @@
 
   /* ---------- il capitolo nella Zona Master ---------- */
   var sec = document.createElement("div");
-  sec.className = "msec"; sec.id = "m-reliquie"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
+  sec.className = "msec"; sec.id = "m-reliquie"; sec.style.borderTop = "1px solid rgba(242,177,27,.1)";
   sec.innerHTML = '<div class="msecsub">Nave · Zona Segreta</div><div class="msect">Reliquie della nave</div><div class="msecl"></div>'
     + '<p class="rel-ed-intro">Gli artefatti che il gruppo custodisce nella stanza segreta. Solo quelli con <b>«Mostra ai giocatori»</b> compaiono sui piedistalli, dopo <b>«📣 Pubblica sul sito»</b>. Ogni giocatore può scriverci le sue note personali.</p>'
     + '<div id="rel-ed"></div>';

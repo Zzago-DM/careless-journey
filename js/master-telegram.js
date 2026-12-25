@@ -26,7 +26,7 @@
 
   /* ---------- il capitolo ---------- */
   var sec = document.createElement("div");
-  sec.className = "msec"; sec.id = "m-telegram"; sec.style.borderTop = "1px solid rgba(200,56,56,.1)";
+  sec.className = "msec"; sec.id = "m-telegram"; sec.style.borderTop = "1px solid rgba(242,177,27,.1)";
   sec.innerHTML = '<div class="msecsub">Al tavolo</div><div class="msect">Mostra su Telegram</div><div class="msecl"></div><div id="mtg"></div>';
   var dopo = document.getElementById("m-sessione"), tutte = ms.querySelectorAll(".msec");
   (dopo || tutte[tutte.length - 1]).insertAdjacentElement("afterend", sec);
