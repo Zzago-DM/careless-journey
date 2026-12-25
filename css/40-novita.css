@@ -15,7 +15,7 @@
 #nov-ov .nov-ops{display:grid;gap:.6rem;margin:.4rem 0 .8rem}
 #nov-ov .nov-op{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;padding:.85rem 1rem;cursor:pointer;background:rgba(0,0,0,.25);border:1px solid rgba(var(--gold-rgb),.25);color:var(--text);font:inherit}
 #nov-ov .nov-op.on{border-color:var(--gold2);background:rgba(var(--gold-rgb),.1);box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.5)}
-#nov-ov .nov-opi{font-size:1.9rem;line-height:1}
+#nov-ov .nov-opi{font-size:1.9rem;line-height:1;flex:0 0 1.35em;text-align:center}
 #nov-ov .nov-opt{display:flex;flex-direction:column;gap:.15rem}
 #nov-ov .nov-opt b{font-family:'Cinzel',serif;font-size:.92rem;letter-spacing:.03em;color:var(--gold2)}
 #nov-ov .nov-opt small{font-size:.92rem;line-height:1.35;color:var(--text2)}

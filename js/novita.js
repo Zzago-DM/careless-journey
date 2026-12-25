@@ -20,7 +20,8 @@
     { id: "2026-12-manuale", i: "📖", t: "Nuovo Manuale dello Slayer", b: "Regole aggiornate e correzioni: al tavolo vale il nuovo." },
     { id: "2026-12-mappa-3d", i: "🗺", t: "Mappa del mondo in 3D", b: "Nella Mappa del Mondo c'è il pulsante «Esplora la mappa in 3D»." },
     { id: "2026-12-bestiario", i: "⚡", t: "Nuovo sito: il Bestiario", b: "Parti, bottino e ricerca per materiale di ogni Behemoth. Pulsante giallo in cima al sito." },
-    { id: "2026-12-sito-scheda", i: "📜", t: "Nuovo sito: la Scheda completa", b: "La vostra scheda in un sito a parte, più grande e leggero. Pulsante viola in cima al sito." }
+    { id: "2026-12-sito-scheda", i: "📜", t: "Nuovo sito: la Scheda completa", b: "La vostra scheda in un sito a parte, più grande e leggero. Pulsante viola in cima al sito." },
+    { id: "2026-12-secondo-colpo", i: "⚔", t: "Secondo colpo nella Scheda completa", b: "Con armi leggere e bilanciate: dopo «Attacca» compare il pulsante per i danni del secondo colpo." }
   ];
 
 
@@ -37,7 +38,7 @@
   /* Qualità del sito: Bassa (di partenza), Media, Alta. Se cambia, la pagina si ricarica nello stesso punto. */
   var QUAL = [["bassa", "🌙 Bassa", "Tutto fermo: il sito più leggero e scorrevole. Tema, colore e aspetto dell'area restano."],
               ["media", "🌗 Media", "Le animazioni del sito sì, ma niente effetti laterali, particelle e animazione d'apertura."],
-              ["alta", "☀ Alta", "Tutto: animazione d'apertura, effetti laterali, particelle e Maelstrom in alta qualità."]];
+              ["alta", "☀️ Alta", "Tutto: animazione d'apertura, effetti laterali, particelle e Maelstrom in alta qualità."]];
   window.tcjQualita = function(){ return window.TCJ_QUALITA || "bassa"; };
   window.tcjQualitaSet = function(v){
     if(!QUAL.some(function(q){ return q[0] === v; })) return false;

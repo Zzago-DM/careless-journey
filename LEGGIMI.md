@@ -309,12 +309,6 @@ Un capitolo della Zona Master, subito dopo «Telegram e messaggi»: si tocca una
 - **Cartelle chiuse.** Nelle categorie basta toccare il nome di una cartella (▾/▸) per chiuderla: resta solo il nome con il numero di immagini e le sue miniature non si caricano finché non la riapri (così le categorie piene si aprono più in fretta). Le cartelle chiuse si salvano in `categorie.json` (`chiuse`) e valgono su tutti i dispositivi; cercando per nome si vedono comunque i risultati.
 - Le foto partono come JPEG con il lato lungo al massimo di 2560 px (le parti trasparenti diventano scure), sotto il limite di 10 MB di Telegram.
 
-## /incontri (bot Telegram · js/master-sessioni.js)
-
-**Vale solo se il bot sempre acceso (`bot/`, Cloudflare) è spento:** quando c'è, i comandi li gestisce lui, e lui `/incontri` non ce l'ha.
-
-`/incontri Nome` manda la foto di quel personaggio, solo con il nome sotto. Il bot cerca **solo** tra i personaggi pubblicati sul sito (`dati/incontri.json`) e con il nome con cui li conoscono i giocatori: un personaggio nascosto, o un nome che i giocatori non conoscono, non dà niente. Maiuscole e accenti non contano; basta anche una parola del nome se è l'unico che ce l'ha («/incontri Arkan»); se il nome è scritto male propone i nomi simili (sempre tra i pubblicati). `/incontri` da solo dà l'elenco dei personaggi incontrati. Risponde finché la Zona Master è aperta su un dispositivo con il bot collegato.
-
 ## Messaggi: chat di gruppo ed eliminazione (js/sessioni.js · css/47-sessioni.css)
 
 - La linguetta ✉ ha due conversazioni per i giocatori: **🔒 Con il Master** (privata, `tcj-<personaggio>/messaggi.json`) e **👥 Gruppo** (tutti gli Slayer e il Master, `gruppo/chat-gruppo.json`). Il Master ha i tre Slayer più «Gruppo». Nella chat di gruppo il Master ha solo «Mostra a schermo» (niente lingue, niente «A tutti»); un'immagine del Master nel gruppo va in grande solo se segnata «Mostra a schermo».
@@ -386,3 +380,10 @@ Quando il Master accende uno scontro (stato.json › ini.on, con l'ora d'inizio 
 - **Ramsgate** dal telefono risponde anche al tocco vicino, non solo al centro (cerchio trasparente `.rg-dito`).
 - **Ricerca (⌕ Cerca):** trova anche Calendario, Nave, Viaggi, Traduttore, Reliquie e, con un'area aperta, le singole Corone. Una voce che si apre con un pulsante si aggiunge in `skBuild` con `cosa(testo, gruppo, funzione)`.
 - **Tolti:** `dati/ritratti-giocatori.js` (vecchia animazione di sblocco), tre caratteri mai mostrati, circa 14 KB di stili e una decina di funzioni che nessuno chiamava, `css/27` (le due righe che servivano sono in `css/40-novita.css`).
+
+## Sistemazioni del 25/12/2026
+
+- **Zona Master tutta in oro:** le parti rimaste rosse (riquadri della Plancia, Incontri, Reliquie, Telegram, linee tra i capitoli) hanno la versione dorata; `strumenti/tema-oro.js` guarda anche `css/11`, `23`, `28` e `47`. Restano rossi di proposito: barra dei PV, «Nemico», errori, messaggi da leggere, colori dei tonici.
+- **Plancia Behemoth:** `plRender` rifà solo la scheda cambiata, non più tutte. Ogni scheda ricorda il testo con cui è stata disegnata (`_h`); quella toccata si rifà sempre.
+- **Paradosso** (glifi galattici): i segni vengono da `media/font/noto-segni.woff2` (2 KB, si scarica solo se serve), così si leggono anche dove il sistema non li ha. In Paradosso e in «…» le parole non si spezzano più a metà andando a capo.
+- **Tolto** da `js/master-sessioni.js` l'ascolto dei comandi dalla pagina (`/incontri`, `/help` quando mancava il bot sempre acceso): i comandi li gestisce solo `bot/worker.js`.

@@ -60,7 +60,7 @@ function tcjSezione(h){var s=document.currentScript;s.insertAdjacentHTML("before
 <script>/* Versione della pagina: la scrive strumenti/versiona.js a ogni pubblicazione.
    Se il browser ha aperto una copia vecchia rimasta in memoria, il sito se ne accorge:
    nei primi secondi si aggiorna da solo, più tardi propone «Aggiorna» (senza mai interrompere chi sta scrivendo). */
-var TCJ_VERSIONE="4a3b9fec";
+var TCJ_VERSIONE="2bf8856e";
 (function(){
   var nascita=Date.now(),ultimo=0;
   function nuova(v){location.replace(location.pathname+"?v="+v+location.hash);}
@@ -122,7 +122,7 @@ var TCJ_VERSIONE="4a3b9fec";
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/06-master-animazioni.css?v=66458e0d">')</script>
 <link rel="stylesheet" href="css/19-manuale.css?v=ebfdada6">
 <link rel="stylesheet" href="css/39-leggero.css?v=005ce113">
-<link rel="stylesheet" href="css/40-novita.css?v=ee7af223">
+<link rel="stylesheet" href="css/40-novita.css?v=ac95c55a">
 <!-- Dati del sito (solo valori: statistiche, testi, tabelle) -->
 <script src="dati/corone-immagini.js?v=65836a22"></script>
 <script src="dati/sigillo-e-ranghi.js?v=dc254a47"></script>
@@ -144,7 +144,7 @@ var TCJ_VERSIONE="4a3b9fec";
   <div id="introHint">Clicca per entrare</div>
   <button id="introSkip" type="button">Salta ›</button>
 </div>
-<script src="js/novita.js?v=624fa603"></script>
+<script src="js/novita.js?v=5a81da80"></script>
 <script>/* nella versione leggera l'animazione d'apertura non si scarica nemmeno. Se un programma non arriva (linea che salta) la copertura si toglie da sola:
    prima, senza js/novita.js, restava per sempre lo schermo scuro (24/12/2026) */
 window.tcjViaIntro=function(){var i=document.getElementById("intro");if(i)i.remove();};
@@ -227,7 +227,7 @@ else document.write('<script src="dati/terra.js?v=5e606a2f"><\/script><script sr
 <script>tcjSolo('zona','<link rel="stylesheet" href="css/11-plancia-drop.css?v=3a4bc617">')</script>
 <script>tcjSolo('zona','<link rel="stylesheet" href="css/11-plancia-combattimento.css?v=0859ec1e">')</script>
 
-<script src="js/contenuti-e-master.js?v=488fc78d"></script>
+<script src="js/contenuti-e-master.js?v=02b21bd4"></script>
 <script>/* nella Zona Master le sezioni dei player non ci sono: le funzioni che le costruiscono lì non devono fermare il resto.
    Fino al 24/12/2026 lo scriveva la pagina di zona_master, cercando la riga di npc-armi: per questo qui sotto il tag ha un attributo in più. */
 if(TCJ_SITO_MASTER)["buildBeh","mnQuandoVicino","buildTR","mlLoad","initMapClicks","tcjManuale","htlBuild","wmRoute","wmHoverInit","mlInit","calRender"].forEach(function(n){var f=window[n];if(typeof f==="function")window[n]=function(){try{return f.apply(this,arguments)}catch(e){}}});</script>
@@ -317,7 +317,7 @@ if(TCJ_SITO_MASTER)["buildBeh","mnQuandoVicino","buildTR","mlLoad","initMapClick
   "js/nave-reliquie.js?v=808b76f7"
 ])</script>
 <link rel="stylesheet" href="css/44-stiva-modulare.css?v=f29f8d9b">
-<link rel="stylesheet" href="css/47-sessioni.css?v=1580b066">
+<link rel="stylesheet" href="css/47-sessioni.css?v=cc1e7f55">
 <link rel="stylesheet" href="css/49-scegli-behemoth.css?v=4a26401f">
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/48-master-telegram.css?v=b5c67d07">')</script>
 <script>tcjSolo('master','<link rel="stylesheet" href="css/28-diretta-schede.css?v=c8fa7e22">')</script>
@@ -329,24 +329,24 @@ if(TCJ_SITO_MASTER)["buildBeh","mnQuandoVicino","buildTR","mlLoad","initMapClick
 <script src="js/viaggi.js?v=53324ab9"></script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/24-master-mael.css?v=68231070">')</script>
 <script>tcjSoloMaster('<script src="js/master-mael.js?v=9c5e3994"><\/script>')</script>
-<script src="js/master-accesso.js?v=cba3a91d"></script>
+<script src="js/master-accesso.js?v=72f74091"></script>
 <script>tcjSoloMaster('<script src="js/master-dati.js?v=f0b8bd33"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-unisci.js?v=a6caca34"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-reliquie.js?v=39870103"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-stiva.js?v=e37d5cb5"><\/script>')</script>
-<script>tcjGruppo("lingue", ["js/lingue.js?v=ab048a74", "js/traduttore.js?v=de26b89f"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
+<script>tcjSoloMaster('<script src="js/master-reliquie.js?v=603e1a98"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-stiva.js?v=a95581e1"><\/script>')</script>
+<script>tcjGruppo("lingue", ["js/lingue.js?v=35fbb9c5", "js/traduttore.js?v=de26b89f"])</script>   <!-- lingue e traduttore: arrivano solo quando servono (js/caricamento.js) -->
 <script src="js/sessioni.js?v=d7692c09"></script>
-<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=d046afc0"><\/script>')</script>
-<script>tcjSoloMaster('<script src="js/master-telegram.js?v=3bc94848"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-sessioni.js?v=9eda86de"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-telegram.js?v=a6739b36"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-scontro.js?v=7daecb5b"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-turni.js?v=a3edef42"><\/script>')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/21-master-turni.css?v=6d86b823">')</script>
 <script>tcjSoloMaster('<link rel="stylesheet" href="css/20-master-plancia.css?v=dd424d3b">')</script>
 <link rel="stylesheet" href="css/21-libri.css?v=ad5f700d">
-<script>tcjSoloMaster('<script src="js/master-traduttore.js?v=d294e2ea"><\/script>')</script>
+<script>tcjSoloMaster('<script src="js/master-traduttore.js?v=454b3c65"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-plancia.js?v=f83b4788"><\/script>')</script>
 <script>tcjSoloMaster('<script src="js/master-visioni.js?v=3a694df2"><\/script>')</script>
-<script>tcjSolo('master','<link rel="stylesheet" href="css/29-tema-oro-auto.css?v=f3bc87ad">')</script>
+<script>tcjSolo('master','<link rel="stylesheet" href="css/29-tema-oro-auto.css?v=a762b2b7">')</script>
 <script>tcjSolo('master','<link rel="stylesheet" href="css/30-tema-oro.css?v=8d014694">')</script>
 <script>tcjSolo('master','<script src="js/tema-oro.js?v=60153abc"><\/script>')</script>
 <link rel="stylesheet" href="css/21-incontri.css?v=bf66f182">
