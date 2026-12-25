@@ -298,15 +298,19 @@
     p: "𐎔", f: "𐎘", q: "𐎖", r: "𐎗", t: "𐎚", i: "𐎛", u: "𐎜", e: "𐎓", o: "𐎈", x: "𐎋𐎒" };   /* 24/12: la F ha il suo segno, prima era uguale alla P */
   function cuneiforme(t){ return senzaAccenti(t).toLowerCase().split("").map(function(c){ return UGA[c] || (c === " " ? "𐎟" : c === "\n" ? "<br>" : /[a-z]/.test(c) ? "" : esc(c)); }).join(""); }
 
-  /* ---------------- glifi galattici (Standard Galactic Alphabet, resa in Unicode) ---------------- */
+  /* ---------------- glifi galattici (Standard Galactic Alphabet, resa in Unicode); dentro la T c'è uno spazio fisso ---------------- */
   var SGA = { a: "ᔑ", b: "ʖ", c: "ᓵ", d: "↸", e: "ᒷ", f: "⎓", g: "⊣", h: "⍑", i: "╎", j: "⋮", k: "ꖌ", l: "ꖎ", m: "ᒲ", n: "リ", o: "𝙹", p: "!¡", q: "ᑑ", r: "∷", s: "ᓭ",
-    t: "ℸ ̣", u: "⚍", v: "⍊", w: "∴", x: " ̇/", y: "||", z: "⨅" };
-  function galattico(t){ return senzaAccenti(t).toLowerCase().split("").map(function(c){ return SGA[c] || (c === "\n" ? "<br>" : esc(c)); }).join(""); }
+    t: "ℸ\u00a0̣", u: "⚍", v: "⍊", w: "∴", x: "˙/", y: "||", z: "⨅" };
+  function galattico(t){   /* ogni parola in un blocco suo: molti di questi segni lascerebbero andare a capo a metà parola */
+    return senzaAccenti(t).toLowerCase().split(/([ \n]+)/).map(function(p){
+      return /[^ \n]/.test(p) ? '<span class="sg-w">' + p.split("").map(function(c){ return SGA[c] || esc(c); }).join("") + "</span>" : p.replace(/\n/g, "<br>"); }).join("");
+  }
 
   /* ---------------- foto della scritta (per Telegram): la lingua disegnata su pergamena, come PNG ---------------- */
   var FONT_L = { aurebesh: ["TCJ Aurebesh", BASE + "media/font/aurebesh.woff2"], ogham: ["TCJ Ogham", BASE + "media/font/noto-ogham.woff2"],
     cuneiforme: ["TCJ Ugaritico", BASE + "media/font/noto-ugaritic.woff2"],
-    precursor: ["TCJ Precursor", BASE + "media/font/precursor-alpha.woff2"], rune: ["Noto Sans Runic", BASE + "media/font/noto-sans-runic.woff2"] };
+    precursor: ["TCJ Precursor", BASE + "media/font/precursor-alpha.woff2"],
+    galattico: ["TCJ Segni", BASE + "media/font/noto-segni.woff2"], rune: ["Noto Sans Runic", BASE + "media/font/noto-sans-runic.woff2"] };
   var datiFont = {};
   function aDati(b){ return new Promise(function(ok, ko){ var fr = new FileReader(); fr.onload = function(){ ok(fr.result); }; fr.onerror = ko; fr.readAsDataURL(b); }); }
   function fontDati(l){
@@ -364,7 +368,7 @@
     if(l === "ogham"){ font("TCJ Ogham", "noto-ogham.woff2"); return paragrafi(t, ogham, "lg-ogh"); }
     if(l === "cuneiforme"){ font("TCJ Ugaritico", "noto-ugaritic.woff2"); return paragrafi(t, cuneiforme, "lg-cun"); }
     if(l === "precursor"){ font("TCJ Precursor", "precursor-alpha.woff2"); return paragrafi(t, function(p){ return esc(senzaAccenti(p)).replace(/\n/g, "<br>"); }, "lg-pre", ' lang="x-precursor"'); }
-    if(l === "galattico") return paragrafi(t, galattico, "lg-sga");
+    if(l === "galattico"){ font("TCJ Segni", "noto-segni.woff2"); return paragrafi(t, galattico, "lg-sga"); }   /* 25/12: i segni vengono da un carattere nostro (2 KB), così ci sono su ogni dispositivo */
     if(l === "marathi") return paragrafi(t, romulano, "lg-rom");     /* Amorlarien, 27/11: romulano lettera per lettera */
     if(l === "hindi") return paragrafi(t, vulcaniano, "lg-vul");     /* Gothzian, 27/11: vulcaniano lettera per lettera */
     if(l === "gallifreyano"){ if(opz.img) return '<div class="gf-blocco"><img class="gf-img" src="' + opz.img + '" alt="Scritta in Solcavuoto"></div>'; return gallifreyano(t); }

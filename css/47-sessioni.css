@@ -82,7 +82,6 @@ button.msg-b .msg-x{cursor:pointer}
 #mses .mses-riga{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin:.6rem 0}
 #mses input[type=password]{background:rgba(0,0,0,.3);color:var(--text,#d0c8b8);border:1px solid rgba(var(--gold-rgb,200,168,75),.3);padding:.55rem .65rem;font-family:"Crimson Pro",Georgia,serif;font-size:1rem;text-transform:none;letter-spacing:0;width:100%;min-width:0}
 #mses .mses-riga input[type=password]{flex:1 1 16rem;width:auto}
-#mses .mses-ck{display:flex;gap:.5rem;align-items:center;font-size:.92rem;margin:.4rem 0;cursor:pointer}
 #mses .mses-sec{opacity:.75}
 #mses .mses-n,#mses .mses-lav{font-family:"Crimson Pro",Georgia,serif;font-size:1rem;color:var(--text2,#908878)}
 #mses .mses-lav{color:#ffcfc5;font-style:italic}
@@ -112,7 +111,7 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-mat .mt-c{width:1.25em;height:1.25em}
 .lg-ogh{font-family:"TCJ Ogham","Segoe UI Historic",serif;font-size:1.3em;letter-spacing:.02em;word-break:break-all}
 .lg-cun{font-family:"TCJ Ugaritico","Segoe UI Historic",serif;font-size:1.25em;letter-spacing:.08em;word-break:break-all}
-.lg-sga{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Math",system-ui,sans-serif;letter-spacing:.12em;word-spacing:.3em}
+.lg-sga{font-family:"TCJ Segni","Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Math",system-ui,sans-serif;letter-spacing:.12em;word-spacing:.3em}
 .lg-pre{font-family:"TCJ Precursor",serif;font-size:1.35em;letter-spacing:.06em;word-spacing:.35em;line-height:1.6}
 .lg-iok{line-height:2.1;word-spacing:.6em}
 .lg-iok .ik-w{display:inline-block;margin-right:.55em}
@@ -130,8 +129,10 @@ button.msg-b .msg-x{cursor:pointer}
 .lg-rom{line-height:2}
 .lg-tng2 p,.lg-pre p,.lg-iok p,.lg-shk p,.lg-mat p,.lg-ogh p,.lg-cun p,.lg-sga p,.lg-vul p,.lg-rom p{margin:0 0 .9em}
 /* una parola va a capo solo se è più lunga della riga: prima usciva dal fumetto e nelle immagini perdeva le ultime lettere */
-.lg-mat .mt-w,.lg-iok .ik-w,.lg-shk .sk-w,.lg-tng2 .tn-w,.lg-vul .vu-w,.lg-rom .ro-w{max-width:100%;white-space:normal}
+.lg-mat .mt-w,.lg-iok .ik-w,.lg-shk .sk-w,.lg-tng2 .tn-w,.lg-vul .vu-w,.lg-rom .ro-w,.lg-sga .sg-w{max-width:100%;white-space:normal}
+.lg-sga .sg-w{display:inline-block}
 .lg-rune,.lg-ign,.lg-aur,.lg-sga,.lg-pre{overflow-wrap:anywhere}
+.lg-ign{word-break:keep-all}
 /* il Master vede sotto al messaggio come appare al giocatore */
 .msg-anteprima{margin-top:.45rem;padding:.45rem .6rem;border:1px dashed rgba(201,168,76,.35);border-radius:8px;background:rgba(0,0,0,.25)}
 .msg-anteprima small{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);opacity:.75;margin-bottom:.25rem}
